@@ -28,6 +28,8 @@ export function underlayMetresPerPixel(
   pixelWidth: number,
   /** Stored pixels per source pixel (B5): a scan scaled to half has twice the metres per pixel. */
   scale = 1,
+  /** Paper width of a PDF page (docs/PDF_UNTERLAGE.md): with it the scale needs no dpi. */
+  paperWidthMm?: number,
 ): number {
   if (defaults.size === "width") {
     const metres = parseMetres(defaults.width);
@@ -39,6 +41,7 @@ export function underlayMetresPerPixel(
   const dpi = Number(defaults.dpi.trim().replace(",", "."));
   if (!Number.isFinite(denominator) || denominator <= 0)
     throw new Error("Maßstab eingeben, z. B. 100 für 1:100.");
+  if (paperWidthMm) return ((paperWidthMm / 1000) * denominator) / pixelWidth;
   if (!Number.isFinite(dpi) || dpi <= 0) throw new Error("Auflösung in dpi eingeben, z. B. 300.");
   return metresPerPixelAtScale(denominator, dpi) / scale;
 }

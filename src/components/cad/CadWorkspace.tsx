@@ -1799,6 +1799,7 @@ export function CadWorkspace({
           onChange={imageTool.setDefaults}
           pixels={imageTool.pixels}
           fileDpi={imageTool.fileDpi}
+          pdf={imageTool.pdf}
           onPick={place === "bar" ? () => imageInput.current?.click() : undefined}
         />
         {place === "bar" && (
@@ -4256,7 +4257,7 @@ export function CadWorkspace({
         <input
           ref={imageInput}
           type="file"
-          accept="image/png,image/jpeg"
+          accept="image/png,image/jpeg,application/pdf,.pdf"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];

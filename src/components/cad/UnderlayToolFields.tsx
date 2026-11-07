@@ -7,6 +7,7 @@ import {
   underlayMetresPerPixel,
   type UnderlayDefaults,
 } from "@/application/references/underlay-size";
+import { paperName } from "@/interop/images/pdf";
 
 const metres = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -21,6 +22,7 @@ export function UnderlayToolFields({
   onChange,
   pixels,
   fileDpi,
+  pdf,
   onPick,
 }: {
   value: UnderlayDefaults;
@@ -32,12 +34,14 @@ export function UnderlayToolFields({
     source: { width: number; height: number };
   } | null;
   fileDpi?: number | null;
+  /** A chosen PDF page (docs/PDF_UNTERLAGE.md): its paper size replaces the dpi. */
+  pdf?: { page: number; pages: number; widthMm: number; heightMm: number } | null;
   onPick?: (() => void) | undefined;
 }) {
   let size = "";
   if (pixels)
     try {
-      const m = underlayMetresPerPixel(value, pixels.width, pixels.scale);
+      const m = underlayMetresPerPixel(value, pixels.width, pixels.scale, pdf?.widthMm);
       size = `${metres(pixels.width * m)} × ${metres(pixels.height * m)} m`;
       // A large scan was fitted on import (B5): say so, the drawing keeps its scale.
       if (pixels.scale < 1)
@@ -57,7 +61,9 @@ export function UnderlayToolFields({
           className="rounded border bg-background p-1"
         >
           <option value="width">Breite in Metern</option>
-          <option value="scale">Maßstab und dpi (Scan)</option>
+          <option value="scale">
+            {pdf ? "Maßstab (Papiergröße der PDF)" : "Maßstab und dpi (Scan)"}
+          </option>
         </select>
       </label>
       {value.size === "width" ? (
@@ -83,17 +89,19 @@ export function UnderlayToolFields({
               className={input}
             />
           </label>
-          <label className="flex flex-col">
-            Auflösung (dpi)
-            <input
-              aria-label="Auflösung des Scans (dpi)"
-              inputMode="decimal"
-              value={value.dpi}
-              onChange={(e) => onChange({ ...value, dpi: e.target.value })}
-              className={input}
-              title={fileDpi ? `Aus der Datei: ${fileDpi} dpi` : undefined}
-            />
-          </label>
+          {!pdf && (
+            <label className="flex flex-col">
+              Auflösung (dpi)
+              <input
+                aria-label="Auflösung des Scans (dpi)"
+                inputMode="decimal"
+                value={value.dpi}
+                onChange={(e) => onChange({ ...value, dpi: e.target.value })}
+                className={input}
+                title={fileDpi ? `Aus der Datei: ${fileDpi} dpi` : undefined}
+              />
+            </label>
+          )}
         </>
       )}
       <label className="flex flex-col">
@@ -120,11 +128,17 @@ export function UnderlayToolFields({
       </label>
       {onPick && (
         <Button size="sm" variant="outline" onClick={onPick}>
-          Bild wählen…
+          Bild oder PDF wählen…
         </Button>
       )}
-      {(size || fileDpi) && (
+      {(size || fileDpi || pdf) && (
         <span className="text-muted-foreground">
+          {pdf &&
+            `PDF Seite ${pdf.page} von ${pdf.pages} · Papier ${Math.round(pdf.widthMm)} × ${Math.round(pdf.heightMm)} mm${
+              paperName(pdf.widthMm, pdf.heightMm)
+                ? ` (${paperName(pdf.widthMm, pdf.heightMm)})`
+                : ""
+            } · `}
           {size}
           {fileDpi ? ` · Datei: ${fileDpi.toLocaleString("de-DE")} dpi` : ""}
         </span>

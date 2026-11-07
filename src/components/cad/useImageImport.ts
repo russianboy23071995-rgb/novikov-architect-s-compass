@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { importFittedImage } from "@/interop/images/import";
 import { imageDpi } from "@/interop/images/dpi";
+import { importPdfPage } from "@/interop/images/pdf";
 import {
   underlayMetresPerPixel,
   UNDERLAY_DEFAULTS,
@@ -28,6 +29,8 @@ export function useImageImport(
     /** Pixels of the source file and the stored scale (B5). */
     source: { width: number; height: number };
     scale: number;
+    /** A PDF page (docs/PDF_UNTERLAGE.md): page, page count and paper size. */
+    pdf: { page: number; pages: number; widthMm: number; heightMm: number } | null;
   } | null>(null);
   const [defaults, setDefaults] = useState<UnderlayDefaults>(UNDERLAY_DEFAULTS);
   const [error, setError] = useState("");
@@ -48,11 +51,22 @@ export function useImageImport(
       policy = visibility;
     setBusy(true);
     try {
-      const fileDpi = imageDpi(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer()));
-      const { asset, source, scale } = await importFittedImage(
-        file,
-        `asset-${crypto.randomUUID()}`,
-      );
+      const head = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+      const assetId = `asset-${crypto.randomUUID()}`;
+      const isPdfFile = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+      let fileDpi: number | null = null;
+      let fitted: { asset: ImageAsset; source: { width: number; height: number }; scale: number };
+      let pdf: { page: number; pages: number; widthMm: number; heightMm: number } | null = null;
+      if (isPdfFile) {
+        const page = await importPdfPage(file, assetId);
+        const { pixelWidth: width, pixelHeight: height } = page.asset;
+        fitted = { asset: page.asset, source: { width, height }, scale: 1 };
+        pdf = { page: page.page, pages: page.pages, ...page.paper };
+      } else {
+        fileDpi = imageDpi(head);
+        fitted = await importFittedImage(file, assetId);
+      }
+      const { asset, source, scale } = fitted;
       if (
         token !== epoch.current ||
         latest.current.project !== base ||
@@ -61,6 +75,8 @@ export function useImageImport(
         return;
       // A scan that states its resolution: the scale field takes it (B1).
       if (fileDpi) setDefaults((d) => ({ ...d, dpi: String(fileDpi).replace(".", ",") }));
+      // A PDF knows its paper size: the scale alone sizes it.
+      if (pdf) setDefaults((d) => ({ ...d, size: "scale" }));
       setDraft({
         base,
         visibility: policy,
@@ -69,6 +85,7 @@ export function useImageImport(
         fileDpi,
         source,
         scale,
+        pdf,
       });
     } catch (e) {
       if (token === epoch.current)
@@ -93,6 +110,7 @@ export function useImageImport(
         defaults,
         active.asset.pixelWidth,
         active.scale,
+        active.pdf?.widthMm,
       );
       const layerId = project.defaultLayerIds.line;
       if (visibility.context.hiddenLayerIds.includes(layerId))
@@ -152,6 +170,7 @@ export function useImageImport(
           source: active.source,
         }
       : null,
+    pdf: active?.pdf ?? null,
     adapter,
   };
 }
