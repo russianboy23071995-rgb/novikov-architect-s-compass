@@ -121,15 +121,40 @@ export async function importFittedImage(file: File, id: string): Promise<Importe
       : { imageOrientation: "from-image" },
   );
   try {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Bilddekodierung nicht verfügbar.");
-    let factor = storedScale(bitmap.width, bitmap.height);
+    const asset = storeRaster(bitmap, id);
+    const stored = { width: asset.pixelWidth, height: asset.pixelHeight };
+    return {
+      asset,
+      source: { width: header.width, height: header.height },
+      // Width over width keeps the stated width exact; turned by its orientation, the
+      // stored width belongs to the source height.
+      scale: sameOrientation(stored, header)
+        ? stored.width / header.width
+        : stored.width / header.height,
+    };
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Stores a decoded raster within the asset limits (B5): as PNG, or as JPEG when the PNG data
+ * would pass 10 MiB, smaller still if needed. Also used for a rendered PDF page.
+ */
+export function storeRaster(
+  source: CanvasImageSource & { width: number; height: number },
+  id: string,
+): ImageAsset {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Bilddekodierung nicht verfügbar.");
+  try {
+    let factor = storedScale(source.width, source.height);
     for (let attempt = 0; attempt < 8; attempt++) {
-      canvas.width = Math.max(1, Math.floor(bitmap.width * factor));
-      canvas.height = Math.max(1, Math.floor(bitmap.height * factor));
+      canvas.width = Math.max(1, Math.floor(source.width * factor));
+      canvas.height = Math.max(1, Math.floor(source.height * factor));
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
       // PNG keeps line drawings sharp; a photo or a large scan fits as JPEG.
       for (const [mimeType, quality] of [
         ["image/png", undefined],
@@ -138,27 +163,19 @@ export async function importFittedImage(file: File, id: string): Promise<Importe
       ] as const) {
         const data = canvas.toDataURL(mimeType, quality).split(",")[1]!;
         if (data.length <= IMAGE_SOURCE_FILE_LIMIT)
-          return {
-            asset: createImageAssetHandle({
-              id,
-              mimeType,
-              pixelWidth: canvas.width,
-              pixelHeight: canvas.height,
-              data,
-            }),
-            source: { width: header.width, height: header.height },
-            // Width over width keeps the stated width exact; turned by its orientation, the
-            // stored width belongs to the source height.
-            scale: sameOrientation(canvas, header)
-              ? canvas.width / header.width
-              : canvas.width / header.height,
-          };
+          return createImageAssetHandle({
+            id,
+            mimeType,
+            pixelWidth: canvas.width,
+            pixelHeight: canvas.height,
+            data,
+          });
       }
       factor *= 0.75;
     }
     throw new Error("Bild lässt sich nicht klein genug speichern.");
   } finally {
-    bitmap.close();
+    canvas.width = canvas.height = 0;
   }
 }
 
