@@ -98,3 +98,41 @@ Alle Schritte in allen drei Läufen erfolgreich. **Keine Konsolenfehler, kein Er
 3. Wiederherstellung und Neu-Öffnen liefern exakt denselben Inhalt wie vor dem Neuladen (Projektdatei und IFC byte-gleich bis auf den Exportzeitpunkt).
 
 **Grenzen:** wie oben; zusätzlich kein Browserprozess-Neustart zwischen den Läufen, Ursprung der Z-Bewegung per Klick in die Mitte des 3D-Fensters (kein gezielter Eckfang), IFC nur auf Vollständigkeit der Bauteile geprüft (kein Archicad-Import, keine Schemaprüfung).
+
+## Nachtrag 07.11.2026: Lauf an das heutige Bedienverhalten angepasst
+
+Auf main `2083fd32` lief der Lauf s nicht mehr durch: Jede Befehlsvorschau meldete „Bitte eine sichtbare, aktuelle Auswahl festlegen.“ und lief nach 60 s ab. Der Stand vor PR691 (`954207e1`) zeigte denselben Fehler. Ursache ist kein Fehler im Produkt, sondern ein veraltetes Messprogramm. Nur `benchmarks/school-acceptance.tsx` geändert, kein Produktcode.
+
+**Befund (aus Git-Historie und Doku, ohne Bisect eindeutig):**
+
+| Lauf erwartete                                        | Seit                          | Heute (gewollt)                                                                                      |
+| ----------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Escape nach der Auswahl schließt Menü, Auswahl bleibt | `e73a2d46`, PR617, 03.11.2026 | Escape schließt das Elementmenü und hebt die Auswahl im selben Druck auf (docs/AUSWAHL_ESCAPE.md, 5) |
+| Knopf „Demand menu“ öffnet das Elementmenü            | `dcce51c3`, PR644, 05.11.2026 | Knopf entfernt; das Menü öffnet sich mit jeder Auswahl (docs/ANPASSUNGSLISTE.md, 13)                 |
+| Tür mit einem Klick gesetzt                           | `57836ab9`, 01.11.2026        | Klick 1 Position, Klick 2 Seite der Wand (docs/FENSTER_TUEREN.md, R1)                                |
+| Eingabefenster hat einen Bestätigungsknopf            | `a200c8a7`, 31.10.2026        | Kein Knopf; Enter bzw. Absenden übernimmt                                                            |
+
+**Änderungen im Lauf:**
+
+- `select()` und `selectLine()` drücken kein Escape mehr; die Auswahl bleibt für den folgenden Befehl stehen.
+- Die drei Klicks auf „Demand menu“ (3D-Türziehen, Z-Bewegung, Ziehlauf `drag=1`) entfallen; das Menü ist nach der Auswahl offen.
+- „Tür setzen“ klickt zweimal: in die Trennwand und 0,6 m daneben für die Aufschlagseite.
+- „Z: Achse und Vorschau +0,5 m“ prüft, dass im Feld „Bewegungslänge (m)“ 0,5 steht und das Eingabefenster keinen Fehler zeigt.
+- `schoolRunState()` liefert zusätzlich die bisherigen Schrittergebnisse (`steps`), damit ein hängender Schritt ohne Warten auf das Ende sichtbar ist.
+
+**Ergebnis Lauf s** (Produktionsbuild `npx vite build -c benchmarks/production-workspace.config.ts`, Vorschau Port 8085, Browser-Ansicht sichtbar, ein Lauf): 50 von 50 Schritten erfolgreich, keine Konsolenfehler, Projektdatei und IFC nach Wiederherstellung gleich.
+
+| ms                                  | Wert          |
+| ----------------------------------- | ------------- |
+| Wandlänge Vorschau / Übernehmen     | 23 / 26       |
+| Fensterbreite Vorschau / Übernehmen | 13 / 26       |
+| Tür DIN Vorschau / Übernehmen       | 13 / 26       |
+| Tür setzen (zwei Klicks)            | 267           |
+| 2D → 3D                             | 157           |
+| Z: Übernehmen                       | 47            |
+| Fang Median / p95 (100 Bewegungen)  | 13,9 / 14,1   |
+| Undo Median / Redo Median (je 20)   | 14,1 / 13,9   |
+| Dauerlauf Median / p95 / max (50)   | 37 / 56 / 183 |
+| Neuladen bis wiederhergestellt      | 1137          |
+
+**Grenzen:** nur Größe s, ein Lauf; Zeiten nur bei sichtbarer Browser-Ansicht aussagekräftig (ausgeblendet drosselt Chromium die Bildwiederholung auf etwa 1 Bild/s, jeder Schritt dauert dann rund 1 s). Die Aufschlagseite der gesetzten Tür wird nicht geprüft, nur dass eine Tür hinzukommt.

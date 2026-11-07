@@ -343,9 +343,6 @@ async function select(kind: string, id: string) {
     },
     () => element(kind, id)?.getAttribute("aria-pressed") === "true",
   );
-  key("Escape");
-  await paint();
-  // Escape resets the tool and closes the menu but keeps the selection.
 }
 /** Plan lines have no button of their own until selected (docs/DXF_IMPORT.md, Geschwindigkeit):
  * the line is clicked where it lies, on the line blocks under that point. */
@@ -364,8 +361,6 @@ async function selectLine(id: string, at: { x: number; y: number }) {
     },
     () => element("line", id)?.getAttribute("aria-pressed") === "true",
   );
-  key("Escape");
-  await paint();
 }
 async function command(name: string, text: string) {
   const input = label("Modellbefehl") as HTMLInputElement;
@@ -542,18 +537,25 @@ async function phaseOne() {
       async () => {
         key("t");
         await paint();
-        const at = screen(targets.partition!);
         const svg = planSvg()!;
-        pointer(svg, "pointermove", at.x, at.y);
-        await paint();
-        svg.dispatchEvent(
-          new MouseEvent("click", {
-            bubbles: true,
-            cancelable: true,
-            clientX: at.x,
-            clientY: at.y,
-          }),
-        );
+        // Click 1 sets the position in the wall, click 2 beside the wall the side the door
+        // opens to (docs/FENSTER_TUEREN.md, R1).
+        for (const at of [
+          screen(targets.partition!),
+          screen({ x: targets.partition!.x + 0.3, y: targets.partition!.y - 0.6 }),
+        ]) {
+          pointer(svg, "pointermove", at.x, at.y);
+          await paint();
+          svg.dispatchEvent(
+            new MouseEvent("click", {
+              bubbles: true,
+              cancelable: true,
+              clientX: at.x,
+              clientY: at.y,
+            }),
+          );
+          await paint();
+        }
       },
       () => document.querySelectorAll('[aria-label^="Select door"]').length === before + 1,
       10000,
@@ -642,7 +644,6 @@ async function phaseOne() {
     "3D: Tür entlang Wand ziehen",
     async () => {
       if (!targets.door) return;
-      click(label("Demand menu")!);
       await until(() => !!button("Tür entlang Wand"), 5000);
       click(button("Tür entlang Wand")!);
       const canvas = document.querySelector("canvas")!;
@@ -674,7 +675,6 @@ async function phaseOne() {
   await step(
     "Z: Bewegung starten, Ursprung wählen",
     async () => {
-      click(label("Demand menu")!);
       await until(() => !!button("Element frei bewegen"), 5000);
       click(button("Element frei bewegen")!);
       await until(() => bodyText().includes("Ursprung frei anklicken"), 5000);
@@ -694,10 +694,10 @@ async function phaseOne() {
       await until(() => !!label("Bewegungslänge (m)"), 5000);
       setInput(label("Bewegungslänge (m)") as HTMLInputElement, "0,5");
     },
+    // The input window has no confirm button (Enter confirms); the typed length stands without error.
     () =>
-      !!(label("Hilfseingabefenster") as HTMLFormElement | null)?.querySelector(
-        'button[type="submit"]:not(:disabled)',
-      ),
+      (label("Bewegungslänge (m)") as HTMLInputElement | null)?.value === "0,5" &&
+      !label("Hilfseingabefenster")?.querySelector('[role="alert"]'),
   );
   await step(
     "Z: Übernehmen",
@@ -910,7 +910,6 @@ async function dragRun(model: ReturnType<typeof summary>) {
   const repeats = Number(params.get("repeats") ?? 5);
   for (let r = 0; r < repeats; r++) {
     await quiet();
-    click(label("Demand menu")!);
     await until(() => !!button("Tür entlang Wand"), 5000);
     click(button("Tür entlang Wand")!);
     await paint();
@@ -1120,6 +1119,7 @@ function coldWarm(runs: { steps: StepResult[] }[]) {
   step: currentStep,
   done: !!(window as unknown as { schoolRun?: unknown }).schoolRun,
   results: results.length,
+  steps: results,
 });
 if (sessionStorage.getItem(`${RESULT_KEY}-reload`)) void phaseTwo();
 else if (params.get("run") === "1") void phaseOne();
