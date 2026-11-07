@@ -1,5 +1,4 @@
-import type { ImageAsset } from "../../domain/elements/reference/model.ts";
-import { IMAGE_IMPORT_FILE_LIMIT, storedScale, storeRaster } from "./import.ts";
+import { storedScale } from "./import.ts";
 
 /**
  * PDF as an underlay (docs/PDF_UNTERLAGE.md): a page is rendered with pdf.js and stored as an
@@ -9,6 +8,10 @@ import { IMAGE_IMPORT_FILE_LIMIT, storedScale, storeRaster } from "./import.ts";
 
 /** Resolution a page is rendered at, before the stored limits (16 million pixels). */
 export const PDF_IMPORT_DPI = 200;
+/** Resolutions to choose from (P2): 150 for a quick look, 300 for fine lines. */
+export const PDF_DPI_CHOICES = [150, 200, 300] as const;
+/** Pages that get a preview; a longer file is chosen by number. */
+export const PDF_THUMBNAIL_PAGES = 24;
 const MM_PER_POINT = 25.4 / 72;
 
 /** A PDF starts with "%PDF-", the specification allows up to 1024 bytes before it. */
@@ -54,49 +57,57 @@ export function paperName(widthMm: number, heightMm: number): string {
   return "";
 }
 
-export type ImportedPdfPage = {
-  asset: ImageAsset;
-  /** 1-based page number and page count. */
-  page: number;
-  pages: number;
-  /** Paper size of the page as shown, rotation applied. */
-  paper: { widthMm: number; heightMm: number };
+/** The parts of a pdf.js document this import uses; the browser and the tests pass their own. */
+export type PdfDocumentLike = { numPages: number; getPage(page: number): Promise<PdfPageLike> };
+type PdfViewportLike = { width: number; height: number };
+export type PdfPageLike = {
+  getViewport(options: { scale: number }): PdfViewportLike;
+  render(options: { canvas: never; viewport: never; background: string }): {
+    promise: Promise<unknown>;
+  };
+  cleanup(): unknown;
 };
 
+/** Paper of a page and the page count, without rendering. */
+export async function pdfPageInfo(document_: PdfDocumentLike, page: number) {
+  const pages = document_.numPages;
+  if (!Number.isInteger(page) || page < 1 || page > pages)
+    throw new Error(`Seite ${page} gibt es nicht (1–${pages}).`);
+  const pdfPage = await document_.getPage(page);
+  const base = pdfPage.getViewport({ scale: 1 });
+  return { pdfPage, pages, base, paper: paperMm(base.width, base.height) };
+}
+
 /**
- * Renders one page of a PDF into a stored underlay raster. pdf.js loads only here, with its
- * worker, so the app does not carry it until a PDF is chosen.
+ * Renders a page on white at `dpi`, within the stored limits, rotation of the page applied.
+ * `scale` is the points-to-pixels factor, so a test can find a millimetre on the raster.
  */
-export async function importPdfPage(
-  file: File,
-  id: string,
-  { page = 1, dpi = PDF_IMPORT_DPI }: { page?: number; dpi?: number } = {},
-): Promise<ImportedPdfPage> {
-  if (file.size > IMAGE_IMPORT_FILE_LIMIT) throw new Error("PDF zu groß (maximal 64 MiB).");
-  const data = new Uint8Array(await file.arrayBuffer());
-  if (!isPdf(data)) throw new Error("Keine PDF-Datei.");
-  const pdfjs = await import("pdfjs-dist");
-  const { default: workerSrc } = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
-  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-  const task = pdfjs.getDocument({ data, enableXfa: false });
+export async function rasterizePdfPage<C extends { width: number; height: number }>(
+  document_: PdfDocumentLike,
+  page: number,
+  dpi: number,
+  createCanvas: (width: number, height: number) => C,
+) {
+  const { pdfPage, pages, base, paper } = await pdfPageInfo(document_, page);
+  const scale = pdfRenderScale(base.width, base.height, dpi);
+  const viewport = pdfPage.getViewport({ scale });
+  const canvas = createCanvas(
+    Math.max(1, Math.floor(viewport.width)),
+    Math.max(1, Math.floor(viewport.height)),
+  );
   try {
-    const document_ = await task.promise.catch(() => {
-      throw new Error("PDF lässt sich nicht lesen (beschädigt oder verschlüsselt).");
-    });
-    const pages = document_.numPages;
-    if (!Number.isInteger(page) || page < 1 || page > pages)
-      throw new Error(`Seite ${page} gibt es nicht (1–${pages}).`);
-    const pdfPage = await document_.getPage(page);
-    const base = pdfPage.getViewport({ scale: 1 });
-    const viewport = pdfPage.getViewport({ scale: pdfRenderScale(base.width, base.height, dpi) });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.floor(viewport.width));
-    canvas.height = Math.max(1, Math.floor(viewport.height));
-    await pdfPage.render({ canvas, viewport, background: "white" }).promise;
-    const asset = storeRaster(canvas, id);
-    canvas.width = canvas.height = 0;
-    return { asset, page, pages, paper: paperMm(base.width, base.height) };
+    await pdfPage.render({
+      canvas: canvas as never,
+      viewport: viewport as never,
+      background: "white",
+    }).promise;
   } finally {
-    await task.destroy();
+    pdfPage.cleanup();
   }
+  return { canvas, page, pages, paper, scale };
+}
+
+/** Points-to-pixels factor of a preview at most `box` pixels on its longer side. */
+export function thumbnailScale(widthPt: number, heightPt: number, box = 96): number {
+  return box / Math.max(widthPt, heightPt);
 }
