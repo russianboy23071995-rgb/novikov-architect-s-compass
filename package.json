@@ -70,6 +70,7 @@
     "tw-animate-css": "^1.3.4",
     "vaul": "^1.1.2",
     "vite-tsconfig-paths": "^6.0.2",
+    "web-ifc": "0.0.78",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -208,6 +209,7 @@
     "src/interop/images/pdf.test.ts",
     "src/interop/images/pdf-roundtrip.test.ts",
     "src/interop/dxf/parse.test.ts",
+    "src/interop/ifc-import/read.test.ts",
     "src/application/references/dxf-import.test.ts",
     "src/application/views/layout-underlays.test.ts",
     "src/application/selection/state.test.ts",

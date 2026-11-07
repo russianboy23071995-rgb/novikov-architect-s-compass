@@ -1,0 +1,267 @@
+import {
+  IFCBUILDINGSTOREY,
+  IFCCONVERSIONBASEDUNIT,
+  IFCRELAGGREGATES,
+  IFCRELCONTAINEDINSPATIALSTRUCTURE,
+  IFCSIUNIT,
+  IFCUNITASSIGNMENT,
+  type IfcAPI,
+} from "web-ifc";
+
+/**
+ * An IFC file read for a reference (docs/IFC_REFERENZ.md, I0+I1): every element with geometry
+ * as triangles in metres, IFC axes (x east, y north, z up), grouped by element and colour, with
+ * the storey it belongs to. Openings are already cut by web-ifc.
+ */
+
+/** Largest IFC file read (I0). */
+export const IFC_FILE_LIMIT = 256 * 1024 * 1024;
+/** Most triangles kept; a larger model is refused, not cut silently. */
+export const IFC_MAX_TRIANGLES = 2_000_000;
+
+export type IfcStorey = { name: string; elevation: number };
+
+/** Triangles of one element in one colour. Positions relative to `IfcContent.origin`. */
+export type IfcPart = {
+  /** GlobalId of the element. */
+  guid: string;
+  /** IFC class, e.g. "IfcWall". */
+  type: string;
+  /** Index into `IfcContent.storeys`; null when the element belongs to no storey. */
+  storey: number | null;
+  color: string;
+  opacity: number;
+  positions: Float32Array;
+  indices: Uint32Array;
+};
+
+export type IfcContent = {
+  schema: string;
+  /** Metres per length unit of the file, for the report. */
+  unitMetres: number;
+  storeys: IfcStorey[];
+  parts: IfcPart[];
+  /**
+   * Where the positions' zero lies in the file's own coordinates (metres). Far coordinates
+   * (e.g. 500 km east) are moved near zero so that 32-bit positions stay exact to a millimetre.
+   */
+  origin: { x: number; y: number; z: number };
+  triangles: number;
+  /** Elements per IFC class, for the report. */
+  types: Record<string, number>;
+};
+
+const SI_PREFIX: Record<string, number> = {
+  EXA: 1e18,
+  PETA: 1e15,
+  TERA: 1e12,
+  GIGA: 1e9,
+  MEGA: 1e6,
+  KILO: 1e3,
+  HECTO: 1e2,
+  DECA: 1e1,
+  DECI: 1e-1,
+  CENTI: 1e-2,
+  MILLI: 1e-3,
+  MICRO: 1e-6,
+  NANO: 1e-9,
+};
+
+type Line = Record<string, unknown> & { expressID: number };
+const value = (v: unknown): unknown =>
+  v && typeof v === "object" && "value" in v ? (v as { value: unknown }).value : v;
+const refs = (v: unknown): number[] =>
+  (Array.isArray(v) ? v : v === null || v === undefined ? [] : [v])
+    .map((r) => value(r))
+    .filter((r): r is number => typeof r === "number");
+const ids = (vector: { size(): number; get(i: number): number }) =>
+  Array.from({ length: vector.size() }, (_, i) => vector.get(i));
+
+/** Metres per length unit of the project (IfcUnitAssignment). */
+function lengthUnit(api: IfcAPI, model: number): number {
+  for (const id of ids(api.GetLineIDsWithType(model, IFCUNITASSIGNMENT))) {
+    const assignment = api.GetLine(model, id) as Line;
+    for (const unitId of refs(assignment["Units"])) {
+      const unit = api.GetLine(model, unitId) as Line;
+      if (value(unit["UnitType"]) !== "LENGTHUNIT") continue;
+      if (unit["type"] === IFCSIUNIT) {
+        const prefix = value(unit["Prefix"]);
+        return typeof prefix === "string" ? (SI_PREFIX[prefix] ?? 1) : 1;
+      }
+      if (unit["type"] === IFCCONVERSIONBASEDUNIT) {
+        const measure = api.GetLine(model, refs(unit["ConversionFactor"])[0]!) as Line;
+        const factor = value(measure["ValueComponent"]);
+        const base = refs(measure["UnitComponent"])[0];
+        const baseUnit = base ? (api.GetLine(model, base) as Line) : null;
+        const prefix = baseUnit ? value(baseUnit["Prefix"]) : null;
+        if (typeof factor === "number")
+          return factor * (typeof prefix === "string" ? (SI_PREFIX[prefix] ?? 1) : 1);
+      }
+    }
+  }
+  return 1;
+}
+
+/** Storey of every element: contained in a storey, or part of something that is (aggregates). */
+function storeyOfElements(api: IfcAPI, model: number, storeyIds: number[]) {
+  const index = new Map(storeyIds.map((id, i) => [id, i]));
+  const storeyOf = new Map<number, number>();
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELCONTAINEDINSPATIALSTRUCTURE))) {
+    const rel = api.GetLine(model, id) as Line;
+    const storey = index.get(refs(rel["RelatingStructure"])[0] ?? -1);
+    if (storey === undefined) continue;
+    for (const element of refs(rel["RelatedElements"])) storeyOf.set(element, storey);
+  }
+  // Parts of an assembly, a stair or a curtain wall follow their whole, however deep.
+  const aggregates = ids(api.GetLineIDsWithType(model, IFCRELAGGREGATES)).map((id) => {
+    const rel = api.GetLine(model, id) as Line;
+    return { whole: refs(rel["RelatingObject"])[0], parts: refs(rel["RelatedObjects"]) };
+  });
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const { whole, parts } of aggregates) {
+      const storey = whole === undefined ? undefined : storeyOf.get(whole);
+      if (storey === undefined) continue;
+      for (const part of parts)
+        if (!storeyOf.has(part) && !index.has(part)) {
+          storeyOf.set(part, storey);
+          changed = true;
+        }
+    }
+  }
+  return storeyOf;
+}
+
+const hex = (c: number) =>
+  Math.round(Math.min(1, Math.max(0, c)) * 255)
+    .toString(16)
+    .padStart(2, "0");
+
+/**
+ * Reads an IFC with an initialised web-ifc API (I0+I1). Throws with a German message for a
+ * file that is too large, not IFC, or has too many triangles.
+ */
+export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
+  if (bytes.length > IFC_FILE_LIMIT) throw new Error("IFC zu groß (höchstens 256 MiB).");
+  const head = new TextDecoder().decode(bytes.subarray(0, 64));
+  if (!head.startsWith("ISO-10303-21"))
+    throw new Error(
+      "Keine IFC-Datei im Textformat (ISO-10303-21); IFC-ZIP und ifcXML bitte entpacken bzw. als .ifc speichern.",
+    );
+  const model = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: true });
+  if (model < 0) throw new Error("IFC-Datei nicht lesbar.");
+  try {
+    const schema = api.GetModelSchema(model);
+    const unitMetres = lengthUnit(api, model);
+    const storeyIds = ids(api.GetLineIDsWithType(model, IFCBUILDINGSTOREY));
+    const storeys = storeyIds.map((id) => {
+      const s = api.GetLine(model, id) as Line;
+      const name = value(s["Name"]),
+        elevation = value(s["Elevation"]);
+      return {
+        name: typeof name === "string" && name ? name : `Geschoss ${id}`,
+        elevation: typeof elevation === "number" ? elevation * unitMetres : 0,
+      };
+    });
+    const storeyOf = storeyOfElements(api, model, storeyIds);
+    const parts: IfcPart[] = [];
+    const types: Record<string, number> = {};
+    let triangles = 0;
+    api.StreamAllMeshes(model, (mesh) => {
+      const line = api.GetLine(model, mesh.expressID) as Line;
+      const type = api.GetNameFromTypeCode(api.GetLineType(model, mesh.expressID));
+      const name = type.startsWith("IFC") ? `Ifc${type.slice(3).toLowerCase()}` : type;
+      const typeName = pretty(name, type);
+      types[typeName] = (types[typeName] ?? 0) + 1;
+      const guid = value(line["GlobalId"]);
+      const storey = storeyOf.get(mesh.expressID) ?? null;
+      const byColour = new Map<string, { opacity: number; pos: number[]; idx: number[] }>();
+      for (let g = 0; g < mesh.geometries.size(); g++) {
+        const placed = mesh.geometries.get(g);
+        const geometry = api.GetGeometry(model, placed.geometryExpressID);
+        try {
+          const v = api.GetVertexArray(geometry.GetVertexData(), geometry.GetVertexDataSize());
+          const ix = api.GetIndexArray(geometry.GetIndexData(), geometry.GetIndexDataSize());
+          triangles += ix.length / 3;
+          if (triangles > IFC_MAX_TRIANGLES)
+            throw new Error(
+              `Zu viele Dreiecke für eine Referenz (höchstens ${IFC_MAX_TRIANGLES.toLocaleString("de-DE")}).`,
+            );
+          const color = `#${hex(placed.color.x)}${hex(placed.color.y)}${hex(placed.color.z)}`;
+          const opacity = Math.round(Math.min(1, Math.max(0.05, placed.color.w)) * 100) / 100;
+          const key = `${color}|${opacity}`;
+          let bucket = byColour.get(key);
+          if (!bucket) byColour.set(key, (bucket = { opacity, pos: [], idx: [] }));
+          const m = placed.flatTransformation;
+          const base = bucket.pos.length / 3;
+          for (let k = 0; k < v.length; k += 6) {
+            const x = v[k]!,
+              y = v[k + 1]!,
+              z = v[k + 2]!;
+            const wx = m[0]! * x + m[4]! * y + m[8]! * z + m[12]!;
+            const wy = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!;
+            const wz = m[2]! * x + m[6]! * y + m[10]! * z + m[14]!;
+            bucket.pos.push(wx, -wz, wy);
+          }
+          for (const i of ix) bucket.idx.push(base + i);
+        } finally {
+          geometry.delete();
+        }
+      }
+      for (const [key, bucket] of byColour)
+        parts.push({
+          guid: typeof guid === "string" ? guid : String(mesh.expressID),
+          type: typeName,
+          storey,
+          color: key.split("|")[0]!,
+          opacity: bucket.opacity,
+          positions: Float32Array.from(bucket.pos),
+          indices: Uint32Array.from(bucket.idx),
+        });
+    });
+    // web-ifc turns the model to y up (x, z, -y) and, with COORDINATE_TO_ORIGIN, moves it by
+    // the coordination matrix, known only once the geometry is read; the turn is undone above,
+    // the move is kept as origin.
+    const c = api.GetCoordinationMatrix(model);
+    const origin = { x: -(c[12] ?? 0) + 0, y: (c[14] ?? 0) + 0, z: -(c[13] ?? 0) + 0 };
+    return { schema, unitMetres, storeys, parts, origin, triangles, types };
+  } finally {
+    api.CloseModel(model);
+  }
+}
+
+/** "IFCWALLSTANDARDCASE" → "IfcWallStandardCase" for the classes users meet most. */
+const CLASS_NAMES = [
+  "WallStandardCase",
+  "Wall",
+  "Slab",
+  "Roof",
+  "Window",
+  "Door",
+  "Column",
+  "Beam",
+  "Stair",
+  "StairFlight",
+  "Railing",
+  "Ramp",
+  "RampFlight",
+  "Covering",
+  "CurtainWall",
+  "Plate",
+  "Member",
+  "Footing",
+  "Pile",
+  "BuildingElementProxy",
+  "FurnishingElement",
+  "Furniture",
+  "Space",
+  "ElementAssembly",
+  "FlowTerminal",
+  "FlowSegment",
+  "FlowFitting",
+  "Site",
+];
+function pretty(fallback: string, upper: string) {
+  const name = CLASS_NAMES.find((n) => `IFC${n.toUpperCase()}` === upper);
+  return name ? `Ifc${name}` : fallback;
+}
