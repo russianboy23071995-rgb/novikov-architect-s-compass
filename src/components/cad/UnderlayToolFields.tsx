@@ -10,6 +10,8 @@ import {
 import { paperName, PDF_DPI_CHOICES, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
 import type { PdfChoice } from "./useImageImport";
 import { DXF_UNITS, type DxfOptions, type DxfSummary } from "./useDxfImport";
+import type { IfcOptions, IfcSummary } from "./useIfcImport";
+import { removeIfcReference, updateIfcReference } from "@/application/references/ifc-import";
 
 const metres = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -206,7 +208,7 @@ export function UnderlayToolFields({
       )}
       {onPick && (
         <Button size="sm" variant="outline" onClick={onPick}>
-          Bild, PDF oder DXF wählen…
+          Bild, PDF, DXF oder IFC wählen…
         </Button>
       )}
       {(size || fileDpi || pdf) && (
@@ -335,5 +337,132 @@ export function DxfToolFields({
         </span>
       )}
     </section>
+  );
+}
+
+const count = (n: number) => n.toLocaleString("de-DE");
+
+/**
+ * A chosen IFC in the underlay tool (docs/IFC_REFERENZ.md, I3): what it holds, which kinds of
+ * elements to take, and where it goes. Units come from the file; heights stay as in the file.
+ */
+export function IfcToolFields({
+  summary,
+  value,
+  onChange,
+}: {
+  summary: IfcSummary;
+  value: IfcOptions;
+  onChange: (value: IfcOptions) => void;
+}) {
+  const { width, depth, height } = summary.size;
+  return (
+    <section aria-label="IFC-Import" className="flex flex-wrap items-end gap-3 text-xs">
+      <fieldset className="flex max-w-xl flex-wrap gap-x-3 gap-y-1">
+        <legend className="mb-1">Bauteilarten</legend>
+        {summary.types.map((t) => (
+          <label key={t.type} className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              aria-label={`${t.type} übernehmen`}
+              checked={!value.hiddenTypes.includes(t.type)}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  hiddenTypes: e.target.checked
+                    ? value.hiddenTypes.filter((h) => h !== t.type)
+                    : [...value.hiddenTypes, t.type],
+                })
+              }
+            />
+            {t.type} ({count(t.elements)})
+          </label>
+        ))}
+      </fieldset>
+      <label className="flex items-center gap-1">
+        <input
+          type="checkbox"
+          aria-label="Koordinaten der IFC behalten"
+          checked={value.keepCoordinates}
+          onChange={(e) => onChange({ ...value, keepCoordinates: e.target.checked })}
+        />
+        Koordinaten der IFC behalten
+      </label>
+      <span className="text-muted-foreground">
+        {summary.name} · {summary.schema} · {summary.storeys.length} Geschosse · {metres(width)} ×{" "}
+        {metres(depth)} × {metres(height)} m · {count(summary.triangles)} Dreiecke
+        {summary.farKm !== null
+          ? ` · Nullpunkt der Datei ${count(Math.round(summary.farKm))} km entfernt`
+          : ""}
+      </span>
+      {summary.warning && (
+        <span role="alert" className="text-destructive">
+          {summary.warning}
+        </span>
+      )}
+    </section>
+  );
+}
+
+/** Opacity steps of a reference in the list. */
+const IFC_OPACITIES = [0.25, 0.5, 0.75, 1] as const;
+
+/**
+ * The IFC references of the project (docs/IFC_REFERENZ.md, I3), in the tool window: opacity and
+ * removal. Shown or hidden through their layer.
+ */
+export function IfcReferenceList({
+  project,
+  onChange,
+}: {
+  project: Project;
+  onChange: (project: Project) => void;
+}) {
+  const references = project.ifcReferences ?? [];
+  if (!references.length)
+    return <p className="text-xs text-muted-foreground">Keine IFC-Referenz im Projekt.</p>;
+  return (
+    <ul aria-label="IFC-Referenzen" className="space-y-1 text-xs">
+      {references.map((r) => {
+        const layer = project.layers.find((l) => l.id === r.layerId)?.name ?? "";
+        const triangles = r.mesh.parts.reduce((n, p) => n + p.count, 0) / 3;
+        const elements = new Set(r.mesh.parts.map((p) => p.guid)).size;
+        return (
+          <li key={r.id} className="flex items-center gap-3">
+            <span className="w-56 truncate" title={`${r.name} · Ebene ${layer}`}>
+              {r.name} · {count(elements)} {elements === 1 ? "Bauteil" : "Bauteile"} ·{" "}
+              {count(triangles)} Dreiecke
+            </span>
+            <label className="flex items-center gap-1">
+              Deckkraft
+              <select
+                aria-label={`Deckkraft ${r.name}`}
+                value={r.opacity}
+                onChange={(e) =>
+                  onChange(updateIfcReference(project, r.id, { opacity: Number(e.target.value) }))
+                }
+                className="rounded border bg-background p-1"
+              >
+                {[...new Set([...IFC_OPACITIES, r.opacity])]
+                  .sort((a, b) => a - b)
+                  .map((o) => (
+                    <option key={o} value={o}>
+                      {Math.round(o * 100)} %
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`${r.name} entfernen`}
+              onClick={() => onChange(removeIfcReference(project, r.id))}
+            >
+              Entfernen
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

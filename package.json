@@ -210,6 +210,8 @@
     "src/interop/images/pdf-roundtrip.test.ts",
     "src/interop/dxf/parse.test.ts",
     "src/interop/ifc-import/read.test.ts",
+    "src/application/references/ifc-import.test.ts",
+    "src/rendering/viewport/ifc-reference-solid.test.ts",
     "src/application/references/dxf-import.test.ts",
     "src/application/views/layout-underlays.test.ts",
     "src/application/selection/state.test.ts",

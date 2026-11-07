@@ -1,3 +1,6 @@
+import { IFC_CUT_COLOR, ifcReferenceCut } from "@/rendering/viewport/ifc-reference-plan";
+import { workingStoreyElevation } from "@/domain/storeys/elevation";
+import { PLAN_CUT_HEIGHT } from "@/rendering/viewport/roof-plan";
 import { selectedUnder } from "@/application/selection/cycle";
 import type { DimensionStyle } from "./DimensionStyleFields";
 import { slabOpeningOutline, slabOpeningSymbol } from "@/domain/elements/slab/opening";
@@ -938,6 +941,22 @@ export function BimPlan({
     () => derivePlanScene(shown, allowsShown, project.hatchPatterns, library),
     [shown, allowsShown, project.hatchPatterns, library],
   );
+  // IFC references cut at the plan cut height of the working storey (docs/IFC_REFERENZ.md, I2).
+  // The shown project, so that placing a new reference shows its frame.
+  const ifcCuts = useMemo(() => {
+    const references = shown.ifcReferences ?? [];
+    if (!references.length) return [];
+    let z: number;
+    try {
+      z = workingStoreyElevation(shown) + PLAN_CUT_HEIGHT;
+    } catch {
+      return [];
+    }
+    return references
+      .filter((r) => !visibility?.context.hiddenLayerIds.includes(r.layerId))
+      .map((r) => ({ id: r.id, opacity: r.opacity, d: ifcReferenceCut(r, z) }))
+      .filter((cut) => cut.d);
+  }, [shown, visibility]);
   const previewScene = useMemo(
     () =>
       geometryPreview
@@ -1881,6 +1900,19 @@ export function BimPlan({
         {sceneRuns
           .filter((run) => run.band === "back" || (!run.band && run.kind !== "line"))
           .map(renderRun)}
+        {ifcCuts.map((cut) => (
+          <path
+            key={`ifc:${cut.id}`}
+            aria-label="IFC-Referenz"
+            d={cut.d}
+            fill="none"
+            stroke={IFC_CUT_COLOR}
+            strokeOpacity={Math.max(0.4, cut.opacity)}
+            strokeWidth={1.25}
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        ))}
         {selection?.kind === "wall" &&
           plan.walls
             .filter((wall) => wall.id === selection.id)

@@ -96,6 +96,7 @@ import {
   imageReferenceV67Schema,
   validateReferenceExtent,
 } from "../elements/reference/model.ts";
+import { ifcReferenceSchema } from "../elements/ifc-reference/model.ts";
 import { connectedWallSolids, type WallSolidReuse } from "../elements/wall/connections.ts";
 import { wallBody } from "../elements/wall/body.ts";
 import { z } from "zod";
@@ -967,8 +968,21 @@ export const projectV67Schema = projectV45Schema.extend({
   hotkeys: hotkeysSchema.optional(),
 });
 /** Schema 68: underlays on layouts per drawing document (docs/BILDUNTERLAGE.md, B6). */
+export const projectV68Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(68),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeySchema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV67Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+});
+/** Schema 69: IFC files as references (docs/IFC_REFERENZ.md, I2). */
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
   drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
   storeys: z.array(storeySchema).min(1),
   modelViews: z.array(anyModelViewSchema).optional(),
@@ -1398,6 +1412,7 @@ export function validateProject(
     project,
     ...project.layers,
     ...project.assets,
+    ...(project.ifcReferences ?? []),
     ...(project.modelViews ?? []),
     ...(project.drawingDocuments ?? []),
     ...(project.documentFolders ?? []),
@@ -1436,6 +1451,9 @@ export function validateProject(
     if (ids.has(entity.id)) throw new Error("Duplicate ID: " + entity.id);
     ids.add(entity.id);
   }
+  for (const reference of project.ifcReferences ?? [])
+    if (!project.layers.some((l) => l.id === reference.layerId))
+      throw new Error("Unknown layer: " + reference.layerId);
   const used = new Set<string>();
   const { storeys, groundStoreyId: _ground, ...shared } = project;
   // Hidden layers exist: checked here once, not per storey (not part of the storey key).

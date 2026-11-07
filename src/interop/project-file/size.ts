@@ -1,5 +1,6 @@
 import { storeyStorageData } from "../../domain/project/storage-data.ts";
 import type { Project } from "../../domain/project/schema.ts";
+import { ifcMeshStorageLength } from "../../domain/elements/ifc-reference/model.ts";
 /** Aggregate portable project budget; independent from individual image ingress. */
 export const PROJECT_FILE_LIMIT = 128 * 1024 * 1024;
 export const PROJECT_FILE_SIZE_ERROR = "Projektdatei ist größer als 128 MiB.";
@@ -32,6 +33,14 @@ export function validatedProjectByteLength(
     ...project,
     storeys: [],
     assets: project.assets.map((asset) => ({ ...asset, data: "" })),
+    ...(project.ifcReferences
+      ? {
+          ifcReferences: project.ifcReferences.map((r) => ({
+            ...r,
+            mesh: { ...r.mesh, positions: "", indices: "" },
+          })),
+        }
+      : {}),
   });
   const storeys = project.storeys.reduce((sum, storey) => {
     let size = storeyBytes?.get(storey);
@@ -46,7 +55,8 @@ export function validatedProjectByteLength(
     storeys +
     project.storeys.length -
     1 +
-    project.assets.reduce((sum, asset) => sum + asset.data.length, 0)
+    project.assets.reduce((sum, asset) => sum + asset.data.length, 0) +
+    (project.ifcReferences ?? []).reduce((sum, r) => sum + ifcMeshStorageLength(r.mesh), 0)
   );
 }
 

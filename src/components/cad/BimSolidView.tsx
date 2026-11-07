@@ -35,7 +35,7 @@ import {
   projectionStateMatches,
 } from "@/rendering/viewport/projection-state";
 import type { ProjectionState } from "@/rendering/viewport/projection-state";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buildBuildingSolid } from "@/rendering/viewport/building-solid";
 import type { Camera } from "@/lib/bim/geometry";
 import type { Project, Point } from "@/domain/project/schema";
@@ -50,6 +50,14 @@ import { previewEdit, supportsHorizontalWorkplaneEdit } from "@/application/dire
 import { axisTarget } from "@/rendering/viewport/axis-target";
 import { MovementOriginAxes } from "./MovementOriginAxes";
 import type { BimPlanProps } from "./BimPlan";
+import {
+  ifcReferenceBounds,
+  ifcReferenceVertices,
+  withReferenceBounds,
+} from "@/rendering/viewport/ifc-reference-solid";
+import type { IfcReference } from "@/domain/elements/ifc-reference/model";
+
+const NO_IFC_REFERENCES: readonly IfcReference[] = [];
 
 const viewportOf = (canvas: HTMLCanvasElement) => {
   const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -166,9 +174,19 @@ export function BimSolidView({
       ? cornerPreviewSurfaces(project, base, cornerPreview)
       : base;
   }, [project, cornerPreview, queryModel]);
+  // IFC references (docs/IFC_REFERENZ.md, I2): shown by their layer, framed with the model.
+  const ifcReferences = project.ifcReferences ?? NO_IFC_REFERENCES;
+  const showsIfc = useCallback(
+    (reference: IfcReference) => !visibility?.context.hiddenLayerIds.includes(reference.layerId),
+    [visibility],
+  );
+  const ifcBounds = useMemo(
+    () => ifcReferenceBounds(ifcReferences, showsIfc),
+    [ifcReferences, showsIfc],
+  );
   const frame = useMemo(
-    () => projectionFrame ?? createProjectionFrame(baseSolid),
-    [baseSolid, projectionFrame],
+    () => projectionFrame ?? createProjectionFrame(withReferenceBounds(baseSolid, ifcBounds)),
+    [baseSolid, projectionFrame, ifcBounds],
   );
   const moving =
     !!editSession &&
@@ -247,7 +265,7 @@ export function BimSolidView({
       : visibleSurfaces(buildBuildingSolid(previewProject), allows);
   }, [previewProject, project, visibleBase, geometryPatch, visibility]);
   const depthRadius = Math.max(
-    projectionDepthRadius(frame, baseSolid),
+    projectionDepthRadius(frame, withReferenceBounds(baseSolid, ifcBounds)),
     projectionDepthRadius(frame, solid),
   );
   // Only depth changes with the preview. Keep image fitting, pointer coordinates
@@ -484,6 +502,7 @@ export function BimSolidView({
           selectedWalls,
           outline,
           windowOutline,
+          ifcReferenceVertices(ifcReferences, showsIfc, previewProjection.frame.center),
         );
         displayed.current = { solid, projection: previewProjection };
       } catch (e) {
@@ -491,7 +510,17 @@ export function BimSolidView({
         setViewProjection(null);
       }
     }
-  }, [solid, renderSolid, previewProjection, selectedWalls, revision, outline, windowOutline]);
+  }, [
+    solid,
+    renderSolid,
+    previewProjection,
+    selectedWalls,
+    revision,
+    outline,
+    windowOutline,
+    ifcReferences,
+    showsIfc,
+  ]);
   return (
     <>
       {previewProjection && !error && (

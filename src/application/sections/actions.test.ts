@@ -87,10 +87,10 @@ test("sections belong to the building: add, rename, repeat a mark, turn, delete,
 });
 
 test("schema 40 files load without sections; smuggled sections are refused", () => {
-  assert.equal(PROJECT_SCHEMA_VERSION, 68);
+  assert.equal(PROJECT_SCHEMA_VERSION, 69);
   const stored = JSON.parse(serializeProject(createStandardProject("p", "eg", "og")));
-  assert.equal(loadProjectData({ ...stored, schemaVersion: 40 }).schemaVersion, 68);
-  assert.equal(loadProjectData({ ...stored, schemaVersion: 39 }).schemaVersion, 68);
+  assert.equal(loadProjectData({ ...stored, schemaVersion: 40 }).schemaVersion, 69);
+  assert.equal(loadProjectData({ ...stored, schemaVersion: 39 }).schemaVersion, 69);
   const withSection = JSON.parse(
     serializeProject(addSection(createStandardProject("p", "eg", "og"), { id: "s1", ...line })),
   );
