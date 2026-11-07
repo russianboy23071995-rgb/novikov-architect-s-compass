@@ -48,6 +48,20 @@ export function createMatrixResources(
   }
   const buffer = gl.createBuffer(),
     borderBuffer = gl.createBuffer();
+  // IFC references (docs/IFC_REFERENZ.md, I2): their own buffer, made with the first reference
+  // and uploaded only when they change.
+  let referenceBuffer: WebGLBuffer | null = null,
+    referenceCount = 0,
+    referenceData: Float32Array | null = null;
+  const updateReferences = (data: Float32Array | null) => {
+    if (data === referenceData) return;
+    referenceData = data;
+    referenceCount = data ? data.length / SOLID_VERTEX_FLOATS : 0;
+    if (!data) return;
+    referenceBuffer ??= gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, referenceBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  };
   const position = gl.getAttribLocation(program, "position"),
     color = gl.getAttribLocation(program, "color"),
     priority = gl.getAttribLocation(program, "priority"),
@@ -74,8 +88,30 @@ export function createMatrixResources(
   };
   update(solid, origin, selected);
 
+  const pointers = () => {
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(color);
+    gl.vertexAttribPointer(color, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(priority);
+    gl.vertexAttribPointer(priority, 1, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(opacity);
+    gl.vertexAttribPointer(opacity, 1, gl.FLOAT, false, stride, 28);
+  };
+  /** Model, then references, in the current pass. */
+  const triangles = () => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    pointers();
+    gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+    if (!referenceCount) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, referenceBuffer);
+    pointers();
+    gl.drawArrays(gl.TRIANGLES, 0, referenceCount);
+  };
+
   return {
     update,
+    updateReferences,
     draw(projection: ProjectionState, outline: OutlineEdge[], windowOutline: OutlineEdge[]) {
       const { width, height } = projection.backbuffer;
       if (canvas.width !== width || canvas.height !== height) {
@@ -87,28 +123,19 @@ export function createMatrixResources(
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.uniformMatrix4fv(
         cameraUniform,
         false,
         cameraMatrix(projection.frame, projection.camera, projection.aspect, localOrigin),
       );
-      gl.enableVertexAttribArray(position);
-      gl.vertexAttribPointer(position, 3, gl.FLOAT, false, stride, 0);
-      gl.enableVertexAttribArray(color);
-      gl.vertexAttribPointer(color, 3, gl.FLOAT, false, stride, 12);
-      gl.enableVertexAttribArray(priority);
-      gl.vertexAttribPointer(priority, 1, gl.FLOAT, false, stride, 24);
-      gl.enableVertexAttribArray(opacity);
-      gl.vertexAttribPointer(opacity, 1, gl.FLOAT, false, stride, 28);
       gl.uniform1f(glassPass, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+      triangles();
       // Glass over the opaque model: blended, no depth writes, so panes behind panes show too.
       gl.uniform1f(glassPass, 1);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
+      triangles();
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.uniform1f(glassPass, 0);
@@ -142,6 +169,7 @@ export function createMatrixResources(
     dispose() {
       gl.deleteBuffer(buffer);
       gl.deleteBuffer(borderBuffer);
+      if (referenceBuffer) gl.deleteBuffer(referenceBuffer);
       gl.deleteProgram(program);
     },
   };
@@ -163,6 +191,8 @@ export function createSolidRenderer(canvas: HTMLCanvasElement) {
       nextSelected: ReadonlySet<string>,
       outline: OutlineEdge[],
       windows: OutlineEdge[],
+      /** IFC reference vertices relative to the frame centre (ifcReferenceVertices). */
+      references: Float32Array | null = null,
     ) {
       if (disposed) throw Error("Disposed renderer");
       const nextOrigin = projection.frame.center;
@@ -178,6 +208,7 @@ export function createSolidRenderer(canvas: HTMLCanvasElement) {
         origin = [...nextOrigin];
         selected = new Set(nextSelected);
       }
+      resource!.updateReferences(references);
       resource!.draw(projection, outline, windows);
     },
     dispose() {

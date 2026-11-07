@@ -169,7 +169,7 @@ export function importDxfContent(
 }
 
 /** "DXF: Grundriss.dxf", with " (2)" and so on when the name is taken. */
-function uniqueLayerName(project: Project, name: string) {
+export function uniqueLayerName(project: Project, name: string) {
   const taken = new Set(project.layers.map((l) => l.name.normalize("NFC").toLowerCase()));
   const base = name.trim().slice(0, 100) || "DXF";
   let candidate = base;

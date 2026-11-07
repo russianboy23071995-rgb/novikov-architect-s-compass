@@ -70,6 +70,7 @@ import {
   projectV65Schema,
   projectV66Schema,
   projectV67Schema,
+  projectV68Schema,
 } from "../../domain/project/schema.ts";
 import { withOpeningMarks } from "../../domain/elements/wall/opening-marks.ts";
 import { withStoreyBindings } from "../../domain/elements/wall/height-binding.ts";
@@ -288,6 +289,14 @@ export function migrateProjectData(value: unknown): Project {
   if (value.schemaVersion === 36)
     return migrateProjectData(
       withColumnLayer(withoutBoundHeights({ ...projectV36Schema.parse(value), schemaVersion: 37 })),
+    );
+  // Schema 68 files hold no IFC references (docs/IFC_REFERENZ.md, I2).
+  if (value.schemaVersion === 68)
+    return validateProject(
+      withoutBoundHeights({
+        ...projectV68Schema.parse(value),
+        schemaVersion: PROJECT_SCHEMA_VERSION,
+      }),
     );
   // Schema 67 files never show underlays on layouts; the strict v67 schema rejects the switch.
   if (value.schemaVersion === 67)

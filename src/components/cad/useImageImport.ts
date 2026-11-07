@@ -4,6 +4,7 @@ import { imageDpi } from "@/interop/images/dpi";
 import { openPdfFile, type PdfSession } from "@/interop/images/pdf-browser";
 import { PDF_IMPORT_DPI, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
 import { useDxfImport } from "./useDxfImport";
+import { useIfcImport } from "./useIfcImport";
 
 /** The chosen PDF page (docs/PDF_UNTERLAGE.md): page, page count, paper size, render dpi. */
 export type PdfChoice = {
@@ -34,6 +35,9 @@ export function useImageImport(
   // DXF goes the same way through the tool (docs/DXF_IMPORT.md, D2).
   const dxf = useDxfImport(project, visibility, (p, message) => commit(p, null, message));
   const cancelDxf = dxf.cancel;
+  // And IFC as a reference (docs/IFC_REFERENZ.md, I3).
+  const ifc = useIfcImport(project, visibility, (p, message) => commit(p, null, message));
+  const cancelIfc = ifc.cancel;
   const [draft, setDraft] = useState<{
     base: Project;
     visibility: LayerVisibilityPolicy;
@@ -67,11 +71,16 @@ export function useImageImport(
     setBusy(false);
     setError("");
     cancelDxf();
-  }, [cancelDxf]);
+    cancelIfc();
+  }, [cancelDxf, cancelIfc]);
   const begin = async (file: File) => {
     cancel();
     if (/\.dxf$/i.test(file.name)) {
       await dxf.begin(file);
+      return;
+    }
+    if (/\.ifc$/i.test(file.name)) {
+      await ifc.begin(file);
       return;
     }
     const token = epoch.current;
@@ -245,10 +254,11 @@ export function useImageImport(
     cancel,
     defaults,
     setDefaults,
-    error: error || dxf.error,
-    busy: busy || dxf.busy,
-    active: !!active || dxf.active,
+    error: error || dxf.error || ifc.error,
+    busy: busy || dxf.busy || ifc.busy,
+    active: !!active || dxf.active || ifc.active,
     dxf: { summary: dxf.summary, options: dxf.options, setOptions: dxf.setOptions },
+    ifc: { summary: ifc.summary, options: ifc.options, setOptions: ifc.setOptions },
     fileDpi: active?.fileDpi ?? null,
     pixels: active
       ? {
@@ -261,6 +271,6 @@ export function useImageImport(
     pdf: active?.pdf ?? null,
     thumbnails: active?.pdf ? thumbnails : [],
     choosePdf,
-    adapter: adapter ?? dxf.adapter,
+    adapter: adapter ?? dxf.adapter ?? ifc.adapter,
   };
 }

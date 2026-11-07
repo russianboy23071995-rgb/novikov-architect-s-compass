@@ -147,7 +147,13 @@ import { propertyFormKey } from "./property-form-key";
 import { ReferenceCalibrationControls } from "./ReferenceCalibrationControls";
 import { useReferenceCalibration } from "./useReferenceCalibration";
 import { useImageImport } from "./useImageImport";
-import { DxfToolFields, UnderlayList, UnderlayToolFields } from "./UnderlayToolFields";
+import {
+  DxfToolFields,
+  IfcReferenceList,
+  IfcToolFields,
+  UnderlayList,
+  UnderlayToolFields,
+} from "./UnderlayToolFields";
 import { WindowPlacementFields } from "./WindowPlacementFields";
 import { useWindowPlacement } from "./useWindowPlacement";
 import { useDoorPlacement } from "./useDoorPlacement";
@@ -1794,7 +1800,13 @@ export function CadWorkspace({
       />
     ) : owner === "underlay" ? (
       <div className="flex flex-wrap items-end gap-3">
-        {imageTool.dxf.summary ? (
+        {imageTool.ifc.summary ? (
+          <IfcToolFields
+            summary={imageTool.ifc.summary}
+            value={imageTool.ifc.options}
+            onChange={imageTool.ifc.setOptions}
+          />
+        ) : imageTool.dxf.summary ? (
           <DxfToolFields
             summary={imageTool.dxf.summary}
             value={imageTool.dxf.options}
@@ -1823,8 +1835,10 @@ export function CadWorkspace({
                 (imageTool.active
                   ? imageTool.dxf.options.keepCoordinates && imageTool.dxf.summary
                     ? "Klicken übernimmt die DXF an ihren Koordinaten · Esc: Abbruch"
-                    : "Obere linke Ecke anklicken · Esc: Abbruch"
-                  : "Bild, PDF oder DXF wählen · Esc: Ende")}
+                    : imageTool.ifc.options.keepCoordinates && imageTool.ifc.summary
+                      ? "Klicken übernimmt die IFC an ihren Koordinaten · Esc: Abbruch"
+                      : "Obere linke Ecke anklicken · Esc: Abbruch"
+                  : "Bild, PDF, DXF oder IFC wählen · Esc: Ende")}
           </span>
         )}
       </div>
@@ -3618,6 +3632,17 @@ export function CadWorkspace({
                             />
                           ),
                         },
+                        // IFC references of the project (docs/IFC_REFERENZ.md, I3).
+                        {
+                          id: "ifc-references",
+                          label: "IFC-Referenzen",
+                          content: (
+                            <IfcReferenceList
+                              project={project}
+                              onChange={(next) => changeProject(next, null)}
+                            />
+                          ),
+                        },
                       ]
                     : []),
                   // Element set into new openings (docs/FENSTER_TUEREN.md, FT1).
@@ -4273,7 +4298,7 @@ export function CadWorkspace({
         <input
           ref={imageInput}
           type="file"
-          accept="image/png,image/jpeg,application/pdf,.pdf,.dxf"
+          accept="image/png,image/jpeg,application/pdf,.pdf,.dxf,.ifc"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];

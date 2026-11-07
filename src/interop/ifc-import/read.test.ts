@@ -8,7 +8,7 @@ import { addWindow } from "../../application/windows/actions.ts";
 import { WINDOW_INSERT_DEFAULTS } from "../../domain/elements/window/insert.ts";
 import { ifcFixture } from "./fixture.ts";
 import { IFC_FILE_LIMIT, readIfc, type IfcContent, type IfcPart } from "./read.ts";
-import { joinSegments, sectionSegments } from "./section.ts";
+import { joinSegments, sectionSegments } from "../../geometry/solids/mesh-section.ts";
 
 // docs/IFC_REFERENZ.md, I0+I1: an IFC read with web-ifc into parts in metres, and its plan cut.
 const api = new IfcAPI();

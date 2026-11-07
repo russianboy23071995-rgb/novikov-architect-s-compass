@@ -10,6 +10,7 @@ import {
 import { validateProject, type Project } from "../../domain/project/schema.ts";
 import { releaseDerivedData } from "../../domain/project/derived-cache.ts";
 import { storeyStorageData } from "../../domain/project/storage-data.ts";
+import { ifcMeshStorageLength } from "../../domain/elements/ifc-reference/model.ts";
 /** `trimmed`: older steps were dropped to stay within the byte budget. */
 export type ProjectHistory = {
   past: Project[];
@@ -114,6 +115,12 @@ export function historyModelBytes(history: ProjectHistory): number {
       if (!assets.has(asset)) {
         assets.add(asset);
         bytes += asset.data.length;
+      }
+    // IFC meshes are shared handles: each counts once however many steps hold it.
+    for (const reference of step.ifcReferences ?? [])
+      if (!assets.has(reference.mesh)) {
+        assets.add(reference.mesh);
+        bytes += ifcMeshStorageLength(reference.mesh);
       }
   }
   return bytes;
