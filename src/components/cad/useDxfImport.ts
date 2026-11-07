@@ -120,7 +120,7 @@ export function useDxfImport(
         lines > DXF_MAX_LINES
           ? `Zu viele Linien für den Plan (höchstens ${DXF_MAX_LINES}); bitte die DXF verkleinern.`
           : lines > DXF_WARN_LINES
-            ? "Viele Linien: Zoomen und Bearbeiten werden langsamer (10 000 Linien ≈ 0,7 s je Schritt)."
+            ? "Viele Linien: Bearbeiten wird langsamer (100 000 Linien ≈ 0,5 s je Änderung)."
             : "",
     };
   }, [active]);

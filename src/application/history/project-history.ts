@@ -2,7 +2,7 @@
 import { assertRasterBudgetChange } from "../../domain/project/raster-budget.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { sameProjectModel, sameProjectContent } from "../../domain/project/model-equality.ts";
-import { assertValidatedProjectSize } from "../../interop/project-file/size.ts";
+import { assertValidatedProjectSize, ownedStoreyBytes } from "../../interop/project-file/size.ts";
 import {
   createProjectSnapshot,
   isOwnedProjectSnapshot,
@@ -22,12 +22,11 @@ export const HISTORY_LIMIT = 100;
 export const HISTORY_BYTE_BUDGET = 256 * 1024 * 1024;
 // Size is fixed for an owned immutable snapshot, so its budget check is needed only once.
 const sizeChecked = new WeakSet<Project>();
-// Byte lengths of deeply frozen storeys of owned snapshots; unchanged storeys are not re-encoded.
-const storeyBytes = new WeakMap<object, number>();
 function assertSnapshotSize(project: Project): void {
   if (sizeChecked.has(project)) return;
   const owned = isOwnedProjectSnapshot(project);
-  assertValidatedProjectSize(project, owned ? storeyBytes : undefined);
+  // Unchanged deeply frozen storeys of owned snapshots are not re-encoded.
+  assertValidatedProjectSize(project, owned ? ownedStoreyBytes : undefined);
   if (owned) sizeChecked.add(project);
 }
 // Owned model snapshot behind an Undo/Redo result that only received current view settings.
@@ -104,10 +103,10 @@ export function historyModelBytes(history: ProjectHistory): number {
     for (const storey of step.storeys) {
       if (storeys.has(storey)) continue;
       storeys.add(storey);
-      let size = storeyBytes.get(storey);
+      let size = ownedStoreyBytes.get(storey);
       if (size === undefined) {
         size = new TextEncoder().encode(JSON.stringify(storeyStorageData(storey))).byteLength;
-        if (Object.isFrozen(storey)) storeyBytes.set(storey, size);
+        if (Object.isFrozen(storey)) ownedStoreyBytes.set(storey, size);
       }
       bytes += size;
     }

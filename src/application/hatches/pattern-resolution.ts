@@ -4,7 +4,8 @@ import {
   type PatternRevision,
 } from "../../domain/elements/hatch/revision.ts";
 import { validateProject, type Project } from "../../domain/project/schema.ts";
-import { assertValidatedProjectSize } from "../../interop/project-file/size.ts";
+import { assertValidatedProjectSize, ownedStoreyBytes } from "../../interop/project-file/size.ts";
+import { isOwnedProjectSnapshot, validatedInput } from "../../domain/project/owned-snapshot.ts";
 /** Compatibility action for callers with an explicit, validated revision context. */
 export function resolveHatchPatternRevisions(
   base: Project,
@@ -40,7 +41,8 @@ function resolve(
   available: readonly PatternRevision[],
 ) {
   if (base !== current) throw new Error("Projekt wurde geändert. Musterabgleich erneut beginnen.");
-  const project = validateProject(current),
+  // An owned snapshot is already validated and immutable; it is only read here.
+  const project = validatedInput(current),
     records = embedded,
     catalog = new Map(validatePatternRevisions(available).map((r) => [r.definition.id, r]));
   if (
@@ -82,7 +84,9 @@ function resolve(
         })),
       })
     : current;
-  // Both branches have passed full validation; preserve no-op object identity.
-  assertValidatedProjectSize(next);
+  // Both branches have passed full validation; preserve no-op object identity. Storeys of an
+  // owned snapshot are deeply frozen, so their cached byte lengths stay true (every edit runs
+  // through here; re-encoding 20 000 lines cost ~0.2 s, docs/DXF_IMPORT.md).
+  assertValidatedProjectSize(next, isOwnedProjectSnapshot(next) ? ownedStoreyBytes : undefined);
   return { project: next, records: resolved, updatedIds, conflicts, missingIds };
 }

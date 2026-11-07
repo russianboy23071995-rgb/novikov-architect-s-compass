@@ -54,6 +54,8 @@ export function validatedProjectByteLength(
  * identity then fixes content, so a cached length can never describe changed data.
  */
 export type StoreyByteCache = WeakMap<object, number>;
+/** The shared cache for storeys of owned project snapshots (history, pattern resolution). */
+export const ownedStoreyBytes: StoreyByteCache = new WeakMap();
 
 export function assertValidatedProjectSize(project: Project, storeyBytes?: StoreyByteCache): void {
   if (validatedProjectByteLength(project, storeyBytes) > PROJECT_FILE_LIMIT)

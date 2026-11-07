@@ -28,6 +28,7 @@ const HEIGHT_LINE_REPEAT = 0.5;
 const LABEL_POSITIONS = [0.15, 0.85, 0.3, 0.7];
 import { WALL_AXIS_COLOR } from "@/rendering/viewport/wall-axis";
 import { linePath } from "@/lib/bim/lines";
+import { lineBundles, nearestLine } from "@/rendering/viewport/line-bundle";
 import { RAILING_MEMBERS } from "@/domain/elements/railing/model";
 import { doorPlanPath, doorPlanSymbol } from "@/rendering/viewport/door-symbol";
 import {
@@ -367,89 +368,31 @@ const PlanWall = memo(function PlanWall({
 }, sameWall);
 
 type PlanLineScene = PlanScene["lines"] extends ReadonlyMap<string, infer L> ? L : never;
-type LineProps = Pick<Props, "selectedIds" | "drawing" | "pixelsPerMetre" | "handlers"> & {
-  line: PlanLineScene;
+type LineChunkProps = Pick<Props, "selectedIds" | "drawing" | "pixelsPerMetre" | "handlers"> & {
+  lines: PlanLineScene[];
 };
-/** Same line drawing: every prop unchanged, the selection only for this line (docs/TABS.md). */
-function sameLine(prev: LineProps, next: LineProps) {
-  return (
-    prev.line === next.line &&
-    prev.drawing === next.drawing &&
-    prev.pixelsPerMetre === next.pixelsPerMetre &&
-    prev.handlers === next.handlers &&
-    (prev.selectedIds === next.selectedIds ||
-      prev.selectedIds.has(next.line.id) === next.selectedIds.has(next.line.id))
-  );
-}
-/** One line of the plan, memoised (see sameLine): a click re-renders only the lines whose
- * highlight changes (docs/TABS.md, Rest beim Auswählen). */
-const PlanLine = memo(function PlanLine({
-  line,
-  selectedIds,
-  drawing,
-  pixelsPerMetre,
-  handlers,
-}: LineProps) {
-  const selectProps = selectPropsFor(selectedIds, drawing, handlers);
-  return (
-    <g key={line.id}>
-      {selectedIds.has(line.id) && (
-        <path
-          d={linePath(line)}
-          fill="none"
-          stroke="#38bdf8"
-          strokeOpacity={0.4}
-          strokeWidth={5}
-          vectorEffect="non-scaling-stroke"
-          pointerEvents="none"
-        />
-      )}
-      {line.style === "custom" ? (
-        <LinePattern line={line} pixelsPerMetre={pixelsPerMetre} />
-      ) : (
-        <path
-          d={linePath(line)}
-          fill="none"
-          stroke={line.color}
-          strokeWidth={(line.penWidth * 96) / 25.4}
-          strokeDasharray={line.style === "dashed" ? "8 5" : undefined}
-          vectorEffect="non-scaling-stroke"
-          pointerEvents="none"
-        />
-      )}
-      <path
-        {...selectProps("line", line.id)}
-        d={linePath(line)}
-        fill="none"
-        stroke="transparent"
-        strokeWidth={12}
-        vectorEffect="non-scaling-stroke"
-        className="cursor-pointer outline-none focus-visible:stroke-sky-300/40"
-      />
-    </g>
-  );
-}, sameLine);
 
-/** Lines per memoised block: a click then reconciles the blocks and the lines of one block
- * instead of every line of the plan (docs/TABS.md, Rest beim Auswählen). */
-const LINE_CHUNK = 64;
+/** Lines per memoised block: an edit or a click redraws one block, not the whole plan. */
+const LINE_CHUNK = 256;
 function lineChunks(lines: PlanLineScene[]) {
   const chunks: PlanLineScene[][] = [];
   for (let i = 0; i < lines.length; i += LINE_CHUNK) chunks.push(lines.slice(i, i + LINE_CHUNK));
   return chunks;
 }
-type LineChunkProps = Omit<LineProps, "line"> & { lines: PlanLineScene[] };
+/** Same block drawing: the same lines, the selection only for them, and the zoom only when a
+ * line of the block draws its own pattern in model metres (docs/DXF_IMPORT.md). */
 function sameLineChunk(prev: LineChunkProps, next: LineChunkProps) {
   if (
     prev.lines.length !== next.lines.length ||
     prev.drawing !== next.drawing ||
-    prev.pixelsPerMetre !== next.pixelsPerMetre ||
     prev.handlers !== next.handlers
   )
     return false;
+  const zoomed = prev.pixelsPerMetre !== next.pixelsPerMetre;
   for (let i = 0; i < next.lines.length; i++) {
     const line = next.lines[i]!;
     if (prev.lines[i] !== line) return false;
+    if (zoomed && line.style === "custom") return false;
     if (
       prev.selectedIds !== next.selectedIds &&
       prev.selectedIds.has(line.id) !== next.selectedIds.has(line.id)
@@ -458,12 +401,89 @@ function sameLineChunk(prev: LineChunkProps, next: LineChunkProps) {
   }
   return true;
 }
-/** A block of lines, memoised (see sameLineChunk); its lines stay memoised one by one. */
-const PlanLineChunk = memo(function PlanLineChunk({ lines, ...rest }: LineChunkProps) {
+/** The line of a block under a pointer event on its hit band (null: none within reach). */
+function lineUnder(lines: readonly PlanLineScene[], event: React.MouseEvent) {
+  const ctm = (event.currentTarget as SVGGraphicsElement).getScreenCTM();
+  if (!ctm) return null;
+  const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+  // Half the 12 px band plus a pixel of rounding, in model metres.
+  return nearestLine(lines, { x: p.x, y: -p.y }, 7 / Math.hypot(ctm.a, ctm.b));
+}
+/**
+ * A block of plan lines (docs/DXF_IMPORT.md, Geschwindigkeit): consecutive lines of the same
+ * look share one path, one transparent band picks any line of the block by its geometry, and a
+ * selected line keeps its highlight and its own button (aria-pressed). Memoised, see
+ * sameLineChunk.
+ */
+const PlanLineChunk = memo(function PlanLineChunk({
+  lines,
+  selectedIds,
+  drawing,
+  pixelsPerMetre,
+  handlers,
+}: LineChunkProps) {
+  const selectProps = selectPropsFor(selectedIds, drawing, handlers);
+  const selected = lines.filter((line) => selectedIds.has(line.id));
+  const paint = lineBundles(lines, linePath);
+  const picked = (event: React.MouseEvent, act: (id: string) => void) => {
+    const line = lineUnder(lines, event);
+    if (line) act(line.id);
+  };
   return (
     <>
-      {lines.map((line) => (
-        <PlanLine key={line.id} line={line} {...rest} />
+      {selected.map((line) => (
+        <path
+          key={`highlight:${line.id}`}
+          d={linePath(line)}
+          fill="none"
+          stroke="#38bdf8"
+          strokeOpacity={0.4}
+          strokeWidth={5}
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+        />
+      ))}
+      {paint.map((part) =>
+        part.kind === "single" ? (
+          <LinePattern key={part.key} line={part.line} pixelsPerMetre={pixelsPerMetre} />
+        ) : (
+          <path
+            key={part.key}
+            d={part.d}
+            fill="none"
+            stroke={part.color}
+            strokeWidth={(part.penWidth * 96) / 25.4}
+            strokeDasharray={part.dashed ? "8 5" : undefined}
+            vectorEffect="non-scaling-stroke"
+            pointerEvents="none"
+          />
+        ),
+      )}
+      <path
+        data-plan-pick=""
+        data-kind="line"
+        data-line-block=""
+        aria-hidden="true"
+        d={lines.map(linePath).join(" ")}
+        fill="none"
+        stroke="transparent"
+        strokeWidth={12}
+        vectorEffect="non-scaling-stroke"
+        className="cursor-pointer"
+        onClick={(event) => picked(event, (id) => handlers.click("line", id, event))}
+        onContextMenu={(event) => picked(event, (id) => handlers.secondary("line", id, event))}
+      />
+      {selected.map((line) => (
+        <path
+          key={line.id}
+          {...selectProps("line", line.id)}
+          d={linePath(line)}
+          fill="none"
+          stroke="transparent"
+          strokeWidth={12}
+          vectorEffect="non-scaling-stroke"
+          className="cursor-pointer outline-none focus-visible:stroke-sky-300/40"
+        />
       ))}
     </>
   );

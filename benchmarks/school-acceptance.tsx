@@ -347,6 +347,26 @@ async function select(kind: string, id: string) {
   await paint();
   // Escape resets the tool and closes the menu but keeps the selection.
 }
+/** Plan lines have no button of their own until selected (docs/DXF_IMPORT.md, Geschwindigkeit):
+ * the line is clicked where it lies, on the line blocks under that point. */
+async function selectLine(id: string, at: { x: number; y: number }) {
+  await step(
+    "Auswahl line",
+    async () => {
+      await until(() => !!planSvg(), 10000);
+      const p = screen(at);
+      for (const block of document.elementsFromPoint(p.x, p.y)) {
+        if (!block.hasAttribute("data-line-block")) continue;
+        click(block, p);
+        await paint();
+        if (element("line", id)?.getAttribute("aria-pressed") === "true") break;
+      }
+    },
+    () => element("line", id)?.getAttribute("aria-pressed") === "true",
+  );
+  key("Escape");
+  await paint();
+}
 async function command(name: string, text: string) {
   const input = label("Modellbefehl") as HTMLInputElement;
   await step(
@@ -572,8 +592,13 @@ async function phaseOne() {
     key("Escape");
     await paint();
   }
+  const line = project.storeys.flatMap((s) => s.lines ?? []).find((l) => l.id === targets.line)!;
+  await selectLine(targets.line, {
+    x: (line.points[0]!.x + line.points[1]!.x) / 2,
+    y: (line.points[0]!.y + line.points[1]!.y) / 2,
+  });
+  // Counted with the selected line, which has its own button until it is deleted.
   const count = openCount();
-  await select("line", targets.line);
   await step(
     "Löschen (Entf)",
     () => key("Delete"),
