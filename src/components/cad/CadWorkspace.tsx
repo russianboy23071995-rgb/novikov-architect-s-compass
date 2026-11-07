@@ -147,7 +147,7 @@ import { propertyFormKey } from "./property-form-key";
 import { ReferenceCalibrationControls } from "./ReferenceCalibrationControls";
 import { useReferenceCalibration } from "./useReferenceCalibration";
 import { useImageImport } from "./useImageImport";
-import { UnderlayList, UnderlayToolFields } from "./UnderlayToolFields";
+import { DxfToolFields, UnderlayList, UnderlayToolFields } from "./UnderlayToolFields";
 import { WindowPlacementFields } from "./WindowPlacementFields";
 import { useWindowPlacement } from "./useWindowPlacement";
 import { useDoorPlacement } from "./useDoorPlacement";
@@ -1794,27 +1794,37 @@ export function CadWorkspace({
       />
     ) : owner === "underlay" ? (
       <div className="flex flex-wrap items-end gap-3">
-        <UnderlayToolFields
-          value={imageTool.defaults}
-          onChange={imageTool.setDefaults}
-          pixels={imageTool.pixels}
-          fileDpi={imageTool.fileDpi}
-          pdf={imageTool.pdf}
-          thumbnails={imageTool.thumbnails}
-          onPdfChange={(change) => void imageTool.choosePdf(change)}
-          busy={imageTool.busy}
-          onPick={place === "bar" ? () => imageInput.current?.click() : undefined}
-        />
+        {imageTool.dxf.summary ? (
+          <DxfToolFields
+            summary={imageTool.dxf.summary}
+            value={imageTool.dxf.options}
+            onChange={imageTool.dxf.setOptions}
+          />
+        ) : (
+          <UnderlayToolFields
+            value={imageTool.defaults}
+            onChange={imageTool.setDefaults}
+            pixels={imageTool.pixels}
+            fileDpi={imageTool.fileDpi}
+            pdf={imageTool.pdf}
+            thumbnails={imageTool.thumbnails}
+            onPdfChange={(change) => void imageTool.choosePdf(change)}
+            busy={imageTool.busy}
+            onPick={place === "bar" ? () => imageInput.current?.click() : undefined}
+          />
+        )}
         {place === "bar" && (
           <span role="status" className="text-xs text-muted-foreground">
             {imageTool.busy
               ? imageTool.pdf
                 ? "PDF-Seite wird gerastert…"
-                : "Bild wird geprüft…"
+                : "Datei wird gelesen…"
               : imageTool.error ||
                 (imageTool.active
-                  ? "Obere linke Ecke anklicken · Esc: Abbruch"
-                  : "Bild oder PDF wählen (PNG, JPEG, PDF) · Esc: Ende")}
+                  ? imageTool.dxf.options.keepCoordinates && imageTool.dxf.summary
+                    ? "Klicken übernimmt die DXF an ihren Koordinaten · Esc: Abbruch"
+                    : "Obere linke Ecke anklicken · Esc: Abbruch"
+                  : "Bild, PDF oder DXF wählen · Esc: Ende")}
           </span>
         )}
       </div>
@@ -3105,8 +3115,9 @@ export function CadWorkspace({
     toolDefaults.door,
     toolDefaults.setDoor,
   );
-  const imageTool = useImageImport(project, visibility, (next, id) => {
-    changeProject(next, { kind: "reference", id });
+  const imageTool = useImageImport(project, visibility, (next, id, message) => {
+    changeProject(next, id ? { kind: "reference", id } : null);
+    if (message) showNotice(message);
     // Placed: the tool hands over to selecting, with the new underlay chosen (B1).
     setTool("select");
   });
@@ -4262,7 +4273,7 @@ export function CadWorkspace({
         <input
           ref={imageInput}
           type="file"
-          accept="image/png,image/jpeg,application/pdf,.pdf"
+          accept="image/png,image/jpeg,application/pdf,.pdf,.dxf"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];

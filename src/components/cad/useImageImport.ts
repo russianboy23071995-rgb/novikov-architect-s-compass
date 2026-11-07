@@ -3,6 +3,7 @@ import { importFittedImage } from "@/interop/images/import";
 import { imageDpi } from "@/interop/images/dpi";
 import { openPdfFile, type PdfSession } from "@/interop/images/pdf-browser";
 import { PDF_IMPORT_DPI, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
+import { useDxfImport } from "./useDxfImport";
 
 /** The chosen PDF page (docs/PDF_UNTERLAGE.md): page, page count, paper size, render dpi. */
 export type PdfChoice = {
@@ -27,8 +28,12 @@ import { querySnap } from "@/constraints/snapping/engine";
 export function useImageImport(
   project: Project,
   visibility: LayerVisibilityPolicy,
-  commit: (p: Project, id: string) => void,
+  /** `id` selects the placed underlay; a DXF import selects nothing and says what it added. */
+  commit: (p: Project, id: string | null, message?: string) => void,
 ) {
+  // DXF goes the same way through the tool (docs/DXF_IMPORT.md, D2).
+  const dxf = useDxfImport(project, visibility, (p, message) => commit(p, null, message));
+  const cancelDxf = dxf.cancel;
   const [draft, setDraft] = useState<{
     base: Project;
     visibility: LayerVisibilityPolicy;
@@ -61,9 +66,14 @@ export function useImageImport(
     setDraft(null);
     setBusy(false);
     setError("");
-  }, []);
+    cancelDxf();
+  }, [cancelDxf]);
   const begin = async (file: File) => {
     cancel();
+    if (/\.dxf$/i.test(file.name)) {
+      await dxf.begin(file);
+      return;
+    }
     const token = epoch.current;
     const base = project,
       policy = visibility;
@@ -235,9 +245,10 @@ export function useImageImport(
     cancel,
     defaults,
     setDefaults,
-    error,
-    busy,
-    active: !!active,
+    error: error || dxf.error,
+    busy: busy || dxf.busy,
+    active: !!active || dxf.active,
+    dxf: { summary: dxf.summary, options: dxf.options, setOptions: dxf.setOptions },
     fileDpi: active?.fileDpi ?? null,
     pixels: active
       ? {
@@ -250,6 +261,6 @@ export function useImageImport(
     pdf: active?.pdf ?? null,
     thumbnails: active?.pdf ? thumbnails : [],
     choosePdf,
-    adapter,
+    adapter: adapter ?? dxf.adapter,
   };
 }

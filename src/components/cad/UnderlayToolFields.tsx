@@ -9,6 +9,7 @@ import {
 } from "@/application/references/underlay-size";
 import { paperName, PDF_DPI_CHOICES, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
 import type { PdfChoice } from "./useImageImport";
+import { DXF_UNITS, type DxfOptions, type DxfSummary } from "./useDxfImport";
 
 const metres = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -205,7 +206,7 @@ export function UnderlayToolFields({
       )}
       {onPick && (
         <Button size="sm" variant="outline" onClick={onPick}>
-          Bild oder PDF wählen…
+          Bild, PDF oder DXF wählen…
         </Button>
       )}
       {(size || fileDpi || pdf) && (
@@ -271,5 +272,68 @@ export function UnderlayList({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * A chosen DXF in the underlay tool (docs/DXF_IMPORT.md, D2): what it holds, its unit and where
+ * it goes. The unit is taken from the file; where the file says none, millimetres are assumed.
+ */
+export function DxfToolFields({
+  summary,
+  value,
+  onChange,
+}: {
+  summary: DxfSummary;
+  value: DxfOptions;
+  onChange: (value: DxfOptions) => void;
+}) {
+  const unit = DXF_UNITS.find((u) => u.metres === summary.fileUnitMetres);
+  const skipped = Object.entries(summary.skipped)
+    .map(([type, n]) => `${type} ${n}`)
+    .join(", ");
+  const size = summary.size
+    ? `${metres(summary.size.width * value.unitMetres)} × ${metres(summary.size.height * value.unitMetres)} m`
+    : "";
+  return (
+    <section aria-label="DXF-Import" className="flex flex-wrap items-end gap-3 text-xs">
+      <label className="flex flex-col">
+        Einheit der DXF
+        <select
+          aria-label="Einheit der DXF"
+          value={value.unitMetres}
+          onChange={(e) => onChange({ ...value, unitMetres: Number(e.target.value) })}
+          className="rounded border bg-background p-1"
+        >
+          {DXF_UNITS.map((u) => (
+            <option key={u.label} value={u.metres}>
+              {u.label}
+              {u.metres === summary.fileUnitMetres ? " (aus der Datei)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-center gap-1">
+        <input
+          type="checkbox"
+          aria-label="Koordinaten der DXF behalten"
+          checked={value.keepCoordinates}
+          onChange={(e) => onChange({ ...value, keepCoordinates: e.target.checked })}
+        />
+        Koordinaten der DXF behalten
+      </label>
+      <span className="text-muted-foreground">
+        {summary.name} · {summary.lines} Linien · {summary.texts} Texte · {summary.layers}{" "}
+        DXF-Ebenen
+        {size ? ` · ${size}` : ""}
+        {unit ? "" : " · Datei nennt keine Einheit"}
+        {skipped ? ` · übergangen: ${skipped}` : ""}
+      </span>
+      {summary.warning && (
+        <span role="alert" className="text-amber-700 dark:text-amber-400">
+          {summary.warning}
+        </span>
+      )}
+    </section>
   );
 }
