@@ -1800,16 +1800,21 @@ export function CadWorkspace({
           pixels={imageTool.pixels}
           fileDpi={imageTool.fileDpi}
           pdf={imageTool.pdf}
+          thumbnails={imageTool.thumbnails}
+          onPdfChange={(change) => void imageTool.choosePdf(change)}
+          busy={imageTool.busy}
           onPick={place === "bar" ? () => imageInput.current?.click() : undefined}
         />
         {place === "bar" && (
           <span role="status" className="text-xs text-muted-foreground">
             {imageTool.busy
-              ? "Bild wird geprüft…"
+              ? imageTool.pdf
+                ? "PDF-Seite wird gerastert…"
+                : "Bild wird geprüft…"
               : imageTool.error ||
                 (imageTool.active
                   ? "Obere linke Ecke anklicken · Esc: Abbruch"
-                  : "Bild wählen (PNG oder JPEG) · Esc: Ende")}
+                  : "Bild oder PDF wählen (PNG, JPEG, PDF) · Esc: Ende")}
           </span>
         )}
       </div>

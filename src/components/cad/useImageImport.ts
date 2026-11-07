@@ -1,7 +1,17 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { importFittedImage } from "@/interop/images/import";
 import { imageDpi } from "@/interop/images/dpi";
-import { importPdfPage } from "@/interop/images/pdf";
+import { openPdfFile, type PdfSession } from "@/interop/images/pdf-browser";
+import { PDF_IMPORT_DPI, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
+
+/** The chosen PDF page (docs/PDF_UNTERLAGE.md): page, page count, paper size, render dpi. */
+export type PdfChoice = {
+  page: number;
+  pages: number;
+  widthMm: number;
+  heightMm: number;
+  dpi: number;
+};
 import {
   underlayMetresPerPixel,
   UNDERLAY_DEFAULTS,
@@ -30,20 +40,28 @@ export function useImageImport(
     source: { width: number; height: number };
     scale: number;
     /** A PDF page (docs/PDF_UNTERLAGE.md): page, page count and paper size. */
-    pdf: { page: number; pages: number; widthMm: number; heightMm: number } | null;
+    pdf: PdfChoice | null;
   } | null>(null);
+  // An open PDF stays open while its page is placed: another page or dpi renders from it (P2).
+  const pdfSession = useRef<PdfSession | null>(null);
+  const [thumbnails, setThumbnails] = useState<(string | undefined)[]>([]);
+  const renderEpoch = useRef(0);
   const [defaults, setDefaults] = useState<UnderlayDefaults>(UNDERLAY_DEFAULTS);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const epoch = useRef(0);
   const latest = useRef({ project, visibility, draft, defaults, commit });
   latest.current = { project, visibility, draft, defaults, commit };
-  const cancel = () => {
+  // Stable: refs and state setters only, so the adapter below does not change with it.
+  const cancel = useCallback(() => {
     epoch.current++;
+    void pdfSession.current?.close();
+    pdfSession.current = null;
+    setThumbnails([]);
     setDraft(null);
     setBusy(false);
     setError("");
-  };
+  }, []);
   const begin = async (file: File) => {
     cancel();
     const token = epoch.current;
@@ -56,12 +74,18 @@ export function useImageImport(
       const isPdfFile = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
       let fileDpi: number | null = null;
       let fitted: { asset: ImageAsset; source: { width: number; height: number }; scale: number };
-      let pdf: { page: number; pages: number; widthMm: number; heightMm: number } | null = null;
+      let pdf: PdfChoice | null = null;
       if (isPdfFile) {
-        const page = await importPdfPage(file, assetId);
+        const session = await openPdfFile(file);
+        if (token !== epoch.current) {
+          void session.close();
+          return;
+        }
+        pdfSession.current = session;
+        const page = await session.render(1, PDF_IMPORT_DPI, assetId);
         const { pixelWidth: width, pixelHeight: height } = page.asset;
         fitted = { asset: page.asset, source: { width, height }, scale: 1 };
-        pdf = { page: page.page, pages: page.pages, ...page.paper };
+        pdf = { page: page.page, pages: page.pages, ...page.paper, dpi: PDF_IMPORT_DPI };
       } else {
         fileDpi = imageDpi(head);
         fitted = await importFittedImage(file, assetId);
@@ -87,11 +111,64 @@ export function useImageImport(
         scale,
         pdf,
       });
+      if (pdf && pdf.pages > 1) void loadThumbnails(token);
     } catch (e) {
       if (token === epoch.current)
         setError(e instanceof Error ? e.message : "Bildimport fehlgeschlagen.");
     } finally {
       if (token === epoch.current) setBusy(false);
+    }
+  };
+  // Previews one after another, so the first page shows quickly (P2).
+  const loadThumbnails = async (token: number) => {
+    const session = pdfSession.current;
+    if (!session) return;
+    const count = Math.min(session.pages, PDF_THUMBNAIL_PAGES);
+    for (let page = 1; page <= count; page++) {
+      try {
+        const url = await session.thumbnail(page);
+        if (token !== epoch.current) return;
+        setThumbnails((t) => {
+          const next = [...t];
+          next[page - 1] = url;
+          return next;
+        });
+      } catch {
+        if (token !== epoch.current) return;
+      }
+    }
+  };
+  /** Another page or resolution of the open PDF (P2); the placement keeps its id. */
+  const choosePdf = async (change: { page?: number; dpi?: number }) => {
+    const current = latest.current.draft;
+    const session = pdfSession.current;
+    if (!current?.pdf || !session) return;
+    const page = change.page ?? current.pdf.page;
+    const dpi = change.dpi ?? current.pdf.dpi;
+    const token = epoch.current;
+    const run = ++renderEpoch.current;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await session.render(page, dpi, `asset-${crypto.randomUUID()}`);
+      if (token !== epoch.current || run !== renderEpoch.current) return;
+      const { pixelWidth: width, pixelHeight: height } = r.asset;
+      setDraft((d) =>
+        d && d.id === current.id
+          ? {
+              ...d,
+              asset: r.asset,
+              source: { width, height },
+              scale: 1,
+              pdf: { page: r.page, pages: r.pages, ...r.paper, dpi },
+            }
+          : d,
+      );
+    } catch (e) {
+      if (token === epoch.current && run === renderEpoch.current)
+        setError(e instanceof Error ? e.message : "PDF-Seite nicht gerendert.");
+    } finally {
+      if (token === epoch.current && run === renderEpoch.current) setBusy(false);
     }
   };
   const active = draft?.base === project && draft.visibility === visibility ? draft : null;
@@ -152,7 +229,7 @@ export function useImageImport(
       },
       cancel,
     };
-  }, [active, defaults, project, visibility]);
+  }, [active, cancel, defaults, project, visibility]);
   return {
     begin,
     cancel,
@@ -171,6 +248,8 @@ export function useImageImport(
         }
       : null,
     pdf: active?.pdf ?? null,
+    thumbnails: active?.pdf ? thumbnails : [],
+    choosePdf,
     adapter,
   };
 }

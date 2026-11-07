@@ -7,7 +7,8 @@ import {
   underlayMetresPerPixel,
   type UnderlayDefaults,
 } from "@/application/references/underlay-size";
-import { paperName } from "@/interop/images/pdf";
+import { paperName, PDF_DPI_CHOICES, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
+import type { PdfChoice } from "./useImageImport";
 
 const metres = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -23,6 +24,9 @@ export function UnderlayToolFields({
   pixels,
   fileDpi,
   pdf,
+  thumbnails = [],
+  onPdfChange,
+  busy = false,
   onPick,
 }: {
   value: UnderlayDefaults;
@@ -35,7 +39,11 @@ export function UnderlayToolFields({
   } | null;
   fileDpi?: number | null;
   /** A chosen PDF page (docs/PDF_UNTERLAGE.md): its paper size replaces the dpi. */
-  pdf?: { page: number; pages: number; widthMm: number; heightMm: number } | null;
+  pdf?: PdfChoice | null;
+  /** Previews of the first pages, by index; missing while they render (P2). */
+  thumbnails?: readonly (string | undefined)[];
+  onPdfChange?: ((change: { page?: number; dpi?: number }) => void) | undefined;
+  busy?: boolean;
   onPick?: (() => void) | undefined;
 }) {
   let size = "";
@@ -126,6 +134,75 @@ export function UnderlayToolFields({
         />
         Graustufen
       </label>
+      {pdf && onPdfChange && (
+        <>
+          <label className="flex flex-col">
+            Seite
+            <input
+              type="number"
+              aria-label="Seite der PDF"
+              min={1}
+              max={pdf.pages}
+              value={pdf.page}
+              disabled={busy || pdf.pages < 2}
+              onChange={(e) => {
+                const page = Number(e.target.value);
+                if (Number.isInteger(page) && page >= 1 && page <= pdf.pages) onPdfChange({ page });
+              }}
+              className="w-16 rounded border bg-background p-1"
+            />
+          </label>
+          <label className="flex flex-col">
+            Rasterung
+            <select
+              aria-label="Auflösung der PDF-Rasterung"
+              value={pdf.dpi}
+              disabled={busy}
+              onChange={(e) => onPdfChange({ dpi: Number(e.target.value) })}
+              className="rounded border bg-background p-1"
+            >
+              {PDF_DPI_CHOICES.map((dpi) => (
+                <option key={dpi} value={dpi}>
+                  {dpi} dpi
+                </option>
+              ))}
+            </select>
+          </label>
+          {pdf.pages > 1 && (
+            <div
+              role="listbox"
+              aria-label="Seiten der PDF"
+              className="flex max-w-[28rem] gap-1 overflow-x-auto"
+            >
+              {Array.from({ length: Math.min(pdf.pages, PDF_THUMBNAIL_PAGES) }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="option"
+                  aria-selected={pdf.page === i + 1}
+                  aria-label={`Seite ${i + 1}`}
+                  disabled={busy}
+                  onClick={() => onPdfChange({ page: i + 1 })}
+                  className={`flex h-14 w-12 shrink-0 flex-col items-center justify-end rounded border bg-white p-0.5 text-[10px] text-neutral-700 ${
+                    pdf.page === i + 1 ? "ring-2 ring-primary" : ""
+                  }`}
+                >
+                  {thumbnails[i] ? (
+                    <img
+                      src={thumbnails[i]}
+                      alt=""
+                      className="min-h-0 max-w-full flex-1 object-contain"
+                    />
+                  ) : (
+                    <span className="flex-1" />
+                  )}
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       {onPick && (
         <Button size="sm" variant="outline" onClick={onPick}>
           Bild oder PDF wählen…
