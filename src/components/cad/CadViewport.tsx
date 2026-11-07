@@ -138,11 +138,12 @@ export function CadViewport({
     const pad = 0.04 * Math.max(u.paper.x1 - u.paper.x0, u.paper.y1 - u.paper.y0);
     return `${u.paper.x0 - pad} ${-u.paper.y1 - pad} ${u.paper.x1 - u.paper.x0 + 2 * pad} ${u.paper.y1 - u.paper.y0 + 2 * pad}`;
   };
-  const initialBounds = useRef(
-    model.underlay
+  // Lazy: the bounds walk every element, and only the first render needs them.
+  const initialBounds = useRef("");
+  if (!initialBounds.current)
+    initialBounds.current = model.underlay
       ? underlayBounds(model.underlay)
-      : planBounds(model.project, model.viewContext.visibility),
-  );
+      : planBounds(model.project, model.viewContext.visibility);
   const savedFraming = useRef(documentFraming);
   const [size, setSize] = useState({ width: 800, height: 400 });
   // A view that was open before comes back as it was left (KA1).

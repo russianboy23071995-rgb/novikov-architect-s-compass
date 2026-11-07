@@ -1156,6 +1156,19 @@ export function BimPlan({
   });
   const listPosition = referenceSelection?.hits.length ? referenceSelection.position : null;
   /** The selected element under the cursor, when one is (T1). */
+  /** The element a click's target draws; a block of plan lines has no single id, so its line is
+   * found by geometry under the cursor (docs/DXF_IMPORT.md, Geschwindigkeit). */
+  const domPick = (event: React.MouseEvent): NonNullable<Selection> | null => {
+    const node = (event.target as Element).closest("[data-plan-pick]");
+    const kind = node?.getAttribute("data-kind"),
+      id = node?.getAttribute("data-id");
+    if (kind && id) return { kind, id } as NonNullable<Selection>;
+    const point = kind === "line" ? rawPoint(event) : null;
+    return point
+      ? ((shapesAt(shapes, point, 7 / camera.pixelsPerMetre).find((s) => s.target.kind === "line")
+          ?.target as NonNullable<Selection> | undefined) ?? null)
+      : null;
+  };
   const keptUnder = (event: { clientX: number; clientY: number }) => {
     const point = rawPoint(event);
     if (!point) return null;
@@ -1406,11 +1419,7 @@ export function BimPlan({
         }
         if ((event.target as Element).closest("[data-reference-panel]")) return;
         if (onArmedPick) {
-          const node = (event.target as Element).closest("[data-plan-pick]");
-          const kind = node?.getAttribute("data-kind"),
-            id = node?.getAttribute("data-id");
-          const target =
-            overlap.preselected ?? (kind && id ? ({ kind, id } as NonNullable<Selection>) : null);
+          const target = overlap.preselected ?? domPick(event);
           const raw = rawPoint(event);
           overlap.clear();
           event.preventDefault();
@@ -1605,16 +1614,9 @@ export function BimPlan({
         if (!interactive) return;
         // Overlays of a selected element (axis, grips) lie on top, so the element is found
         // geometrically under the cursor, like the Tab cycling; the DOM target is the fallback.
-        const node = (event.target as Element).closest("[data-plan-pick]");
-        const kind = node?.getAttribute("data-kind"),
-          id = node?.getAttribute("data-id");
         const point = rawPoint(event);
         const hit = point ? shapesAt(shapes, point, 6 / camera.pixelsPerMetre)[0] : undefined;
-        const picked =
-          overlap.preselected ??
-          keptUnder(event) ??
-          hit?.target ??
-          (kind && id ? ({ kind, id } as NonNullable<Selection>) : null);
+        const picked = overlap.preselected ?? keptUnder(event) ?? hit?.target ?? domPick(event);
         const guestId = (event.target as Element)
           .closest("[data-guest-wall]")
           ?.getAttribute("data-guest-wall");

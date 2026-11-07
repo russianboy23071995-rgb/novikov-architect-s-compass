@@ -235,7 +235,7 @@ export function planElementCaption(project: Project, target: ElementTarget): str
     : ELEMENT_KINDS[target.kind].label;
 }
 
-function segmentDistance(p: Point, a: Point, b: Point) {
+export function segmentDistance(p: Point, a: Point, b: Point) {
   const dx = b.x - a.x,
     dy = b.y - a.y;
   const length = dx * dx + dy * dy;

@@ -295,6 +295,7 @@
     "src/application/layers/actions.test.ts",
     "src/application/layers/visibility.test.ts",
     "src/rendering/viewport/layer-display.test.ts",
+    "src/rendering/viewport/line-bundle.test.ts",
     "src/rendering/viewport/visibility-integration.test.ts",
     "src/application/layers/visibility-actions.test.ts",
     "benchmarks/raster-budget.test.ts",

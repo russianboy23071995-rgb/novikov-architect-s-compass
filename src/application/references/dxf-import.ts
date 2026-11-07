@@ -40,11 +40,12 @@ export type DxfContent = {
 
 /**
  * Most lines and texts one import may add; a larger drawing is refused, not cut. The plan draws
- * each line on its own: measured 13 ms per zoom step empty, 0.65 s with 10 000 lines, 2 s with
- * 40 000 (docs/DXF_IMPORT.md, D2). Above 5000 the tool warns.
+ * lines in shared paths: measured per zoom step 12 ms with 20 000 lines, 35 ms with 100 000; an
+ * edit of the model about 0.2 s with 20 000 and 0.55 s with 100 000 (docs/DXF_IMPORT.md, D2).
+ * Above 20 000 the tool warns.
  */
-export const DXF_MAX_LINES = 20_000;
-export const DXF_WARN_LINES = 5_000;
+export const DXF_MAX_LINES = 100_000;
+export const DXF_WARN_LINES = 20_000;
 export const DXF_MAX_TEXTS = 5_000;
 
 /** Extent of the content in drawing units. */
