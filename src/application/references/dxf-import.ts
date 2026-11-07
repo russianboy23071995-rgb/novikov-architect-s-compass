@@ -38,8 +38,13 @@ export type DxfContent = {
   skipped: Record<string, number>;
 };
 
-/** Most lines and texts one import may add; a larger drawing is refused, not cut. */
-export const DXF_MAX_LINES = 50_000;
+/**
+ * Most lines and texts one import may add; a larger drawing is refused, not cut. The plan draws
+ * each line on its own: measured 13 ms per zoom step empty, 0.65 s with 10 000 lines, 2 s with
+ * 40 000 (docs/DXF_IMPORT.md, D2). Above 5000 the tool warns.
+ */
+export const DXF_MAX_LINES = 20_000;
+export const DXF_WARN_LINES = 5_000;
 export const DXF_MAX_TEXTS = 5_000;
 
 /** Extent of the content in drawing units. */

@@ -35,10 +35,38 @@ Eine DXF-Zeichnung wird als 2D-Linien und Texte ins Arbeitsgeschoss übernommen,
 - Umrechnung in Meter mit der Einheit; ein Punkt der Zeichnung (`from`) landet auf einem Modellpunkt (`to`).
 - Geschlossene Pfade bekommen den Anfangspunkt als Endpunkt (wie die eigenen geschlossenen Polylinien). Pfade über 10 000 Punkte werden in aneinander anschließende Stücke geteilt.
 - Stiftbreite auf 0,05–2 mm begrenzt; Texthöhe im Modell in Metern.
-- **Grenzen:** höchstens 50 000 Linien und 5000 Texte. Eine größere Zeichnung wird abgelehnt, nicht stillschweigend gekürzt.
+- **Grenzen:** höchstens 20 000 Linien und 5000 Texte (siehe D2, Geschwindigkeit). Eine größere Zeichnung wird abgelehnt, nicht stillschweigend gekürzt.
 
 Tests: `src/interop/dxf/parse.test.ts` (Einheit, Ebenen, Farben, Strichstärke; Bögen, Bulge, Kreis mit Spiegelung, Ellipse, Spline; Blöcke, Raster-Einfügung, Bemaßung; Texte mit Codes und Ausrichtung; Ablehnungen), `src/application/references/dxf-import.test.ts` (Ebene, Maße in Metern, Texte, Speichern und Laden, Ausblenden in Abbildern, freier Ebenenname, Grenzen, Teilen langer Pfade).
 
+## D2 – Werkzeug
+
+Das Werkzeug **Bildunterlage** nimmt auch `.dxf` an („Bild, PDF oder DXF wählen…“). Nach der Wahl zeigt die Werkzeugleiste statt der Bildfelder:
+
+- **Einheit der DXF:** mm, cm, dm, m, Zoll, Fuß. Vorgewählt ist die Einheit der Datei („aus der Datei“); nennt die Datei keine, steht mm da und der Hinweis „Datei nennt keine Einheit“. Die Größe rechnet sich beim Umstellen sofort um.
+- **Koordinaten der DXF behalten:** Aus: Ein Klick setzt die obere linke Ecke der Zeichnung. Ein: Der Nullpunkt der DXF liegt auf dem Nullpunkt des Modells, der Klick übernimmt nur.
+- **Übersicht:** Dateiname, Anzahl Linien, Texte und DXF-Ebenen, Größe in Metern, übergangene Objekte mit Anzahl (z. B. „HATCH 1“).
+- **Vorschau beim Zielen:** der Rahmen der Zeichnung und ihre ersten 1500 Pfade; erst der Klick übernimmt alles.
+- Der Import ist ein Schritt: Einmal Rückgängig entfernt Ebene, Linien und Texte zusammen. Die Meldung danach nennt Linien, Texte und Ebene.
+
+Code: `src/components/cad/useDxfImport.ts`, `DxfToolFields` in `UnderlayToolFields.tsx`, eingebunden in `useImageImport.ts` und `CadWorkspace.tsx`.
+
+### Geschwindigkeit
+
+Der Plan zeichnet jede Linie einzeln. Gemessen im Browser, Zeit je Zoomschritt: ohne Import 13 ms, mit 10 000 Linien rund 650 ms, mit 40 000 rund 2 s. Das gilt auch für jede andere Änderung, solange die Linien sichtbar sind. Deshalb:
+
+- ab 5000 Linien die Warnung „Viele Linien: Zoomen und Bearbeiten werden langsamer“,
+- über 20 000 Linien „Zu viele Linien für den Plan“, der Import wird abgelehnt.
+
+Ein Bogen oder Kreis zählt als eine Linie (Polylinie). Schneller zeichnen ist eine eigene Aufgabe.
+
+## D3 – Browser-Abnahme
+
+- Selbst erzeugte DXF in mm mit Ebenen „Wände“ (rot, 0,5 mm), „Achsen“ (blau, DASHED), Kreis, Block „TUER“ mit Bogen als INSERT, Bemaßung über Block `*D1`, TEXT mit `%%d`, eine HATCH. Übersicht: „6 Linien · 2 Texte · 5 DXF-Ebenen · 10,00 × 8,00 m · übergangen: HATCH 1“, Einheit „mm (aus der Datei)“.
+- Gesetzt per Klick: Kreis 1,2 m Durchmesser, Wand 1 m unter der Klickecke (die Achse ragt 1 m über die Wand), Achse bei 5 m; Wände rot, Achse blau gestrichelt, Tür mit Bogen, Maßlinie mit „10,00“, Text „Wohnen 60 m°“. Alle Linien auf Ebene „DXF: grundriss.dxf“.
+- Rückgängig entfernt alles, Wiederherstellen bringt es zurück.
+- 40 000 Linien ohne Einheit: in 0,23 s gelesen, „Datei nennt keine Einheit“, mm vorgewählt; übernommen, dann die Messung oben. Warnung und Ablehnung bei 10 000 und 25 000 Linien geprüft, bei 100 keine Warnung.
+
 ## Stand
 
-D0 und D1 umgesetzt (PR 1). Offen: D2 (das Werkzeug Bildunterlage nimmt `.dxf` an, Vorschau mit Einheit, Größe und Anzahl, Setzen per Klick), D3 (Browser-Abnahme, Doku).
+L23 Teil 3 fertig (D0–D3). Nicht enthalten: DWG (siehe oben), binäre DXF, Schraffuren und Flächen aus der DXF (gezählt, nicht übernommen), DXF-Export, Drehen der DXF beim Setzen.
