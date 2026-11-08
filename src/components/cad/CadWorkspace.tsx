@@ -1445,6 +1445,8 @@ export function CadWorkspace({
       selection.kind === "railing" ||
       selection.kind === "roofWindow" ||
       selection.kind === "object" ||
+      // A free element moves and turns as a whole (docs/FREIES_BAUTEIL.md).
+      selection.kind === "freeElement" ||
       selection.kind === "stair" ||
       selection.kind === "dimension" ||
       selection.kind === "text";
@@ -1477,18 +1479,21 @@ export function CadWorkspace({
                       ? roofWindowCentre(project, selection.id)
                       : selection.kind === "object"
                         ? storeyOf(project).objects!.find((o) => o.id === selection.id)!.position
-                        : selection.kind === "stair"
-                          ? storeyOf(project).stairs!.find((s) => s.id === selection.id)!.start
-                          : selection.kind === "dimension"
-                            ? storeyOf(project).dimensions!.find((d) => d.id === selection.id)!
-                                .points[0]!
-                            : selection.kind === "text"
-                              ? storeyOf(project).texts!.find((t) => t.id === selection.id)!
-                                  .position
-                              : selection.kind === "drawing"
-                                ? storeyOf(project).drawings!.find((d) => d.id === selection.id)!
+                        : selection.kind === "freeElement"
+                          ? storeyOf(project).freeElements!.find((o) => o.id === selection.id)!
+                              .position
+                          : selection.kind === "stair"
+                            ? storeyOf(project).stairs!.find((s) => s.id === selection.id)!.start
+                            : selection.kind === "dimension"
+                              ? storeyOf(project).dimensions!.find((d) => d.id === selection.id)!
+                                  .points[0]!
+                              : selection.kind === "text"
+                                ? storeyOf(project).texts!.find((t) => t.id === selection.id)!
                                     .position
-                                : editAnchor(project, selection));
+                                : selection.kind === "drawing"
+                                  ? storeyOf(project).drawings!.find((d) => d.id === selection.id)!
+                                      .position
+                                  : editAnchor(project, selection));
       cancelInteraction();
       try {
         const axis =
@@ -1518,7 +1523,8 @@ export function CadWorkspace({
     if (
       selection.kind === "railing" ||
       selection.kind === "roofWindow" ||
-      selection.kind === "object"
+      selection.kind === "object" ||
+      selection.kind === "freeElement"
     )
       return;
     // Slab outlines are edited in the plan (docs/SLAB_ELEMENT.md, E1); in 3D the slab moves whole.
@@ -5025,6 +5031,7 @@ export function CadWorkspace({
                             target.kind === "railing" ||
                             target.kind === "roofWindow" ||
                             target.kind === "object" ||
+                            target.kind === "freeElement" ||
                             target.kind === "terrain"
                           )
                             return;

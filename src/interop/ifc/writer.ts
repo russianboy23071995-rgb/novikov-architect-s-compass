@@ -1,4 +1,6 @@
 import { terrainShell } from "../../domain/elements/terrain/model.ts";
+import { ifcMeshArrays } from "../../domain/elements/ifc-reference/model.ts";
+import { freeElementPlanPoint } from "../../domain/elements/free-element/model.ts";
 import { stairGeometry } from "../../domain/elements/stair/model.ts";
 import {
   assemblyThickness,
@@ -963,6 +965,55 @@ export async function writeIfc(
         add(
           "IFCGEOGRAPHICELEMENT",
           `${await guid("terrain", terrain.id)},$,${label("Gelände")},$,$,${placement(storeyPlacement, 0, 0, -elevation)},${add("IFCPRODUCTDEFINITIONSHAPE", `$,$,(${shape})`)},${label(terrain.id)},.TERRAIN.`,
+        ),
+      );
+    }
+    // Free elements (docs/FREIES_BAUTEIL.md): IfcBuildingElementProxy with one triangle mesh
+    // per coloured part, in storey coordinates; points shared by index as stored.
+    for (const element of floor.freeElements ?? []) {
+      const { positions, indices } = ifcMeshArrays(element.mesh);
+      const items = element.mesh.parts.map((part) => {
+        const used = new Map<number, number>();
+        const coordinates: string[] = [];
+        const triangles: string[] = [];
+        const corner = (i: number) => {
+          let k = used.get(i);
+          if (k === undefined) {
+            const p = freeElementPlanPoint(element, positions[i * 3]!, positions[i * 3 + 1]!);
+            coordinates.push(
+              `(${[p.x, p.y, element.baseOffset + positions[i * 3 + 2]!].map(real).join(",")})`,
+            );
+            used.set(i, (k = coordinates.length));
+          }
+          return k;
+        };
+        for (let t = part.start; t + 2 < part.start + part.count; t += 3)
+          triangles.push(
+            `(${corner(indices[t]!)},${corner(indices[t + 1]!)},${corner(indices[t + 2]!)})`,
+          );
+        const mesh = add(
+          "IFCTRIANGULATEDFACESET",
+          `${add("IFCCARTESIANPOINTLIST3D", `(${coordinates.join(",")})`)},$,.F.,(${triangles.join(",")}),$`,
+        );
+        const colour = add(
+          "IFCCOLOURRGB",
+          `$,${[1, 3, 5].map((o) => real(parseInt(part.color.slice(o, o + 2), 16) / 255)).join(",")}`,
+        );
+        const rendering = add(
+          "IFCSURFACESTYLERENDERING",
+          `${colour},${real(Math.round((1 - part.opacity) * 100) / 100)},$,$,$,$,$,$,.NOTDEFINED.`,
+        );
+        add("IFCSTYLEDITEM", `${mesh},(${add("IFCSURFACESTYLE", `$,.BOTH.,(${rendering})`)}),$`);
+        return mesh;
+      });
+      const shape = add(
+        "IFCSHAPEREPRESENTATION",
+        `${context},'Body','Tessellation',(${items.join(",")})`,
+      );
+      elements.push(
+        add(
+          "IFCBUILDINGELEMENTPROXY",
+          `${await guid("free-element", element.id)},$,${label(element.name || "Freies Bauteil")},${label(element.ifcType)},$,${placement(storeyPlacement)},${add("IFCPRODUCTDEFINITIONSHAPE", `$,$,(${shape})`)},${label(element.id)},.NOTDEFINED.`,
         ),
       );
     }

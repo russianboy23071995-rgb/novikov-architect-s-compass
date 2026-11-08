@@ -22,6 +22,7 @@ export const ELEMENT_KINDS = {
   roofWindow: { list: "roofWindows", label: "Dachflächenfenster" },
   object: { list: "objects", label: "Objekt" },
   terrain: { list: "terrains", label: "Gelände" },
+  freeElement: { list: "freeElements", label: "Freies Bauteil" },
   line: { list: "lines", label: "Linie" },
   hatch: { list: "hatches", label: "Schraffur" },
   reference: { list: "references", label: "Referenzbild" },

@@ -2,7 +2,11 @@
 import { assertRasterBudgetChange } from "../../domain/project/raster-budget.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { sameProjectModel, sameProjectContent } from "../../domain/project/model-equality.ts";
-import { assertValidatedProjectSize, ownedStoreyBytes } from "../../interop/project-file/size.ts";
+import {
+  assertValidatedProjectSize,
+  ownedStoreyBytes,
+  storeyFrame,
+} from "../../interop/project-file/size.ts";
 import {
   createProjectSnapshot,
   isOwnedProjectSnapshot,
@@ -106,7 +110,7 @@ export function historyModelBytes(history: ProjectHistory): number {
       storeys.add(storey);
       let size = ownedStoreyBytes.get(storey);
       if (size === undefined) {
-        size = new TextEncoder().encode(JSON.stringify(storeyStorageData(storey))).byteLength;
+        size = new TextEncoder().encode(JSON.stringify(storeyFrame(storey))).byteLength;
         if (Object.isFrozen(storey)) ownedStoreyBytes.set(storey, size);
       }
       bytes += size;
@@ -116,6 +120,13 @@ export function historyModelBytes(history: ProjectHistory): number {
         assets.add(asset);
         bytes += asset.data.length;
       }
+    // Free elements' meshes too, beside the storey text that holds them (docs/FREIES_BAUTEIL.md).
+    for (const storey of step.storeys)
+      for (const element of storey.freeElements ?? [])
+        if (!assets.has(element.mesh)) {
+          assets.add(element.mesh);
+          bytes += ifcMeshStorageLength(element.mesh);
+        }
     // IFC meshes are shared handles: each counts once however many steps hold it.
     for (const reference of step.ifcReferences ?? [])
       if (!assets.has(reference.mesh)) {

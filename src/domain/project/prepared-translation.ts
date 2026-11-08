@@ -5,6 +5,7 @@ import { columnSchema } from "../elements/column/model.ts";
 import { stairSchema } from "../elements/stair/model.ts";
 import { railingSchema } from "../elements/railing/model.ts";
 import { objectSchema } from "../elements/object/model.ts";
+import { freeElementSchema } from "../elements/free-element/model.ts";
 import { roofWindowSchema } from "../elements/roof/window.ts";
 import { roofFrame } from "../elements/roof/geometry.ts";
 import { translatePoint } from "../../geometry/primitives/point.ts";
@@ -124,6 +125,7 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
       ...(s.stairs ?? []),
       ...(s.railings ?? []),
       ...(s.objects ?? []),
+      ...(s.freeElements ?? []),
       ...(s.roofWindows ?? []),
       ...(s.dimensions ?? []),
       ...(s.texts ?? []),
@@ -171,6 +173,7 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
       ...(s.stairs ? { stairs: s.stairs.filter((stair) => ids.has(stair.id)) } : {}),
       ...(s.railings ? { railings: s.railings.filter((r) => ids.has(r.id)) } : {}),
       ...(s.objects ? { objects: s.objects.filter((o) => ids.has(o.id)) } : {}),
+      ...(s.freeElements ? { freeElements: s.freeElements.filter((e) => ids.has(e.id)) } : {}),
       // A roof window moves on its own only; with its roof it follows that roof by itself.
       ...(s.roofWindows
         ? { roofWindows: s.roofWindows.filter((w) => ids.has(w.id) && !ids.has(w.roofId)) }
@@ -233,6 +236,7 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
       ...(storeyOf(affected).stairs ?? []),
       ...(storeyOf(affected).railings ?? []),
       ...(storeyOf(affected).objects ?? []),
+      ...(storeyOf(affected).freeElements ?? []),
       ...(storeyOf(affected).roofWindows ?? []),
       ...(storeyOf(affected).dimensions ?? []),
       ...(storeyOf(affected).texts ?? []),
@@ -491,6 +495,21 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
               }),
             }
           : {}),
+        // A free element moves and turns with its position; its body is not mirrored
+        // (docs/FREIES_BAUTEIL.md).
+        ...(storeyOf(affected).freeElements
+          ? {
+              freeElements: storeyOf(affected).freeElements!.map((e) => {
+                if (mirror !== undefined)
+                  throw new Error("Freie Bauteile lassen sich nicht spiegeln.");
+                return {
+                  ...e,
+                  position: translate(e.position),
+                  ...(turn ? { rotation: orient(e.rotation) } : {}),
+                };
+              }),
+            }
+          : {}),
         // A stair moves with its start point (docs/TREPPE.md, TR2).
         ...(storeyOf(affected).stairs
           ? {
@@ -608,6 +627,8 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
     for (const stair of storeyOf(geometry).stairs ?? []) stairSchema.parse(stair);
     for (const railing of storeyOf(geometry).railings ?? []) railingSchema.parse(railing);
     for (const object of storeyOf(geometry).objects ?? []) objectSchema.parse(object);
+    // The mesh handle passes by identity; only position and turn are new.
+    for (const e of storeyOf(geometry).freeElements ?? []) freeElementSchema.parse(e);
     for (const w of storeyOf(geometry).roofWindows ?? []) roofWindowSchema.parse(w);
     for (const d of storeyOf(geometry).dimensions ?? []) dimensionSchema.parse(d);
     for (const t of storeyOf(geometry).texts ?? []) textSchema.parse(t);
@@ -659,6 +680,9 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
         ? { railings: replace(s.railings, storeyOf(patch.geometry).railings ?? []) }
         : {}),
       ...(s.objects ? { objects: replace(s.objects, storeyOf(patch.geometry).objects ?? []) } : {}),
+      ...(s.freeElements
+        ? { freeElements: replace(s.freeElements, storeyOf(patch.geometry).freeElements ?? []) }
+        : {}),
       ...(s.roofWindows
         ? { roofWindows: replace(s.roofWindows, storeyOf(patch.geometry).roofWindows ?? []) }
         : {}),
@@ -696,6 +720,7 @@ export function prepareStoreysTranslation(source: Project, selectedIds: readonly
       ...(s.stairs ?? []),
       ...(s.railings ?? []),
       ...(s.objects ?? []),
+      ...(s.freeElements ?? []),
       ...(s.roofWindows ?? []),
       ...(s.dimensions ?? []),
       ...(s.texts ?? []),
@@ -777,6 +802,7 @@ export function prepareTranslation(source: Project, selectedIds: readonly string
       ...(s.stairs ?? []),
       ...(s.railings ?? []),
       ...(s.objects ?? []),
+      ...(s.freeElements ?? []),
       ...(s.roofWindows ?? []),
       ...(s.dimensions ?? []),
       ...(s.texts ?? []),
