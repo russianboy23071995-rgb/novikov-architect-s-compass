@@ -1,3 +1,4 @@
+import { maxOf } from "../../../geometry/primitives/extent.ts";
 import { z } from "zod";
 
 const finite = z.number().finite();
@@ -92,7 +93,7 @@ export function textBox(
 ): { x: number; y: number }[] {
   const h = textHeight(text, denominator);
   const lines = textLines(text);
-  const width = Math.max(...lines.map((l) => l.length), 1) * h * 0.6;
+  const width = Math.max(maxOf(lines.map((l) => l.length)), 1) * h * 0.6;
   const height = h * (1 + (lines.length - 1) * TEXT_LINE_HEIGHT);
   const left = text.align === "left" ? 0 : text.align === "center" ? -width / 2 : -width;
   const bottom = text.anchor === "bottom" ? 0 : text.anchor === "middle" ? -height / 2 : -height;

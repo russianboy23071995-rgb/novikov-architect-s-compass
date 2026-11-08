@@ -1,3 +1,4 @@
+import { minOf } from "../../geometry/primitives/extent.ts";
 import { sameProjectContent } from "../../domain/project/model-equality.ts";
 import { storeyOf, replaceStorey } from "../../domain/storeys/access.ts";
 import { patternSize } from "./pattern-size.ts";
@@ -69,8 +70,8 @@ export function previewHatch(base: Project, current: Project, request: HatchRequ
                   source.pattern?.patternId === definition.id
                     ? source.pattern.origin
                     : {
-                        x: Math.min(...source.points.map((p) => p.x)),
-                        y: Math.min(...source.points.map((p) => p.y)),
+                        x: minOf(source.points.map((p) => p.x)),
+                        y: minOf(source.points.map((p) => p.y)),
                       },
               }
             : null,

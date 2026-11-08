@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import {
   createProjectionFrame,
   horizontalProjectionAxes,
@@ -98,7 +99,7 @@ export function createHorizontalWorkplaneFromFrame(
     (-axes.u[1] * viewport.height) / 2,
     (-axes.v[1] * viewport.height) / 2,
   ];
-  const scale = Math.max(...raw.map(Math.abs));
+  const scale = maxOf(raw.map(Math.abs));
   if (!finite(...raw, scale) || scale <= 0) return { status: "ill-conditioned" as const };
   const [a, b, c, d] = raw.map((v) => v / scale) as [number, number, number, number];
   const determinant = a * d - b * c;
@@ -163,10 +164,10 @@ export function createHorizontalWorkplaneFromFrame(
         padding = Math.max(padding, result.value.errorBoundMetres);
       }
     return ok({
-      minX: Math.min(...points.map((p) => p.x)) - padding,
-      maxX: Math.max(...points.map((p) => p.x)) + padding,
-      minY: Math.min(...points.map((p) => p.y)) - padding,
-      maxY: Math.max(...points.map((p) => p.y)) + padding,
+      minX: minOf(points.map((p) => p.x)) - padding,
+      maxX: maxOf(points.map((p) => p.x)) + padding,
+      minY: minOf(points.map((p) => p.y)) - padding,
+      maxY: maxOf(points.map((p) => p.y)) + padding,
     });
   };
   let metric;

@@ -1,3 +1,4 @@
+import { maxOf } from "../../../geometry/primitives/extent.ts";
 import type { Wall } from "../../project/schema.ts";
 import type { WallOpening } from "./openings.ts";
 import type { Point2 } from "../../../geometry/primitives/point.ts";
@@ -60,7 +61,7 @@ function deriveWallContourSolid(
   // point over the profile and cut there (decision R: the wall reaches up to the roof).
   const trim = wall.trimPlane && localTrimPlane(wall.trimPlane, body.start, ux, uy);
   const height = trim
-    ? Math.max(...profile.map((p) => trim.a + trim.b * p.x + trim.c * p.y))
+    ? maxOf(profile.map((p) => trim.a + trim.b * p.x + trim.c * p.y))
     : wall.height;
   const extruded = extrude(profile, height, openings, clipOpeningsToProfile);
   const solid = trim ? trimExtrusionBelowPlane(extruded, profile, trim) : extruded;

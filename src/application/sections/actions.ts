@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import {
@@ -193,10 +194,10 @@ export function addFourElevations(
     ...(storey.slabs ?? []).flatMap((s) => s.points.map((p) => ({ p, r: 0 }))),
   ]);
   if (!points.length) throw new Error("Für Ansichten braucht das Modell Wände oder Decken.");
-  const minX = Math.min(...points.map(({ p, r }) => p.x - r)) - 2,
-    maxX = Math.max(...points.map(({ p, r }) => p.x + r)) + 2,
-    minY = Math.min(...points.map(({ p, r }) => p.y - r)) - 2,
-    maxY = Math.max(...points.map(({ p, r }) => p.y + r)) + 2;
+  const minX = minOf(points.map(({ p, r }) => p.x - r)) - 2,
+    maxX = maxOf(points.map(({ p, r }) => p.x + r)) + 2,
+    minY = minOf(points.map(({ p, r }) => p.y - r)) - 2,
+    maxY = maxOf(points.map(({ p, r }) => p.y + r)) + 2;
   // Each line runs so that the building lies to its left (look "left").
   const lines = {
     N: { start: { x: maxX - 1, y: maxY }, end: { x: minX + 1, y: maxY } },

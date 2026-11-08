@@ -1,3 +1,4 @@
+import { minOf } from "../../../geometry/primitives/extent.ts";
 import type { Point2 } from "../../../geometry/primitives/point.ts";
 import { contains } from "../../../geometry/polygons/contains.ts";
 import { triangulateSimplePolygon } from "../../../geometry/polygons/triangulate.ts";
@@ -189,7 +190,7 @@ export function roomHeightField(
 
   const covering = (p: Point2) => relevant.filter((s) => contains(s.points, p));
   const heightAt = (p: Point2, over: readonly CeilingSource[]) =>
-    Math.min(...over.map((s) => s.at(p, upper))) - floor;
+    minOf(over.map((s) => s.at(p, upper))) - floor;
   /** Zone index 0 … levels.length, or -1 without source. */
   const zoneOf = (h: number) => levels.filter((level) => h >= level - EPS).length;
   const zoneAt = (p: Point2) => {

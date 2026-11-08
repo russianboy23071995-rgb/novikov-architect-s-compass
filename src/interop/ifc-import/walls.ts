@@ -1,3 +1,4 @@
+import { minOf } from "../../geometry/primitives/extent.ts";
 import type {
   IfcWallInput,
   ImportedFree,
@@ -157,7 +158,7 @@ export function ifcWallInput(
   if (!keepCoordinates && walls.length) {
     const xs = walls.flatMap((w) => [w.start.x, w.end.x]),
       ys = walls.flatMap((w) => [w.start.y, w.end.y]);
-    shift = { x: -Math.min(...xs), y: -Math.min(...ys) };
+    shift = { x: -minOf(xs), y: -minOf(ys) };
   }
   const move = (p: { x: number; y: number }) => ({ x: p.x + shift.x, y: p.y + shift.y });
   // Free elements (K4): the chosen classes, and what could not be converted.

@@ -1,3 +1,4 @@
+import { maxOf } from "../../geometry/primitives/extent.ts";
 import { terrainShell } from "../../domain/elements/terrain/model.ts";
 import { ifcMeshArrays } from "../../domain/elements/ifc-reference/model.ts";
 import { freeElementPlanPoint } from "../../domain/elements/free-element/model.ts";
@@ -306,7 +307,7 @@ export async function writeIfc(
     profile: readonly Point2[],
     plane: { a: number; b: number; c: number },
   ) => {
-    const top = Math.max(...profile.map((p) => plane.a + plane.b * p.x + plane.c * p.y));
+    const top = maxOf(profile.map((p) => plane.a + plane.b * p.x + plane.c * p.y));
     const solid = trimExtrusionBelowPlane(
       extrudeProfileWithOpenings(profile, top, []),
       profile,

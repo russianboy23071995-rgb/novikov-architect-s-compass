@@ -23,7 +23,9 @@ export function selectionMoveSurfaces(
     const elevation = levels.find((l) => l.storeyId === p.storeyId)?.elevation;
     if (elevation == null) throw new Error("Unaufgelöste Vorschauhöhe.");
     const changed = buildPreviewSolid(p.geometry, elevation).faces;
-    faces.push(...changed.filter((face) => allows(face.wallId)));
+    // A loop, not push(...): a moved free element may bring more faces than a call takes
+    // arguments (docs/GROSSE_MODELLE.md, S1).
+    for (const face of changed) if (allows(face.wallId)) faces.push(face);
     // The stable base bounds already contain every unchanged vertex. Preserve
     // the existing conservative bounds, extending only with replacement faces.
     for (const face of changed)

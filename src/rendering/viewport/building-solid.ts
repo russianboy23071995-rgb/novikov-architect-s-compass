@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { isOwnedProjectSnapshot } from "../../domain/project/owned-snapshot.ts";
 import { sameProjectModel } from "../../domain/project/model-equality.ts";
 import { workingStoreyElevation } from "../../domain/storeys/elevation.ts";
@@ -126,10 +127,10 @@ function buildingEntry(input: Project): BuildingEntry {
     faces: parts.flatMap((p) => p.faces),
     volume: parts.reduce((sum, p) => sum + p.volume, 0),
     min: parts.length
-      ? ([0, 1, 2].map((i) => Math.min(...parts.map((p) => p.min[i]!))) as Vec3)
+      ? ([0, 1, 2].map((i) => minOf(parts.map((p) => p.min[i]!))) as Vec3)
       : [-1, -1, -1],
     max: parts.length
-      ? ([0, 1, 2].map((i) => Math.max(...parts.map((p) => p.max[i]!))) as Vec3)
+      ? ([0, 1, 2].map((i) => maxOf(parts.map((p) => p.max[i]!))) as Vec3)
       : [1, 1, 1],
   };
   const entry = { project, result: freezeBuilding(result), parts: Object.freeze(parts) };

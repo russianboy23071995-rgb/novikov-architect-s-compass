@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "@/geometry/primitives/extent";
 import { useState } from "react";
 import { ELEMENT_KINDS } from "@/domain/elements/registry";
 import { slabOpeningArea, type SlabOpening } from "@/domain/elements/slab/opening";
@@ -16,9 +17,9 @@ function rectangleOf(points: SlabOpening["points"]) {
   const xs = [...new Set(points.map((p) => p.x))],
     ys = [...new Set(points.map((p) => p.y))];
   if (xs.length !== 2 || ys.length !== 2) return null;
-  const x = Math.min(...xs),
-    y = Math.min(...ys);
-  return { x, y, width: Math.max(...xs) - x, depth: Math.max(...ys) - y };
+  const x = minOf(xs),
+    y = minOf(ys);
+  return { x, y, width: maxOf(xs) - x, depth: maxOf(ys) - y };
 }
 
 /**

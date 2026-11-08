@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import type { Slab } from "../../domain/elements/slab/model.ts";
@@ -69,8 +70,8 @@ function previewOpeningCommand(
     throw new Error("Breite und Tiefe des Durchbruchs müssen größer als null sein.");
   const xs = slab.points.map((p) => p.x),
     ys = slab.points.map((p) => p.y);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2,
-    cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const cx = (minOf(xs) + maxOf(xs)) / 2,
+    cy = (minOf(ys) + maxOf(ys)) / 2;
   const [x0, x1, y0, y1] = [cx - width / 2, cx + width / 2, cy - depth / 2, cy + depth / 2];
   const format = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 6 });
   return {
@@ -106,8 +107,8 @@ function previewRoundOpeningCommand(
   const xs = slab.points.map((p) => p.x),
     ys = slab.points.map((p) => p.y);
   const center = {
-    x: (Math.min(...xs) + Math.max(...xs)) / 2,
-    y: (Math.min(...ys) + Math.max(...ys)) / 2,
+    x: (minOf(xs) + maxOf(xs)) / 2,
+    y: (minOf(ys) + maxOf(ys)) / 2,
   };
   return {
     result: addSlabOpening(project, {

@@ -1,4 +1,5 @@
 import type { Project } from "@/domain/project/schema";
+import { createDerivedCache } from "@/domain/project/derived-cache";
 import type { Section } from "@/domain/views/sections";
 import type { DocumentFraming } from "@/domain/views/documents";
 import {
@@ -13,8 +14,32 @@ export const MARK_PAPER = 0.0025;
 export const HATCH_PAPER = 0.0015;
 
 /** The section drawing, remembered per project and section and reused while nothing it reads
- * changes (docs/performance/SECTION_PARTS.md); a layout draws it every frame. */
-export const cachedSectionDrawing = rememberedSectionDrawing;
+ * changes (docs/performance/SECTION_PARTS.md); a layout draws it every frame. A drawing that
+ * cannot be computed comes back empty with its reason, so the section tab, the layout and the
+ * filter show a message instead of taking the program down (docs/GROSSE_MODELLE.md, S2). */
+export function cachedSectionDrawing(project: Project, section: Section): SectionDrawing {
+  try {
+    return rememberedSectionDrawing(project, section);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const known = failed.get(project)?.get(section);
+    if (known) return known;
+    const empty: SectionDrawing = {
+      cuts: [],
+      views: [],
+      levels: [],
+      width: 0,
+      bounds: null,
+      error: `Die Zeichnung konnte nicht berechnet werden (${reason}). Das Modell ist unverändert.`,
+    };
+    const bySection = failed.get(project) ?? new WeakMap<Section, SectionDrawing>();
+    bySection.set(section, empty);
+    failed.set(project, bySection);
+    return empty;
+  }
+}
+// One stable empty drawing per failed project and section, so views do not redraw in a loop.
+const failed = createDerivedCache<Project, WeakMap<Section, SectionDrawing>>();
 
 /** Extent of the drawing with its storey marks at this scale (BS1, ZW4). */
 export const sectionGraphicExtent = (drawing: SectionDrawing, denominator: number) =>

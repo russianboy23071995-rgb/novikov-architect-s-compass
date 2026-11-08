@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { resolveStoreyLevels } from "../../domain/storeys/heights.ts";
 import { isElevation, sectionFrame, type Section } from "../../domain/views/sections.ts";
@@ -46,6 +47,8 @@ export type SectionDrawing = {
   /** Horizontal extent of the line; the drawing lies within x 0…width. */
   width: number;
   bounds: { minX: number; minY: number; maxX: number; maxY: number } | null;
+  /** Set when the drawing could not be computed; it is then empty (docs/GROSSE_MODELLE.md). */
+  error?: string;
 };
 
 /** Elements the drawing shows, cut or beyond the line (docs/FILTER.md, L45). */
@@ -53,10 +56,31 @@ export const sectionShownIds = (drawing: SectionDrawing): Set<string> =>
   new Set([...drawing.cuts.map((c) => c.id), ...drawing.views.map((v) => v.id)]);
 
 const EPS = 1e-9;
-const key = (p: readonly number[]) => p.map((v) => Math.round(v * 1e5)).join(",");
+// The same text as map/join, without the temporary arrays: built for every face edge.
+const key = (p: readonly number[]) =>
+  p.length === 3
+    ? `${Math.round(p[0]! * 1e5)},${Math.round(p[1]! * 1e5)},${Math.round(p[2]! * 1e5)}`
+    : p.map((v) => Math.round(v * 1e5)).join(",");
+/** A free element's face seen beyond the cut smaller than this (m², 1 cm²) is left out of the
+ * view: imported furniture brings tens of thousands of such facets, invisible at drawing scale,
+ * which made a section of a large model draw 150,000 faces (docs/GROSSE_MODELLE.md, S3). */
+const MIN_FREE_VIEW_AREA = 1e-4;
+/** Section lines remembered per storey part; older ones are computed again when shown. */
+const REMEMBERED_LINES = 4;
 
 type Local = { u: number; z: number; w: number };
 type Tagged = { p: Local; edge: string | null };
+
+/** Area of a polygon as seen in the drawing (along the line and in height). */
+function projectedArea(polygon: Tagged[]): number {
+  let twice = 0;
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i]!.p,
+      b = polygon[(i + 1) % polygon.length]!.p;
+    twice += a.u * b.z - b.u * a.z;
+  }
+  return Math.abs(twice) / 2;
+}
 
 /** Clips a polygon to the half space where `side(p) ≥ 0`; edges keep their source tag. */
 function clip(polygon: Tagged[], side: (p: Local) => number): Tagged[] {
@@ -185,8 +209,8 @@ function partSection(part: Solid, section: Section, frozen: boolean): PartSectio
     });
     if (crossings.length >= 2) {
       // Along the cut line: by u, or by height where the line is (nearly) vertical.
-      const spanU = Math.max(...crossings.map((c) => c.u)) - Math.min(...crossings.map((c) => c.u));
-      const spanZ = Math.max(...crossings.map((c) => c.z)) - Math.min(...crossings.map((c) => c.z));
+      const spanU = maxOf(crossings.map((c) => c.u)) - minOf(crossings.map((c) => c.u));
+      const spanZ = maxOf(crossings.map((c) => c.z)) - minOf(crossings.map((c) => c.z));
       crossings.sort(spanU >= spanZ ? (a, b) => a.u - b.u : (a, b) => a.z - b.z);
       // Whole outlines first, limited to the line afterwards, so parts the line starts or ends
       // in stay closed along the end of the line.
@@ -203,6 +227,7 @@ function partSection(part: Solid, section: Section, frozen: boolean): PartSectio
     if (facing > -1e-6) continue;
     const seen = within(clip(tagged, (q) => q.w));
     if (seen.length < 3) continue;
+    if (face.freeElement && projectedArea(seen) < MIN_FREE_VIEW_AREA) continue;
     const depth = seen.reduce((sum, q) => sum + q.p.w, 0) / seen.length;
     const candidates: PartView["candidates"] = [];
     seen.forEach((a, i) => {
@@ -242,6 +267,11 @@ function partSection(part: Solid, section: Section, frozen: boolean): PartSectio
     let bySection = partSections.get(part);
     if (!bySection) partSections.set(part, (bySection = new Map()));
     bySection.set(line, result);
+    // Bounded: every new line used to stay, 150 MB each for a large imported model.
+    for (const old of bySection.keys()) {
+      if (bySection.size <= REMEMBERED_LINES) break;
+      bySection.delete(old);
+    }
   }
   return result;
 }
@@ -315,10 +345,10 @@ export function sectionDrawing(project: Project, section: Section): SectionDrawi
     width: length,
     bounds: all.length
       ? {
-          minX: Math.min(...all.map((p) => p.x)),
-          minY: Math.min(...all.map((p) => p.y)),
-          maxX: Math.max(...all.map((p) => p.x)),
-          maxY: Math.max(...all.map((p) => p.y)),
+          minX: minOf(all.map((p) => p.x)),
+          minY: minOf(all.map((p) => p.y)),
+          maxX: maxOf(all.map((p) => p.x)),
+          maxY: maxOf(all.map((p) => p.y)),
         }
       : null,
   };
@@ -405,8 +435,8 @@ function withWallLayers(
     const a = at(0),
       b = at(1) - a;
     const xs = cut.loops.flat().map((p) => p.x);
-    const minX = Math.min(...xs),
-      maxX = Math.max(...xs);
+    const minX = minOf(xs),
+      maxX = maxOf(xs);
     if (Math.abs(b) < 1e-9) {
       const band = bands.find((l) => a >= l.from - 1e-9 && a <= l.to + 1e-9) ?? bands[0]!;
       return { ...cut, layers: [{ from: minX, to: maxX, material: band.material }] };

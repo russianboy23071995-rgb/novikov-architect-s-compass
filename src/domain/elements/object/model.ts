@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../../geometry/primitives/extent.ts";
 import { z } from "zod";
 import { contains } from "../../../geometry/polygons/contains.ts";
 import { WALL_RENOVATIONS } from "../wall/renovation.ts";
@@ -113,10 +114,10 @@ export function objectOutline(
     const local = shape.parts.flatMap((part) => part.ring);
     const xs = [...local.map((p) => p.x), -o.width / 2, o.width / 2],
       ys = [...local.map((p) => p.y), -o.depth / 2, o.depth / 2];
-    const x0 = Math.min(...xs),
-      x1 = Math.max(...xs),
-      y0 = Math.min(...ys),
-      y1 = Math.max(...ys);
+    const x0 = minOf(xs),
+      x1 = maxOf(xs),
+      y0 = minOf(ys),
+      y1 = maxOf(ys);
     const corners = [
       { x: x0, y: y0 },
       { x: x1, y: y0 },

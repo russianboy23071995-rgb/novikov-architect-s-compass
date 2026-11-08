@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "@/geometry/primitives/extent";
 import { memo } from "react";
 import type { SectionHeightMarks } from "@/domain/views/sections";
 import type { SectionDrawing, SectionPoint } from "@/rendering/viewport/section-drawing";
@@ -161,8 +162,8 @@ export const SectionGraphic = memo(function SectionGraphic({
               <SectionLayerGraphic
                 clip={loopPath(cut.loops)}
                 layers={cut.layers}
-                bottom={Math.min(...cut.loops.flat().map((p) => p.y))}
-                top={Math.max(...cut.loops.flat().map((p) => p.y))}
+                bottom={minOf(cut.loops.flat().map((p) => p.y))}
+                top={maxOf(cut.loops.flat().map((p) => p.y))}
                 hatch={HATCH_PAPER * denominator}
               />
             )}

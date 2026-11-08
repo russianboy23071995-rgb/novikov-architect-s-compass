@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { createBoxIndex } from "../../geometry/spatial/box-index.ts";
 import type { DisplaySurfaces } from "./layer-display.ts";
 import { faceTriangles } from "../../geometry/solids/face-triangles.ts";
@@ -90,10 +91,10 @@ export function prepareNearestWallSurface(
     }
     const xs = face.points.map((p) => p[0]),
       ys = face.points.map((p) => p[1]);
-    const minX = Math.min(...xs),
-      maxX = Math.max(...xs),
-      minY = Math.min(...ys),
-      maxY = Math.max(...ys);
+    const minX = minOf(xs),
+      maxX = maxOf(xs),
+      minY = minOf(ys),
+      maxY = maxOf(ys);
     const magnitude = Math.max(1, Math.abs(minX), Math.abs(maxX), Math.abs(minY), Math.abs(maxY));
     // Conservative margin includes the existing barycentric boundary tolerance.
     // Extreme projections use the exact scan rather than risk numeric bounds loss.

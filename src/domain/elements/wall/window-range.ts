@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../../geometry/primitives/extent.ts";
 import { storeyOf } from "../../storeys/access.ts";
 import type { Project, Wall } from "../../project/schema.ts";
 import { wallLength } from "../../project/schema.ts";
@@ -36,8 +37,8 @@ export function boundedWindowPosition(
       ((b.x - a.x) * uy - (b.y - a.y) * ux) / Math.hypot(b.x - a.x, b.y - a.y),
     );
     const margin = 1e-8 / normalProjection;
-    if (end.endpoint === 0) min = Math.max(min, Math.max(...distances) + width / 2 + margin);
-    else max = Math.min(max, Math.min(...distances) - width / 2 - margin);
+    if (end.endpoint === 0) min = Math.max(min, maxOf(distances) + width / 2 + margin);
+    else max = Math.min(max, minOf(distances) - width / 2 - margin);
   }
   if (min > max)
     throw new Error(

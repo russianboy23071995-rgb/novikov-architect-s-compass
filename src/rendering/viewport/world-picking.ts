@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { faceTriangles } from "../../geometry/solids/face-triangles.ts";
 import { triangleDepth } from "../../geometry/projections/triangle-depth.ts";
 import type { Vector3 } from "../../geometry/projections/orthographic.ts";
@@ -26,8 +27,8 @@ function* triangles(
 ): Generator<void, Triangle[], void> {
   const items: Triangle[] = [];
   const add = (points: Vector3[], target: ElementTarget) => {
-    const min = [0, 1, 2].map((i) => Math.min(...points.map((p) => p[i]!))),
-      max = [0, 1, 2].map((i) => Math.max(...points.map((p) => p[i]!)));
+    const min = [0, 1, 2].map((i) => minOf(points.map((p) => p[i]!))),
+      max = [0, 1, 2].map((i) => maxOf(points.map((p) => p[i]!)));
     for (let i = 0; i < 3; i++) {
       const e =
         2e-9 * (max[i]! - min[i]!) +

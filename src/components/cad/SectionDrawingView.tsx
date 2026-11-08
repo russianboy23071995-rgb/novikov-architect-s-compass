@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "@/geometry/primitives/extent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Project } from "@/domain/project/schema";
 import type { Section, SectionHeightMarks } from "@/domain/views/sections";
@@ -223,7 +224,11 @@ export function SectionDrawingView({
           </span>
         )}
       </div>
-      {drawing.cuts.length === 0 && drawing.views.length === 0 ? (
+      {drawing.error ? (
+        <p role="alert" className="m-auto max-w-md text-sm text-destructive">
+          {drawing.error}
+        </p>
+      ) : drawing.cuts.length === 0 && drawing.views.length === 0 ? (
         <p role="status" className="m-auto text-sm text-muted-foreground">
           {section.kind === "elevation"
             ? "Diese Ansicht sieht keine Bauteile. Linie vor das Gebäude legen und zum Gebäude blicken."
@@ -347,9 +352,9 @@ export function SectionDrawingView({
                     {selected === set.id && (
                       <rect
                         x={x - mark * 2}
-                        y={-Math.max(...zs) - mark * 1.5}
+                        y={-maxOf(zs) - mark * 1.5}
                         width={mark * 4}
-                        height={Math.max(...zs) - Math.min(...zs) + mark * 3}
+                        height={maxOf(zs) - minOf(zs) + mark * 3}
                         fill="var(--primary)"
                         fillOpacity={0.12}
                         stroke="var(--primary)"
