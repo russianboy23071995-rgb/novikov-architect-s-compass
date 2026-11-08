@@ -1,3 +1,4 @@
+import { maxOf } from "../../geometry/primitives/extent.ts";
 import { TEXT_FONT_CSS, textLines, type PlanText } from "@/domain/elements/text/model";
 
 let measureContext: CanvasRenderingContext2D | null | undefined;
@@ -9,7 +10,7 @@ export function measuredTextWidth(
   if (measureContext === undefined)
     measureContext =
       typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
-  if (!measureContext) return Math.max(...lines.map((l) => l.length), 1) * 0.6;
+  if (!measureContext) return Math.max(maxOf(lines.map((l) => l.length)), 1) * 0.6;
   measureContext.font = `${text.italic ? "italic " : ""}${text.bold ? "bold " : ""}100px ${TEXT_FONT_CSS[text.font]}`;
-  return Math.max(...lines.map((l) => measureContext!.measureText(l).width), 1) / 100;
+  return Math.max(maxOf(lines.map((l) => measureContext!.measureText(l).width)), 1) / 100;
 }

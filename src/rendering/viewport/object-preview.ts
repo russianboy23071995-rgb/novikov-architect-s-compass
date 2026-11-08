@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import {
   objectSolids,
   objectSymbol,
@@ -20,13 +21,13 @@ const place = (o: Size) => ({
 function bounds(points: readonly P[]): PreviewBounds {
   const xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
-  const minX = Math.min(...xs),
-    minY = Math.min(...ys);
+  const minX = minOf(xs),
+    minY = minOf(ys);
   return {
     minX,
     minY,
-    width: Math.max(...xs) - minX || 1,
-    height: Math.max(...ys) - minY || 1,
+    width: maxOf(xs) - minX || 1,
+    height: maxOf(ys) - minY || 1,
   };
 }
 

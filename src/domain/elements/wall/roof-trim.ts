@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../../geometry/primitives/extent.ts";
 import type { Point2 } from "../../../geometry/primitives/point.ts";
 import { resolveStoreyLevels, type StoreyHeight } from "../../storeys/heights.ts";
 import { roofFrame, type RoofGeometryInput } from "../roof/geometry.ts";
@@ -68,7 +69,7 @@ export function roofTrimPlane(
     c = f.tan * f.rise.y;
   const a = roofFloor + roof.referenceHeight - wallFoot - (b * f.origin.x + c * f.origin.y);
   const heights = wallBody(wall).corners.map((p) => a + b * p.x + c * p.y);
-  return { a, b, c, top: Math.max(...heights), bottom: Math.min(...heights) };
+  return { a, b, c, top: maxOf(heights), bottom: minOf(heights) };
 }
 
 type TrimStorey = TrimProject["storeys"][number];

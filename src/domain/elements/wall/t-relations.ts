@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../../geometry/primitives/extent.ts";
 import { storeyOpenings } from "./openings.ts";
 import { assertWallsOverlapVertically } from "./heights.ts";
 import { storeyOf, replaceStorey } from "../../storeys/access.ts";
@@ -63,7 +64,7 @@ export function tConnectionContours(
     const positions = result.geometry.contact.map(
       (p) => ((p.x - host.start.x) * dx + (p.y - host.start.y) * dy) / length,
     );
-    const contact = { side, min: Math.min(...positions), max: Math.max(...positions) };
+    const contact = { side, min: minOf(positions), max: maxOf(positions) };
     const previous = contacts.get(host.id) ?? [];
     if (
       previous.some((c) => {

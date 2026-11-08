@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import type { SnapSegment } from "./segment-references.ts";
 type LocalPrimitives = {
   references: SnapReference[];
@@ -149,10 +150,10 @@ export function combineSourceIndexes(parts: readonly SourceIndex[]) {
   const boxes = parts.flatMap((p) => (p.bounds ? [p.bounds] : []));
   const bounds: Readonly<Box2> | null = boxes.length
     ? Object.freeze({
-        minX: Math.min(...boxes.map((b) => b.minX)),
-        maxX: Math.max(...boxes.map((b) => b.maxX)),
-        minY: Math.min(...boxes.map((b) => b.minY)),
-        maxY: Math.max(...boxes.map((b) => b.maxY)),
+        minX: minOf(boxes.map((b) => b.minX)),
+        maxX: maxOf(boxes.map((b) => b.maxX)),
+        minY: minOf(boxes.map((b) => b.minY)),
+        maxY: maxOf(boxes.map((b) => b.maxY)),
       })
     : null;
   return Object.freeze({

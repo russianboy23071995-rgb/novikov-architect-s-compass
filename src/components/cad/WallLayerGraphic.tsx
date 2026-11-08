@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "@/geometry/primitives/extent";
 import { useId } from "react";
 import { insulationZigzag, type WallLayerBand } from "@/rendering/viewport/wall-layers";
 
@@ -26,8 +27,8 @@ export function WallLayerGraphic({
 }) {
   const id = useId().replace(/:/g, "");
   const xs = profile.map((p) => p.x);
-  const x0 = Math.min(...xs),
-    x1 = Math.max(...xs);
+  const x0 = minOf(xs),
+    x1 = maxOf(xs);
   const u = HATCH_PX / pixelsPerMetre;
   const hatch = { stroke: "var(--foreground)", strokeOpacity: 0.55, strokeWidth: 0.5 };
   return (
@@ -110,8 +111,8 @@ export function WallLayerGraphic({
           return on.length < 2 ? null : (
             <line
               key={i}
-              x1={Math.min(...on)}
-              x2={Math.max(...on)}
+              x1={minOf(on)}
+              x2={maxOf(on)}
               y1={-y}
               y2={-y}
               stroke="var(--primary)"

@@ -216,6 +216,7 @@
     "src/application/walls/free-element.test.ts",
     "src/application/queries/model-question.test.ts",
     "src/application/queries/model-change.test.ts",
+    "src/geometry/primitives/extent.test.ts",
     "src/application/references/ifc-import.test.ts",
     "src/rendering/viewport/ifc-reference-solid.test.ts",
     "src/application/references/dxf-import.test.ts",

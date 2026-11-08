@@ -1,3 +1,4 @@
+import { maxOf } from "../primitives/extent.ts";
 import type { Point2 } from "../primitives/point.ts";
 
 const cross = (o: Point2, a: Point2, b: Point2) =>
@@ -99,7 +100,7 @@ export function triangulatePolygonWithHoles(
     return ccw(hole.map((_, i) => start + i)).reverse();
   });
   const holeEdges = holeRings.flatMap((h) => h.map((i, k) => [i, h[(k + 1) % h.length]!] as const));
-  const maxX = (h: number[]) => Math.max(...h.map((i) => vertices[i]!.x));
+  const maxX = (h: number[]) => maxOf(h.map((i) => vertices[i]!.x));
   for (const hole of [...holeRings].sort((a, b) => maxX(b) - maxX(a))) {
     const m = hole.reduce((best, i) => (vertices[i]!.x > vertices[best]!.x ? i : best), hole[0]!);
     const pm = vertices[m]!;

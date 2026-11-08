@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "@/geometry/primitives/extent";
 import { IFC_CUT_COLOR, ifcReferenceCut } from "@/rendering/viewport/ifc-reference-plan";
 import { workingStoreyElevation } from "@/domain/storeys/elevation";
 import { PLAN_CUT_HEIGHT } from "@/rendering/viewport/roof-plan";
@@ -2254,8 +2255,8 @@ export function BimPlan({
                           : { rotation: draftPatternRotation }),
                         ...(draftPatternSize ?? { mode: "model" as const }),
                         origin: {
-                          x: Math.min(...points.map((p) => p.x)),
-                          y: Math.min(...points.map((p) => p.y)),
+                          x: minOf(points.map((p) => p.x)),
+                          y: minOf(points.map((p) => p.y)),
                         },
                       },
                     }}
@@ -2882,7 +2883,7 @@ export function BimPlan({
                 y = -point.y + 12 * s,
                 line = 13,
                 left = cycle.expanded ? 12 : 6;
-              const width = (Math.max(...rows.map((r) => r.length)) * 5.6 + left + 8) * s;
+              const width = (maxOf(rows.map((r) => r.length)) * 5.6 + left + 8) * s;
               return (
                 <g aria-label={cycle.expanded ? "Tab-Auswahl" : "Hinweis mehrere Elemente"}>
                   <rect

@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../../geometry/primitives/extent.ts";
 import { z } from "zod";
 import { validateSimplePolygon } from "../../../geometry/polygons/simple-polygon.ts";
 import { contains } from "../../../geometry/polygons/contains.ts";
@@ -71,7 +72,7 @@ function inCircle(a: TerrainPoint, b: TerrainPoint, c: TerrainPoint, p: TerrainP
 function denseOutline(outline: readonly TerrainPoint[]): TerrainPoint[] {
   const xs = outline.map((p) => p.x),
     ys = outline.map((p) => p.y);
-  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const size = Math.max(maxOf(xs) - minOf(xs), maxOf(ys) - minOf(ys));
   const step = size / 24;
   return outline.flatMap((a, i) => {
     const b = outline[(i + 1) % outline.length]!;
@@ -87,9 +88,9 @@ function denseOutline(outline: readonly TerrainPoint[]): TerrainPoint[] {
 function delaunay(points: readonly TerrainPoint[]): Triangle[] {
   const xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
-  const mx = (Math.min(...xs) + Math.max(...xs)) / 2,
-    my = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1);
+  const mx = (minOf(xs) + maxOf(xs)) / 2,
+    my = (minOf(ys) + maxOf(ys)) / 2;
+  const span = Math.max(maxOf(xs) - minOf(xs), maxOf(ys) - minOf(ys), 1);
   const far = [
     { x: mx - 30 * span, y: my - 20 * span, z: 0 },
     { x: mx + 30 * span, y: my - 20 * span, z: 0 },
@@ -166,8 +167,8 @@ export function terrainContours(
   const pieces: ReturnType<typeof terrainContours> = [];
   for (const triangle of terrainMesh(terrain)) {
     const heights = triangle.map((p) => p.z);
-    const low = Math.ceil(Math.min(...heights) / step),
-      high = Math.floor(Math.max(...heights) / step);
+    const low = Math.ceil(minOf(heights) / step),
+      high = Math.floor(maxOf(heights) / step);
     for (let i = low; i <= high; i++) {
       const level = i * step;
       const crossings: { x: number; y: number }[] = [];
@@ -186,7 +187,7 @@ export function terrainContours(
 
 /** The body ends `depth` below the lowest corner or height point. */
 export function terrainFloor(terrain: Pick<Terrain, "outline" | "points" | "depth">) {
-  return Math.min(...[...terrain.outline, ...terrain.points].map((p) => p.z)) - terrain.depth;
+  return minOf([...terrain.outline, ...terrain.points].map((p) => p.z)) - terrain.depth;
 }
 
 type Vec3 = [number, number, number];

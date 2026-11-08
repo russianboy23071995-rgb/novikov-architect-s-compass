@@ -1,3 +1,4 @@
+import { minOf } from "../primitives/extent.ts";
 import type { Point2 } from "../primitives/point.ts";
 import { coordinatesCompatible, pointsCompatible } from "../tolerances/model.ts";
 
@@ -20,7 +21,7 @@ export function measureHalfPlane(points: readonly Point2[], start: Point2, end: 
     (p) => (dx / length) * (p.y - start.y) - (dy / length) * (p.x - start.x),
   );
   if (!distances.every(Number.isFinite)) throw new Error("Halbraum-Abstand nicht darstellbar.");
-  const clearance = Math.min(...distances);
+  const clearance = minOf(distances);
   const relation: "inside" | "touching" | "outside" = coordinatesCompatible(clearance, 0)
     ? "touching"
     : clearance < 0

@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import {
   projectMaterials,
   projectWallAssemblies,
@@ -105,8 +106,8 @@ export function tJunctionLayerJoints(
     const half = host.thickness / 2;
     const cover =
       side > 0
-        ? half - Math.max(...hostCore.map((b) => b.to))
-        : Math.min(...hostCore.map((b) => b.from)) + half;
+        ? half - maxOf(hostCore.map((b) => b.to))
+        : minOf(hostCore.map((b) => b.from)) + half;
     if (!(cover > 1e-9)) return [];
     const along = { x: hb.normal.y, y: -hb.normal.x },
       dir = { x: ib.normal.y, y: -ib.normal.x };
@@ -119,8 +120,8 @@ export function tJunctionLayerJoints(
       x: ib.start.x + ib.normal.x * y,
       y: ib.start.y + ib.normal.y * y,
     });
-    const from = Math.min(...core.map((b) => b.from)),
-      to = Math.max(...core.map((b) => b.to));
+    const from = minOf(core.map((b) => b.from)),
+      to = maxOf(core.map((b) => b.to));
     const points = [
       intersectLines(across(from), dir, face, along),
       intersectLines(across(from), dir, coreFace, along),

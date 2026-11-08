@@ -109,3 +109,45 @@ test("free element: body in 3D, cut in the plan, exported as a proxy", async () 
   assert.match(proxy, /'Treppe-003','IfcStair'/);
   assert.ok(ifc.includes("IFCTRIANGULATEDFACESET("));
 });
+
+test("free element: tiny facets beyond the cut are left out of a section view (S3)", async () => {
+  const { sectionDrawing } = await import("../../rendering/viewport/section-drawing.ts");
+  // A grid of 0.5 × 0.5 cm facets standing behind the box, facing the viewer at y = 5.
+  const positions: number[] = [],
+    indices: number[] = [];
+  for (let i = 0; i < 40; i++) {
+    const x = 4 + i * 0.005,
+      base = positions.length / 3;
+    positions.push(x, 5, 0, x + 0.005, 5, 0, x + 0.005, 5, 0.005, x, 5, 0.005);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const facets: ImportedFree = {
+    storey: 0,
+    name: "Griff",
+    type: "IfcBuildingElementProxy",
+    parts: [
+      {
+        color: "#888888",
+        opacity: 1,
+        positions: new Float32Array(positions),
+        indices: new Uint32Array(indices),
+      },
+    ],
+  };
+  const { project } = importIfcWalls(
+    createStandardProject("p", "eg", "og"),
+    { storeys: [{ name: "EG", elevation: 0 }], walls: [], free: [box(), facets] },
+    "f",
+  );
+  const [boxId, facetsId] = storeyOf(project).freeElements!.map((e) => e.id);
+  const drawing = sectionDrawing(project, {
+    id: "s",
+    name: "Schnitt A-A",
+    mark: "A",
+    start: { x: 3, y: 0 },
+    end: { x: 7, y: 0 },
+    look: "left",
+  });
+  assert.ok(drawing.views.some((v) => v.id === boxId));
+  assert.ok(!drawing.views.some((v) => v.id === facetsId));
+});

@@ -241,6 +241,7 @@ import { LineStyleCreator } from "./LineStyleCreator";
 import { HatchPatternCreator } from "./HatchPatternCreator";
 import { TopToolbar } from "./TopToolbar";
 import { ViewportManager } from "./CadViewport";
+import { ViewErrorBoundary } from "./ViewErrorBoundary";
 import { CornerPreviewDialog } from "./CornerPreviewDialog";
 import { prepareProjectOpen, requestProjectDownload } from "@/application/project-files/operations";
 import { browserProjectDownload } from "@/interop/project-file/browser-download";
@@ -4619,50 +4620,54 @@ export function CadWorkspace({
                       data-split-active={field?.["data-split-active"]}
                       onClickCapture={field?.onClickCapture}
                     >
-                      <SectionDrawingView
-                        key={section.id}
-                        project={project}
-                        section={section}
-                        cutFill={cutFill}
-                        denominator={shownSectionDocument?.denominator ?? planDenominator(project)}
-                        document={
-                          shownSectionDocument
-                            ? {
-                                name: shownSectionDocument.name,
-                                scale: drawingInfo(realProject, shownSectionDocument.id).scale,
-                              }
-                            : null
-                        }
-                        onSaveDocument={() => setSectionDocumentWindow(section.id)}
-                        selectedIds={selectedIdSet}
-                        snap={snap}
-                        onSettings={() => openSectionWindow(section.id)}
-                        heightTool={
-                          sectionActive &&
-                          tool === "dimension" &&
-                          toolDefaults.dimension.orientation === "height"
-                            ? { kind: toolDefaults.dimension.heightKind ?? "shell" }
-                            : null
-                        }
-                        onAddHeightMarks={(marks) =>
-                          changeHeightMarks(
-                            () => addHeightMarks(project, section.id, marks),
-                            `${marks.points.length} Höhenkote(n) erstellt`,
-                          )
-                        }
-                        onUpdateHeightMarks={(id, changes) =>
-                          changeHeightMarks(
-                            () => updateHeightMarks(project, section.id, id, changes),
-                            changes.kind ? "Kotenart geändert" : "Höhenkoten verschoben",
-                          )
-                        }
-                        onRemoveHeightMarks={(id) =>
-                          changeHeightMarks(
-                            () => removeHeightMarks(project, section.id, id),
-                            "Höhenkoten gelöscht",
-                          )
-                        }
-                      />
+                      <ViewErrorBoundary label={section.name} resetKey={project}>
+                        <SectionDrawingView
+                          key={section.id}
+                          project={project}
+                          section={section}
+                          cutFill={cutFill}
+                          denominator={
+                            shownSectionDocument?.denominator ?? planDenominator(project)
+                          }
+                          document={
+                            shownSectionDocument
+                              ? {
+                                  name: shownSectionDocument.name,
+                                  scale: drawingInfo(realProject, shownSectionDocument.id).scale,
+                                }
+                              : null
+                          }
+                          onSaveDocument={() => setSectionDocumentWindow(section.id)}
+                          selectedIds={selectedIdSet}
+                          snap={snap}
+                          onSettings={() => openSectionWindow(section.id)}
+                          heightTool={
+                            sectionActive &&
+                            tool === "dimension" &&
+                            toolDefaults.dimension.orientation === "height"
+                              ? { kind: toolDefaults.dimension.heightKind ?? "shell" }
+                              : null
+                          }
+                          onAddHeightMarks={(marks) =>
+                            changeHeightMarks(
+                              () => addHeightMarks(project, section.id, marks),
+                              `${marks.points.length} Höhenkote(n) erstellt`,
+                            )
+                          }
+                          onUpdateHeightMarks={(id, changes) =>
+                            changeHeightMarks(
+                              () => updateHeightMarks(project, section.id, id, changes),
+                              changes.kind ? "Kotenart geändert" : "Höhenkoten verschoben",
+                            )
+                          }
+                          onRemoveHeightMarks={(id) =>
+                            changeHeightMarks(
+                              () => removeHeightMarks(project, section.id, id),
+                              "Höhenkoten gelöscht",
+                            )
+                          }
+                        />
+                      </ViewErrorBoundary>
                     </div>
                   );
                 })()}
@@ -4694,173 +4699,195 @@ export function CadWorkspace({
                         : { inset: 0 }
                     }
                   >
-                    {keepViewport(
-                      <ViewportManager
-                        safe={split ? undefined : insets}
-                        startupNotice={
-                          autosave.startupOffer && autosave.startupOffer.kind !== "empty" ? (
-                            <RecoveryStartupNotice
-                              offer={autosave.startupOffer}
-                              onContinue={autosave.continueStartup}
-                              onOpen={() => setRecoveryOpen(true)}
-                            />
-                          ) : undefined
-                        }
-                        key={viewKey}
-                        cameraKey={viewKey}
-                        pdfRequest={
-                          pdfRequest && space && pdfRequest.target === `${space.kind}:${space.id}`
-                            ? pdfRequest
-                            : null
-                        }
-                        backdrop={space ? spaceBackdrop(realProject, space) : undefined}
-                        underlay={
-                          activeBlock
-                            ? titleBlockUnderlay(activeBlock.sheet)
-                            : layoutSpace
-                              ? layoutUnderlay(layoutSpace.sheet)
-                              : undefined
-                        }
-                        documentFraming={activeDocument?.framing}
-                        onPlanCapture={onPlanCapture}
-                        viewContext={viewContext}
-                        onScale={(denominator) =>
-                          viewContext.binding.kind === "drawing-document"
-                            ? dispatchEditing({
-                                type: "document",
-                                base: project,
-                                action: {
-                                  kind: "scale",
-                                  id: viewContext.binding.documentId,
+                    <ViewErrorBoundary label="Diese Ansicht" resetKey={project}>
+                      {keepViewport(
+                        <ViewportManager
+                          safe={split ? undefined : insets}
+                          startupNotice={
+                            autosave.startupOffer && autosave.startupOffer.kind !== "empty" ? (
+                              <RecoveryStartupNotice
+                                offer={autosave.startupOffer}
+                                onContinue={autosave.continueStartup}
+                                onOpen={() => setRecoveryOpen(true)}
+                              />
+                            ) : undefined
+                          }
+                          key={viewKey}
+                          cameraKey={viewKey}
+                          pdfRequest={
+                            pdfRequest && space && pdfRequest.target === `${space.kind}:${space.id}`
+                              ? pdfRequest
+                              : null
+                          }
+                          backdrop={space ? spaceBackdrop(realProject, space) : undefined}
+                          underlay={
+                            activeBlock
+                              ? titleBlockUnderlay(activeBlock.sheet)
+                              : layoutSpace
+                                ? layoutUnderlay(layoutSpace.sheet)
+                                : undefined
+                          }
+                          documentFraming={activeDocument?.framing}
+                          onPlanCapture={onPlanCapture}
+                          viewContext={viewContext}
+                          onScale={(denominator) =>
+                            viewContext.binding.kind === "drawing-document"
+                              ? dispatchEditing({
+                                  type: "document",
+                                  base: project,
+                                  action: {
+                                    kind: "scale",
+                                    id: viewContext.binding.documentId,
+                                    denominator,
+                                  },
+                                })
+                              : dispatchEditing({
+                                  type: "view-scale",
+                                  view: viewContext.binding,
                                   denominator,
-                                },
-                              })
-                            : dispatchEditing({
-                                type: "view-scale",
-                                view: viewContext.binding,
-                                denominator,
-                              })
-                        }
-                        pickupScope={measurementContext}
-                        onPickup={pickupFrom}
-                        onContextMenu={openContextMenu}
-                        onElementSettings={openElementSettings}
-                        zoomSlot={zoomSlot}
-                        placement={
-                          windowPlacement
-                            ? {
-                                measurement:
-                                  measurement.adapter && measurementMode === "distance"
-                                    ? measurement.value
-                                    : (calibration.measurement ?? undefined),
-                                angleMeasurement:
-                                  measurement.adapter && measurementMode === "angle"
-                                    ? measurement.angle
-                                    : undefined,
-                                areaMeasurement:
-                                  measurement.adapter && measurementMode === "area"
-                                    ? measurement.area
-                                    : undefined,
-                                finish:
-                                  measurement.adapter && measurementMode === "area"
-                                    ? measurement.finish
-                                    : undefined,
-                                target: interaction.target,
-                                previewProject: windowPlacement.previewProject,
-                                aim: interaction.draft.move,
-                                pick: (point, candidate) => {
-                                  interaction.pick(point, candidate);
-                                  if (windowTool.pickingHost || doorTool.pickingHost)
-                                    setDemandPosition({
-                                      x: lastPointer.current.x + 16,
-                                      y: lastPointer.current.y + 16,
-                                    });
-                                },
-                              }
-                            : groupMove.active
+                                })
+                          }
+                          pickupScope={measurementContext}
+                          onPickup={pickupFrom}
+                          onContextMenu={openContextMenu}
+                          onElementSettings={openElementSettings}
+                          zoomSlot={zoomSlot}
+                          placement={
+                            windowPlacement
                               ? {
+                                  measurement:
+                                    measurement.adapter && measurementMode === "distance"
+                                      ? measurement.value
+                                      : (calibration.measurement ?? undefined),
+                                  angleMeasurement:
+                                    measurement.adapter && measurementMode === "angle"
+                                      ? measurement.angle
+                                      : undefined,
+                                  areaMeasurement:
+                                    measurement.adapter && measurementMode === "area"
+                                      ? measurement.area
+                                      : undefined,
+                                  finish:
+                                    measurement.adapter && measurementMode === "area"
+                                      ? measurement.finish
+                                      : undefined,
                                   target: interaction.target,
-                                  geometryPreview: groupMove.adapter?.geometryPreview,
-                                  axisConstraint: groupMove.adapter?.axisConstraint,
+                                  previewProject: windowPlacement.previewProject,
                                   aim: interaction.draft.move,
-                                  pick: groupMove.pickingOrigin
-                                    ? (point) => {
-                                        groupMove.pickOrigin(point);
-                                        setDemandPosition({
-                                          x: lastPointer.current.x + 16,
-                                          y: lastPointer.current.y + 16,
-                                        });
-                                      }
-                                    : interaction.pick,
+                                  pick: (point, candidate) => {
+                                    interaction.pick(point, candidate);
+                                    if (windowTool.pickingHost || doorTool.pickingHost)
+                                      setDemandPosition({
+                                        x: lastPointer.current.x + 16,
+                                        y: lastPointer.current.y + 16,
+                                      });
+                                  },
                                 }
-                              : groupRotate.active
+                              : groupMove.active
                                 ? {
                                     target: interaction.target,
-                                    geometryPreview: groupRotate.adapter?.geometryPreview,
-                                    rotationGuide: groupRotate.pivot
-                                      ? {
-                                          pivot: groupRotate.pivot,
-                                          reference: groupRotate.session?.reference ?? null,
-                                        }
-                                      : undefined,
+                                    geometryPreview: groupMove.adapter?.geometryPreview,
+                                    axisConstraint: groupMove.adapter?.axisConstraint,
                                     aim: interaction.draft.move,
-                                    pick:
-                                      groupRotate.stage === "pivot"
-                                        ? (point) => groupRotate.pickPivot(point)
-                                        : interaction.pick,
+                                    pick: groupMove.pickingOrigin
+                                      ? (point) => {
+                                          groupMove.pickOrigin(point);
+                                          setDemandPosition({
+                                            x: lastPointer.current.x + 16,
+                                            y: lastPointer.current.y + 16,
+                                          });
+                                        }
+                                      : interaction.pick,
                                   }
-                                : groupMirror.active
+                                : groupRotate.active
                                   ? {
                                       target: interaction.target,
-                                      geometryPreview: groupMirror.adapter?.geometryPreview,
-                                      mirrorGuide: groupMirror.origin
-                                        ? { origin: groupMirror.origin }
+                                      geometryPreview: groupRotate.adapter?.geometryPreview,
+                                      rotationGuide: groupRotate.pivot
+                                        ? {
+                                            pivot: groupRotate.pivot,
+                                            reference: groupRotate.session?.reference ?? null,
+                                          }
                                         : undefined,
                                       aim: interaction.draft.move,
                                       pick:
-                                        groupMirror.stage === "origin"
-                                          ? (point) => {
-                                              try {
-                                                groupMirror.pickOrigin(point);
-                                                setModelError("");
-                                              } catch (error) {
-                                                setModelError(
-                                                  error instanceof Error
-                                                    ? error.message
-                                                    : "Spiegeln nicht möglich.",
-                                                );
-                                              }
-                                            }
+                                        groupRotate.stage === "pivot"
+                                          ? (point) => groupRotate.pickPivot(point)
                                           : interaction.pick,
                                     }
-                                  : undefined
-                        }
-                        project={project}
-                        objectGhost={
-                          tool === "library" && !libraryOpen ? toolDefaults.object : undefined
-                        }
-                        drawingPreview={activeChain?.preview}
-                        drawingProjectAt={
-                          drawingOrigin ? interaction.adapter?.previewProject : undefined
-                        }
-                        referenceSelection={referenceSelection}
-                        selection={selection}
-                        selections={selections}
-                        onSelectMany={selectMany}
-                        snapping={
-                          interaction.adapter?.snapping ??
-                          (tool === "wall"
-                            ? wallStartSnapPolicy
-                            : (tool === "section" || tool === "elevation") &&
-                                sectionStart &&
-                                !sectionEnd
-                              ? // Shift holds the line level or plumb, like any drawing.
-                                drawingSnapPolicy(sectionStart)
-                              : null)
-                        }
-                        drawing={
-                          (tool === "wall" ||
+                                  : groupMirror.active
+                                    ? {
+                                        target: interaction.target,
+                                        geometryPreview: groupMirror.adapter?.geometryPreview,
+                                        mirrorGuide: groupMirror.origin
+                                          ? { origin: groupMirror.origin }
+                                          : undefined,
+                                        aim: interaction.draft.move,
+                                        pick:
+                                          groupMirror.stage === "origin"
+                                            ? (point) => {
+                                                try {
+                                                  groupMirror.pickOrigin(point);
+                                                  setModelError("");
+                                                } catch (error) {
+                                                  setModelError(
+                                                    error instanceof Error
+                                                      ? error.message
+                                                      : "Spiegeln nicht möglich.",
+                                                  );
+                                                }
+                                              }
+                                            : interaction.pick,
+                                      }
+                                    : undefined
+                          }
+                          project={project}
+                          objectGhost={
+                            tool === "library" && !libraryOpen ? toolDefaults.object : undefined
+                          }
+                          drawingPreview={activeChain?.preview}
+                          drawingProjectAt={
+                            drawingOrigin ? interaction.adapter?.previewProject : undefined
+                          }
+                          referenceSelection={referenceSelection}
+                          selection={selection}
+                          selections={selections}
+                          onSelectMany={selectMany}
+                          snapping={
+                            interaction.adapter?.snapping ??
+                            (tool === "wall"
+                              ? wallStartSnapPolicy
+                              : (tool === "section" || tool === "elevation") &&
+                                  sectionStart &&
+                                  !sectionEnd
+                                ? // Shift holds the line level or plumb, like any drawing.
+                                  drawingSnapPolicy(sectionStart)
+                                : null)
+                          }
+                          drawing={
+                            (tool === "wall" ||
+                              tool === "terrain" ||
+                              tool === "column" ||
+                              tool === "library" ||
+                              tool === "roofWindow" ||
+                              tool === "stair" ||
+                              tool === "section" ||
+                              tool === "elevation" ||
+                              tool === "dimension" ||
+                              tool === "text" ||
+                              tool === "drawing" ||
+                              pathDrawing ||
+                              tool === "roof" ||
+                              tool === "room") &&
+                            mode === "2D"
+                          }
+                          endpointSnap={
+                            pathDrawing ||
                             tool === "terrain" ||
+                            tool === "roof" ||
+                            tool === "measure" ||
+                            tool === "select" ||
+                            tool === "wall" ||
                             tool === "column" ||
                             tool === "library" ||
                             tool === "roofWindow" ||
@@ -4870,194 +4897,195 @@ export function CadWorkspace({
                             tool === "dimension" ||
                             tool === "text" ||
                             tool === "drawing" ||
-                            pathDrawing ||
-                            tool === "roof" ||
-                            tool === "room") &&
-                          mode === "2D"
-                        }
-                        endpointSnap={
-                          pathDrawing ||
-                          tool === "terrain" ||
-                          tool === "roof" ||
-                          tool === "measure" ||
-                          tool === "select" ||
-                          tool === "wall" ||
-                          tool === "column" ||
-                          tool === "library" ||
-                          tool === "roofWindow" ||
-                          tool === "stair" ||
-                          tool === "section" ||
-                          tool === "elevation" ||
-                          tool === "dimension" ||
-                          tool === "text" ||
-                          tool === "drawing" ||
-                          tool === "window" ||
-                          tool === "door" ||
-                          // The corner of a new underlay snaps like any point (B1).
-                          tool === "underlay"
-                        }
-                        hoverDwellMs={hoverDwellMs}
-                        start={
-                          pathDrawing
-                            ? (pathPoints.at(-1) ?? null)
-                            : tool === "section" || tool === "elevation"
-                              ? sectionEnd
-                                ? null
-                                : sectionStart
-                              : tool === "stair"
-                                ? // After the run direction only the side of the turn is chosen.
-                                  stairDirection === null
-                                  ? stairStart
-                                  : null
-                                : wallStart
-                        }
-                        draftPoints={pathDrawing ? pathPoints : []}
-                        draftFinishable={
-                          tool === "dimension"
-                            ? (dimensionDraft?.points.length ?? 0) >= 2
-                            : tool === "wall"
-                              ? (activeChain?.wallIds.length ?? 0) > 0
-                              : pathPoints.length >= 2
-                        }
-                        onArmedPick={
-                          armedCommand
-                            ? (target, point) => {
-                                armedPick.current = { command: armedCommand, point };
-                                setArmedCommand(null);
-                                selectElement(target);
-                              }
-                            : undefined
-                        }
-                        closeAtStart={pathClosure !== "none" || !!activeChain}
-                        closeFrom={activeChain?.points}
-                        roofGuide={roofLine ? { ...roofLine, rise: roofRise } : null}
-                        draftFill={
-                          tool === "hatch"
-                            ? hatchFill
-                            : tool === "drawing"
-                              ? { color: "#0284c7", opacity: 0.08 }
-                              : undefined
-                        }
-                        placedDrawings={placedDrawingViews}
-                        onDrawingMask={(id, mask) => {
-                          const view = placedDrawingViews?.find((v) => v.id === id);
-                          if (!view) return;
-                          try {
-                            dispatchEditing({
-                              type: "project",
-                              project: setDrawing(project, id, { mask }, view.limit),
-                            });
-                            setModelError("");
-                          } catch (error) {
-                            setModelError(
-                              error instanceof Error ? error.message : "Maske nicht möglich.",
-                            );
+                            tool === "window" ||
+                            tool === "door" ||
+                            // The corner of a new underlay snaps like any point (B1).
+                            tool === "underlay"
                           }
-                        }}
-                        draftPattern={
-                          tool === "hatch" ? toolDefaults.hatch.patternDefinition : undefined
-                        }
-                        draftShape={
-                          tool === "slab"
-                            ? "slab"
-                            : tool === "slabOpening"
-                              ? "slabOpening"
-                              : tool === "room" && !roomByWalls
-                                ? "room"
-                                : roofPhase === "outline"
-                                  ? "roof"
-                                  : undefined
-                        }
-                        draftCircle={
-                          circleTool
-                            ? (point) =>
-                                pathPoints[0]
-                                  ? {
-                                      center: pathPoints[0],
-                                      diameter:
-                                        2 *
-                                        Math.hypot(
-                                          point.x - pathPoints[0].x,
-                                          point.y - pathPoints[0].y,
-                                        ),
-                                    }
-                                  : null
-                            : undefined
-                        }
-                        draftPatternRotation={toolDefaults.hatch.patternRotation}
-                        draftPatternSize={toolDefaults.hatch.patternSize}
-                        draftContour={
-                          tool === "drawing" && drawingSource(toolDefaults.drawing.documentId)
-                            ? (point) => {
-                                const source = drawingSource(toolDefaults.drawing.documentId)!;
-                                return maskOnPaper({
-                                  position: point,
-                                  mask: frameMask(source.framing, source.document.denominator),
-                                });
-                              }
-                            : areaTool && construction !== "polygon"
-                              ? (point) =>
-                                  circleTool
-                                    ? slabOpeningOutline({
-                                        circle: {
-                                          center: pathPoints[0] ?? point,
-                                          diameter:
-                                            2 *
-                                            Math.hypot(
-                                              point.x - (pathPoints[0] ?? point).x,
-                                              point.y - (pathPoints[0] ?? point).y,
-                                            ),
-                                        },
-                                      })
-                                    : construction === "boundary"
-                                      ? (findHatchBoundary?.(point) ?? [])
-                                      : rectangleContour(construction, [...pathPoints, point])
+                          hoverDwellMs={hoverDwellMs}
+                          start={
+                            pathDrawing
+                              ? (pathPoints.at(-1) ?? null)
+                              : tool === "section" || tool === "elevation"
+                                ? sectionEnd
+                                  ? null
+                                  : sectionStart
+                                : tool === "stair"
+                                  ? // After the run direction only the side of the turn is chosen.
+                                    stairDirection === null
+                                    ? stairStart
+                                    : null
+                                  : wallStart
+                          }
+                          draftPoints={pathDrawing ? pathPoints : []}
+                          draftFinishable={
+                            tool === "dimension"
+                              ? (dimensionDraft?.points.length ?? 0) >= 2
+                              : tool === "wall"
+                                ? (activeChain?.wallIds.length ?? 0) > 0
+                                : pathPoints.length >= 2
+                          }
+                          onArmedPick={
+                            armedCommand
+                              ? (target, point) => {
+                                  armedPick.current = { command: armedCommand, point };
+                                  setArmedCommand(null);
+                                  selectElement(target);
+                                }
                               : undefined
-                        }
-                        wallOutlineWidth={wallWidth}
-                        cutFill={cutFill}
-                        showRenovation={showRenovation}
-                        gridSettings={gridSettings}
-                        snap={snap}
-                        ortho={ortho}
-                        onSelect={selectElement}
-                        onContourStretch={(target, index, anchor) => {
-                          if (
-                            target.kind === "reference" ||
-                            target.kind === "door" ||
-                            target.kind === "column" ||
-                            target.kind === "dimension" ||
-                            target.kind === "text" ||
-                            target.kind === "stair" ||
-                            target.kind === "railing" ||
-                            target.kind === "roofWindow" ||
-                            target.kind === "object" ||
-                            target.kind === "freeElement" ||
-                            target.kind === "terrain"
-                          )
-                            return;
-                          if (
-                            referenceSelection.selecting ||
-                            !visibleLayerTarget(
-                              visibilityNow.current.project,
-                              visibilityNow.current.visibility,
-                              target,
-                            )
-                          )
-                            return;
-                          // Mask edges of a placed drawing come with ZW3.
-                          if (target.kind === "drawing") return;
-                          cancelInteraction();
-                          setSelection(target);
-                          setTool("select");
-                          setDemandOpen(false);
-                          setModelError("");
-                          dispatchEditing({ type: "begin", target, action: "edge", index, anchor });
-                        }}
-                        onCornerPick={(target, index, anchor) => {
-                          // E1: columns and stairs move whole, with the clicked corner as handle.
-                          if (target.kind === "column" || target.kind === "stair") {
+                          }
+                          closeAtStart={pathClosure !== "none" || !!activeChain}
+                          closeFrom={activeChain?.points}
+                          roofGuide={roofLine ? { ...roofLine, rise: roofRise } : null}
+                          draftFill={
+                            tool === "hatch"
+                              ? hatchFill
+                              : tool === "drawing"
+                                ? { color: "#0284c7", opacity: 0.08 }
+                                : undefined
+                          }
+                          placedDrawings={placedDrawingViews}
+                          onDrawingMask={(id, mask) => {
+                            const view = placedDrawingViews?.find((v) => v.id === id);
+                            if (!view) return;
+                            try {
+                              dispatchEditing({
+                                type: "project",
+                                project: setDrawing(project, id, { mask }, view.limit),
+                              });
+                              setModelError("");
+                            } catch (error) {
+                              setModelError(
+                                error instanceof Error ? error.message : "Maske nicht möglich.",
+                              );
+                            }
+                          }}
+                          draftPattern={
+                            tool === "hatch" ? toolDefaults.hatch.patternDefinition : undefined
+                          }
+                          draftShape={
+                            tool === "slab"
+                              ? "slab"
+                              : tool === "slabOpening"
+                                ? "slabOpening"
+                                : tool === "room" && !roomByWalls
+                                  ? "room"
+                                  : roofPhase === "outline"
+                                    ? "roof"
+                                    : undefined
+                          }
+                          draftCircle={
+                            circleTool
+                              ? (point) =>
+                                  pathPoints[0]
+                                    ? {
+                                        center: pathPoints[0],
+                                        diameter:
+                                          2 *
+                                          Math.hypot(
+                                            point.x - pathPoints[0].x,
+                                            point.y - pathPoints[0].y,
+                                          ),
+                                      }
+                                    : null
+                              : undefined
+                          }
+                          draftPatternRotation={toolDefaults.hatch.patternRotation}
+                          draftPatternSize={toolDefaults.hatch.patternSize}
+                          draftContour={
+                            tool === "drawing" && drawingSource(toolDefaults.drawing.documentId)
+                              ? (point) => {
+                                  const source = drawingSource(toolDefaults.drawing.documentId)!;
+                                  return maskOnPaper({
+                                    position: point,
+                                    mask: frameMask(source.framing, source.document.denominator),
+                                  });
+                                }
+                              : areaTool && construction !== "polygon"
+                                ? (point) =>
+                                    circleTool
+                                      ? slabOpeningOutline({
+                                          circle: {
+                                            center: pathPoints[0] ?? point,
+                                            diameter:
+                                              2 *
+                                              Math.hypot(
+                                                point.x - (pathPoints[0] ?? point).x,
+                                                point.y - (pathPoints[0] ?? point).y,
+                                              ),
+                                          },
+                                        })
+                                      : construction === "boundary"
+                                        ? (findHatchBoundary?.(point) ?? [])
+                                        : rectangleContour(construction, [...pathPoints, point])
+                                : undefined
+                          }
+                          wallOutlineWidth={wallWidth}
+                          cutFill={cutFill}
+                          showRenovation={showRenovation}
+                          gridSettings={gridSettings}
+                          snap={snap}
+                          ortho={ortho}
+                          onSelect={selectElement}
+                          onContourStretch={(target, index, anchor) => {
                             if (
+                              target.kind === "reference" ||
+                              target.kind === "door" ||
+                              target.kind === "column" ||
+                              target.kind === "dimension" ||
+                              target.kind === "text" ||
+                              target.kind === "stair" ||
+                              target.kind === "railing" ||
+                              target.kind === "roofWindow" ||
+                              target.kind === "object" ||
+                              target.kind === "freeElement" ||
+                              target.kind === "terrain"
+                            )
+                              return;
+                            if (
+                              referenceSelection.selecting ||
+                              !visibleLayerTarget(
+                                visibilityNow.current.project,
+                                visibilityNow.current.visibility,
+                                target,
+                              )
+                            )
+                              return;
+                            // Mask edges of a placed drawing come with ZW3.
+                            if (target.kind === "drawing") return;
+                            cancelInteraction();
+                            setSelection(target);
+                            setTool("select");
+                            setDemandOpen(false);
+                            setModelError("");
+                            dispatchEditing({
+                              type: "begin",
+                              target,
+                              action: "edge",
+                              index,
+                              anchor,
+                            });
+                          }}
+                          onCornerPick={(target, index, anchor) => {
+                            // E1: columns and stairs move whole, with the clicked corner as handle.
+                            if (target.kind === "column" || target.kind === "stair") {
+                              if (
+                                referenceSelection.selecting ||
+                                !visibleLayerTarget(
+                                  visibilityNow.current.project,
+                                  visibilityNow.current.visibility,
+                                  target,
+                                )
+                              )
+                                return false;
+                              cancelInteraction();
+                              setDemandOpen(false);
+                              setModelError("");
+                              groupMove.begin(anchor);
+                              return true;
+                            }
+                            if (
+                              !(target.kind === "wall" || isVertexTarget(target)) ||
                               referenceSelection.selecting ||
                               !visibleLayerTarget(
                                 visibilityNow.current.project,
@@ -5067,184 +5095,169 @@ export function CadWorkspace({
                             )
                               return false;
                             cancelInteraction();
+                            setPickedPoint({ index, anchor, edgeIndex: null });
+                            setTool("select");
                             setDemandOpen(false);
                             setModelError("");
-                            groupMove.begin(anchor);
-                            return true;
-                          }
-                          if (
-                            !(target.kind === "wall" || isVertexTarget(target)) ||
-                            referenceSelection.selecting ||
-                            !visibleLayerTarget(
-                              visibilityNow.current.project,
-                              visibilityNow.current.visibility,
-                              target,
-                            )
-                          )
-                            return false;
-                          cancelInteraction();
-                          setPickedPoint({ index, anchor, edgeIndex: null });
-                          setTool("select");
-                          setDemandOpen(false);
-                          setModelError("");
-                          dispatchEditing({
-                            type: "begin",
-                            target,
-                            action: "point",
-                            index,
-                            anchor,
-                          });
-                          return true;
-                        }}
-                        onEditCancel={() =>
-                          measurement.adapter
-                            ? interaction.cancel()
-                            : dispatchEditing({ type: "cancel" })
-                        }
-                        onPoint={(point, candidate) =>
-                          referenceSelection.selecting
-                            ? undefined
-                            : interaction.adapter
-                              ? interaction.pick(point, candidate)
-                              : drawPoint(point, candidate)
-                        }
-                        editSession={editSession?.base === project ? editSession : null}
-                        numericTarget={editSession ? interaction.target : undefined}
-                        drawingTarget={drawingOrigin ? interaction.target : undefined}
-                        onDrawingAim={drawingOrigin ? interaction.draft.move : undefined}
-                        onEditAim={(_session, point) => interaction.draft.move(point)}
-                        onEditDirection={(_session, point, candidate) =>
-                          interaction.pick(point, candidate)
-                        }
-                        onEditCommit={(_session, point, candidate) =>
-                          interaction.pick(point, candidate)
-                        }
-                        {...(tool === "dimension" ? { onFinish: finishDimension } : {})}
-                        textPreview={
-                          tool === "text" && textDraft?.content.trim()
-                            ? {
-                                ...toolDefaults.text,
-                                position: textDraft.position,
-                                content: textDraft.content,
-                              }
-                            : undefined
-                        }
-                        // Section symbols belong to the building plan, not to a sheet (ZW4).
-                        sections={space ? undefined : sections}
-                        onSectionSettings={openSectionWindow}
-                        onGuestWall={(id, open) => {
-                          if (open) return openElementSettings({ kind: "wall", id });
-                          const home = project.storeys.find((s) =>
-                            s.walls.some((w) => w.id === id),
-                          );
-                          showNotice(
-                            `Wand aus ${home?.name ?? "anderem Geschoss"} · Doppelklick öffnet sie dort`,
-                          );
-                        }}
-                        selectedSectionId={tool === "select" ? selectedSectionId : null}
-                        onSectionSelect={tool === "select" ? selectSection : undefined}
-                        onSectionLine={moveSectionLine}
-                        onTerrainPoint={(list, index, to) => {
-                          try {
-                            // The terrain stays selected, so the next grip is at hand.
-                            changeProject(moveTerrainPoint(project, list, index, to), selection);
-                            setModelError("");
-                          } catch (error) {
-                            setModelError(readableError(error, "Punkt nicht verschiebbar."));
-                          }
-                        }}
-                        selectionAnchor={pickedPoint.anchor}
-                        tracing={tracingView}
-                        placedSnap={placedSnap}
-                        onLineLength={(lineId, segment, length, direction) => {
-                          try {
                             dispatchEditing({
-                              type: "project",
-                              project: setLineSegmentLength(
-                                project,
-                                lineId,
-                                segment,
-                                length,
-                                direction,
-                              ),
+                              type: "begin",
+                              target,
+                              action: "point",
+                              index,
+                              anchor,
                             });
-                            setModelError("");
-                          } catch (error) {
-                            setModelError(
-                              error instanceof Error ? error.message : "Länge nicht möglich.",
-                            );
+                            return true;
+                          }}
+                          onEditCancel={() =>
+                            measurement.adapter
+                              ? interaction.cancel()
+                              : dispatchEditing({ type: "cancel" })
                           }
-                        }}
-                        sectionDraft={
-                          tool === "section" && sectionStart
-                            ? {
-                                start: sectionStart,
-                                end: sectionEnd,
-                                mark: nextSectionLabel(project, sectionDefaults).mark,
-                                symbolSize: sectionDefaults.symbolSize,
-                              }
-                            : tool === "elevation" && sectionStart
+                          onPoint={(point, candidate) =>
+                            referenceSelection.selecting
+                              ? undefined
+                              : interaction.adapter
+                                ? interaction.pick(point, candidate)
+                                : drawPoint(point, candidate)
+                          }
+                          editSession={editSession?.base === project ? editSession : null}
+                          numericTarget={editSession ? interaction.target : undefined}
+                          drawingTarget={drawingOrigin ? interaction.target : undefined}
+                          onDrawingAim={drawingOrigin ? interaction.draft.move : undefined}
+                          onEditAim={(_session, point) => interaction.draft.move(point)}
+                          onEditDirection={(_session, point, candidate) =>
+                            interaction.pick(point, candidate)
+                          }
+                          onEditCommit={(_session, point, candidate) =>
+                            interaction.pick(point, candidate)
+                          }
+                          {...(tool === "dimension" ? { onFinish: finishDimension } : {})}
+                          textPreview={
+                            tool === "text" && textDraft?.content.trim()
+                              ? {
+                                  ...toolDefaults.text,
+                                  position: textDraft.position,
+                                  content: textDraft.content,
+                                }
+                              : undefined
+                          }
+                          // Section symbols belong to the building plan, not to a sheet (ZW4).
+                          sections={space ? undefined : sections}
+                          onSectionSettings={openSectionWindow}
+                          onGuestWall={(id, open) => {
+                            if (open) return openElementSettings({ kind: "wall", id });
+                            const home = project.storeys.find((s) =>
+                              s.walls.some((w) => w.id === id),
+                            );
+                            showNotice(
+                              `Wand aus ${home?.name ?? "anderem Geschoss"} · Doppelklick öffnet sie dort`,
+                            );
+                          }}
+                          selectedSectionId={tool === "select" ? selectedSectionId : null}
+                          onSectionSelect={tool === "select" ? selectSection : undefined}
+                          onSectionLine={moveSectionLine}
+                          onTerrainPoint={(list, index, to) => {
+                            try {
+                              // The terrain stays selected, so the next grip is at hand.
+                              changeProject(moveTerrainPoint(project, list, index, to), selection);
+                              setModelError("");
+                            } catch (error) {
+                              setModelError(readableError(error, "Punkt nicht verschiebbar."));
+                            }
+                          }}
+                          selectionAnchor={pickedPoint.anchor}
+                          tracing={tracingView}
+                          placedSnap={placedSnap}
+                          onLineLength={(lineId, segment, length, direction) => {
+                            try {
+                              dispatchEditing({
+                                type: "project",
+                                project: setLineSegmentLength(
+                                  project,
+                                  lineId,
+                                  segment,
+                                  length,
+                                  direction,
+                                ),
+                              });
+                              setModelError("");
+                            } catch (error) {
+                              setModelError(
+                                error instanceof Error ? error.message : "Länge nicht möglich.",
+                              );
+                            }
+                          }}
+                          sectionDraft={
+                            tool === "section" && sectionStart
                               ? {
                                   start: sectionStart,
                                   end: sectionEnd,
-                                  mark: nextSectionLabel(project, elevationDefaults, "elevation")
-                                    .mark,
-                                  symbolSize: elevationDefaults.symbolSize,
-                                  kind: "elevation" as const,
+                                  mark: nextSectionLabel(project, sectionDefaults).mark,
+                                  symbolSize: sectionDefaults.symbolSize,
+                                }
+                              : tool === "elevation" && sectionStart
+                                ? {
+                                    start: sectionStart,
+                                    end: sectionEnd,
+                                    mark: nextSectionLabel(project, elevationDefaults, "elevation")
+                                      .mark,
+                                    symbolSize: elevationDefaults.symbolSize,
+                                    kind: "elevation" as const,
+                                  }
+                                : undefined
+                          }
+                          stairDraft={
+                            tool === "stair" && stairStart
+                              ? {
+                                  start: stairStart,
+                                  direction: stairDirection,
+                                  values:
+                                    stairTread !== null
+                                      ? { ...stairValues(toolDefaults.stair), tread: stairTread }
+                                      : stairValues(toolDefaults.stair),
+                                  storeyHeight: storeyOf(project).height ?? null,
                                 }
                               : undefined
-                        }
-                        stairDraft={
-                          tool === "stair" && stairStart
-                            ? {
-                                start: stairStart,
-                                direction: stairDirection,
-                                values:
-                                  stairTread !== null
-                                    ? { ...stairValues(toolDefaults.stair), tread: stairTread }
-                                    : stairValues(toolDefaults.stair),
-                                storeyHeight: storeyOf(project).height ?? null,
-                              }
-                            : undefined
-                        }
-                        dimensionDraft={
-                          tool === "dimension" &&
-                          dimensionDraft &&
-                          (dimensionDraft.edit || toolDefaults.dimension.orientation !== "height")
-                            ? {
-                                orientation:
-                                  dimensionDraft.edit?.orientation ??
-                                  (toolDefaults.dimension.orientation === "height"
-                                    ? "horizontal"
-                                    : toolDefaults.dimension.orientation),
-                                line: dimensionDraft.line,
-                                points: dimensionDraft.points,
-                                mode: dimensionDraft.edit?.mode,
-                                style: dimensionDraft.edit
-                                  ? (storeyOf(project).dimensions?.find(
-                                      (d) => d.id === dimensionDraft.edit!.id,
-                                    ) ?? {})
-                                  : toolDefaults.dimension,
-                              }
-                            : undefined
-                        }
-                        {...(tool === "wall" ||
-                        (tool === "line" && lineKind === "polyline") ||
-                        tool === "railing" ||
-                        (areaTool && construction === "polygon")
-                          ? {
-                              onFinish: () => {
-                                if (!referenceSelection.selecting) {
-                                  if (tool === "wall") finishChain();
-                                  else finishPath();
+                          }
+                          dimensionDraft={
+                            tool === "dimension" &&
+                            dimensionDraft &&
+                            (dimensionDraft.edit || toolDefaults.dimension.orientation !== "height")
+                              ? {
+                                  orientation:
+                                    dimensionDraft.edit?.orientation ??
+                                    (toolDefaults.dimension.orientation === "height"
+                                      ? "horizontal"
+                                      : toolDefaults.dimension.orientation),
+                                  line: dimensionDraft.line,
+                                  points: dimensionDraft.points,
+                                  mode: dimensionDraft.edit?.mode,
+                                  style: dimensionDraft.edit
+                                    ? (storeyOf(project).dimensions?.find(
+                                        (d) => d.id === dimensionDraft.edit!.id,
+                                      ) ?? {})
+                                    : toolDefaults.dimension,
                                 }
-                              },
-                            }
-                          : {})}
-                        mode={mode}
-                        grid={grid && !layoutSpace}
-                      />,
-                    )}
+                              : undefined
+                          }
+                          {...(tool === "wall" ||
+                          (tool === "line" && lineKind === "polyline") ||
+                          tool === "railing" ||
+                          (areaTool && construction === "polygon")
+                            ? {
+                                onFinish: () => {
+                                  if (!referenceSelection.selecting) {
+                                    if (tool === "wall") finishChain();
+                                    else finishPath();
+                                  }
+                                },
+                              }
+                            : {})}
+                          mode={mode}
+                          grid={grid && !layoutSpace}
+                        />,
+                      )}
+                    </ViewErrorBoundary>
                   </div>
                   {(groupMove.adapter ||
                     (editSession && ["move", "point"].includes(editSession.action))) &&

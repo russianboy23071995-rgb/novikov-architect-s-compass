@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../primitives/extent.ts";
 import type { Point2 } from "../primitives/point.ts";
 import { validateSimplePolygon } from "../polygons/simple-polygon.ts";
 import { coordinatesCompatible, pointsCompatible } from "../tolerances/model.ts";
@@ -26,8 +27,8 @@ export function extrudeProfileWithOpenings(
       "outside"
     )
       throw new Error("Extrusionsprofil muss konvex sein.");
-  const ymin = Math.min(...profile.map((p) => p.y)),
-    ymax = Math.max(...profile.map((p) => p.y));
+  const ymin = minOf(profile.map((p) => p.y)),
+    ymax = maxOf(profile.map((p) => p.y));
   for (const o of openings) {
     if (
       !Object.values(o).every(Number.isFinite) ||
@@ -60,8 +61,8 @@ export function extrudeProfileWithOpenings(
     }
     return result;
   };
-  const xmin = Math.min(...profile.map((p) => p.x)),
-    xmax = Math.max(...profile.map((p) => p.x));
+  const xmin = minOf(profile.map((p) => p.x)),
+    xmax = maxOf(profile.map((p) => p.x));
   const xs = cuts([
     ...profile.map((p) => p.x),
     ...openings

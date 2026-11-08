@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import type { SectionDrawing, SectionPoint } from "@/rendering/viewport/section-drawing";
 import { insulationZigzag } from "../../rendering/viewport/wall-layers.ts";
 
@@ -140,8 +141,8 @@ export function drawSectionCanvas(
       };
       if (cut.layers) {
         const ys = cut.loops.flat().map((p) => p.y);
-        const bottom = Math.min(...ys),
-          top = Math.max(...ys);
+        const bottom = minOf(ys),
+          top = maxOf(ys);
         ctx.save();
         outline();
         ctx.clip("evenodd");
