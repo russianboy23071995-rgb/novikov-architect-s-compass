@@ -10,7 +10,7 @@ Eine fremde IFC-Datei, z. B. aus Archicad, wird als **Referenz** gezeigt: halbtr
 
 `src/interop/ifc-import/read.ts`, `readIfc(api, bytes)`:
 
-- **Format:** IFC im Textformat (`ISO-10303-21`). IFC-ZIP und ifcXML werden mit Hinweis abgelehnt. Höchstens 256 MiB.
+- **Format:** IFC im Textformat (`ISO-10303-21`). IFC-ZIP und ifcXML werden mit Hinweis abgelehnt. Höchstens 512 MiB (bis 08.11.2026: 256 MiB, docs/GROSSE_MODELLE.md, S6).
 - **Einheit:** aus `IfcUnitAssignment` (SI-Einheit mit Vorsatz wie Millimeter oder umgerechnete Einheit wie Fuß); web-ifc rechnet die Geometrie damit in Meter um.
 - **Geschosse:** Name und Höhe (`Elevation`) jedes `IfcBuildingStorey`, in Metern.
 - **Zuordnung:** Ein Bauteil gehört zu dem Geschoss, das es enthält (`IfcRelContainedInSpatialStructure`), auch über einen Raum: Archicad legt mit „Space containment: On“ Bauteile in den Raum (`IfcSpace`), der Raum gehört zum Geschoss (seit 08.11.2026, gefunden an der ersten Archicad-Datei). Teile einer Baugruppe, Treppe oder Vorhangfassade (`IfcRelAggregates`) folgen ihrem Ganzen, beliebig tief. Bauteile ohne Geschoss bleiben ohne Zuordnung; ein Kreis von Verweisen in einer kaputten Datei beendet die Suche.

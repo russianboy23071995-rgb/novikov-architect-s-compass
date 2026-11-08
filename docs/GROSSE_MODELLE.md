@@ -9,6 +9,7 @@ Anlass: Belastungstest mit der Abschlussarbeit des Nutzers (Archicad 29, IFC4, 3
 | S3   | Schnitt leichter: winzige Möbelflächen, begrenzter Speicher | A   |
 | S4   | IFC im Hintergrund lesen                                    | B   |
 | S5   | Importmeldungen, Geschosse, schwere Bauteile                | B   |
+| S6   | Lesegrenzen angehoben                                       | C   |
 
 ## Befund vor den Änderungen
 
@@ -106,7 +107,24 @@ Tests:
 
 Bildraten in 3D ließen sich am Ende nicht messen: Der Browser im App-Fenster wurde gedrosselt (auch einfache Timer liefen nur 2-mal je Sekunde, ohne lange Aufgaben auf der Seite; Rechner zu 27 % ausgelastet), wie bei einem verdeckten oder minimierten Fenster.
 
+## S6 – Lesegrenzen angehoben
+
+Freigabe des Nutzers vom 08.11.2026 („Ja, anheben“). Seit S4 liest ein Worker die Datei und gibt den Speicher danach frei, und seit S5 werden schwere Gruppen vereinfacht, bevor sie ins Projekt kommen. Deshalb gilt jetzt:
+
+| Grenze                | vorher  | jetzt   |
+| --------------------- | ------- | ------- |
+| IFC-Datei             | 256 MiB | 512 MiB |
+| Dreiecke beim Lesen   | 2 Mio.  | 6 Mio.  |
+| Projekt (unverändert) | 128 MiB | 128 MiB |
+
+Die Meldungen nennen die Grenze aus derselben Konstante (`IFC_FILE_LIMIT_TEXT`), damit Text und Prüfung nicht auseinanderlaufen. Die Meldung „Zu viele Dreiecke für eine Referenz“ heißt jetzt „Zu viele Dreiecke“, weil der Import keine Referenz mehr anlegt.
+
+Speicher: Die Datei des Nutzers (344 MiB, 4,46 Mio. Dreiecke) brauchte im Worker etwa 1,5 GB, danach auf der Seite 320 MB. Eine Datei an der neuen Grenze braucht im Worker etwa das Anderthalbfache; WebAssembly mit einem Thread kann bis 4 GB nutzen.
+
+**Abnahme im Browser (08.11.2026)** mit der Datei des Nutzers über den normalen Importweg, ohne lokale Anpassung: gelesen in 23 s, keine Ablehnung; Importfenster mit 6 Geschossen, „Fassade-019“ vereinfacht, geschätzt 20 MB; übernommen (13 s, der Browserbereich war dabei gedrosselt, vorher 4,5 s): 6 Geschosse, 538 Wände, 106 Decken.
+
 ## Grenzen
 
-- Die Grenzen für IFC-Datei (256 MiB), Projekt (128 MiB) und Dreiecke beim Lesen (2 Mio.) bleiben; sie schützen Speicher, Speichern und Autosicherung. Die Datei des Nutzers (344 MiB, 4,46 Mio. Dreiecke) wird deshalb weiter beim Lesen abgelehnt. Seit S4 und S5 wären höhere Lesegrenzen tragbar; das ist eine eigene Entscheidung des Nutzers.
+- Die Projektgrenze (128 MiB) bleibt; sie schützt Speichern und Autosicherung. Das Importfenster nennt sie vor der Übernahme.
+- Gelesen werden IFC-Dateien bis 512 MiB und 6 Mio. Dreiecke (S6). Mehr wird mit Meldung abgelehnt.
 - Ansichten mit sehr vielen großen Flächen (z. B. eine fein modellierte Fassade) bleiben aufwendig; S5 nennt solche Bauteile beim Import.

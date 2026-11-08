@@ -33,8 +33,9 @@ export async function readIfcFile(
   file: File,
   progress?: (step: string) => void,
 ): Promise<IfcContent> {
-  const { IFC_FILE_LIMIT } = await import("./read.ts");
-  if (file.size > IFC_FILE_LIMIT) throw new Error("IFC zu groß (höchstens 256 MiB).");
+  const { IFC_FILE_LIMIT, IFC_FILE_LIMIT_TEXT } = await import("./read.ts");
+  if (file.size > IFC_FILE_LIMIT)
+    throw new Error(`IFC zu groß (höchstens ${IFC_FILE_LIMIT_TEXT}).`);
   progress?.("Datei wird geladen");
   const bytes = await file.arrayBuffer();
   if (typeof Worker === "undefined") {
