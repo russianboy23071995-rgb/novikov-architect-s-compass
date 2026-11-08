@@ -150,7 +150,6 @@ import { useImageImport } from "./useImageImport";
 import {
   DxfToolFields,
   IfcReferenceList,
-  IfcToolFields,
   UnderlayList,
   UnderlayToolFields,
 } from "./UnderlayToolFields";
@@ -312,6 +311,8 @@ import { changeTitleBlocks, titleBlockUnderlay } from "@/application/views/title
 import { TitleBlockBar } from "./TitleBlockBar";
 import { SectionDocumentWindow } from "./SectionDocumentWindow";
 import { ProjectInfoWindow } from "./ProjectInfoWindow";
+import { IfcImportWindow } from "./IfcImportWindow";
+import type { IfcContent } from "@/interop/ifc-import/read";
 import { setProjectInfo } from "@/application/views/auto-texts";
 import { drawingInfo } from "@/application/views/drawing-info";
 import { changeDrawingDocument } from "@/application/views/documents";
@@ -827,6 +828,13 @@ export function CadWorkspace({
     if (pendingSession && !editSession) dispatchEditing({ type: "cancel" });
   }, [pendingSession, editSession, dispatchEditing]);
   const imageInput = useRef<HTMLInputElement>(null);
+  // File → Importieren (docs/IFC_IMPORT.md, F0): DXF places through the underlay tool, IFC opens
+  // its import window.
+  const dxfInput = useRef<HTMLInputElement>(null);
+  const ifcInput = useRef<HTMLInputElement>(null);
+  const pendingDxf = useRef(false);
+  const [ifcImport, setIfcImport] = useState<{ name: string; content: IfcContent } | null>(null);
+  const [readingIfc, setReadingIfc] = useState(false);
   const cancelMeasurement = useRef<() => void>(() => {});
   const cancelCalibration = useRef<() => void>(() => {});
   const cancelImage = useRef<() => void>(() => {});
@@ -1257,7 +1265,9 @@ export function CadWorkspace({
       setSelection(null);
       setMode("2D");
       if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
+      else if (pendingDxf.current) dxfInput.current?.click();
       else imageInput.current?.click();
+      pendingDxf.current = false;
     }
     if (next === "library") setDemandOpen(false);
     if (
@@ -1800,13 +1810,7 @@ export function CadWorkspace({
       />
     ) : owner === "underlay" ? (
       <div className="flex flex-wrap items-end gap-3">
-        {imageTool.ifc.summary ? (
-          <IfcToolFields
-            summary={imageTool.ifc.summary}
-            value={imageTool.ifc.options}
-            onChange={imageTool.ifc.setOptions}
-          />
-        ) : imageTool.dxf.summary ? (
+        {imageTool.dxf.summary ? (
           <DxfToolFields
             summary={imageTool.dxf.summary}
             value={imageTool.dxf.options}
@@ -1835,10 +1839,8 @@ export function CadWorkspace({
                 (imageTool.active
                   ? imageTool.dxf.options.keepCoordinates && imageTool.dxf.summary
                     ? "Klicken übernimmt die DXF an ihren Koordinaten · Esc: Abbruch"
-                    : imageTool.ifc.options.keepCoordinates && imageTool.ifc.summary
-                      ? "Klicken übernimmt die IFC an ihren Koordinaten · Esc: Abbruch"
-                      : "Obere linke Ecke anklicken · Esc: Abbruch"
-                  : "Bild, PDF, DXF oder IFC wählen · Esc: Ende")}
+                    : "Obere linke Ecke anklicken · Esc: Abbruch"
+                  : "Bild oder PDF wählen · Esc: Ende")}
           </span>
         )}
       </div>
@@ -4041,6 +4043,19 @@ export function CadWorkspace({
           onCancel={() => setTextDraft(null)}
         />
       )}
+      {ifcImport && (
+        <IfcImportWindow
+          name={ifcImport.name}
+          content={ifcImport.content}
+          project={realProject}
+          onImport={(next, message) => {
+            changeProject(next, null);
+            showNotice(message);
+            setIfcImport(null);
+          }}
+          onClose={() => setIfcImport(null)}
+        />
+      )}
       {projectInfoOpen && (
         <ProjectInfoWindow
           project={realProject}
@@ -4283,6 +4298,14 @@ export function CadWorkspace({
           onOpen={() => {
             if (!readingFile) fileInput.current?.click();
           }}
+          onImportDxf={() => {
+            pendingDxf.current = true;
+            selectTool("underlay");
+          }}
+          onImportIfc={() => {
+            if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
+            else if (!readingIfc) ifcInput.current?.click();
+          }}
           onUndo={() => navigateHistory("undo")}
           onRedo={() => navigateHistory("redo")}
           selectedLayer={project.layers.find((l) => l.id === selectedLayerId) ?? null}
@@ -4298,12 +4321,45 @@ export function CadWorkspace({
         <input
           ref={imageInput}
           type="file"
-          accept="image/png,image/jpeg,application/pdf,.pdf,.dxf,.ifc"
+          accept="image/png,image/jpeg,application/pdf,.pdf"
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) void imageTool.begin(file);
+          }}
+        />
+        <input
+          ref={dxfInput}
+          type="file"
+          accept=".dxf"
+          aria-label="DXF-Datei auswählen"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void imageTool.begin(file);
+          }}
+        />
+        <input
+          ref={ifcInput}
+          type="file"
+          accept=".ifc"
+          aria-label="IFC-Datei auswählen"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            setReadingIfc(true);
+            showNotice("IFC wird gelesen…");
+            void import("@/interop/ifc-import/browser")
+              .then(({ readIfcFile }) => readIfcFile(file))
+              .then((content) => setIfcImport({ name: file.name, content }))
+              .catch((error) =>
+                setModelError(error instanceof Error ? error.message : "IFC nicht lesbar."),
+              )
+              .finally(() => setReadingIfc(false));
           }}
         />
         <LayerManager

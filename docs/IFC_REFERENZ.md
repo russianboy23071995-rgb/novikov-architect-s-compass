@@ -1,5 +1,7 @@
 # IFC als Referenz (L22)
 
+> **Seit 08.11.2026 nicht mehr im Werkzeug Bildunterlage.** IFC kommt über Datei → Importieren als eigene Bauteile (`docs/IFC_IMPORT.md`). Projekte mit einer IFC-Referenz laden weiter; die Liste im Werkzeugfenster kann sie entfernen. Leser und Grundrissschnitt unten werden weiter genutzt.
+
 Eine fremde IFC-Datei, z. B. aus Archicad, wird als **Referenz** gezeigt: halbtransparent im 3D, im Grundriss als Schnittkontur. Sie ist nicht bearbeitbar und wird nicht in eigene Bauteile umgewandelt (das wäre ein eigener Auftrag).
 
 **Bibliothek:** [web-ifc](https://github.com/ThatOpen/engine_web-ifc) 0.0.78 (Lizenz MPL-2.0), mit Zustimmung vom 07.11.2026 installiert. Sie liest IFC2x3 und IFC4 und rechnet die Geometrie der Bauteile, Öffnungen ausgeschnitten. Das npm-Paket ist 25 MB groß, weil es Fassungen für Node, Browser und mehrere Threads enthält; in die App kommen davon nur der Browser-Code und eine WebAssembly-Datei (1,6 MB), geladen erst beim ersten IFC.
