@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 08.11.2026 · main nach PR700
+**Stand:** 08.11.2026 · main nach PR701
 
 ## Deine Wünsche
 
@@ -64,7 +64,7 @@ Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus d
 | ID  | Aufgabe                                                                     | Prio | Status | Bezug          |
 | --- | --------------------------------------------------------------------------- | ---- | ------ | -------------- |
 | L17 | Modell per Text/Sprache befragen („Wie viele Fenster hat das OG?“)          |      | erledigt (PR700, docs/MODELLFRAGEN.md); offen: frei formulierte Fragen über eine Cloud-AI (eigene Freigabe)  | §6 Abschnitt 5 |
-| L18 | Erste kontrollierte Änderungen durch die AI (mit Vorschau, Übernahme, Undo) |      | offen  | §6 Abschnitt 5 |
+| L18 | Erste kontrollierte Änderungen durch die AI (mit Vorschau, Übernahme, Undo) |      | erledigt (PR701, docs/MODELLAENDERUNGEN.md); offen: frei formulierte Änderungen über eine Cloud-AI und automatische Übernahme (eigene Freigabe)  | §6 Abschnitt 5 |
 | L19 | Bebauungsplan-Pilot: Festsetzungen aus Unterlagen mit Quelle auslesen       |      | offen  | §6 Abschnitt 5 |
 | L20 | Autonomer Entwurf: Grundstück + Raumprogramm → zwei editierbare Varianten   |      | offen  | §6 Abschnitt 6 |
 
