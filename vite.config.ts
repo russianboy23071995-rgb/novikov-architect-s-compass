@@ -12,4 +12,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // The IFC reader runs in a module worker that loads web-ifc on demand (docs/GROSSE_MODELLE.md).
+  vite: { worker: { format: "es" } },
 });

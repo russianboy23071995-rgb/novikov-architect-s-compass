@@ -2,11 +2,24 @@ import { useMemo, useState } from "react";
 import { FloatingPanel } from "./FloatingPanel";
 import { Button } from "@/components/ui/button";
 import type { IfcContent } from "@/interop/ifc-import/read";
-import { ifcWallInput, nearZero } from "@/interop/ifc-import/walls";
-import { importIfcWalls, mapIfcStoreys } from "@/application/walls/ifc-walls";
+import { ifcWallInput, nearZero, type HeavyChoice } from "@/interop/ifc-import/walls";
+import {
+  ifcStoreyHeights,
+  importIfcWalls,
+  mapIfcStoreys,
+  storeysAboveGroundEmpty,
+} from "@/application/walls/ifc-walls";
+import { PROJECT_FILE_LIMIT, validatedProjectByteLength } from "@/interop/project-file/size";
 import { resolveStoreyLevels } from "@/domain/storeys/heights";
 import type { Project } from "@/domain/project/schema";
 
+const megabytes = (bytes: number) => `${Math.round(bytes / 1048576).toLocaleString("de-DE")} MB`;
+const count = (n: number) => Math.round(n).toLocaleString("de-DE");
+const HEAVY_LABELS: Record<HeavyChoice, string> = {
+  keep: "vollständig",
+  simplify: "vereinfacht",
+  omit: "weglassen",
+};
 const metres = (v: number) =>
   v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -33,19 +46,37 @@ export function IfcImportWindow({
   // K5: which classes become free elements, and whether what cannot be converted does too.
   const [leftOut, setLeftOut] = useState<ReadonlySet<string>>(new Set());
   const [freeRefused, setFreeRefused] = useState(true);
-  const all = useMemo(() => ifcWallInput(content, keep), [content, keep]);
+  // S5 (docs/GROSSE_MODELLE.md): the file's storey heights for the own storeys, offered by
+  // default when the storeys above the ground storey are still empty.
+  const adopted = useMemo(() => ifcStoreyHeights(project, content.storeys), [project, content]);
+  const [adoptHeights, setAdoptHeights] = useState(
+    () => adopted !== null && storeysAboveGroundEmpty(project),
+  );
+  const base = adoptHeights && adopted ? adopted : project;
+  // S5: per heavy element whether it is taken whole, simplified (default) or left out.
+  const [heavyChoice, setHeavyChoice] = useState<ReadonlyMap<string, HeavyChoice>>(new Map());
+  // Only for the classes and their counts: no free element is built here.
+  const all = useMemo(
+    () => ifcWallInput(content, keep, { types: new Set(), refused: false }),
+    [content, keep],
+  );
   const read = useMemo(
     () =>
       ifcWallInput(content, keep, {
         types: new Set(Object.keys(all.others).filter((t) => !leftOut.has(t))),
         refused: freeRefused,
+        heavy: heavyChoice,
       }),
-    [content, keep, all, leftOut, freeRefused],
+    [content, keep, all, leftOut, freeRefused, heavyChoice],
   );
+  // The free elements' triangles dominate the project file; the rest is small next to them.
+  const own = useMemo(() => validatedProjectByteLength(project), [project]);
+  const estimate = own + read.freeBytes;
+  const tooLarge = estimate > PROJECT_FILE_LIMIT;
   const mapping = useMemo(() => {
     try {
-      const m = mapIfcStoreys(project, content.storeys, (i) => `preview-${i}`);
-      const levels = resolveStoreyLevels(m.storeys, project.groundStoreyId);
+      const m = mapIfcStoreys(base, content.storeys, (i) => `preview-${i}`);
+      const levels = resolveStoreyLevels(m.storeys, base.groundStoreyId);
       return content.storeys.map((s, i) => {
         const index = m.storeys.findIndex((x) => x.id === m.target[i]);
         const target = m.storeys[index]!;
@@ -62,22 +93,37 @@ export function IfcImportWindow({
     } catch (e) {
       return e instanceof Error ? e.message : "Geschosse nicht zuzuordnen.";
     }
-  }, [content.storeys, project]);
+  }, [content.storeys, base]);
   const others = Object.entries(all.others).sort((a, b) => b[1] - a[1]);
   const refused = Object.entries(read.refused);
   const run = () => {
     try {
       const { project: next, report } = importIfcWalls(
-        project,
+        base,
         read.input,
         `ifc-${crypto.randomUUID().slice(0, 8)}`,
       );
+      // Checked here, so a too large result is said in the window instead of failing silently.
+      const size = validatedProjectByteLength(next);
+      if (size > PROJECT_FILE_LIMIT) {
+        setError(
+          `Das Projekt würde ${megabytes(size)} groß (höchstens 128 MiB). Schwere Bauteile vereinfachen oder weglassen, oder Bauteilarten abwählen.`,
+        );
+        return;
+      }
       const parts = [
         `${report.walls} Wände, ${report.windows} Fenster, ${report.doors} Türen, ${report.slabs} Decken, ${report.free} Freie Bauteile`,
         report.addedStoreys.length ? `neue Geschosse: ${report.addedStoreys.join(", ")}` : "",
         `${report.corners} Ecken, ${report.tJunctions} T-Anschlüsse`,
         report.dropped ? `${report.dropped} Anschlüsse nicht möglich` : "",
         report.skippedElements ? `${report.skippedElements} Bauteile nicht möglich` : "",
+        read.heavy.some((h) => h.choice === "simplify")
+          ? `vereinfacht: ${read.heavy
+              .filter((h) => h.choice === "simplify")
+              .map((h) => h.name || h.type)
+              .join(", ")}`
+          : "",
+        adoptHeights && adopted ? "Geschosshöhen aus der IFC" : "",
       ].filter(Boolean);
       onImport(next, `IFC übernommen: ${parts.join(" · ")}.`);
     } catch (e) {
@@ -92,6 +138,18 @@ export function IfcImportWindow({
         </p>
         <section aria-label="Geschosse">
           <h3 className="mb-1 font-semibold">Geschosse</h3>
+          {adopted && (
+            <label className="mb-1 flex items-center gap-1">
+              <input
+                type="checkbox"
+                aria-label="Geschosshöhen aus der IFC übernehmen"
+                checked={adoptHeights}
+                onChange={(e) => setAdoptHeights(e.target.checked)}
+              />
+              Geschosshöhen aus der IFC übernehmen (sonst landen Geschosse mit anderer Höhe im
+              nächsten darunter)
+            </label>
+          )}
           {typeof mapping === "string" ? (
             <p role="alert" className="text-destructive">
               {mapping}
@@ -154,6 +212,43 @@ export function IfcImportWindow({
             </fieldset>
           )}
         </section>
+        {read.heavy.length > 0 && (
+          <section aria-label="Schwere Bauteile">
+            <h3 className="mb-1 font-semibold">Schwere Bauteile</h3>
+            <ul className="space-y-1">
+              {read.heavy.map((h) => (
+                <li key={h.key} className="flex flex-wrap items-center gap-1">
+                  <span>
+                    {h.name || h.type} ({h.type}
+                    {h.elements > 1 ? `, ${h.elements} Teile` : ""}): {count(h.triangles)} Dreiecke
+                    {h.choice === "simplify" &&
+                      ` → ${count(h.kept)} (Raster ${(h.cell * 100).toLocaleString("de-DE")} cm)`}
+                  </span>
+                  <select
+                    aria-label={`${h.name || h.type} übernehmen`}
+                    className="ml-auto rounded border border-border bg-background px-1"
+                    value={h.choice}
+                    onChange={(e) =>
+                      setHeavyChoice((old) =>
+                        new Map(old).set(h.key, e.target.value as HeavyChoice),
+                      )
+                    }
+                  >
+                    {(Object.keys(HEAVY_LABELS) as HeavyChoice[]).map((c) => (
+                      <option key={c} value={c}>
+                        {HEAVY_LABELS[c]}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <p className={tooLarge ? "text-destructive" : "text-muted-foreground"}>
+          Geschätzte Projektgröße: {megabytes(estimate)} (höchstens 128 MiB)
+          {tooLarge && " · zu groß: schwere Bauteile vereinfachen oder weglassen"}
+        </p>
         <label className="flex items-center gap-1">
           <input
             type="checkbox"
@@ -173,7 +268,7 @@ export function IfcImportWindow({
           <Button
             size="sm"
             onClick={run}
-            disabled={!read.input.walls.length || typeof mapping === "string"}
+            disabled={!read.input.walls.length || typeof mapping === "string" || tooLarge}
           >
             Übernehmen
           </Button>
