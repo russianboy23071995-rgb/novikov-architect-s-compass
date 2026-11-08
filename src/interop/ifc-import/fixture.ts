@@ -1,7 +1,8 @@
 /**
  * A small IFC4 written by hand for the reader tests (docs/IFC_REFERENZ.md, I0+I1): millimetres,
  * the site 500 km east and 5600 km north, two storeys, a red half-transparent wall on the
- * ground floor and an assembly with a member on the upper floor.
+ * ground floor, a column in a room of the ground floor (contained in the space, as Archicad
+ * exports with "Space containment: On") and an assembly with a member on the upper floor.
  */
 export function ifcFixture(): string {
   const g = (n: number) => `'${String(n).padStart(22, "0")}'`;
@@ -65,6 +66,18 @@ export function ifcFixture(): string {
     `#83=IFCRELAGGREGATES(${g(12)},$,$,$,#40,(#50,#52));`,
     `#120=IFCRELCONTAINEDINSPATIALSTRUCTURE(${g(13)},$,$,$,(#100),#52);`,
     `#121=IFCRELAGGREGATES(${g(14)},$,$,$,#100,(#110));`,
+    // Column 0.2 × 0.2 × 2 m in a room of the ground floor: storey → space → column.
+    `#130=IFCRELAGGREGATES(${g(15)},$,$,$,#50,(#131));`,
+    `#131=IFCSPACE(${g(16)},$,'Raum',$,$,#51,$,$,.ELEMENT.,.INTERNAL.,$);`,
+    `#140=IFCCOLUMN(${g(17)},$,'Stütze',$,$,#141,#142,$,$);`,
+    "#141=IFCLOCALPLACEMENT(#51,#143);",
+    "#143=IFCAXIS2PLACEMENT3D(#144,$,$);",
+    "#144=IFCCARTESIANPOINT((3000.,500.,0.));",
+    "#142=IFCPRODUCTDEFINITIONSHAPE($,$,(#145));",
+    "#145=IFCSHAPEREPRESENTATION(#20,'Body','SweptSolid',(#146));",
+    "#146=IFCEXTRUDEDAREASOLID(#147,#21,#118,2000.);",
+    "#147=IFCRECTANGLEPROFILEDEF(.AREA.,$,#74,200.,200.);",
+    `#150=IFCRELCONTAINEDINSPATIALSTRUCTURE(${g(18)},$,$,$,(#140),#131);`,
     "ENDSEC;",
     "END-ISO-10303-21;",
     "",
