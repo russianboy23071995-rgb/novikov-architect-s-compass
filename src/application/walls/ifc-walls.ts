@@ -8,6 +8,7 @@ import {
 } from "../../domain/elements/window/insert.ts";
 import { defaultDoorLayerId } from "../doors/actions.ts";
 import { defaultSlabLayerId } from "../slabs/actions.ts";
+import { standardLayerId } from "../../domain/layers/model.ts";
 import { ifcMeshOf } from "../references/ifc-import.ts";
 
 /**
@@ -26,6 +27,8 @@ export type ImportedWall = {
   thickness: number;
   bottom: number;
   top: number;
+  /** `IsExternal` from the file, when stated (N2). */
+  external?: boolean;
 };
 /** A window or door (K2): its wall as index into the walls, its centre and foot, sizes. */
 export type ImportedOpening = {
@@ -35,6 +38,10 @@ export type ImportedOpening = {
   bottom: number;
   width: number;
   height: number;
+  /** A door's leaf from the file (N1): hinges left or right seen along its local +y. */
+  swing?: "left" | "right" | "double" | null;
+  /** Plan directions of the door's local x and y axes (N1). */
+  axes?: { x: Point2; y: Point2 } | null;
 };
 /** A flat slab (K3): outline, top and underside, absolute heights. */
 export type ImportedSlab = {
@@ -73,6 +80,10 @@ export type IfcWallReport = {
   dropped: number;
   windows: number;
   doors: number;
+  /** Two-leaf doors, taken as one leaf (N1). */
+  doubleDoors: number;
+  /** Where Außen-/Innenwand came from (N2). */
+  exteriorFrom: "Datei" | "Lage";
   slabs: number;
   /** Free elements (K4). */
   free: number;
@@ -265,7 +276,13 @@ export function importIfcWalls(
     list.push({ ...w, id: `${prefix}-w${n++}`, index });
     byStorey.set(id, list);
   }
-  const layerId = project.defaultLayerIds.wall;
+  // Außen- or Innenwand (N2): from the file when its walls say both, else from where they lie.
+  const flags = new Set(input.walls.map((w) => w.external).filter((f) => f !== undefined));
+  const fromFile = flags.size === 2;
+  const exteriorLayer =
+    standardLayerId(project.layers, "exterior-wall") ?? project.defaultLayerIds.wall;
+  const interiorLayer =
+    standardLayerId(project.layers, "interior-wall") ?? project.defaultLayerIds.wall;
   const plans = new Map<
     string,
     { walls: Storey["walls"]; joins: ReturnType<typeof connections> }
@@ -296,6 +313,7 @@ export function importIfcWalls(
         foot: round(w.bottom),
         height: round(w.top - w.bottom),
       });
+    const outer = fromFile ? null : outerWalls(kept);
     plans.set(storeyId, {
       walls: kept.map(
         (w) =>
@@ -307,7 +325,7 @@ export function importIfcWalls(
             height: round(w.top - w.bottom),
             baseOffset: round(w.bottom - elevation),
             bodyOffset: 0,
-            layerId,
+            layerId: (fromFile ? w.external : outer!.has(w.id)) ? exteriorLayer : interiorLayer,
           }) as unknown as Storey["walls"][number],
       ),
       joins: connections(kept),
@@ -385,6 +403,8 @@ export function importIfcWalls(
     report: {
       windows: added.windows,
       doors: added.doors,
+      doubleDoors: added.doubleDoors,
+      exteriorFrom: fromFile ? "Datei" : "Lage",
       slabs: added.slabs,
       free: added.free,
       skippedElements: added.skipped,
@@ -501,8 +521,7 @@ function addOpeningsAndSlabs(
           height,
           position,
           zOffset: round(bottom - elevation),
-          hinge: "start",
-          opensTo: "left",
+          ...doorLeaf(o, dx / length, dy / length),
           insert: DOOR_INSERT_DEFAULTS,
         } as NonNullable<Storey["doors"]>[number],
       });
@@ -647,8 +666,84 @@ function addOpeningsAndSlabs(
     project: result,
     windows: kept.filter((i) => i.kind === "window").length,
     doors: kept.filter((i) => i.kind === "door").length,
+    doubleDoors: (input.openings ?? []).filter((o) => o.kind === "door" && o.swing === "double")
+      .length,
     slabs: kept.filter((i) => i.kind === "slab").length,
     free: kept.filter((i) => i.kind === "free").length,
     skipped: skipped + items.length - kept.length,
   };
+}
+
+/**
+ * Hinge and swing of an imported door (N1). IFC: the leaf opens toward the door's local +y; with
+ * SINGLE_SWING_LEFT the hinges are on the left seen along +y, that is on its local −x side. Here:
+ * the hinge at the wall's start or end, the leaf on the left or right of the wall seen from its
+ * start. Without a statement (or two leaves) the default "start, left".
+ */
+export function doorLeaf(
+  o: Pick<ImportedOpening, "swing" | "axes">,
+  ux: number,
+  uy: number,
+): { hinge: "start" | "end"; opensTo: "left" | "right" } {
+  if (!o.axes || (o.swing !== "left" && o.swing !== "right"))
+    return { hinge: "start", opensTo: "left" };
+  const { x, y } = o.axes;
+  const opensTo = ux * y.y - uy * y.x > 0 ? "left" : "right";
+  // The −x side lies toward the wall's start when local x runs with the wall.
+  const minusXAtStart = x.x * ux + x.y * uy > 0;
+  const hingeAtMinusX = o.swing === "left";
+  return { hinge: minusXAtStart === hingeAtMinusX ? "start" : "end", opensTo };
+}
+
+/**
+ * Walls on the outside of a storey (N2): seen from a point just beside the wall, some ray in
+ * one of 16 directions leaves without crossing another wall. Axes are lengthened by half their
+ * thickness so that joined corners leave no gap.
+ */
+export function outerWalls(
+  walls: readonly { id: string; start: Point2; end: Point2; thickness: number }[],
+): Set<string> {
+  const segments = walls.map((w) => {
+    const l = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) || 1;
+    const ux = (w.end.x - w.start.x) / l,
+      uy = (w.end.y - w.start.y) / l,
+      e = w.thickness / 2;
+    return {
+      id: w.id,
+      a: { x: w.start.x - ux * e, y: w.start.y - uy * e },
+      b: { x: w.end.x + ux * e, y: w.end.y + uy * e },
+    };
+  });
+  const hits = (p: Point2, dx: number, dy: number, self: string) =>
+    segments.some((s) => {
+      if (s.id === self) return false;
+      const ex = s.b.x - s.a.x,
+        ey = s.b.y - s.a.y;
+      const den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-12) return false;
+      const t = ((s.a.x - p.x) * ey - (s.a.y - p.y) * ex) / den;
+      const u = ((s.a.x - p.x) * dy - (s.a.y - p.y) * dx) / den;
+      return t > 0 && u >= 0 && u <= 1;
+    });
+  const out = new Set<string>();
+  for (const w of walls) {
+    const l = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) || 1;
+    const nx = -(w.end.y - w.start.y) / l,
+      ny = (w.end.x - w.start.x) / l;
+    const m = { x: (w.start.x + w.end.x) / 2, y: (w.start.y + w.end.y) / 2 };
+    const off = w.thickness / 2 + 0.05;
+    for (const side of [1, -1]) {
+      const p = { x: m.x + side * nx * off, y: m.y + side * ny * off };
+      let free = false;
+      for (let k = 0; k < 16 && !free; k++) {
+        const a = (k * Math.PI) / 8 + 0.01;
+        free = !hits(p, Math.cos(a), Math.sin(a), w.id);
+      }
+      if (free) {
+        out.add(w.id);
+        break;
+      }
+    }
+  }
+  return out;
 }

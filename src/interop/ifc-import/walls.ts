@@ -105,7 +105,13 @@ export function ifcWallInput(
         );
       else {
         wallIndex.set(guid, walls.length);
-        walls.push({ ...wall, storey: element.storey });
+        walls.push({
+          ...wall,
+          storey: element.storey,
+          ...(content.external && guid in content.external
+            ? { external: content.external[guid]! }
+            : {}),
+        });
       }
     } else if (SLAB_TYPES.has(element.type)) {
       const slab = slabFromMesh(element.positions, element.indices);
@@ -143,6 +149,8 @@ export function ifcWallInput(
       bottom: minZ,
       width: o.width ?? Math.max(maxX - minX, maxY - minY),
       height: o.height ?? maxZ - minZ,
+      ...(o.swing ? { swing: o.swing } : {}),
+      ...(o.axes ? { axes: o.axes } : {}),
     });
   }
   let shift = { x: 0, y: 0 };

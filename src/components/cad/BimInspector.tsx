@@ -237,9 +237,12 @@ export function BimInspector({
         hier zu bearbeiten.
       </p>
     );
+  // The length is computed from the axis: shown to the millimetre, without float remainders
+  // such as 4.336701000000005 (docs/IFC_IMPORT.md, N3); an unchanged value keeps the axis.
+  const shownLength = wall ? Math.round(wallLength(wall) * 1000) / 1000 : 0;
   const fields = wall
     ? ([
-        ["length", "Length (m)", wallLength(wall)],
+        ["length", "Length (m)", shownLength],
         ["thickness", "Thickness (m)", wall.thickness],
       ] as const)
     : ([
@@ -299,7 +302,10 @@ export function BimInspector({
           run(() => {
             const changed = wall
               ? updateWall(project, wall.id, {
-                  end: endAtLength(wall, number("length")),
+                  end:
+                    number("length") === shownLength
+                      ? wall.end
+                      : endAtLength(wall, number("length")),
                   thickness: number("thickness"),
                 })
               : updateWindow(project, opening!.id, {

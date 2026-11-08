@@ -4,6 +4,8 @@ import {
   IFCDOOR,
   IFCRELAGGREGATES,
   IFCRELCONTAINEDINSPATIALSTRUCTURE,
+  IFCRELDEFINESBYPROPERTIES,
+  IFCRELDEFINESBYTYPE,
   IFCRELFILLSELEMENT,
   IFCRELVOIDSELEMENT,
   IFCWINDOW,
@@ -55,6 +57,13 @@ export type IfcOpening = {
   height: number | null;
   /** GlobalId of the wall the opening is cut into; null when the file names none. */
   hostGuid: string | null;
+  /**
+   * A door's leaf (docs/IFC_IMPORT.md, N1): hinges on the left or right seen along the door's
+   * local +y, the side it opens to; "double" for two leaves; null when the file says nothing.
+   */
+  swing?: "left" | "right" | "double" | null;
+  /** Plan directions of the door's local x and y axes (N1). */
+  axes?: { x: { x: number; y: number }; y: { x: number; y: number } } | null;
 };
 
 export type IfcContent = {
@@ -73,6 +82,8 @@ export type IfcContent = {
   types: Record<string, number>;
   /** Windows and doors with sizes and host wall (K2). */
   openings?: IfcOpening[];
+  /** `IsExternal` of elements that state it, by GlobalId (N2). */
+  external?: Record<string, boolean>;
 };
 
 const SI_PREFIX: Record<string, number> = {
@@ -172,6 +183,86 @@ function storeyOfElements(api: IfcAPI, model: number, storeyIds: number[]) {
   return storeyOf;
 }
 
+type M3 = [number, number, number, number, number, number, number, number, number];
+const unit3 = (v: number[]) => {
+  const l = Math.hypot(v[0]!, v[1]!, v[2]!) || 1;
+  return [v[0]! / l, v[1]! / l, v[2]! / l];
+};
+/**
+ * Plan directions of an element's local x and y axes (N1): the rotations of its local
+ * placement and of every placement it is relative to. Columns of the matrices are the axes.
+ */
+function planAxes(api: IfcAPI, model: number, placement: number | undefined) {
+  if (placement === undefined) return null;
+  const direction = (id: number | undefined, fallback: number[]) => {
+    if (id === undefined) return fallback;
+    const ratios = (api.GetLine(model, id) as Line)["DirectionRatios"];
+    const list = Array.isArray(ratios) ? ratios.map((r) => Number(value(r))) : [];
+    return list.length >= 2 ? unit3([list[0]!, list[1]!, list[2] ?? 0]) : fallback;
+  };
+  let m: M3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  for (let at: number | undefined = placement, guard = 0; at !== undefined && guard < 64; guard++) {
+    const local = api.GetLine(model, at) as Line;
+    const rel = refs(local["RelativePlacement"])[0];
+    if (rel !== undefined) {
+      const axis = api.GetLine(model, rel) as Line;
+      const z = direction(refs(axis["Axis"])[0], [0, 0, 1]);
+      let x = direction(refs(axis["RefDirection"])[0], [1, 0, 0]);
+      // x made square to z, then y = z × x.
+      const d = x[0]! * z[0]! + x[1]! * z[1]! + x[2]! * z[2]!;
+      x = unit3([x[0]! - d * z[0]!, x[1]! - d * z[1]!, x[2]! - d * z[2]!]);
+      const y = [
+        z[1]! * x[2]! - z[2]! * x[1]!,
+        z[2]! * x[0]! - z[0]! * x[2]!,
+        z[0]! * x[1]! - z[1]! * x[0]!,
+      ];
+      // Parent rotation times this one (column-major: x, y, z columns).
+      const r = [x, y, z];
+      const next: number[] = [];
+      for (let col = 0; col < 3; col++)
+        for (let row = 0; row < 3; row++)
+          next.push(m[row]! * r[col]![0]! + m[3 + row]! * r[col]![1]! + m[6 + row]! * r[col]![2]!);
+      m = next as M3;
+    }
+    at = refs(local["PlacementRelTo"])[0];
+  }
+  return { x: { x: m[0], y: m[1] }, y: { x: m[3], y: m[4] } };
+}
+
+/** `IsExternal` from the property sets of elements (and of their types), by GlobalId (N2). */
+function readExternal(
+  api: IfcAPI,
+  model: number,
+  guidOf: (id: number) => string,
+): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  const flagOf = (setId: number) => {
+    const set = api.GetLine(model, setId) as Line;
+    for (const p of refs(set["HasProperties"])) {
+      const prop = api.GetLine(model, p) as Line;
+      if (value(prop["Name"]) !== "IsExternal") continue;
+      const v = value(prop["NominalValue"]);
+      if (v === "T" || v === true || v === ".T.") return true;
+      if (v === "F" || v === false || v === ".F.") return false;
+    }
+    return undefined;
+  };
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELDEFINESBYPROPERTIES))) {
+    const rel = api.GetLine(model, id) as Line;
+    const set = refs(rel["RelatingPropertyDefinition"])[0];
+    if (set === undefined) continue;
+    let flag: boolean | undefined;
+    try {
+      flag = flagOf(set);
+    } catch {
+      flag = undefined;
+    }
+    if (flag === undefined) continue;
+    for (const e of refs(rel["RelatedObjects"])) out[guidOf(e)] = flag;
+  }
+  return out;
+}
+
 /** Windows and doors: overall sizes, and the wall through opening → element (K2). */
 function readOpenings(
   api: IfcAPI,
@@ -198,6 +289,31 @@ function readOpenings(
     const n = value(v);
     return typeof n === "number" && n > 0 ? n * unitMetres : null;
   };
+  // The operation of a door: its own, or its type's (IfcDoorType / IfcDoorStyle).
+  const typeOf = new Map<number, number>();
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELDEFINESBYTYPE))) {
+    const rel = api.GetLine(model, id) as Line;
+    const type = refs(rel["RelatingType"])[0];
+    if (type !== undefined) for (const e of refs(rel["RelatedObjects"])) typeOf.set(e, type);
+  }
+  const operation = (line: Line, id: number) => {
+    const own = value(line["OperationType"]);
+    if (typeof own === "string" && own !== "NOTDEFINED" && own !== "USERDEFINED") return own;
+    const type = typeOf.get(id);
+    const t =
+      type === undefined ? null : value((api.GetLine(model, type) as Line)["OperationType"]);
+    return typeof t === "string" ? t : null;
+  };
+  const swingOf = (op: string | null): "left" | "right" | "double" | null =>
+    !op
+      ? null
+      : op.startsWith("DOUBLE") || op.includes("DOUBLE")
+        ? "double"
+        : op.endsWith("_LEFT")
+          ? "left"
+          : op.endsWith("_RIGHT")
+            ? "right"
+            : null;
   const list: IfcOpening[] = [];
   for (const [kind, code] of [
     ["window", IFCWINDOW],
@@ -212,6 +328,12 @@ function readOpenings(
         width: size(line["OverallWidth"]),
         height: size(line["OverallHeight"]),
         hostGuid: host === undefined ? null : guidOf(host),
+        ...(kind === "door"
+          ? {
+              swing: swingOf(operation(line, id)),
+              axes: planAxes(api, model, refs(line["ObjectPlacement"])[0]),
+            }
+          : {}),
       });
     }
   return list;
@@ -277,6 +399,7 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
       for (const part of refs(rel["RelatedObjects"])) wholeOf.set(part, whole);
     }
     const openings = readOpenings(api, model, unitMetres, guidOf);
+    const external = readExternal(api, model, guidOf);
     const parts: IfcPart[] = [];
     const types: Record<string, number> = {};
     let triangles = 0;
@@ -345,7 +468,7 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
     // the move is kept as origin.
     const c = api.GetCoordinationMatrix(model);
     const origin = { x: -(c[12] ?? 0) + 0, y: (c[14] ?? 0) + 0, z: -(c[13] ?? 0) + 0 };
-    return { schema, unitMetres, storeys, parts, origin, triangles, types, openings };
+    return { schema, unitMetres, storeys, parts, origin, triangles, types, openings, external };
   } finally {
     api.CloseModel(model);
   }

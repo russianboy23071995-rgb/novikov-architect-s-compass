@@ -49,6 +49,12 @@ Noch nicht: Treppen, Bauteilteile, Wandschichten und Materialien aus der Datei, 
 
 Tests: `src/geometry/solids/mesh-wall.test.ts` (Rechteck auch gedreht, Nord-Süd-Richtung, runde und zu dicke Grundrisse, Ecke und T-Anschluss), `src/application/walls/ifc-walls.test.ts` (Geschosse: gleiche Höhe, UG neu, „nächstes darunter“; Wände mit Fuß, Höhe, Ecke, T-Anschluss, zu kurze Wand, Speichern und Laden; die Fixture-IFC durch Leser und Wandlesen, mit und ohne Koordinaten; Fenster mit Brüstung und Lage, Tür am Wandende passend gemacht, Fenster ohne Wand gezählt, Decke auf dem Geschoss ihrer Oberkante; eigener IFC-Export mit Wand, Fensterelement und Decke kommt als eigene Bauteile zurück), `src/geometry/solids/mesh-slab.test.ts` (Rechteck, L-Form, Loch gezählt, geneigt), `src/interop/ifc-import/read.test.ts`.
 
+## Nacharbeiten (PR699)
+
+- **N1 Türanschlag** (`read.ts`, `doorLeaf` in `ifc-walls.ts`): Der Anschlag kommt aus der Tür selbst oder aus ihrem Türtyp (`OperationType`, z. B. `SINGLE_SWING_LEFT`), die Ausrichtung aus der Lage der Tür (Kette der `IfcLocalPlacement`). Nach IFC öffnet das Blatt zur lokalen +y-Seite; „links“ heißt Bänder links in Blickrichtung +y, also auf der lokalen −x-Seite. Daraus: Anschlag am Wandanfang oder -ende, Aufschlag links oder rechts der Wand. Zweiflügelige Türen (`DOUBLE_…`) werden mit Standardanschlag einflügelig übernommen und in der Meldung gezählt; ohne Angabe bleibt „Anfang, links“.
+- **N2 Außen-/Innenwand:** `IsExternal` aus den Eigenschaftssätzen der Wand. Es wird nur genutzt, wenn die Wände der Datei beide Werte haben; sonst entscheidet die Lage: Eine Wand ist Außenwand, wenn von einem Punkt knapp neben ihr ein Strahl in einer von 16 Richtungen ohne Wand ins Freie führt (`outerWalls`). Archicad schrieb in der Datei des Nutzers bei allen 72 Wänden „IsExternal = wahr“; dort gilt also die Lage. Offene Seiten (Bereiche ohne schließende Wand) zählen als außen.
+- **N3 Zahlen:** Die Wandlänge in der Eigenschaftsleiste wird auf Millimeter gerundet gezeigt („4.337“ statt „4.336701000000005“); wird sie unverändert bestätigt, bleibt die Achse unberührt. Gilt für alle Wände.
+
 ## K4 – Freies Bauteil
 
 Alles, was nicht Wand, Fenster, Tür oder Decke wird, kommt als **Freies Bauteil** (`docs/FREIES_BAUTEIL.md`): ein fester Körper, auswählbar, verschieb-, dreh- und löschbar, in Grundriss, Schnitt, 3D und IFC-Export. Teile eines Ganzen (z. B. die Fliesen einer Treppe) bilden mit ihm ein Freies Bauteil. Auch was sich nicht umwandeln lässt (runde Wand, geneigte Decke, Fenster ohne übernommene Wand), wird auf Wunsch ein Freies Bauteil. Lage: Grundrissmitte des Körpers, Fuß an seiner Unterkante, Geschoss aus der Datei; Ebene „Freie Bauteile“.
@@ -72,4 +78,6 @@ Einfamilienhaus des Nutzers (IFC4 ReferenceView, 6,4 MB), Dev-Server, Standardpr
 
 **K4+K5 im Browser:** Fenster mit „2 Freie Bauteile“, Schalter „IfcStairFlight (1)“ und „IfcStair (1)“; einen abgewählt → „1 Freie Bauteile“, wieder an → 2. Übernommen: „69 Wände, 17 Fenster, 16 Türen, 0 Decken, 2 Freie Bauteile · neue Geschosse: UG · 32 Ecken, 47 T-Anschlüsse · 3 Anschlüsse nicht möglich“. Treppe auswählen, löschen, bewegen und Schnitt siehe `docs/FREIES_BAUTEIL.md`.
 
-Nicht geprüft: Tür-Drehrichtungen gegen das Original, sehr große Modelle (die Anschlüsse werden bei Ablehnung einzeln geprüft, höchstens 400 je Import einzeln, darüber entfallen abgelehnte Sätze ganz), Dateien mit Geschossen über dem obersten eigenen.
+**Nacharbeiten mit der Archicad-Datei:** Türtypen: 6 rechts, 7 links, 2 zweiflügelig, 1 ohne Angabe. Wände nach Lage: UG 21 Außen- und 19 Innenwände, EG 18 und 11. Wandlänge im Browser „4.337“, Ebene „Außenwand“.
+
+Nicht geprüft: Tür-Drehrichtungen gegen das Original in Archicad (Sichtvergleich durch den Nutzer), sehr große Modelle (die Anschlüsse werden bei Ablehnung einzeln geprüft, höchstens 400 je Import einzeln, darüber entfallen abgelehnte Sätze ganz), Dateien mit Geschossen über dem obersten eigenen.
