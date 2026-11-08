@@ -41,7 +41,7 @@ test("ifc reader: units, far coordinates, storeys, assemblies and colours", asyn
     { name: "EG", elevation: 0 },
     { name: "OG", elevation: 3 },
   ]);
-  assert.deepEqual(content.types, { IfcWall: 1, IfcMember: 1 });
+  assert.deepEqual(content.types, { IfcWall: 1, IfcMember: 1, IfcColumn: 1 });
   const wall = content.parts.find((p) => p.type === "IfcWall")!;
   const member = content.parts.find((p) => p.type === "IfcMember")!;
   // Millimetres become metres; the site lies 500 km east, 5600 km north.
@@ -57,7 +57,9 @@ test("ifc reader: units, far coordinates, storeys, assemblies and colours", asyn
   const m = bounds(content, member);
   assert.ok(near(m.min, [500000, 5600000, 3]) && near(m.max, [500000.1, 5600001, 3.1]));
   assert.equal(member.storey, 1);
-  assert.equal(content.triangles, 24);
+  // The column stands in a room of the ground floor and belongs to it through the space.
+  assert.equal(content.parts.find((p) => p.type === "IfcColumn")!.storey, 0);
+  assert.equal(content.triangles, 36);
 });
 
 test("ifc reader: the plan cut of the wall is its outline", async () => {

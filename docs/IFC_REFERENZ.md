@@ -11,7 +11,7 @@ Eine fremde IFC-Datei, z. B. aus Archicad, wird als **Referenz** gezeigt: halbtr
 - **Format:** IFC im Textformat (`ISO-10303-21`). IFC-ZIP und ifcXML werden mit Hinweis abgelehnt. Höchstens 256 MiB.
 - **Einheit:** aus `IfcUnitAssignment` (SI-Einheit mit Vorsatz wie Millimeter oder umgerechnete Einheit wie Fuß); web-ifc rechnet die Geometrie damit in Meter um.
 - **Geschosse:** Name und Höhe (`Elevation`) jedes `IfcBuildingStorey`, in Metern.
-- **Zuordnung:** Ein Bauteil gehört zu dem Geschoss, das es enthält (`IfcRelContainedInSpatialStructure`). Teile einer Baugruppe, Treppe oder Vorhangfassade (`IfcRelAggregates`) folgen ihrem Ganzen, beliebig tief. Bauteile ohne Geschoss bleiben ohne Zuordnung.
+- **Zuordnung:** Ein Bauteil gehört zu dem Geschoss, das es enthält (`IfcRelContainedInSpatialStructure`), auch über einen Raum: Archicad legt mit „Space containment: On“ Bauteile in den Raum (`IfcSpace`), der Raum gehört zum Geschoss (seit 08.11.2026, gefunden an der ersten Archicad-Datei). Teile einer Baugruppe, Treppe oder Vorhangfassade (`IfcRelAggregates`) folgen ihrem Ganzen, beliebig tief. Bauteile ohne Geschoss bleiben ohne Zuordnung; ein Kreis von Verweisen in einer kaputten Datei beendet die Suche.
 - **Weit entfernte Koordinaten:** Liegt das Modell z. B. 500 km östlich, verschiebt web-ifc es nahe an den Nullpunkt; die Verschiebung bleibt als `origin` erhalten (in vollen 64-Bit-Zahlen). So bleiben die Punkte in 32-Bit-Zahlen auf den Millimeter genau.
 - **Achsen:** wie im Modell: x Ost, y Nord, z oben. web-ifc arbeitet intern mit y oben; das wird beim Lesen zurückgedreht.
 - **Grenze:** höchstens 2 000 000 Dreiecke. Ein größeres Modell wird abgelehnt, nicht stillschweigend gekürzt.
@@ -62,8 +62,17 @@ Dev-Server, Werkzeug Bildunterlage, Dateien im Browser erzeugt und über die Dat
 - **Geschosswechsel** ins 1. OG: Der Schulschnitt wechselt auf das OG, die nur 2,5 m hohe Wand der zweiten Datei verschwindet.
 - **Ebenen:** „Alle Ebenen unsichtbar“ blendet beide Schnitte aus, „Ebenensichtbarkeit rückgängig“ bringt sie zurück.
 
-Nicht geprüft: eine fremde Datei aus Archicad (liegt nicht vor), ein Modell nahe der Grenze von 1 000 000 Dreiecken im Browser.
+Nicht geprüft: ein Modell nahe der Grenze von 1 000 000 Dreiecken im Browser.
+
+## Fremddatei aus Archicad (08.11.2026)
+
+Vom Nutzer aus Archicad exportiert: Einfamilienhaus, IFC4 ReferenceView, 6,4 MB, Nullpunkt „Survey Point and Project Origin“, „Space containment: On“, Geometrie als `IfcPolygonalFaceSet`.
+
+- **Node:** in 0,23 s gelesen: Meter, 2 Geschosse (UG −3,00 m, EG 0,00 m), 13,27 × 19,63 × 6,00 m, 11.414 Dreiecke; 72 Wände, 17 Fenster, 16 Türen, 1 Treppenlauf, 30 Bauteilteile; Farben aus der Datei (z. B. Glas `#f0f7f3` mit Deckkraft 0,31).
+- **Befund:** 12 Teile (8 Wände, 3 Türen, der Treppenlauf) hatten kein Geschoss, weil Archicad sie in Räume legt. Behoben (siehe I0, Zuordnung); danach alle Teile UG oder EG. Die Test-Fixture hat dafür eine Stütze in einem Raum des EG.
+- **Browser:** über das Werkzeug Bildunterlage in rund 2 s gelesen (mit erstem Laden von web-ifc); Übersicht „IFC4 · 2 Geschosse · 13,27 × 19,63 × 6,00 m · 11.414 Dreiecke“, Bauteilarten IfcWall (72), IfcBuildingElementPart (30), IfcWindow (17), IfcDoor (16), IfcStairFlight (1). Gesetzt per Klick: Grundriss EG mit 129 Konturen (Wände mit Öffnungen, Treppe); 3D mit UG und EG, Fenstern, Türen und gewendelter Treppe.
+- Die Datei ist nicht im Repository (Daten des Nutzers).
 
 ## Stand
 
-L22 I0–I3 fertig. Nicht enthalten: Fangen an der Referenz, Anklicken einzelner Bauteile und ihrer Eigenschaften, Drehen beim Setzen, Höhenversatz, Anzeige auf Layouts und im PDF, IFC-ZIP und ifcXML, Umwandeln in eigene Bauteile. „IFC als Referenz“ gilt erst als erfüllt, wenn eine echte fremde Datei (z. B. aus Archicad) funktioniert.
+L22 I0–I3 fertig. Nicht enthalten: Fangen an der Referenz, Anklicken einzelner Bauteile und ihrer Eigenschaften, Drehen beim Setzen, Höhenversatz, Anzeige auf Layouts und im PDF, IFC-ZIP und ifcXML, Umwandeln in eigene Bauteile. Mit einer echten Archicad-Datei geprüft (siehe oben); die Geschosse der IFC werden nicht mit den eigenen Geschossen abgeglichen, der Schnitt folgt allein der Höhe.

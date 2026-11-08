@@ -102,33 +102,49 @@ function lengthUnit(api: IfcAPI, model: number): number {
   return 1;
 }
 
-/** Storey of every element: contained in a storey, or part of something that is (aggregates). */
+/**
+ * Storey of every element: the storey it is contained in, also through a space (Archicad with
+ * "Space containment: On" puts elements into the space they stand in) or as part of a whole
+ * (assembly, stair, curtain wall, a space of the storey), however deep.
+ */
 function storeyOfElements(api: IfcAPI, model: number, storeyIds: number[]) {
   const index = new Map(storeyIds.map((id, i) => [id, i]));
-  const storeyOf = new Map<number, number>();
+  const parent = new Map<number, number>();
   for (const id of ids(api.GetLineIDsWithType(model, IFCRELCONTAINEDINSPATIALSTRUCTURE))) {
     const rel = api.GetLine(model, id) as Line;
-    const storey = index.get(refs(rel["RelatingStructure"])[0] ?? -1);
-    if (storey === undefined) continue;
-    for (const element of refs(rel["RelatedElements"])) storeyOf.set(element, storey);
+    const structure = refs(rel["RelatingStructure"])[0];
+    if (structure === undefined) continue;
+    for (const element of refs(rel["RelatedElements"])) parent.set(element, structure);
   }
-  // Parts of an assembly, a stair or a curtain wall follow their whole, however deep.
-  const aggregates = ids(api.GetLineIDsWithType(model, IFCRELAGGREGATES)).map((id) => {
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELAGGREGATES))) {
     const rel = api.GetLine(model, id) as Line;
-    return { whole: refs(rel["RelatingObject"])[0], parts: refs(rel["RelatedObjects"]) };
-  });
-  for (let changed = true; changed;) {
-    changed = false;
-    for (const { whole, parts } of aggregates) {
-      const storey = whole === undefined ? undefined : storeyOf.get(whole);
-      if (storey === undefined) continue;
-      for (const part of parts)
-        if (!storeyOf.has(part) && !index.has(part)) {
-          storeyOf.set(part, storey);
-          changed = true;
-        }
-    }
+    const whole = refs(rel["RelatingObject"])[0];
+    if (whole === undefined) continue;
+    for (const part of refs(rel["RelatedObjects"])) if (!parent.has(part)) parent.set(part, whole);
   }
+  const resolved = new Map<number, number | null>();
+  const storeyOf = (id: number): number | null => {
+    const chain: number[] = [];
+    let at: number | undefined = id,
+      found: number | null = null;
+    // A cycle in a broken file ends the walk: at most as many steps as there are links.
+    for (let step = 0; at !== undefined && step <= parent.size; step++) {
+      const known = resolved.get(at);
+      if (known !== undefined) {
+        found = known;
+        break;
+      }
+      const storey = index.get(at);
+      if (storey !== undefined) {
+        found = storey;
+        break;
+      }
+      chain.push(at);
+      at = parent.get(at);
+    }
+    for (const link of chain) resolved.set(link, found);
+    return found;
+  };
   return storeyOf;
 }
 
@@ -174,7 +190,7 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
       const typeName = pretty(name, type);
       types[typeName] = (types[typeName] ?? 0) + 1;
       const guid = value(line["GlobalId"]);
-      const storey = storeyOf.get(mesh.expressID) ?? null;
+      const storey = storeyOf(mesh.expressID);
       const byColour = new Map<string, { opacity: number; pos: number[]; idx: number[] }>();
       for (let g = 0; g < mesh.geometries.size(); g++) {
         const placed = mesh.geometries.get(g);
