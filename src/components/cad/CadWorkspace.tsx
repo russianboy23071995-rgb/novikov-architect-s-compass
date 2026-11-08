@@ -5333,6 +5333,24 @@ export function CadWorkspace({
                   targets={selections}
                   visibility={visibility}
                   project={project}
+                  onSelectTargets={(targets) => {
+                    // Answered elements of one other storey: that storey becomes the working
+                    // storey first, as with clicking them (docs/MODELLFRAGEN.md).
+                    const owners = new Set(targets.map((t) => workingStoreyForTarget(project, t)));
+                    const owner = owners.size === 1 ? [...owners][0] : null;
+                    if (owner && owner !== storeyOf(project).id) {
+                      try {
+                        const active = selectWorkingStorey(project, project, owner);
+                        setActiveDocumentId(null);
+                        dispatchEditing({ type: "working-storey", base: project, storeyId: owner });
+                        selectMany(targets, active);
+                        return;
+                      } catch {
+                        /* Storey without height: select in place. */
+                      }
+                    }
+                    selectMany(targets);
+                  }}
                   onExecute={(preview) => {
                     const next = applySelectionCommand(
                       project,
