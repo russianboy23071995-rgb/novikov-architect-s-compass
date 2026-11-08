@@ -211,6 +211,7 @@
     "src/interop/dxf/parse.test.ts",
     "src/interop/ifc-import/read.test.ts",
     "src/geometry/solids/mesh-wall.test.ts",
+    "src/geometry/solids/mesh-slab.test.ts",
     "src/application/walls/ifc-walls.test.ts",
     "src/application/references/ifc-import.test.ts",
     "src/rendering/viewport/ifc-reference-solid.test.ts",

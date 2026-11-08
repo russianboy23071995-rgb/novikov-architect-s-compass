@@ -1,8 +1,12 @@
 import {
   IFCBUILDINGSTOREY,
   IFCCONVERSIONBASEDUNIT,
+  IFCDOOR,
   IFCRELAGGREGATES,
   IFCRELCONTAINEDINSPATIALSTRUCTURE,
+  IFCRELFILLSELEMENT,
+  IFCRELVOIDSELEMENT,
+  IFCWINDOW,
   IFCSIUNIT,
   IFCUNITASSIGNMENT,
   type IfcAPI,
@@ -33,6 +37,22 @@ export type IfcPart = {
   opacity: number;
   positions: Float32Array;
   indices: Uint32Array;
+  /**
+   * The element this one is a part of, e.g. a slab whose layers come as parts or a stair whose
+   * treads do (docs/IFC_IMPORT.md, K3); null for an element on its own.
+   */
+  whole?: { guid: string; type: string } | null;
+};
+
+/** A window or door with its sizes and the wall it sits in (docs/IFC_IMPORT.md, K2). */
+export type IfcOpening = {
+  guid: string;
+  kind: "window" | "door";
+  /** Overall width and height in metres, when the file states them. */
+  width: number | null;
+  height: number | null;
+  /** GlobalId of the wall the opening is cut into; null when the file names none. */
+  hostGuid: string | null;
 };
 
 export type IfcContent = {
@@ -49,6 +69,8 @@ export type IfcContent = {
   triangles: number;
   /** Elements per IFC class, for the report. */
   types: Record<string, number>;
+  /** Windows and doors with sizes and host wall (K2). */
+  openings?: IfcOpening[];
 };
 
 const SI_PREFIX: Record<string, number> = {
@@ -148,6 +170,51 @@ function storeyOfElements(api: IfcAPI, model: number, storeyIds: number[]) {
   return storeyOf;
 }
 
+/** Windows and doors: overall sizes, and the wall through opening → element (K2). */
+function readOpenings(
+  api: IfcAPI,
+  model: number,
+  unitMetres: number,
+  guidOf: (id: number) => string,
+): IfcOpening[] {
+  const wallOfOpening = new Map<number, number>();
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELVOIDSELEMENT))) {
+    const rel = api.GetLine(model, id) as Line;
+    const wall = refs(rel["RelatingBuildingElement"])[0],
+      opening = refs(rel["RelatedOpeningElement"])[0];
+    if (wall !== undefined && opening !== undefined) wallOfOpening.set(opening, wall);
+  }
+  const hostOf = new Map<number, number>();
+  for (const id of ids(api.GetLineIDsWithType(model, IFCRELFILLSELEMENT))) {
+    const rel = api.GetLine(model, id) as Line;
+    const opening = refs(rel["RelatingOpeningElement"])[0],
+      element = refs(rel["RelatedBuildingElement"])[0];
+    const wall = opening === undefined ? undefined : wallOfOpening.get(opening);
+    if (element !== undefined && wall !== undefined) hostOf.set(element, wall);
+  }
+  const size = (v: unknown) => {
+    const n = value(v);
+    return typeof n === "number" && n > 0 ? n * unitMetres : null;
+  };
+  const list: IfcOpening[] = [];
+  for (const [kind, code] of [
+    ["window", IFCWINDOW],
+    ["door", IFCDOOR],
+  ] as const)
+    for (const id of ids(api.GetLineIDsWithType(model, code, true))) {
+      const line = api.GetLine(model, id) as Line;
+      const host = hostOf.get(id);
+      list.push({
+        guid: guidOf(id),
+        kind,
+        width: size(line["OverallWidth"]),
+        height: size(line["OverallHeight"]),
+        hostGuid: host === undefined ? null : guidOf(host),
+      });
+    }
+  return list;
+}
+
 const hex = (c: number) =>
   Math.round(Math.min(1, Math.max(0, c)) * 255)
     .toString(16)
@@ -180,6 +247,30 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
       };
     });
     const storeyOf = storeyOfElements(api, model, storeyIds);
+    const guidOf = (id: number) => {
+      const g = value((api.GetLine(model, id) as Line)["GlobalId"]);
+      return typeof g === "string" ? g : String(id);
+    };
+    const classOf = (id: number) => {
+      const t = api.GetNameFromTypeCode(api.GetLineType(model, id));
+      return pretty(t.startsWith("IFC") ? `Ifc${t.slice(3).toLowerCase()}` : t, t);
+    };
+    // Parts of a building element (not of a storey or space): their whole (K3).
+    const spatial = new Set([
+      "IfcBuildingStorey",
+      "IfcSpace",
+      "IfcBuilding",
+      "IfcSite",
+      "IfcProject",
+    ]);
+    const wholeOf = new Map<number, number>();
+    for (const id of ids(api.GetLineIDsWithType(model, IFCRELAGGREGATES))) {
+      const rel = api.GetLine(model, id) as Line;
+      const whole = refs(rel["RelatingObject"])[0];
+      if (whole === undefined || spatial.has(classOf(whole))) continue;
+      for (const part of refs(rel["RelatedObjects"])) wholeOf.set(part, whole);
+    }
+    const openings = readOpenings(api, model, unitMetres, guidOf);
     const parts: IfcPart[] = [];
     const types: Record<string, number> = {};
     let triangles = 0;
@@ -233,6 +324,12 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
           opacity: bucket.opacity,
           positions: Float32Array.from(bucket.pos),
           indices: Uint32Array.from(bucket.idx),
+          whole: wholeOf.has(mesh.expressID)
+            ? {
+                guid: guidOf(wholeOf.get(mesh.expressID)!),
+                type: classOf(wholeOf.get(mesh.expressID)!),
+              }
+            : null,
         });
     });
     // web-ifc turns the model to y up (x, z, -y) and, with COORDINATE_TO_ORIGIN, moves it by
@@ -240,7 +337,7 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
     // the move is kept as origin.
     const c = api.GetCoordinationMatrix(model);
     const origin = { x: -(c[12] ?? 0) + 0, y: (c[14] ?? 0) + 0, z: -(c[13] ?? 0) + 0 };
-    return { schema, unitMetres, storeys, parts, origin, triangles, types };
+    return { schema, unitMetres, storeys, parts, origin, triangles, types, openings };
   } finally {
     api.CloseModel(model);
   }

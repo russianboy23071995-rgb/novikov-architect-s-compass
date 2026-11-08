@@ -2,6 +2,12 @@ import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { insertStorey, resolveStoreyLevels } from "../../domain/storeys/heights.ts";
 import { joinWallEnds, type Point2 } from "../../geometry/solids/mesh-wall.ts";
+import {
+  DOOR_INSERT_DEFAULTS,
+  WINDOW_INSERT_DEFAULTS,
+} from "../../domain/elements/window/insert.ts";
+import { defaultDoorLayerId } from "../doors/actions.ts";
+import { defaultSlabLayerId } from "../slabs/actions.ts";
 
 /**
  * Walls of an IFC file as the project's own walls (docs/IFC_IMPORT.md, K0+K1): each IFC storey
@@ -20,9 +26,29 @@ export type ImportedWall = {
   bottom: number;
   top: number;
 };
+/** A window or door (K2): its wall as index into the walls, its centre and foot, sizes. */
+export type ImportedOpening = {
+  kind: "window" | "door";
+  wall: number;
+  centre: Point2;
+  bottom: number;
+  width: number;
+  height: number;
+};
+/** A flat slab (K3): outline, top and underside, absolute heights. */
+export type ImportedSlab = {
+  storey: number | null;
+  outline: Point2[];
+  top: number;
+  bottom: number;
+  /** Holes the file has, not taken over. */
+  holes: number;
+};
 export type IfcWallInput = {
   storeys: { name: string; elevation: number }[];
   walls: ImportedWall[];
+  openings?: ImportedOpening[];
+  slabs?: ImportedSlab[];
 };
 export type IfcWallReport = {
   walls: number;
@@ -36,6 +62,11 @@ export type IfcWallReport = {
   skipped: number;
   /** Corners and T-junctions left out because the project refused them. */
   dropped: number;
+  windows: number;
+  doors: number;
+  slabs: number;
+  /** Windows, doors and slabs left out: no wall, no room in the wall, or refused. */
+  skippedElements: number;
 };
 
 /** Same level within this (metres). */
@@ -209,8 +240,8 @@ export function importIfcWalls(
   };
   let skipped = 0,
     n = 0;
-  const byStorey = new Map<string, (ImportedWall & { id: string })[]>();
-  for (const w of input.walls) {
+  const byStorey = new Map<string, (ImportedWall & { id: string; index: number })[]>();
+  for (const [index, w] of input.walls.entries()) {
     if (
       Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) < MIN_LENGTH ||
       w.top - w.bottom < 0.01
@@ -220,13 +251,18 @@ export function importIfcWalls(
     }
     const id = storeyFor(w);
     const list = byStorey.get(id) ?? [];
-    list.push({ ...w, id: `${prefix}-w${n++}` });
+    list.push({ ...w, id: `${prefix}-w${n++}`, index });
     byStorey.set(id, list);
   }
   const layerId = project.defaultLayerIds.wall;
   const plans = new Map<
     string,
     { walls: Storey["walls"]; joins: ReturnType<typeof connections> }
+  >();
+  /** The own wall of each input wall, for its windows and doors. */
+  const placed = new Map<
+    number,
+    { id: string; storeyId: string; start: Point2; end: Point2; foot: number; height: number }
   >();
   for (const [storeyId, list] of byStorey) {
     const elevation = levels.get(storeyId)!;
@@ -240,6 +276,15 @@ export function importIfcWalls(
       (w) => Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) >= MIN_LENGTH,
     );
     skipped += joined.length - kept.length;
+    for (const w of kept)
+      placed.set(w.index, {
+        id: w.id,
+        storeyId,
+        start: w.start,
+        end: w.end,
+        foot: round(w.bottom),
+        height: round(w.top - w.bottom),
+      });
     plans.set(storeyId, {
       walls: kept.map(
         (w) =>
@@ -321,9 +366,16 @@ export function importIfcWalls(
     next = tPicked.last ?? build(joins, []);
   }
   const dropped = allJoins.length - joins.length + (allT.length - ts.length);
+  const added = addOpeningsAndSlabs(next, input, prefix, placed, (s) =>
+    s.storey !== null && mapped.target[s.storey] ? mapped.target[s.storey]! : null,
+  );
   return {
-    project: next,
+    project: added.project,
     report: {
+      windows: added.windows,
+      doors: added.doors,
+      slabs: added.slabs,
+      skippedElements: added.skipped,
       walls: [...plans.values()].reduce((s, p) => s + p.walls.length, 0),
       addedStoreys: mapped.added,
       approximated: mapped.approximated,
@@ -332,5 +384,175 @@ export function importIfcWalls(
       skipped,
       dropped,
     },
+  };
+}
+
+type Placed = {
+  id: string;
+  storeyId: string;
+  start: Point2;
+  end: Point2;
+  foot: number;
+  height: number;
+};
+
+/** Room kept between an opening and a wall end (metres). */
+const END_GAP = 0.02;
+
+/**
+ * Windows and doors into their own walls (K2), flat slabs onto their storeys (K3), as a second
+ * validated step; what the project refuses is left out one by one.
+ */
+function addOpeningsAndSlabs(
+  project: Project,
+  input: IfcWallInput,
+  prefix: string,
+  placed: ReadonlyMap<number, Placed>,
+  mappedStorey: (s: ImportedSlab) => string | null,
+) {
+  const levels = new Map(
+    resolveStoreyLevels(project.storeys, project.groundStoreyId).map((l, i) => [
+      project.storeys[i]!.id,
+      l.elevation,
+    ]),
+  );
+  type Item =
+    | { storeyId: string; kind: "window"; value: Storey["windows"][number] }
+    | { storeyId: string; kind: "door"; value: NonNullable<Storey["doors"]>[number] }
+    | { storeyId: string; kind: "slab"; value: NonNullable<Storey["slabs"]>[number] };
+  const items: Item[] = [];
+  let skipped = 0,
+    n = 0;
+  const doorLayer = (input.openings ?? []).some((o) => o.kind === "door")
+    ? defaultDoorLayerId(project)
+    : "";
+  for (const o of input.openings ?? []) {
+    const wall = placed.get(o.wall);
+    if (!wall) {
+      skipped++;
+      continue;
+    }
+    const dx = wall.end.x - wall.start.x,
+      dy = wall.end.y - wall.start.y;
+    const length = Math.hypot(dx, dy);
+    const width = round(Math.min(o.width, length - 2 * END_GAP));
+    const elevation = levels.get(wall.storeyId) ?? 0;
+    if (width < 0.1) {
+      skipped++;
+      continue;
+    }
+    const along = ((o.centre.x - wall.start.x) * dx + (o.centre.y - wall.start.y) * dy) / length;
+    const t = Math.min(length - width / 2 - END_GAP, Math.max(width / 2 + END_GAP, along));
+    const position = round(t / length);
+    const id = `${prefix}-o${n++}`;
+    if (o.kind === "window") {
+      const sill = round(Math.max(0, o.bottom - wall.foot));
+      const height = round(Math.min(o.height, wall.height - sill - END_GAP));
+      if (height < 0.1) {
+        skipped++;
+        continue;
+      }
+      items.push({
+        storeyId: wall.storeyId,
+        kind: "window",
+        value: {
+          id,
+          wallId: wall.id,
+          layerId: project.defaultLayerIds.window,
+          width,
+          height,
+          sillHeight: sill,
+          position,
+          insert: WINDOW_INSERT_DEFAULTS,
+        } as Storey["windows"][number],
+      });
+    } else {
+      const bottom = Math.max(o.bottom, wall.foot);
+      const height = round(Math.min(o.height, wall.foot + wall.height - bottom - END_GAP));
+      if (height < 0.1) {
+        skipped++;
+        continue;
+      }
+      items.push({
+        storeyId: wall.storeyId,
+        kind: "door",
+        value: {
+          id,
+          wallId: wall.id,
+          layerId: doorLayer,
+          width,
+          height,
+          position,
+          zOffset: round(bottom - elevation),
+          hinge: "start",
+          opensTo: "left",
+          insert: DOOR_INSERT_DEFAULTS,
+        } as NonNullable<Storey["doors"]>[number],
+      });
+    }
+  }
+  const slabLayer = input.slabs?.length ? defaultSlabLayerId(project) : "";
+  const known = project.storeys.filter((s) => levels.get(s.id) !== null);
+  for (const s of input.slabs ?? []) {
+    // A slab is the floor of the storey its top lies at; else of its storey in the file.
+    const near = known
+      .map((x) => ({ id: x.id, d: Math.abs(levels.get(x.id)! - s.top) }))
+      .sort((a, b) => a.d - b.d)[0];
+    const storeyId = near && near.d <= 0.5 ? near.id : (mappedStorey(s) ?? near?.id);
+    if (!storeyId) {
+      skipped++;
+      continue;
+    }
+    items.push({
+      storeyId,
+      kind: "slab",
+      value: {
+        id: `${prefix}-d${n++}`,
+        layerId: slabLayer,
+        points: s.outline.map((p) => ({ x: round(p.x), y: round(p.y) })),
+        thickness: round(s.top - s.bottom),
+        topOffset: round(s.top - levels.get(storeyId)!),
+      } as NonNullable<Storey["slabs"]>[number],
+    });
+  }
+  const build = (list: readonly Item[]) =>
+    validateLike(project, {
+      ...project,
+      storeys: project.storeys.map((s) => {
+        const own = list.filter((i) => i.storeyId === s.id);
+        if (!own.length) return s;
+        const of = <K extends Item["kind"]>(kind: K) =>
+          own.filter((i): i is Extract<Item, { kind: K }> => i.kind === kind).map((i) => i.value);
+        return {
+          ...s,
+          windows: [...s.windows, ...of("window")],
+          doors: [...(s.doors ?? []), ...of("door")],
+          slabs: [...(s.slabs ?? []), ...of("slab")],
+        };
+      }),
+    });
+  let kept: Item[] = items;
+  let result: Project = project;
+  if (items.length) {
+    try {
+      result = build(items);
+    } catch {
+      kept = [];
+      if (items.length <= MAX_ONE_BY_ONE)
+        for (const item of items)
+          try {
+            result = build([...kept, item]);
+            kept.push(item);
+          } catch {
+            /* left out */
+          }
+    }
+  }
+  return {
+    project: result,
+    windows: kept.filter((i) => i.kind === "window").length,
+    doors: kept.filter((i) => i.kind === "door").length,
+    slabs: kept.filter((i) => i.kind === "slab").length,
+    skipped: skipped + items.length - kept.length,
   };
 }

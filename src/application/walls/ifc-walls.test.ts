@@ -9,6 +9,12 @@ import { readIfc } from "../../interop/ifc-import/read.ts";
 import { ifcFixture } from "../../interop/ifc-import/fixture.ts";
 import { ifcWallInput } from "../../interop/ifc-import/walls.ts";
 import { importIfcWalls, mapIfcStoreys, type ImportedWall } from "./ifc-walls.ts";
+import { exportIfc } from "../../lib/bim/ifc.ts";
+import { createExampleProject } from "../../components/cad/bim-view.ts";
+import { updateWall } from "../walls/actions.ts";
+import { addWindow } from "../windows/actions.ts";
+import { addSlab } from "../slabs/actions.ts";
+import { WINDOW_INSERT_DEFAULTS } from "../../domain/elements/window/insert.ts";
 
 // docs/IFC_IMPORT.md, K0+K1: IFC walls become the project's own walls.
 const base = () => createStandardProject("p", "eg", "og");
@@ -83,6 +89,10 @@ test("ifc walls: own walls with foot, height, corners and T-junctions in one ste
       tJunctions: 1,
       skipped: 1,
       dropped: 0,
+      windows: 0,
+      doors: 0,
+      slabs: 0,
+      skippedElements: 0,
     },
   );
   const eg = project.storeys.find((s) => s.id === "eg")!;
@@ -128,4 +138,106 @@ test("ifc walls: the hand-written IFC through reader and wall reading", async ()
   const { project, report } = importIfcWalls(base(), ifcWallInput(content, false).input, "f");
   assert.equal(report.walls, 1);
   assert.equal(project.storeys.find((s) => s.id === "eg")!.walls.length, 1);
+});
+
+test("ifc walls: windows and doors sit in their walls, slabs on the storey of their top", () => {
+  const input = {
+    storeys: [{ name: "EG", elevation: 0 }],
+    walls: [wall(0, 0, 5, 0), wall(0, 0, 0, 4)],
+    openings: [
+      // Window 1.2 m wide, frame bottom at 0.9 m (wall foot −0.15 m: sill 1.05 m).
+      {
+        kind: "window" as const,
+        wall: 0,
+        centre: { x: 2, y: 0.05 },
+        bottom: 0.9,
+        width: 1.2,
+        height: 1.35,
+      },
+      // Door near the end of its wall: kept 2 cm clear of the end.
+      {
+        kind: "door" as const,
+        wall: 1,
+        centre: { x: 0, y: 3.9 },
+        bottom: 0,
+        width: 1.01,
+        height: 2.135,
+      },
+      // A window whose wall was not taken.
+      { kind: "window" as const, wall: 7, centre: { x: 0, y: 0 }, bottom: 1, width: 1, height: 1 },
+    ],
+    slabs: [
+      {
+        storey: 0,
+        outline: [
+          { x: 0, y: 0 },
+          { x: 5, y: 0 },
+          { x: 5, y: 4 },
+          { x: 0, y: 4 },
+        ],
+        top: 0.02,
+        bottom: -0.2,
+        holes: 0,
+      },
+    ],
+  };
+  const { project, report } = importIfcWalls(base(), input, "k");
+  assert.deepEqual(
+    [report.windows, report.doors, report.slabs, report.skippedElements],
+    [1, 1, 1, 1],
+  );
+  const eg = project.storeys.find((s) => s.id === "eg")!;
+  const [win] = eg.windows.filter((w) => w.id.startsWith("k-"));
+  assert.equal(win!.width, 1.2);
+  assert.equal(win!.sillHeight, 1.05);
+  assert.equal(win!.position, 0.4);
+  assert.ok(win!.insert);
+  const door = eg.doors!.find((d) => d.id.startsWith("k-"))!;
+  // Wall 4 m (0 → 4 along y), door 1.01 m: its centre at most 4 − 0.505 − 0.02 m.
+  assert.ok(Math.abs(door.position - (4 - 0.505 - 0.02) / 4) < 1e-6);
+  assert.equal(door.zOffset, 0);
+  const slab = eg.slabs!.find((d) => d.id.startsWith("k-"))!;
+  assert.equal(slab.thickness, 0.22);
+  assert.equal(slab.topOffset, 0.02);
+  assert.equal(slab.points.length, 4);
+});
+
+test("ifc walls: our own export with a window element and a slab comes back as own elements", async () => {
+  let p = addWindow(updateWall(createExampleProject(), "wall-1", { end: { x: 8, y: 0 } }), {
+    id: "window-2",
+    wallId: "wall-1",
+    width: 1.2,
+    height: 1.35,
+    sillHeight: 0.9,
+    position: 0.75,
+    insert: WINDOW_INSERT_DEFAULTS,
+  });
+  p = addSlab(p, {
+    id: "slab-1",
+    points: [
+      { x: 0, y: -3 },
+      { x: 8, y: -3 },
+      { x: 8, y: 0 },
+      { x: 0, y: 0 },
+    ],
+    thickness: 0.2,
+    topOffset: 0,
+  });
+  const api = new IfcAPI();
+  await api.Init();
+  const content = readIfc(
+    api,
+    new TextEncoder().encode(await exportIfc(p, new Date("2026-11-08T12:00:00Z"))),
+  );
+  const read = ifcWallInput(content, true);
+  const { project, report } = importIfcWalls(base(), read.input, "x");
+  assert.equal(report.walls, 1);
+  assert.equal(report.slabs, 1);
+  // Only the window with an element has geometry of its own; the bare opening has none.
+  assert.equal(report.windows, 1);
+  const eg = project.storeys.find((s) => s.id === "eg")!;
+  const w = eg.windows.find((x) => x.id.startsWith("x-"))!;
+  assert.ok(Math.abs(w.position - 0.75) < 0.01 && Math.abs(w.width - 1.2) < 0.01);
+  const slab = eg.slabs!.find((x) => x.id.startsWith("x-"))!;
+  assert.ok(Math.abs(slab.thickness - 0.2) < 1e-3 && Math.abs(slab.topOffset) < 1e-3);
 });
