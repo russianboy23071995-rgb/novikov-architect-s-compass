@@ -1,6 +1,6 @@
 import type { CalibrationContext } from "@/application/references/calibration";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, Mic, X } from "lucide-react";
+import { ArrowUp, Check, Mic, MousePointerClick, X } from "lucide-react";
 import novikovLogo from "@/assets/novikov-logo.png";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,13 @@ import {
 import { singleTarget, type SelectionSet } from "@/application/selection/state";
 import type { LayerVisibilityPolicy } from "@/application/layers/visibility";
 import type { Project } from "@/domain/project/schema";
-import { recognitionConstructor } from "@/lib/bim/voice";
+import { normalizeSpeech, recognitionConstructor, startVoice } from "@/lib/bim/voice";
+import {
+  answerModelQuestion,
+  isModelQuestion,
+  MODEL_QUESTION_EXAMPLES,
+  type ModelAnswer,
+} from "@/application/queries/model-question";
 import { startSelectionVoice } from "@/application/commands/selection-voice";
 
 type Props = {
@@ -21,6 +27,8 @@ type Props = {
   targets: SelectionSet;
   visibility: LayerVisibilityPolicy;
   onExecute: (preview: SelectionCommandPreview) => void;
+  /** Selects the elements an answer counted (L17). */
+  onSelectTargets?: (targets: SelectionSet) => void;
   onFocus?: () => void;
 };
 
@@ -29,6 +37,7 @@ export function AiCommandBar({
   targets,
   visibility,
   onExecute,
+  onSelectTargets,
   onFocus,
   calibration,
 }: Props) {
@@ -43,6 +52,9 @@ export function AiCommandBar({
   useEffect(() => {
     setPreview(null);
   }, [project, targets, visibility, calibration]);
+  // An answer belongs to the model it was computed from (docs/MODELLFRAGEN.md).
+  const [answer, setAnswer] = useState<{ project: Project; answer: ModelAnswer } | null>(null);
+  const activeAnswer = answer?.project === project ? answer.answer : null;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [voiceAvailable, setVoiceAvailable] = useState(false);
@@ -71,9 +83,28 @@ export function AiCommandBar({
       return;
     }
     const RecognitionClass = recognitionConstructor(window);
-    if (!RecognitionClass || !targets.length) return;
+    if (!RecognitionClass) return;
     reset();
     setListening(true);
+    if (!targets.length) {
+      // Without a selection the microphone takes questions to the model (L17).
+      setMessage("Frage an das Modell …");
+      const end = () => {
+        setListening(false);
+        setMessage("");
+      };
+      cancelVoice.current = startVoice(RecognitionClass, {
+        end,
+        error: setError,
+        result: (transcript) => {
+          const text = normalizeSpeech(transcript);
+          setCommand(text);
+          if (isModelQuestion(text)) ask(text);
+          else setError("Befehle wirken auf eine Auswahl. Zuerst Elemente auswählen.");
+        },
+      });
+      return;
+    }
     setMessage(`Aufnahme für ${targets.length} ausgewählte Elemente …`);
     try {
       cancelVoice.current = startSelectionVoice(
@@ -88,6 +119,7 @@ export function AiCommandBar({
           error: setError,
           transcript: setCommand,
           preview: setPreview,
+          question: ask,
         },
       );
     } catch (error) {
@@ -98,11 +130,29 @@ export function AiCommandBar({
   };
   const reset = () => {
     setPreview(null);
+    setAnswer(null);
     setError("");
     setMessage("");
   };
+  const ask = (text: string) => {
+    try {
+      setAnswer({ project, answer: answerModelQuestion(project, text) });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Frage nicht verstanden.");
+    }
+  };
   const interpret = () => {
     reset();
+    if (isModelQuestion(command)) {
+      ask(command);
+      return;
+    }
+    if (!targets.length) {
+      setError(
+        `Frage nicht erkannt; Befehle wirken auf eine Auswahl. Fragen zum Beispiel: ${MODEL_QUESTION_EXAMPLES[0]}`,
+      );
+      return;
+    }
     try {
       setPreview(previewSelectionCommand(project, targets, visibility, command, calibration));
     } catch (error) {
@@ -136,7 +186,9 @@ export function AiCommandBar({
                 ? "Referenz auf 5 m kalibrieren"
                 : selectionCount > 1
                   ? "Auswahl um 2 m bei 90 Grad verschieben"
-                  : "Wandlänge auf 6 m"
+                  : selectionCount
+                    ? "Wandlänge auf 6 m"
+                    : MODEL_QUESTION_EXAMPLES[0]
             }
             aria-label="Modellbefehl"
             className="h-7 border-0 bg-transparent px-2 text-xs shadow-none"
@@ -146,7 +198,7 @@ export function AiCommandBar({
           type="button"
           variant="ghost"
           size="icon"
-          disabled={!voiceAvailable || !targets.length}
+          disabled={!voiceAvailable}
           onClick={listen}
           aria-label={listening ? "Aufnahme abbrechen" : "Spracheingabe starten"}
           aria-pressed={listening}
@@ -154,8 +206,8 @@ export function AiCommandBar({
             !voiceAvailable
               ? "Browser unterstützt keine Spracherkennung"
               : !targets.length
-                ? "Zuerst Elemente auswählen"
-                : "Sprachbefehl für die gesamte Auswahl"
+                ? "Frage an das Modell sprechen"
+                : "Sprachbefehl oder Frage für die gesamte Auswahl"
           }
         >
           <Mic />
@@ -185,6 +237,45 @@ export function AiCommandBar({
         <p role="status" className="mt-2 text-xs">
           {message}
         </p>
+      )}
+      {activeAnswer && (
+        <div className="mt-2 border-t border-border pt-2 text-xs" aria-label="Antwort">
+          <p>
+            {activeAnswer.title}: <strong className="text-sm">{activeAnswer.value}</strong>
+          </p>
+          {activeAnswer.perStorey.length > 0 && (
+            <p className="text-muted-foreground">
+              {activeAnswer.perStorey.map((s) => `${s.name} ${s.value}`).join(" · ")}
+            </p>
+          )}
+          <p className="text-muted-foreground">Rechenweg: {activeAnswer.method}.</p>
+          {activeAnswer.notes.map((note) => (
+            <p key={note} className="text-muted-foreground">
+              {note}
+            </p>
+          ))}
+          <div className="mt-2 flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={reset}>
+              <X />
+              Schließen
+            </Button>
+            {onSelectTargets && activeAnswer.targets.length > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  const count = activeAnswer.targets.length;
+                  onSelectTargets(activeAnswer.targets);
+                  setAnswer(null);
+                  setMessage(`${count} Elemente ausgewählt.`);
+                }}
+              >
+                <MousePointerClick />
+                Auswählen ({activeAnswer.targets.length})
+              </Button>
+            )}
+          </div>
+        </div>
       )}
       {activePreview && (
         <div className="mt-2 border-t border-border pt-2">

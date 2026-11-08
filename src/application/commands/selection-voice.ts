@@ -5,6 +5,7 @@ import { eligibleSelection, type SelectionSet } from "../selection/state.ts";
 import { sameTargets } from "../selection/move.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import type { LayerVisibilityPolicy } from "../layers/visibility.ts";
+import { isModelQuestion } from "../queries/model-question.ts";
 export type VoiceSelectionContext = {
   calibration?: CalibrationContext | undefined;
   project: Project;
@@ -21,6 +22,8 @@ export function startSelectionVoice(
     preview: (preview: SelectionCommandPreview) => void;
     error: (message: string) => void;
     end: () => void;
+    /** A spoken question to the model (L17) instead of a command for the selection. */
+    question?: (text: string) => void;
   },
 ): () => void {
   if (
@@ -43,6 +46,10 @@ export function startSelectionVoice(
       if (!valid()) return;
       const text = normalizeSpeech(transcript);
       callbacks.transcript(text);
+      if (callbacks.question && isModelQuestion(text)) {
+        callbacks.question(text);
+        return;
+      }
       try {
         const preview = previewSelectionCommand(
           context.project,

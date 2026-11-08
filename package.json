@@ -214,6 +214,7 @@
     "src/geometry/solids/mesh-slab.test.ts",
     "src/application/walls/ifc-walls.test.ts",
     "src/application/walls/free-element.test.ts",
+    "src/application/queries/model-question.test.ts",
     "src/application/references/ifc-import.test.ts",
     "src/rendering/viewport/ifc-reference-solid.test.ts",
     "src/application/references/dxf-import.test.ts",
