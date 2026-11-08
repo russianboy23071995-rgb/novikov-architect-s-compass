@@ -20,10 +20,14 @@ import {
  * the storey it belongs to. Openings are already cut by web-ifc.
  */
 
-/** Largest IFC file read (I0). */
-export const IFC_FILE_LIMIT = 256 * 1024 * 1024;
-/** Most triangles kept; a larger model is refused, not cut silently. */
-export const IFC_MAX_TRIANGLES = 2_000_000;
+/** Largest IFC file read (I0). 512 MiB since the file is read in a worker that gives its memory
+ * back afterwards (docs/GROSSE_MODELLE.md, S6; before 256 MiB). */
+export const IFC_FILE_LIMIT = 512 * 1024 * 1024;
+/** The same limit for messages. */
+export const IFC_FILE_LIMIT_TEXT = `${IFC_FILE_LIMIT / 1024 / 1024} MiB`;
+/** Most triangles read; a larger model is refused, not cut silently. 6 million since heavy
+ * groups are simplified before they enter the project (S5, S6; before 2 million). */
+export const IFC_MAX_TRIANGLES = 6_000_000;
 
 export type IfcStorey = { name: string; elevation: number };
 
@@ -354,7 +358,8 @@ export function readIfc(
   /** Progress for the import (docs/GROSSE_MODELLE.md, S4), e.g. "1.200 Bauteile gelesen". */
   progress?: (step: string) => void,
 ): IfcContent {
-  if (bytes.length > IFC_FILE_LIMIT) throw new Error("IFC zu groß (höchstens 256 MiB).");
+  if (bytes.length > IFC_FILE_LIMIT)
+    throw new Error(`IFC zu groß (höchstens ${IFC_FILE_LIMIT_TEXT}).`);
   const head = new TextDecoder().decode(bytes.subarray(0, 64));
   if (!head.startsWith("ISO-10303-21"))
     throw new Error(
@@ -430,7 +435,7 @@ export function readIfc(
           triangles += ix.length / 3;
           if (triangles > IFC_MAX_TRIANGLES)
             throw new Error(
-              `Zu viele Dreiecke für eine Referenz (höchstens ${IFC_MAX_TRIANGLES.toLocaleString("de-DE")}).`,
+              `Zu viele Dreiecke (höchstens ${IFC_MAX_TRIANGLES.toLocaleString("de-DE")}).`,
             );
           const color = `#${hex(placed.color.x)}${hex(placed.color.y)}${hex(placed.color.z)}`;
           const opacity = Math.round(Math.min(1, Math.max(0.05, placed.color.w)) * 100) / 100;
