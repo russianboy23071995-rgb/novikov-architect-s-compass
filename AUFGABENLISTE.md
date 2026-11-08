@@ -95,7 +95,7 @@ Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus d
 | L30 | Bewegungsstart beim Stressmodell x (noch ≈ 1,5 s) |      | offen                 | MOVE_START_ORIGIN.md           |
 | L31 | Fangindex-Rest und große Anschlussgruppen         |      | offen                 | AUD14-04/05                    |
 | L32 | Wandweiser 3D-Neuaufbau (Stufe B1/B2)             |      | zurückgestellt 28.10. | WALLWISE_REBUILD_CHANGE_MAP.md |
-| L33 | Große Modelle (Abschlussarbeit des Nutzers, 361 MB IFC) | | erledigt (PR702–703, docs/GROSSE_MODELLE.md); offen: Lesegrenzen 256 MiB / 2 Mio. Dreiecke anheben (Nutzerentscheidung) | GROSSE_MODELLE.md |
+| L46 | Große Modelle (Abschlussarbeit des Nutzers, 361 MB IFC) | | erledigt (PR702–703, docs/GROSSE_MODELLE.md); offen: Lesegrenzen 256 MiB / 2 Mio. Dreiecke anheben (Nutzerentscheidung) | GROSSE_MODELLE.md |
 
 ## Sicherheit, Daten und Veröffentlichung
 
