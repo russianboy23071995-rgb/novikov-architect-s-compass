@@ -60,6 +60,15 @@ test("ifc reader: units, far coordinates, storeys, assemblies and colours", asyn
   // The column stands in a room of the ground floor and belongs to it through the space.
   assert.equal(content.parts.find((p) => p.type === "IfcColumn")!.storey, 0);
   assert.equal(content.triangles, 36);
+  // The door (docs/IFC_IMPORT.md, N1): sizes in metres, its type's swing, its turned axes.
+  const door = content.openings!.find((o) => o.kind === "door")!;
+  assert.ok(near([door.height!, door.width!], [2.01, 0.885], 1e-9));
+  assert.equal(door.swing, "left");
+  assert.ok(
+    near([door.axes!.x.x, door.axes!.x.y, door.axes!.y.x, door.axes!.y.y], [0, 1, -1, 0], 1e-9),
+  );
+  // IsExternal of the wall (N2).
+  assert.equal(content.external!["0000000000000000000006"], true);
 });
 
 test("ifc reader: the plan cut of the wall is its outline", async () => {

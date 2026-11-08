@@ -8,7 +8,13 @@ import { loadProjectData } from "../../interop/project-file/load.ts";
 import { readIfc } from "../../interop/ifc-import/read.ts";
 import { ifcFixture } from "../../interop/ifc-import/fixture.ts";
 import { ifcWallInput } from "../../interop/ifc-import/walls.ts";
-import { importIfcWalls, mapIfcStoreys, type ImportedWall } from "./ifc-walls.ts";
+import {
+  doorLeaf,
+  importIfcWalls,
+  mapIfcStoreys,
+  outerWalls,
+  type ImportedWall,
+} from "./ifc-walls.ts";
 import { exportIfc } from "../../lib/bim/ifc.ts";
 import { createExampleProject } from "../../components/cad/bim-view.ts";
 import { updateWall } from "../walls/actions.ts";
@@ -91,6 +97,8 @@ test("ifc walls: own walls with foot, height, corners and T-junctions in one ste
       dropped: 0,
       windows: 0,
       doors: 0,
+      doubleDoors: 0,
+      exteriorFrom: "Lage",
       slabs: 0,
       free: 0,
       skippedElements: 0,
@@ -241,4 +249,55 @@ test("ifc walls: our own export with a window element and a slab comes back as o
   assert.ok(Math.abs(w.position - 0.75) < 0.01 && Math.abs(w.width - 1.2) < 0.01);
   const slab = eg.slabs!.find((x) => x.id.startsWith("x-"))!;
   assert.ok(Math.abs(slab.thickness - 0.2) < 1e-3 && Math.abs(slab.topOffset) < 1e-3);
+});
+
+test("ifc walls: door hinge and swing from the IFC leaf and the door's axes (N1)", () => {
+  // Door axes as placed: local x along +x, opening toward +y.
+  const axes = { x: { x: 1, y: 0 }, y: { x: 0, y: 1 } };
+  // Wall along +x: hinges left of +y are on −x, that is toward the wall's start; leaf to the left.
+  assert.deepEqual(doorLeaf({ swing: "left", axes }, 1, 0), { hinge: "start", opensTo: "left" });
+  assert.deepEqual(doorLeaf({ swing: "right", axes }, 1, 0), { hinge: "end", opensTo: "left" });
+  // The same door in a wall drawn the other way round.
+  assert.deepEqual(doorLeaf({ swing: "left", axes }, -1, 0), { hinge: "end", opensTo: "right" });
+  // Nothing stated, or two leaves: the default.
+  assert.deepEqual(doorLeaf({ swing: null, axes }, 1, 0), { hinge: "start", opensTo: "left" });
+  assert.deepEqual(doorLeaf({ swing: "double", axes }, 1, 0), { hinge: "start", opensTo: "left" });
+});
+
+test("ifc walls: outside walls from where they lie, or from IsExternal when the file says both (N2)", () => {
+  const w = (id: string, x0: number, y0: number, x1: number, y1: number) => ({
+    id,
+    start: { x: x0, y: y0 },
+    end: { x: x1, y: y1 },
+    thickness: 0.24,
+  });
+  // A 6 × 4 m room cut in two by an inner wall.
+  const room = [
+    w("s", 0, 0, 6, 0),
+    w("e", 6, 0, 6, 4),
+    w("n", 6, 4, 0, 4),
+    w("w", 0, 4, 0, 0),
+    w("i", 3, 0, 3, 4),
+  ];
+  assert.deepEqual([...outerWalls(room)].sort(), ["e", "n", "s", "w"]);
+  const input = (external?: [boolean, boolean]) => ({
+    storeys: [{ name: "EG", elevation: 0 }],
+    walls: [
+      { ...wall(0, 0, 6, 0), ...(external ? { external: external[0] } : {}) },
+      { ...wall(3, 0.12, 3, 4), ...(external ? { external: external[1] } : {}) },
+    ],
+  });
+  const layers = (p: ReturnType<typeof base>) =>
+    p.storeys
+      .find((s) => s.id === "eg")!
+      .walls.filter((x) => x.id.startsWith("x-"))
+      .map((x) => p.layers.find((l) => l.id === x.layerId)!.name);
+  // The file says both: taken as it is, even against the plan (the long wall as inner wall).
+  const stated = importIfcWalls(base(), input([false, true]), "x");
+  assert.equal(stated.report.exteriorFrom, "Datei");
+  assert.deepEqual(layers(stated.project), ["Innenwand", "Außenwand"]);
+  // Everything "external" (as Archicad may write): decided by where the walls lie.
+  const placed = importIfcWalls(base(), input([true, true]), "x");
+  assert.equal(placed.report.exteriorFrom, "Lage");
+  assert.deepEqual(layers(placed.project), ["Außenwand", "Außenwand"]);
 });
