@@ -210,6 +210,8 @@
     "src/interop/images/pdf-roundtrip.test.ts",
     "src/interop/dxf/parse.test.ts",
     "src/interop/ifc-import/read.test.ts",
+    "src/geometry/solids/mesh-wall.test.ts",
+    "src/application/walls/ifc-walls.test.ts",
     "src/application/references/ifc-import.test.ts",
     "src/rendering/viewport/ifc-reference-solid.test.ts",
     "src/application/references/dxf-import.test.ts",

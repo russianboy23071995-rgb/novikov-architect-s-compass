@@ -23,6 +23,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -53,6 +56,9 @@ type TopToolbarProps = {
   onSave: () => void;
   onOpen: () => void;
   onRecovery: () => void;
+  /** File → Importieren (docs/IFC_IMPORT.md, F0): the imported content becomes own model. */
+  onImportDxf: () => void;
+  onImportIfc: () => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
@@ -166,6 +172,13 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
                     Projektdatei speichern
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={props.onOpen}>Projektdatei öffnen</DropdownMenuItem>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>Importieren</DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuItem onSelect={props.onImportDxf}>DXF…</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={props.onImportIfc}>IFC…</DropdownMenuItem>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={props.onRecovery}>
                     Lokale Wiederherstellung…
