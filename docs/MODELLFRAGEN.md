@@ -107,4 +107,4 @@ Er wird aus derselben Tabelle erzeugt, nach der die Fragen verstanden werden, un
 - Nur die Satzliste wird verstanden; frei formulierte Fragen brauchen die spätere Cloud-AI.
 - Keine Rückfragen über mehrere Schritte und keine Fragen zu Vorschriften (Abstandsflächen, WoFlV-Bewertung).
 - Die Spracherkennung macht der Browser: Chrome und Edge schicken die Aufnahme an ihren eigenen Dienst, Firefox hat keine. Die gesprochene Frage wurde in der Abnahme nicht mit Mikrofon geprüft; der Weg von der erkannten Zeichenkette zur Antwort ist derselbe wie beim Tippen und ist getestet.
-- Änderungen am Modell durch Text oder AI sind L18.
+- Änderungen am Modell per Text und Sprache: docs/MODELLAENDERUNGEN.md (L18).

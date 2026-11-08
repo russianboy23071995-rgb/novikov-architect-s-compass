@@ -247,6 +247,7 @@ import { browserProjectDownload } from "@/interop/project-file/browser-download"
 import { FloatingPanel } from "./FloatingPanel";
 import { exportIfc } from "@/lib/bim/ifc";
 import { applySelectionCommand } from "@/application/commands/selection-command";
+import { applyModelChange } from "@/application/queries/model-change";
 import type { Point, Project } from "@/domain/project/schema";
 import { createStartProject } from "./bim-view";
 import type { Selection } from "./bim-view";
@@ -5350,6 +5351,13 @@ export function CadWorkspace({
                       }
                     }
                     selectMany(targets);
+                  }}
+                  onApplyChange={(preview) => {
+                    // One checked model state, one Undo step (docs/MODELLAENDERUNGEN.md).
+                    const next = applyModelChange(project, visibility, preview);
+                    cancelInteraction();
+                    setDemandOpen(false);
+                    dispatchEditing({ type: "project", project: next });
                   }}
                   onExecute={(preview) => {
                     const next = applySelectionCommand(
