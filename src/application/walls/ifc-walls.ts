@@ -1,6 +1,11 @@
 import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
-import { insertStorey, resolveStoreyLevels } from "../../domain/storeys/heights.ts";
+import {
+  changeStoreyHeight,
+  insertStorey,
+  resolveStoreyLevels,
+} from "../../domain/storeys/heights.ts";
+import { allStoreyElements } from "../../domain/elements/registry.ts";
 import { joinWallEnds, type Point2 } from "../../geometry/solids/mesh-wall.ts";
 import {
   DOOR_INSERT_DEFAULTS,
@@ -115,6 +120,44 @@ function emptyStorey(id: string, name: string, height: number): Storey {
     wallJoins: [],
     wallTJunctions: [],
   } as unknown as Storey;
+}
+
+/**
+ * Storey heights of the file for the project's own storeys (docs/GROSSE_MODELLE.md, S5): from
+ * the storey on the file's level of the ground storey upward, each own storey gets the distance
+ * to the next IFC storey, so the rest of the file's storeys are added above instead of being
+ * put onto one storey. Null when nothing would change or no IFC storey lies on the ground
+ * storey's level. Storeys below the ground storey keep their heights.
+ */
+export function ifcStoreyHeights(
+  project: Project,
+  ifc: { name: string; elevation: number }[],
+): Project | null {
+  const order = [...ifc].sort((a, b) => a.elevation - b.elevation);
+  const levels = resolveStoreyLevels(project.storeys, project.groundStoreyId);
+  const groundIndex = project.storeys.findIndex((s) => s.id === project.groundStoreyId);
+  const groundLevel = levels[groundIndex]?.elevation ?? 0;
+  const k = order.findIndex((s) => Math.abs(s.elevation - groundLevel) < LEVEL);
+  if (k < 0) return null;
+  let storeys: readonly Storey[] = project.storeys;
+  for (let j = groundIndex; j < project.storeys.length; j++) {
+    const below = order[k + j - groundIndex],
+      above = order[k + j - groundIndex + 1];
+    if (!below || !above) break;
+    const height = round(above.elevation - below.elevation);
+    if (height <= 0) break;
+    const storey = storeys[j]!;
+    if (storey.height !== null && Math.abs((storey.height ?? 0) - height) < 1e-9) continue;
+    storeys = changeStoreyHeight(storeys, project.groundStoreyId, storey.id, height) as Storey[];
+  }
+  return storeys === project.storeys ? null : validateLike(project, { ...project, storeys });
+}
+
+/** Whether the storeys above the ground storey hold no elements, as in a new project: then the
+ * file's storey heights are offered by default (S5). */
+export function storeysAboveGroundEmpty(project: Project): boolean {
+  const groundIndex = project.storeys.findIndex((s) => s.id === project.groundStoreyId);
+  return project.storeys.slice(groundIndex + 1).every((s) => allStoreyElements(s).length === 0);
 }
 
 /** The project's storeys with the IFC storeys mapped onto them, missing ones added (K0). */

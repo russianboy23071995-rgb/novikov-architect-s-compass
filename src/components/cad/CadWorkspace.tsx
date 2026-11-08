@@ -4362,7 +4362,9 @@ export function CadWorkspace({
             setReadingIfc(true);
             showNotice("IFC wird gelesen…");
             void import("@/interop/ifc-import/browser")
-              .then(({ readIfcFile }) => readIfcFile(file))
+              .then(({ readIfcFile }) =>
+                readIfcFile(file, (step) => showNotice(`IFC wird gelesen… ${step}`)),
+              )
               .then((content) => setIfcImport({ name: file.name, content }))
               .catch((error) =>
                 setModelError(error instanceof Error ? error.message : "IFC nicht lesbar."),

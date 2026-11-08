@@ -348,7 +348,12 @@ const hex = (c: number) =>
  * Reads an IFC with an initialised web-ifc API (I0+I1). Throws with a German message for a
  * file that is too large, not IFC, or has too many triangles.
  */
-export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
+export function readIfc(
+  api: IfcAPI,
+  bytes: Uint8Array,
+  /** Progress for the import (docs/GROSSE_MODELLE.md, S4), e.g. "1.200 Bauteile gelesen". */
+  progress?: (step: string) => void,
+): IfcContent {
   if (bytes.length > IFC_FILE_LIMIT) throw new Error("IFC zu groß (höchstens 256 MiB).");
   const head = new TextDecoder().decode(bytes.subarray(0, 64));
   if (!head.startsWith("ISO-10303-21"))
@@ -357,6 +362,7 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
     );
   const model = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: true });
   if (model < 0) throw new Error("IFC-Datei nicht lesbar.");
+  progress?.("Geschosse und Beziehungen");
   try {
     const schema = api.GetModelSchema(model);
     const unitMetres = lengthUnit(api, model);
@@ -403,7 +409,10 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
     const parts: IfcPart[] = [];
     const types: Record<string, number> = {};
     let triangles = 0;
+    let streamed = 0;
     api.StreamAllMeshes(model, (mesh) => {
+      if (++streamed % 250 === 0)
+        progress?.(`${streamed.toLocaleString("de-DE")} Bauteile gelesen`);
       const line = api.GetLine(model, mesh.expressID) as Line;
       const type = api.GetNameFromTypeCode(api.GetLineType(model, mesh.expressID));
       const name = type.startsWith("IFC") ? `Ifc${type.slice(3).toLowerCase()}` : type;

@@ -217,6 +217,8 @@
     "src/application/queries/model-question.test.ts",
     "src/application/queries/model-change.test.ts",
     "src/geometry/primitives/extent.test.ts",
+    "src/geometry/solids/mesh-simplify.test.ts",
+    "src/interop/ifc-import/large-import.test.ts",
     "src/application/references/ifc-import.test.ts",
     "src/rendering/viewport/ifc-reference-solid.test.ts",
     "src/application/references/dxf-import.test.ts",

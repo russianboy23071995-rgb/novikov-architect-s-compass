@@ -61,7 +61,52 @@ Der erste Schnitt nach einer Modelländerung braucht etwa 2 s, weil die Kanten a
 
 Kein Absturz, keine Fehlermeldung; Speicher der Seite 460–510 MB.
 
+## S4 – IFC im Hintergrund lesen
+
+- `src/interop/ifc-import/worker.ts`: Die Datei wird in einem Web-Worker gelesen (`readIfcFile` in `browser.ts`). Die Seite bleibt bedienbar; die Dreiecke kommen ohne Kopie zur Seite.
+- Danach wird der Worker beendet. Das gibt den Speicher von web-ifc frei; WebAssembly-Speicher schrumpft sonst nie, bei der Datei des Nutzers etwa 1–1,5 GB.
+- Fortschritt in der Statuszeile: „Datei wird geladen“, „Leser wird geladen“, „Datei wird geöffnet“, „Geschosse und Beziehungen“, dann alle 250 Bauteile „… Bauteile gelesen“ (`readIfc` mit Rückruf `progress`).
+- Ohne Web-Worker im Browser wird wie bisher auf der Seite gelesen.
+- `vite.config.ts`: Worker im ES-Modulformat, damit der Worker web-ifc bei Bedarf lädt.
+
+## S5 – Importfenster: Größe, Geschosse, schwere Bauteile
+
+- **Projektgröße:** Das Fenster zeigt die geschätzte Projektgröße („Geschätzte Projektgröße: 20 MB (höchstens 128 MiB)“). Wäre sie zu groß, ist „Übernehmen“ gesperrt und der Grund steht da. Nach der Übernahme wird die echte Größe geprüft und eine Ablehnung im Fenster gemeldet. Vorher scheiterte der Import dann ohne jede Meldung.
+- **Geschosshöhen:** „Geschosshöhen aus der IFC übernehmen“ (`ifcStoreyHeights` in `ifc-walls.ts`): Ab dem Geschoss auf der Höhe des Erdgeschosses bekommt jedes eigene Geschoss den Abstand zum nächsten IFC-Geschoss. Die übrigen IFC-Geschosse kommen darüber neu hinzu, statt alle im nächsten darunter zu landen. Vorgewählt, wenn die Geschosse über dem Erdgeschoss leer sind (`storeysAboveGroundEmpty`), wie in einem neuen Projekt. Alles ist ein Rückgängig-Schritt.
+- **Schwere Bauteile:** Bauteile einer IFC-Klasse mit gleichem Namen bilden eine Gruppe (die 96 Teile der Vorhangfassade „Fassade-019“). Hat eine Gruppe mehr als 200.000 Dreiecke, wird sie genannt, mit der Wahl „vollständig“, „vereinfacht“ (vorgewählt) oder „weglassen“.
+  - Vereinfacht wird mit einem Raster (`src/geometry/solids/mesh-simplify.ts`): Ecken in derselben Rasterzelle werden eine, zusammengefallene und doppelte Dreiecke fallen weg.
+  - Das Raster wächst von 2 cm bis 1 m, bis die Gruppe höchstens 100.000 Dreiecke hat. Große Flächen bleiben, kleine Profile verschwinden.
+  - Die Meldung nach der Übernahme nennt die vereinfachten Gruppen.
+
+Tests:
+
+- `mesh-simplify.test.ts`: Fläche bleibt, keine zusammengefallenen Dreiecke, kleinstes passendes Raster, kleine Netze unverändert.
+- `large-import.test.ts`: Geschosshöhen der IFC halten die Geschosse auseinander; nicht angeboten ohne passendes Geschoss oder mit Bauteilen darüber. Schwere Gruppe gleichen Namens: vereinfacht, vollständig, weggelassen.
+
+**Messung mit der Datei des Nutzers, mit Vorhangfassaden** (Node):
+
+| Schritt                    | vorher                                   | nachher                                |
+| -------------------------- | ---------------------------------------- | -------------------------------------- |
+| Fassade-019 (96 Teile)     | 4.113.824 Dreiecke                       | 65.920 Dreiecke (Raster 20 cm)         |
+| Geschosse im neuen Projekt | OG, 2, 3, 4 und Dach im 1. Obergeschoss  | alle 6 getrennt: 2, 3, 4, Dach neu     |
+| Projektgröße               | 214 MB, Übernahme scheitert ohne Meldung | 23 MB, übernommen                      |
+| Schnitt durch das Gebäude  | –                                        | 3,5 s (erster) und 0,7 s, ohne Absturz |
+
+**Abnahme im Browser (08.11.2026)** auf dem Rechner des Nutzers. Die Grenzen für Datei (256 MiB) und Dreiecke (2 Mio.) waren dafür nur lokal angehoben und wurden nicht übernommen.
+
+| Schritt                  | Ergebnis                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lesen der 361-MB-Datei   | 23 s, Seite bedienbar: kein Bild über 100 ms (vorher 18 s ohne jedes Bild)                                                                              |
+| Fortschritt              | „Datei wird geladen“ … „17.750 Bauteile gelesen“                                                                                                        |
+| Speicher nach dem Lesen  | 320 MB (vorher etwa 1 GB, der Speicher des Lesers blieb belegt)                                                                                         |
+| Importfenster            | Geschosshöhen vorgewählt, 6 Geschosse zugeordnet; „Fassade-019 (IfcCurtainWall, 96 Teile): 4.113.824 Dreiecke → 65.920 (Raster 20 cm)“; geschätzt 20 MB |
+| „vollständig“ gewählt    | geschätzt 210 MB, „zu groß“, Übernehmen gesperrt                                                                                                        |
+| Übernehmen (vereinfacht) | 4,5 s; 6 Geschosse, 538 Wände, 5.295 Freie Bauteile                                                                                                     |
+| 3D-Ansicht               | 1,8 s, ganzes Gebäude mit Fassaden                                                                                                                      |
+
+Bildraten in 3D ließen sich am Ende nicht messen: Der Browser im App-Fenster wurde gedrosselt (auch einfache Timer liefen nur 2-mal je Sekunde, ohne lange Aufgaben auf der Seite; Rechner zu 27 % ausgelastet), wie bei einem verdeckten oder minimierten Fenster.
+
 ## Grenzen
 
-- Die Grenzen für IFC-Datei (256 MiB), Projekt (128 MiB) und Dreiecke (2 Mio.) bleiben; sie schützen Speicher, Speichern und Autosicherung.
+- Die Grenzen für IFC-Datei (256 MiB), Projekt (128 MiB) und Dreiecke beim Lesen (2 Mio.) bleiben; sie schützen Speicher, Speichern und Autosicherung. Die Datei des Nutzers (344 MiB, 4,46 Mio. Dreiecke) wird deshalb weiter beim Lesen abgelehnt. Seit S4 und S5 wären höhere Lesegrenzen tragbar; das ist eine eigene Entscheidung des Nutzers.
 - Ansichten mit sehr vielen großen Flächen (z. B. eine fein modellierte Fassade) bleiben aufwendig; S5 nennt solche Bauteile beim Import.

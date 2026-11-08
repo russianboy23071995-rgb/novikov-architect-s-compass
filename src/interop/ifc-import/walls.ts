@@ -8,6 +8,7 @@ import type {
 } from "../../application/walls/ifc-walls.ts";
 import { wallFromMesh } from "../../geometry/solids/mesh-wall.ts";
 import { slabFromMesh } from "../../geometry/solids/mesh-slab.ts";
+import { clusterMesh, SIMPLIFY_CELLS } from "../../geometry/solids/mesh-simplify.ts";
 import type { IfcContent, IfcPart } from "./read.ts";
 
 /** IFC classes taken as walls (docs/IFC_IMPORT.md, K1). */
@@ -20,6 +21,7 @@ const OPENING_TYPES = new Set(["IfcWindow", "IfcDoor"]);
 export const KEEP_COORDINATES_WITHIN = 1000;
 
 type Element = {
+  key: string;
   positions: number[];
   indices: number[];
   storey: number | null;
@@ -28,9 +30,37 @@ type Element = {
   parts: IfcPart[];
 };
 
-/** What becomes a free element (K4): IFC classes, and elements that could not be converted. */
-export type FreeChoice = { types: ReadonlySet<string> | "all"; refused: boolean };
+/** A free element with more triangles than this is named in the import window and, unless
+ * chosen otherwise, taken simplified (docs/GROSSE_MODELLE.md, S5). */
+export const HEAVY_TRIANGLES = 200_000;
+/** Triangles a simplified heavy group keeps at most. */
+export const SIMPLIFIED_TRIANGLES = 100_000;
+export type HeavyChoice = "keep" | "simplify" | "omit";
+/** What becomes a free element (K4): IFC classes, and elements that could not be converted;
+ * per heavy group (by key) whether it is kept, simplified (default) or left out (S5). */
+export type FreeChoice = {
+  types: ReadonlySet<string> | "all";
+  refused: boolean;
+  heavy?: ReadonlyMap<string, HeavyChoice>;
+};
 export const ALL_FREE: FreeChoice = { types: "all", refused: true };
+/**
+ * Elements of one IFC class with one name (e.g. the 99 parts of a curtain wall "Fassade-019"),
+ * named in the import window when they bring more triangles together than HEAVY_TRIANGLES, and
+ * what the choice makes of them (S5).
+ */
+export type HeavyElement = {
+  key: string;
+  name: string;
+  type: string;
+  elements: number;
+  triangles: number;
+  choice: HeavyChoice;
+  /** Triangles taken over and the grid cell of the simplification. */
+  kept: number;
+  cell: number;
+};
+const triangleCount = (e: Element) => e.parts.reduce((n, p) => n + p.indices.length / 3, 0);
 
 /**
  * What of a read IFC becomes the project's own elements (K1–K3), in model coordinates:
@@ -46,6 +76,7 @@ export function ifcWallInput(
   const elements = new Map<string, Element>();
   const add = (key: string, part: IfcPart, type: string, name = part.name ?? "") => {
     const element = elements.get(key) ?? {
+      key,
       positions: [],
       indices: [],
       storey: part.storey,
@@ -74,6 +105,7 @@ export function ifcWallInput(
     else {
       const key = part.whole?.guid ?? part.guid;
       const element = rest.get(key) ?? {
+        key,
         positions: [],
         indices: [],
         storey: part.storey,
@@ -162,23 +194,95 @@ export function ifcWallInput(
   }
   const move = (p: { x: number; y: number }) => ({ x: p.x + shift.x, y: p.y + shift.y });
   // Free elements (K4): the chosen classes, and what could not be converted.
-  const freeElements: ImportedFree[] = [
+  const chosen = [
     ...[...rest.values()].filter((e) => free.types === "all" || free.types.has(e.type)),
     ...(free.refused ? refusedElements : []),
-  ].map((e) => ({
-    storey: e.storey,
-    name: e.name,
-    type: e.type,
-    parts: e.parts.map((p) => {
-      const positions = new Float32Array(p.positions.length);
-      for (let k = 0; k < p.positions.length; k += 3) {
-        positions[k] = p.positions[k]! + content.origin.x + shift.x;
-        positions[k + 1] = p.positions[k + 1]! + content.origin.y + shift.y;
-        positions[k + 2] = p.positions[k + 2]! + content.origin.z;
+  ];
+  // Heavy groups (S5): one class and name together; simplified unless chosen otherwise.
+  const groups = new Map<string, Element[]>();
+  for (const e of chosen) {
+    const key = `${e.type}|${e.name}`;
+    const list = groups.get(key) ?? [];
+    list.push(e);
+    groups.set(key, list);
+  }
+  type Part = {
+    color: string;
+    opacity: number;
+    positions: ArrayLike<number>;
+    indices: ArrayLike<number>;
+  };
+  const meshes = new Map<Element, Part[]>();
+  const heavy: HeavyElement[] = [];
+  for (const [key, list] of groups) {
+    const triangles = list.reduce((n, e) => n + triangleCount(e), 0);
+    if (triangles <= HEAVY_TRIANGLES) continue;
+    const choice = free.heavy?.get(key) ?? "simplify";
+    let cell = 0,
+      kept = choice === "omit" ? 0 : triangles;
+    if (choice === "simplify")
+      for (const c of SIMPLIFY_CELLS) {
+        // One cell for the whole group; a pass stops as soon as it keeps too many.
+        let total = 0;
+        const result = new Map<Element, Part[]>();
+        for (const e of list) {
+          const parts = e.parts.map((p) => ({
+            color: p.color,
+            opacity: p.opacity,
+            ...clusterMesh(p.positions, p.indices, c),
+          }));
+          total += parts.reduce((n, p) => n + p.indices.length / 3, 0);
+          result.set(e, parts);
+          if (total > SIMPLIFIED_TRIANGLES && c !== SIMPLIFY_CELLS.at(-1)) break;
+        }
+        cell = c;
+        kept = total;
+        if (total <= SIMPLIFIED_TRIANGLES || c === SIMPLIFY_CELLS.at(-1)) {
+          for (const [e, parts] of result) meshes.set(e, parts);
+          break;
+        }
       }
-      return { color: p.color, opacity: p.opacity, positions, indices: p.indices };
-    }),
-  }));
+    if (choice === "omit") for (const e of list) meshes.set(e, []);
+    const [type, ...name] = key.split("|");
+    heavy.push({
+      key,
+      name: name.join("|"),
+      type: type!,
+      elements: list.length,
+      triangles,
+      choice,
+      kept,
+      cell,
+    });
+  }
+  heavy.sort((a, b) => b.triangles - a.triangles);
+  const freeElements: ImportedFree[] = [];
+  let freeBytes = 0;
+  for (const e of chosen) {
+    const parts = (meshes.get(e) ?? e.parts).filter((p) => p.indices.length > 0);
+    if (!parts.length) continue;
+    freeElements.push({
+      storey: e.storey,
+      name: e.name,
+      type: e.type,
+      parts: parts.map((p) => {
+        const positions = new Float32Array(p.positions.length);
+        for (let k = 0; k < p.positions.length; k += 3) {
+          positions[k] = p.positions[k]! + content.origin.x + shift.x;
+          positions[k + 1] = p.positions[k + 1]! + content.origin.y + shift.y;
+          positions[k + 2] = p.positions[k + 2]! + content.origin.z;
+        }
+        // Stored as base64 of 32-bit numbers in the project file.
+        freeBytes += ((positions.length + p.indices.length) * 4 * 4) / 3;
+        return {
+          color: p.color,
+          opacity: p.opacity,
+          positions,
+          indices: p.indices instanceof Uint32Array ? p.indices : Uint32Array.from(p.indices),
+        };
+      }),
+    });
+  }
   const input: IfcWallInput = {
     storeys: content.storeys,
     walls: walls.map((w) => ({ ...w, start: move(w.start), end: move(w.end) })),
@@ -186,7 +290,7 @@ export function ifcWallInput(
     slabs: slabs.map((s) => ({ ...s, outline: s.outline.map(move) })),
     free: freeElements,
   };
-  return { input, refused, others, shift };
+  return { input, refused, others, shift, heavy, freeBytes };
 }
 
 /** Whether the file's coordinates lie near enough to keep them. */
