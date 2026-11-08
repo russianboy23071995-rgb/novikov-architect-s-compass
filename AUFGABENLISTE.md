@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 08.11.2026 · main nach PR694
+**Stand:** 08.11.2026 · main nach PR695
 
 ## Deine Wünsche
 
@@ -73,7 +73,7 @@ Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus d
 | ID  | Aufgabe                                                            | Prio | Status                                                                                                                                                                                     | Bezug               |
 | --- | ------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
 | L21 | Fenster/Türen im IFC mit Maßen, damit Archicad Breite/Höhe erkennt |      | Fenster-/Türelemente mit Körper und Laibung im IFC (FT4, PR547), in Archicad dargestellt; Glas durchsichtig (G1, PR548); Beschriftung Breite/Höhe zeigt in Archicad weiter 0,00 (G2 offen) | T_IFC_ACCEPTANCE.md |
-| L22 | IFC-Import bzw. IFC als Referenz                                   |      | erledigt bis auf Fremddatei-Nachweis: I0–I3 (PR693–694), docs/IFC_REFERENZ.md; IFC als Referenz in 3D und Grundriss; Prüfung mit echter Archicad-Datei offen                                                                                                                                                                                      | §6 Abschnitt 7      |
+| L22 | IFC-Import bzw. IFC als Referenz                                   |      | erledigt (PR693–695): IFC als Referenz in 3D und Grundriss, mit Archicad-Datei geprüft; docs/IFC_REFERENZ.md                                                                                                                                                                                      | §6 Abschnitt 7      |
 | L23 | PDF- und Bild-Unterlagen als Referenz, DXF/DWG                     |      | teilweise: Bildunterlage erledigt (Teil 1, B1–B6, PR682–686), docs/BILDUNTERLAGE.md; PDF als Unterlage erledigt (Teil 2, P0–P3, PR687–688, docs/PDF_UNTERLAGE.md); DXF-Import erledigt (Teil 3, D0–D3, PR689–690, docs/DXF_IMPORT.md); DWG nicht lesbar ohne Fremdbibliothek (nur als DXF) | §6 Abschnitt 7      |
 
 ## Bedienung
