@@ -11,8 +11,8 @@ const metres = (v: number) =>
   v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * File → Importieren → IFC (docs/IFC_IMPORT.md, F0+K0+K1): what the file holds, where its
- * storeys go, and the walls taken over as the project's own walls in one step.
+ * File → Importieren → IFC (docs/IFC_IMPORT.md, F0–K3): what the file holds, where its storeys
+ * go, and walls, windows, doors and slabs taken over as the project's own elements in one step.
  */
 export function IfcImportWindow({
   name,
@@ -61,10 +61,13 @@ export function IfcImportWindow({
         `ifc-${crypto.randomUUID().slice(0, 8)}`,
       );
       const parts = [
-        `${report.walls} Wände`,
+        `${report.walls} Wände, ${report.windows} Fenster, ${report.doors} Türen, ${report.slabs} Decken`,
         report.addedStoreys.length ? `neue Geschosse: ${report.addedStoreys.join(", ")}` : "",
         `${report.corners} Ecken, ${report.tJunctions} T-Anschlüsse`,
         report.dropped ? `${report.dropped} Anschlüsse nicht möglich` : "",
+        report.skippedElements
+          ? `${report.skippedElements} Fenster/Türen/Decken nicht möglich`
+          : "",
       ].filter(Boolean);
       onImport(next, `IFC übernommen: ${parts.join(" · ")}.`);
     } catch (e) {
@@ -96,7 +99,10 @@ export function IfcImportWindow({
         <section aria-label="Bauteile">
           <h3 className="mb-1 font-semibold">Bauteile</h3>
           <p>
-            Wände: {read.input.walls.length} werden eigene Wände
+            Werden eigene Bauteile: {read.input.walls.length} Wände,{" "}
+            {read.input.openings?.filter((o) => o.kind === "window").length ?? 0} Fenster,{" "}
+            {read.input.openings?.filter((o) => o.kind === "door").length ?? 0} Türen,{" "}
+            {read.input.slabs?.length ?? 0} Decken
             {refused.length
               ? ` · nicht übernommen: ${refused.map(([r, n]) => `${n} (${r})`).join(", ")}`
               : ""}

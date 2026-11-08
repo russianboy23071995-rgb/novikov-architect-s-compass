@@ -2,7 +2,7 @@
 
 Nutzerentscheidung vom 08.11.2026: Bild und PDF bleiben Unterlagen im Werkzeug Bildunterlage. **IFC und DXF** kommen über **Datei → Importieren**, und was dabei hereinkommt, ist danach eigenes Modell: auswählen, bearbeiten, löschen, bemaßen, in Grundriss, Schnitt, 3D und auf Layouts wie selbst gezeichnet. Die IFC-Referenz aus Teil 1 (`docs/IFC_REFERENZ.md`) gibt es im Werkzeug nicht mehr; Projekte, die eine enthalten, laden weiter und können sie entfernen.
 
-Stufen (Änderungskarte vom 08.11.2026): F0 Menü, K0 Geschosse, K1 Wände (dieser Stand); K2 Fenster und Türen, K3 Decken und Dach, K4 Freies Bauteil für alles andere, K5 Importfenster fertig (folgen).
+Stufen (Änderungskarte vom 08.11.2026): F0 Menü, K0 Geschosse, K1 Wände (PR696), K2 Fenster und Türen, K3 Decken (PR697); K4 Freies Bauteil für alles andere, K5 Importfenster fertig (folgen).
 
 ## F0 – Menü
 
@@ -30,9 +30,24 @@ Stufen (Änderungskarte vom 08.11.2026): F0 Menü, K0 Geschosse, K1 Wände (dies
 - **Anschlüsse** wie beim Zeichnen: Treffen sich zwei Achsen nahe beider Enden (höchstens eine Wanddicke entfernt), gehen beide Enden auf den Schnittpunkt (Ecke). Liegt ein Ende nahe der Mitte einer anderen Wand, geht es auf deren Achse (T-Anschluss). Ecken nur, wo genau zwei Enden zusammenkommen. Was die Prüfung des Projekts ablehnt (z. B. zu spitze Gehrung), wird einzeln weggelassen und gezählt; die Wände bleiben.
 - Koordinaten auf 1 µm gerundet, damit zusammengeführte Enden exakt gleich sind.
 
-Noch nicht: Fenster und Türen (die Wände sind vorerst geschlossen), Decken, Treppen, Bauteilteile, Wandschichten und Materialien aus der Datei, Außen-/Innenwand-Ebene aus der Datei.
+## K2 – Fenster und Türen
 
-Tests: `src/geometry/solids/mesh-wall.test.ts` (Rechteck auch gedreht, Nord-Süd-Richtung, runde und zu dicke Grundrisse, Ecke und T-Anschluss), `src/application/walls/ifc-walls.test.ts` (Geschosse: gleiche Höhe, UG neu, „nächstes darunter“; Wände mit Fuß, Höhe, Ecke, T-Anschluss, zu kurze Wand, Speichern und Laden; die Fixture-IFC durch Leser und Wandlesen, mit und ohne Koordinaten), `src/interop/ifc-import/read.test.ts`.
+- **Lesen** (`src/interop/ifc-import/read.ts`, `readOpenings`): je `IfcWindow`/`IfcDoor` die Gesamtbreite und -höhe (`OverallWidth`, `OverallHeight`, in Metern) und die Wand über Öffnung → Element (`IfcRelFillsElement`) und Wand → Öffnung (`IfcRelVoidsElement`). Fehlt die Breite, gilt die größere Grundrissausdehnung des Elements.
+- **Lage:** Mitte der Elementgeometrie, auf die Achse der eigenen Wand projiziert; Fuß = Unterkante der Elementgeometrie.
+- **Eigenes Fenster:** Breite, Höhe, Brüstung über Wandfuß, Lage in der Wand, Standard-Fensterebene, Fensterelement mit Rahmen und Glas (Werkseinstellung des Fensterwerkzeugs). **Eigene Tür:** Breite, Höhe, Unterkante über Geschoss, Standard-Türebene, Türelement mit Zarge und Blatt; Anschlag „Anfang, links“ (Drehrichtung und Anschlagseite aus der Datei werden noch nicht gelesen).
+- **Passend gemacht:** Breite höchstens Wandlänge − 4 cm, Lage mindestens 2 cm vom Wandende, Höhe so, dass oben 2 cm Wand bleiben. Fenster und Türen ohne übernommene Wand (z. B. in einer runden Wand) entfallen und werden gezählt.
+
+## K3 – Decken
+
+- **Lesen** (`src/geometry/solids/mesh-slab.ts`): `IfcSlab` und `IfcRoof`, auch wenn ihre Geometrie in Teilen liegt (`IfcRelAggregates`, z. B. Schichten). Die Oberseite (Dreiecke waagerecht auf der obersten Höhe) gibt den Umriss, die Höhen geben Oberkante und Stärke. Ohne waagerechte Oberseite (geneigte Dachfläche) wird nichts übernommen und gezählt („geneigt“); Löcher werden gezählt, nicht übernommen (eigene Decken haben noch keine Löcher).
+- **Eigene Decke:** Umriss, Stärke, Oberkante über dem Geschoss, dessen Fußboden der Oberkante am nächsten liegt (höchstens 0,5 m), sonst über dem Geschoss aus der Datei; Standard-Deckenebene.
+- Geneigte Dächer werden **nicht** in eigene Dächer umgewandelt (zu unsicher); sie folgen mit dem Freien Bauteil (K4).
+
+Zweiter Prüfschritt: Fenster, Türen und Decken kommen nach den Wänden; was das Projekt ablehnt, fällt einzeln weg und wird in der Meldung gezählt.
+
+Noch nicht: Treppen, Bauteilteile, Wandschichten und Materialien aus der Datei, Außen-/Innenwand-Ebene aus der Datei, Tür-Drehrichtung.
+
+Tests: `src/geometry/solids/mesh-wall.test.ts` (Rechteck auch gedreht, Nord-Süd-Richtung, runde und zu dicke Grundrisse, Ecke und T-Anschluss), `src/application/walls/ifc-walls.test.ts` (Geschosse: gleiche Höhe, UG neu, „nächstes darunter“; Wände mit Fuß, Höhe, Ecke, T-Anschluss, zu kurze Wand, Speichern und Laden; die Fixture-IFC durch Leser und Wandlesen, mit und ohne Koordinaten; Fenster mit Brüstung und Lage, Tür am Wandende passend gemacht, Fenster ohne Wand gezählt, Decke auf dem Geschoss ihrer Oberkante; eigener IFC-Export mit Wand, Fensterelement und Decke kommt als eigene Bauteile zurück), `src/geometry/solids/mesh-slab.test.ts` (Rechteck, L-Form, Loch gezählt, geneigt), `src/interop/ifc-import/read.test.ts`.
 
 ## Abnahme mit der Archicad-Datei (08.11.2026)
 
@@ -45,4 +60,6 @@ Einfamilienhaus des Nutzers (IFC4 ReferenceView, 6,4 MB), Dev-Server, Standardpr
 - 3D: UG und EG als eigene Wände. Schnitt A-A quer durchs Haus: Wände in UG und EG geschnitten zwischen −3,00 und +3,00.
 - Die Datei des Nutzers ist nicht im Repository.
 
-Nicht geprüft: sehr große Modelle (die Anschlüsse werden bei Ablehnung einzeln geprüft, höchstens 400 je Import einzeln, darüber entfallen abgelehnte Sätze ganz), Dateien mit Geschossen über dem obersten eigenen.
+**K2 im Browser (08.11.2026):** Fenster sagt „Werden eigene Bauteile: 72 Wände, 17 Fenster, 16 Türen, 0 Decken“, noch nicht übernommen „IfcBuildingElementPart 30, IfcStairFlight 1“ (die 30 Teile sind die Fliesen der Treppe). Übernommen: „69 Wände, 17 Fenster, 16 Türen, 0 Decken · neue Geschosse: UG · 32 Ecken, 47 T-Anschlüsse · 3 Anschlüsse nicht möglich“. Grundriss EG mit Türaufschlägen und Fenstern in den Wänden, 3D mit weißen Fensterrahmen und Holztüren; ein Fenster ausgewählt: Breite 1,51 m, Höhe 1,50 m, Brüstung 1,05 m. Decken hat Archicad in dieser Datei nicht exportiert; K3 ist mit dem eigenen IFC-Export geprüft (Test).
+
+Nicht geprüft: Tür-Drehrichtungen gegen das Original, sehr große Modelle (die Anschlüsse werden bei Ablehnung einzeln geprüft, höchstens 400 je Import einzeln, darüber entfallen abgelehnte Sätze ganz), Dateien mit Geschossen über dem obersten eigenen.
