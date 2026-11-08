@@ -1,6 +1,6 @@
 import type { CalibrationContext } from "@/application/references/calibration";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, Mic, MousePointerClick, X } from "lucide-react";
+import { ArrowUp, Check, Eye, Mic, MousePointerClick, X } from "lucide-react";
 import novikovLogo from "@/assets/novikov-logo.png";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,14 @@ import {
   type ModelAnswer,
 } from "@/application/queries/model-question";
 import { startSelectionVoice } from "@/application/commands/selection-voice";
+import {
+  changeNamesSet,
+  isModelChange,
+  MODEL_CHANGE_EXAMPLES,
+  modelChangeIsCurrent,
+  previewModelChange,
+  type ModelChangePreview,
+} from "@/application/queries/model-change";
 
 type Props = {
   calibration?: CalibrationContext | undefined;
@@ -29,8 +37,12 @@ type Props = {
   onExecute: (preview: SelectionCommandPreview) => void;
   /** Selects the elements an answer counted (L17). */
   onSelectTargets?: (targets: SelectionSet) => void;
+  /** Applies a checked change of named model elements as one Undo step (L18). */
+  onApplyChange?: (preview: ModelChangePreview) => void;
   onFocus?: () => void;
 };
+
+const notRecognised = `Nicht erkannt. Ohne Auswahl zum Beispiel: ${MODEL_QUESTION_EXAMPLES[0]} · ${MODEL_CHANGE_EXAMPLES[0]}`;
 
 export function AiCommandBar({
   project,
@@ -38,6 +50,7 @@ export function AiCommandBar({
   visibility,
   onExecute,
   onSelectTargets,
+  onApplyChange,
   onFocus,
   calibration,
 }: Props) {
@@ -55,6 +68,9 @@ export function AiCommandBar({
   // An answer belongs to the model it was computed from (docs/MODELLFRAGEN.md).
   const [answer, setAnswer] = useState<{ project: Project; answer: ModelAnswer } | null>(null);
   const activeAnswer = answer?.project === project ? answer.answer : null;
+  // A change preview stays while only the working storey changes (docs/MODELLAENDERUNGEN.md).
+  const [change, setChange] = useState<ModelChangePreview | null>(null);
+  const activeChange = change && modelChangeIsCurrent(project, visibility, change) ? change : null;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [voiceAvailable, setVoiceAvailable] = useState(false);
@@ -87,8 +103,8 @@ export function AiCommandBar({
     reset();
     setListening(true);
     if (!targets.length) {
-      // Without a selection the microphone takes questions to the model (L17).
-      setMessage("Frage an das Modell …");
+      // Without a selection the microphone takes questions and changes (L17, L18).
+      setMessage("Frage oder Änderung für das Modell …");
       const end = () => {
         setListening(false);
         setMessage("");
@@ -100,7 +116,8 @@ export function AiCommandBar({
           const text = normalizeSpeech(transcript);
           setCommand(text);
           if (isModelQuestion(text)) ask(text);
-          else setError("Befehle wirken auf eine Auswahl. Zuerst Elemente auswählen.");
+          else if (isModelChange(text)) proposeChange(text);
+          else setError(notRecognised);
         },
       });
       return;
@@ -120,6 +137,11 @@ export function AiCommandBar({
           transcript: setCommand,
           preview: setPreview,
           question: ask,
+          change: (text) => {
+            if (!isModelChange(text) || !changeNamesSet(project, text)) return false;
+            proposeChange(text);
+            return true;
+          },
         },
       );
     } catch (error) {
@@ -131,6 +153,7 @@ export function AiCommandBar({
   const reset = () => {
     setPreview(null);
     setAnswer(null);
+    setChange(null);
     setError("");
     setMessage("");
   };
@@ -141,16 +164,26 @@ export function AiCommandBar({
       setError(error instanceof Error ? error.message : "Frage nicht verstanden.");
     }
   };
+  const proposeChange = (text: string) => {
+    try {
+      setChange(previewModelChange(project, visibility, text));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Änderung nicht verstanden.");
+    }
+  };
   const interpret = () => {
     reset();
     if (isModelQuestion(command)) {
       ask(command);
       return;
     }
+    // A change of named elements; with a selection only when it names a set (L18).
+    if (isModelChange(command) && (!targets.length || changeNamesSet(project, command))) {
+      proposeChange(command);
+      return;
+    }
     if (!targets.length) {
-      setError(
-        `Frage nicht erkannt; Befehle wirken auf eine Auswahl. Fragen zum Beispiel: ${MODEL_QUESTION_EXAMPLES[0]}`,
-      );
+      setError(notRecognised);
       return;
     }
     try {
@@ -188,7 +221,7 @@ export function AiCommandBar({
                   ? "Auswahl um 2 m bei 90 Grad verschieben"
                   : selectionCount
                     ? "Wandlänge auf 6 m"
-                    : MODEL_QUESTION_EXAMPLES[0]
+                    : MODEL_CHANGE_EXAMPLES[0]
             }
             aria-label="Modellbefehl"
             className="h-7 border-0 bg-transparent px-2 text-xs shadow-none"
@@ -206,7 +239,7 @@ export function AiCommandBar({
             !voiceAvailable
               ? "Browser unterstützt keine Spracherkennung"
               : !targets.length
-                ? "Frage an das Modell sprechen"
+                ? "Frage oder Änderung für das Modell sprechen"
                 : "Sprachbefehl oder Frage für die gesamte Auswahl"
           }
         >
@@ -274,6 +307,87 @@ export function AiCommandBar({
                 Auswählen ({activeAnswer.targets.length})
               </Button>
             )}
+          </div>
+        </div>
+      )}
+      {activeChange && (
+        <div className="mt-2 border-t border-border pt-2 text-xs" aria-label="Änderungsvorschau">
+          <p>
+            <strong>{activeChange.title}</strong>
+          </p>
+          <p>
+            {activeChange.summary.slice(activeChange.title.length + 2)}
+            {activeChange.perStorey.length > 1 &&
+              ` ${activeChange.perStorey.map((s) => `${s.name} ${s.count}`).join(" · ")}`}
+          </p>
+          <ul
+            className="mt-1 max-h-32 overflow-auto text-muted-foreground"
+            aria-label="Vorher und nachher"
+          >
+            {activeChange.items.map((item) => (
+              <li key={`${item.target.kind}:${item.target.id}`}>
+                {activeChange.perStorey.length > 1 &&
+                  `${activeChange.perStorey.find((s) => s.storeyId === item.storeyId)?.name}: `}
+                {item.label}: {item.change}
+              </li>
+            ))}
+          </ul>
+          {activeChange.skipped.length > 0 && (
+            <details className="mt-1">
+              <summary>Ausgelassen ({activeChange.skipped.length})</summary>
+              <ul className="max-h-24 overflow-auto text-muted-foreground">
+                {activeChange.skipped.map((s) => (
+                  <li key={s.label}>
+                    {s.label}: {s.reason}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {activeChange.notes.map((note) => (
+            <p key={note} className="text-muted-foreground">
+              {note}
+            </p>
+          ))}
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={reset}>
+              <X />
+              Abbrechen
+            </Button>
+            {onSelectTargets && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onSelectTargets(activeChange.targets)}
+              >
+                <Eye />
+                Elemente zeigen ({activeChange.targets.length})
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              disabled={!onApplyChange}
+              onClick={() => {
+                try {
+                  onApplyChange?.(activeChange);
+                  const done = activeChange.items.length;
+                  setChange(null);
+                  setCommand("");
+                  setError("");
+                  setMessage(
+                    `Änderung übernommen: ${done} ${done === 1 ? "Element" : "Elemente"}. Rückgängig mit Strg+Z.`,
+                  );
+                } catch (error) {
+                  setChange(null);
+                  setError(error instanceof Error ? error.message : "Änderung fehlgeschlagen.");
+                }
+              }}
+            >
+              <Check />
+              Übernehmen
+            </Button>
           </div>
         </div>
       )}

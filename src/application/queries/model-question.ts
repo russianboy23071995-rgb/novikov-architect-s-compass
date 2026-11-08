@@ -446,13 +446,69 @@ export function answerModelQuestion(project: Project, question: string): ModelAn
   const { filters, rest } = readFilters(text);
   const kind = KINDS.find((k) => k.pattern.test(rest));
   if (!kind) throw new Error(`Frage nicht verstanden: Bauteil fehlt. ${help()}`);
-  const measure = readMeasure(rest);
-  if (measure !== "count" && !kind.measures[measure]) {
-    const offered = Object.keys(kind.measures)
-      .map((m) => (m === "count" ? "Anzahl" : (kind.measures[m as Measure]!.label ?? m)))
-      .join(", ");
-    throw new Error(`Für ${kind.label} kann ich angeben: ${offered}.`);
+  return answer(project, question, storeys, filters, rest, kind);
+}
+
+/** The elements a phrase names (L18): kind, storeys and comparisons as for questions. */
+export type ModelElementSet = {
+  kind: { key: string; label: string };
+  storeyIds: string[];
+  /** E.g. "im Erdgeschoss" or "im ganzen Projekt". */
+  scope: string;
+  /** E.g. " (Breite > 1 m)" or "". */
+  filterText: string;
+  /** With the schedule values (e.g. the resolved wall height) for showing "before". */
+  elements: { storeyId: string; target: ElementTarget; cells: Record<string, unknown> }[];
+  notes: string[];
+};
+
+/** The kind a phrase names, or null (L18: tells change commands from other text). */
+export function phraseKind(phrase: string): { key: string; label: string } | null {
+  const { rest } = readFilters(normalized(phrase.trim()));
+  const kind = KINDS.find((k) => k.pattern.test(rest));
+  return kind ? { key: kind.key, label: kind.label } : null;
+}
+
+/** Whether a phrase names a storey or a comparison, i.e. a set beyond the selection. */
+export function phraseNamesSet(project: Project, phrase: string): boolean {
+  const text = normalized(phrase.trim());
+  if (readFilters(text).filters.length) return true;
+  try {
+    return askedStoreys(project, text).length > 0;
+  } catch {
+    // An unknown or ambiguous storey is still a named storey; the change explains it.
+    return true;
   }
+}
+
+/**
+ * The elements a phrase names, with the same words for kind, storey and comparison as a
+ * question (docs/MODELLAENDERUNGEN.md). Throws with a German message when the kind is missing
+ * or a comparison does not fit it. Never changes the model.
+ */
+export function modelElements(project: Project, phrase: string): ModelElementSet {
+  const text = normalized(phrase.trim());
+  const storeys = askedStoreys(project, text);
+  const { filters, rest } = readFilters(text);
+  const kind = KINDS.find((k) => k.pattern.test(rest));
+  if (!kind) throw new Error("Bauteil fehlt.");
+  if (kind.key === "storeys") throw new Error("Geschosse lassen sich so nicht ändern.");
+  checkFilters(kind, filters);
+  const notes: string[] = [];
+  const rows = filteredRows(project, kind, storeys, filters, notes);
+  return {
+    kind: { key: kind.key, label: kind.label },
+    storeyIds: storeys.map((s) => s.id),
+    scope: scopeText(storeys, kind),
+    filterText: filters.length ? ` (${filters.map((f) => f.text).join(", ")})` : "",
+    elements: rows.flatMap((r) =>
+      r.target ? [{ storeyId: r.storeyId, target: r.target, cells: r.cells }] : [],
+    ),
+    notes,
+  };
+}
+
+function checkFilters(kind: KindDefinition, filters: Filter[]) {
   for (const f of filters)
     if (!kind.filters.includes(f.key))
       throw new Error(
@@ -462,6 +518,54 @@ export function answerModelQuestion(project: Project, question: string): ModelAn
             : ""
         }.`,
       );
+}
+
+function filteredRows(
+  project: Project,
+  kind: KindDefinition,
+  storeys: Storey[],
+  filters: Filter[],
+  notes: string[],
+): Row[] {
+  const inScope = (r: Row) => !storeys.length || storeys.some((s) => s.id === r.storeyId);
+  let rows = rowsOf(project, kind).filter(inScope);
+  for (const f of filters) {
+    const column = FILTER_COLUMNS[f.key];
+    const missing = rows.filter((r) => typeof r.cells[column] !== "number").length;
+    if (missing) notes.push(`${missing} ohne ${FILTER_LABELS[f.key]} nicht geprüft.`);
+    rows = rows.filter((r) => {
+      const v = r.cells[column];
+      return typeof v === "number" && (f.op === ">" ? v > f.value + 1e-9 : v < f.value - 1e-9);
+    });
+  }
+  return rows;
+}
+
+function scopeText(storeys: Storey[], kind: KindDefinition) {
+  const names = storeys.map((s) => s.name);
+  return names.length
+    ? `im ${names.length > 1 ? `${names.slice(0, -1).join(", ")} und ${names.at(-1)}` : names[0]}`
+    : kind.key === "storeys"
+      ? "im Projekt"
+      : "im ganzen Projekt";
+}
+
+function answer(
+  project: Project,
+  question: string,
+  storeys: Storey[],
+  filters: Filter[],
+  rest: string,
+  kind: KindDefinition,
+): ModelAnswer {
+  const measure = readMeasure(rest);
+  if (measure !== "count" && !kind.measures[measure]) {
+    const offered = Object.keys(kind.measures)
+      .map((m) => (m === "count" ? "Anzahl" : (kind.measures[m as Measure]!.label ?? m)))
+      .join(", ");
+    throw new Error(`Für ${kind.label} kann ich angeben: ${offered}.`);
+  }
+  checkFilters(kind, filters);
   let definition = kind.measures[measure]!;
   if (kind.key === "roofs" && measure === "area" && /grundfläche/u.test(rest))
     definition = {
@@ -479,17 +583,7 @@ export function answerModelQuestion(project: Project, question: string): ModelAn
     throw new Error("Bei der Frage nach Geschossen bitte kein Geschoss nennen.");
 
   const notes: string[] = [];
-  const inScope = (r: Row) => !storeys.length || storeys.some((s) => s.id === r.storeyId);
-  let rows = rowsOf(project, kind).filter(inScope);
-  for (const f of filters) {
-    const column = FILTER_COLUMNS[f.key];
-    const missing = rows.filter((r) => typeof r.cells[column] !== "number").length;
-    if (missing) notes.push(`${missing} ohne ${FILTER_LABELS[f.key]} nicht geprüft.`);
-    rows = rows.filter((r) => {
-      const v = r.cells[column];
-      return typeof v === "number" && (f.op === ">" ? v > f.value + 1e-9 : v < f.value - 1e-9);
-    });
-  }
+  const rows = filteredRows(project, kind, storeys, filters, notes);
   let counted = rows;
   if (measure !== "count") {
     counted = rows.filter((r) => typeof r.cells[definition.column] === "number");
@@ -516,12 +610,7 @@ export function answerModelQuestion(project: Project, question: string): ModelAn
       );
   }
 
-  const scopeNames = storeys.map((s) => s.name);
-  const scope = scopeNames.length
-    ? `im ${scopeNames.length > 1 ? `${scopeNames.slice(0, -1).join(", ")} und ${scopeNames.at(-1)}` : scopeNames[0]}`
-    : kind.key === "storeys"
-      ? "im Projekt"
-      : "im ganzen Projekt";
+  const scope = scopeText(storeys, kind);
   const subject =
     measure === "count" ? `Anzahl ${kind.label}` : `${definition.label} der ${kind.label}`;
   const filterText = filters.length ? ` (${filters.map((f) => f.text).join(", ")})` : "";

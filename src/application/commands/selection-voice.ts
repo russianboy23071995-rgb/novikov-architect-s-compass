@@ -24,6 +24,8 @@ export function startSelectionVoice(
     end: () => void;
     /** A spoken question to the model (L17) instead of a command for the selection. */
     question?: (text: string) => void;
+    /** A spoken change of named model elements (L18); true when it was taken. */
+    change?: (text: string) => boolean;
   },
 ): () => void {
   if (
@@ -50,6 +52,7 @@ export function startSelectionVoice(
         callbacks.question(text);
         return;
       }
+      if (callbacks.change?.(text)) return;
       try {
         const preview = previewSelectionCommand(
           context.project,
