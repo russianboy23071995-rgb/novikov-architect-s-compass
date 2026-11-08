@@ -8,6 +8,7 @@ import {
 } from "../../domain/elements/window/insert.ts";
 import { defaultDoorLayerId } from "../doors/actions.ts";
 import { defaultSlabLayerId } from "../slabs/actions.ts";
+import { ifcMeshOf } from "../references/ifc-import.ts";
 
 /**
  * Walls of an IFC file as the project's own walls (docs/IFC_IMPORT.md, K0+K1): each IFC storey
@@ -44,11 +45,19 @@ export type ImportedSlab = {
   /** Holes the file has, not taken over. */
   holes: number;
 };
+/** An element kept as a free element (K4): its coloured parts in model coordinates. */
+export type ImportedFree = {
+  storey: number | null;
+  name: string;
+  type: string;
+  parts: { color: string; opacity: number; positions: Float32Array; indices: Uint32Array }[];
+};
 export type IfcWallInput = {
   storeys: { name: string; elevation: number }[];
   walls: ImportedWall[];
   openings?: ImportedOpening[];
   slabs?: ImportedSlab[];
+  free?: ImportedFree[];
 };
 export type IfcWallReport = {
   walls: number;
@@ -65,6 +74,8 @@ export type IfcWallReport = {
   windows: number;
   doors: number;
   slabs: number;
+  /** Free elements (K4). */
+  free: number;
   /** Windows, doors and slabs left out: no wall, no room in the wall, or refused. */
   skippedElements: number;
 };
@@ -366,8 +377,8 @@ export function importIfcWalls(
     next = tPicked.last ?? build(joins, []);
   }
   const dropped = allJoins.length - joins.length + (allT.length - ts.length);
-  const added = addOpeningsAndSlabs(next, input, prefix, placed, (s) =>
-    s.storey !== null && mapped.target[s.storey] ? mapped.target[s.storey]! : null,
+  const added = addOpeningsAndSlabs(next, input, prefix, placed, (storey) =>
+    storey !== null && mapped.target[storey] ? mapped.target[storey]! : null,
   );
   return {
     project: added.project,
@@ -375,6 +386,7 @@ export function importIfcWalls(
       windows: added.windows,
       doors: added.doors,
       slabs: added.slabs,
+      free: added.free,
       skippedElements: added.skipped,
       walls: [...plans.values()].reduce((s, p) => s + p.walls.length, 0),
       addedStoreys: mapped.added,
@@ -396,6 +408,10 @@ type Placed = {
   height: number;
 };
 
+/** Layer of imported free elements (docs/FREIES_BAUTEIL.md). */
+const FREE_LAYER_ID = "layer-free-elements";
+const FREE_LAYER_NAME = "Freie Bauteile";
+
 /** Room kept between an opening and a wall end (metres). */
 const END_GAP = 0.02;
 
@@ -408,7 +424,7 @@ function addOpeningsAndSlabs(
   input: IfcWallInput,
   prefix: string,
   placed: ReadonlyMap<number, Placed>,
-  mappedStorey: (s: ImportedSlab) => string | null,
+  mappedStorey: (storey: number | null) => string | null,
 ) {
   const levels = new Map(
     resolveStoreyLevels(project.storeys, project.groundStoreyId).map((l, i) => [
@@ -419,7 +435,8 @@ function addOpeningsAndSlabs(
   type Item =
     | { storeyId: string; kind: "window"; value: Storey["windows"][number] }
     | { storeyId: string; kind: "door"; value: NonNullable<Storey["doors"]>[number] }
-    | { storeyId: string; kind: "slab"; value: NonNullable<Storey["slabs"]>[number] };
+    | { storeyId: string; kind: "slab"; value: NonNullable<Storey["slabs"]>[number] }
+    | { storeyId: string; kind: "free"; value: NonNullable<Storey["freeElements"]>[number] };
   const items: Item[] = [];
   let skipped = 0,
     n = 0;
@@ -498,7 +515,7 @@ function addOpeningsAndSlabs(
     const near = known
       .map((x) => ({ id: x.id, d: Math.abs(levels.get(x.id)! - s.top) }))
       .sort((a, b) => a.d - b.d)[0];
-    const storeyId = near && near.d <= 0.5 ? near.id : (mappedStorey(s) ?? near?.id);
+    const storeyId = near && near.d <= 0.5 ? near.id : (mappedStorey(s.storey) ?? near?.id);
     if (!storeyId) {
       skipped++;
       continue;
@@ -515,10 +532,87 @@ function addOpeningsAndSlabs(
       } as NonNullable<Storey["slabs"]>[number],
     });
   }
+  // Free elements (K4): local coordinates around their plan centre and from their foot, on the
+  // layer "Freie Bauteile" (made when missing).
+  const freeLayer = project.layers.find((l) => l.name === FREE_LAYER_NAME)?.id ?? FREE_LAYER_ID;
+  for (const e of input.free ?? []) {
+    let minX = Infinity,
+      minY = Infinity,
+      minZ = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
+    for (const p of e.parts)
+      for (let k = 0; k < p.positions.length; k += 3) {
+        minX = Math.min(minX, p.positions[k]!);
+        maxX = Math.max(maxX, p.positions[k]!);
+        minY = Math.min(minY, p.positions[k + 1]!);
+        maxY = Math.max(maxY, p.positions[k + 1]!);
+        minZ = Math.min(minZ, p.positions[k + 2]!);
+      }
+    if (!Number.isFinite(minX)) {
+      skipped++;
+      continue;
+    }
+    const centre = { x: round((minX + maxX) / 2), y: round((minY + maxY) / 2) };
+    const storeyId =
+      mappedStorey(e.storey) ??
+      [...known].reverse().find((x) => levels.get(x.id)! <= minZ + 0.3)?.id ??
+      known[0]?.id;
+    if (!storeyId) {
+      skipped++;
+      continue;
+    }
+    let mesh;
+    try {
+      mesh = ifcMeshOf({
+        schema: "",
+        storeys: [],
+        origin: { x: 0, y: 0, z: 0 },
+        parts: e.parts.map((p) => {
+          const local = new Float32Array(p.positions.length);
+          for (let k = 0; k < p.positions.length; k += 3) {
+            local[k] = p.positions[k]! - centre.x;
+            local[k + 1] = p.positions[k + 1]! - centre.y;
+            local[k + 2] = p.positions[k + 2]! - minZ;
+          }
+          return {
+            guid: e.name || e.type,
+            type: e.type,
+            storey: null,
+            color: p.color,
+            opacity: p.opacity,
+            positions: local,
+            indices: p.indices,
+          };
+        }),
+      });
+    } catch {
+      skipped++;
+      continue;
+    }
+    items.push({
+      storeyId,
+      kind: "free",
+      value: {
+        id: `${prefix}-f${n++}`,
+        layerId: freeLayer,
+        name: e.name.slice(0, 200),
+        ifcType: e.type.slice(0, 64),
+        position: centre,
+        rotation: 0,
+        baseOffset: round(minZ - levels.get(storeyId)!),
+        mesh,
+      },
+    });
+  }
+  const withLayer =
+    items.some((i) => i.kind === "free") && !project.layers.some((l) => l.id === freeLayer)
+      ? { ...project, layers: [...project.layers, { id: freeLayer, name: FREE_LAYER_NAME }] }
+      : project;
   const build = (list: readonly Item[]) =>
     validateLike(project, {
-      ...project,
-      storeys: project.storeys.map((s) => {
+      ...withLayer,
+      storeys: withLayer.storeys.map((s) => {
         const own = list.filter((i) => i.storeyId === s.id);
         if (!own.length) return s;
         const of = <K extends Item["kind"]>(kind: K) =>
@@ -528,6 +622,7 @@ function addOpeningsAndSlabs(
           windows: [...s.windows, ...of("window")],
           doors: [...(s.doors ?? []), ...of("door")],
           slabs: [...(s.slabs ?? []), ...of("slab")],
+          freeElements: [...(s.freeElements ?? []), ...of("free")],
         };
       }),
     });
@@ -553,6 +648,7 @@ function addOpeningsAndSlabs(
     windows: kept.filter((i) => i.kind === "window").length,
     doors: kept.filter((i) => i.kind === "door").length,
     slabs: kept.filter((i) => i.kind === "slab").length,
+    free: kept.filter((i) => i.kind === "free").length,
     skipped: skipped + items.length - kept.length,
   };
 }

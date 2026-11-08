@@ -97,6 +97,7 @@ import {
   validateReferenceExtent,
 } from "../elements/reference/model.ts";
 import { ifcReferenceSchema } from "../elements/ifc-reference/model.ts";
+import { freeElementSchema } from "../elements/free-element/model.ts";
 import { connectedWallSolids, type WallSolidReuse } from "../elements/wall/connections.ts";
 import { wallBody } from "../elements/wall/body.ts";
 import { z } from "zod";
@@ -980,13 +981,30 @@ export const projectV68Schema = projectV45Schema.extend({
   hotkeys: hotkeysSchema.optional(),
 });
 /** Schema 69: IFC files as references (docs/IFC_REFERENZ.md, I2). */
-const projectSchema = projectV45Schema.extend({
-  schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
+export const projectV69Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(69),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
   drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
   storeys: z.array(storeySchema).min(1),
   modelViews: z.array(anyModelViewSchema).optional(),
   layoutDrawings: z.array(layoutDrawingV67Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+});
+/** Schema 70: free elements from an IFC import (docs/FREIES_BAUTEIL.md, L22 K4). */
+const storeyV70Schema = storeySchema.extend({
+  freeElements: z.array(freeElementSchema).max(100_000).optional(),
+});
+const layoutDrawingV70Schema = z.object({ layoutId: id, storey: storeyV70Schema }).strict();
+const projectSchema = projectV45Schema.extend({
+  schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV70Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
   masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
   layouts: z.array(layoutV49Schema).max(5000).optional(),
   projectInfo: projectInfoSchema.optional(),
@@ -1203,6 +1221,7 @@ export const REUSABLE_ELEMENT_LISTS = [
   "lines",
   "hatches",
   "references",
+  "freeElements",
 ] as const;
 
 /** The changed storeys with known elements taken out of their lists, and where they were. */
@@ -1440,6 +1459,8 @@ export function validateProject(
       ...((s as { railings?: readonly { id: string }[] }).railings ?? []),
       ...((s as { roofWindows?: readonly { id: string }[] }).roofWindows ?? []),
       ...((s as { objects?: readonly { id: string }[] }).objects ?? []),
+      ...((s as { terrains?: readonly { id: string }[] }).terrains ?? []),
+      ...((s as { freeElements?: readonly { id: string }[] }).freeElements ?? []),
       ...(s.lines ?? []),
       ...s.hatches,
       ...s.references,
@@ -1686,10 +1707,12 @@ function validateStoreyRailings(
 /** Objects reference an existing layer; catalogue entry and values are checked by the schema
  * (docs/OBJEKTBIBLIOTHEK.md). */
 function validateStoreyObjects(storey: Project["storeys"][number], layers: { id: string }[]): void {
-  if (!storey.objects?.length) return;
   const layerIds = new Set(layers.map((l) => l.id));
-  for (const object of storey.objects)
+  for (const object of storey.objects ?? [])
     if (!layerIds.has(object.layerId)) throw new Error("Unknown layer: " + object.layerId);
+  // Free elements (docs/FREIES_BAUTEIL.md) lie on an existing layer too.
+  for (const element of storey.freeElements ?? [])
+    if (!layerIds.has(element.layerId)) throw new Error("Unknown layer: " + element.layerId);
 }
 
 /** Roof windows reference an existing layer and a roof of the same storey and lie strictly
@@ -1909,6 +1932,7 @@ function drawingSheetPatterns(
     storey.railings,
     storey.roofWindows,
     storey.objects,
+    storey.freeElements,
     storey.references,
     storey.wallJoins,
     storey.wallTJunctions,

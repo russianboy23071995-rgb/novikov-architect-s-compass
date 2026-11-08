@@ -92,6 +92,7 @@ test("ifc walls: own walls with foot, height, corners and T-junctions in one ste
       windows: 0,
       doors: 0,
       slabs: 0,
+      free: 0,
       skippedElements: 0,
     },
   );
@@ -127,8 +128,8 @@ test("ifc walls: the hand-written IFC through reader and wall reading", async ()
   const content = readIfc(api, new TextEncoder().encode(ifcFixture()));
   const kept = ifcWallInput(content, true);
   assert.equal(kept.input.walls.length, 1);
-  // Not a wall, counted per element: the member and the column.
-  assert.deepEqual(kept.others, { IfcMember: 1, IfcColumn: 1 });
+  // Not a wall, counted per element: the assembly (with its member) and the column.
+  assert.deepEqual(kept.others, { IfcElementAssembly: 1, IfcColumn: 1 });
   const w = kept.input.walls[0]!;
   assert.ok(Math.abs(w.start.x - 500001) < 1e-3 && Math.abs(w.end.x - 500005) < 1e-3);
   assert.ok(Math.abs(w.thickness - 0.2) < 1e-6 && Math.abs(w.top - w.bottom - 2.5) < 1e-6);

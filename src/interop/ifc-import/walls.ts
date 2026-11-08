@@ -1,5 +1,6 @@
 import type {
   IfcWallInput,
+  ImportedFree,
   ImportedOpening,
   ImportedSlab,
   ImportedWall,
@@ -17,7 +18,18 @@ const OPENING_TYPES = new Set(["IfcWindow", "IfcDoor"]);
 /** Within this distance of the drawing's zero (metres) the file's coordinates are kept by default. */
 export const KEEP_COORDINATES_WITHIN = 1000;
 
-type Element = { positions: number[]; indices: number[]; storey: number | null; type: string };
+type Element = {
+  positions: number[];
+  indices: number[];
+  storey: number | null;
+  type: string;
+  name: string;
+  parts: IfcPart[];
+};
+
+/** What becomes a free element (K4): IFC classes, and elements that could not be converted. */
+export type FreeChoice = { types: ReadonlySet<string> | "all"; refused: boolean };
+export const ALL_FREE: FreeChoice = { types: "all", refused: true };
 
 /**
  * What of a read IFC becomes the project's own elements (K1–K3), in model coordinates:
@@ -25,10 +37,22 @@ type Element = { positions: number[]; indices: number[]; storey: number | null; 
  * file's own plan coordinates; otherwise the lower left corner of all walls goes to the model's
  * zero. Heights always stay as in the file.
  */
-export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
+export function ifcWallInput(
+  content: IfcContent,
+  keepCoordinates: boolean,
+  free: FreeChoice = ALL_FREE,
+) {
   const elements = new Map<string, Element>();
-  const add = (key: string, part: IfcPart, type: string) => {
-    const element = elements.get(key) ?? { positions: [], indices: [], storey: part.storey, type };
+  const add = (key: string, part: IfcPart, type: string, name = part.name ?? "") => {
+    const element = elements.get(key) ?? {
+      positions: [],
+      indices: [],
+      storey: part.storey,
+      type,
+      name,
+      parts: [],
+    };
+    element.parts.push(part);
     const base = element.positions.length / 3;
     for (let k = 0; k < part.positions.length; k += 3)
       element.positions.push(
@@ -39,20 +63,35 @@ export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
     for (const i of part.indices) element.indices.push(base + i);
     elements.set(key, element);
   };
-  const others: Record<string, number> = {};
-  const counted = new Set<string>();
+  // Everything else, kept whole: the parts of a stair are one element (K4).
+  const rest = new Map<string, Element>();
   for (const part of content.parts) {
     if (WALL_TYPES.has(part.type) || OPENING_TYPES.has(part.type) || SLAB_TYPES.has(part.type))
       add(part.guid, part, part.type);
     else if (part.whole && SLAB_TYPES.has(part.whole.type))
-      add(part.whole.guid, part, part.whole.type);
-    else if (!counted.has(part.guid)) {
-      counted.add(part.guid);
-      others[part.type] = (others[part.type] ?? 0) + 1;
+      add(part.whole.guid, part, part.whole.type, part.whole.name);
+    else {
+      const key = part.whole?.guid ?? part.guid;
+      const element = rest.get(key) ?? {
+        positions: [],
+        indices: [],
+        storey: part.storey,
+        type: part.whole?.type ?? part.type,
+        name: part.whole?.name ?? part.name ?? "",
+        parts: [],
+      };
+      element.parts.push(part);
+      rest.set(key, element);
     }
   }
+  const others: Record<string, number> = {};
+  for (const element of rest.values()) others[element.type] = (others[element.type] ?? 0) + 1;
   const refused: Record<string, number> = {};
-  const refuse = (reason: string) => (refused[reason] = (refused[reason] ?? 0) + 1);
+  const refusedElements: Element[] = [];
+  const refuse = (reason: string, element?: Element) => {
+    refused[reason] = (refused[reason] ?? 0) + 1;
+    if (element) refusedElements.push(element);
+  };
   const walls: ImportedWall[] = [];
   const wallIndex = new Map<string, number>();
   const slabs: ImportedSlab[] = [];
@@ -62,6 +101,7 @@ export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
       if ("reason" in wall)
         refuse(
           `Wand ${wall.reason.startsWith("Dicke") ? "Dicke außerhalb 2 cm–2 m" : wall.reason}`,
+          element,
         );
       else {
         wallIndex.set(guid, walls.length);
@@ -70,7 +110,7 @@ export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
     } else if (SLAB_TYPES.has(element.type)) {
       const slab = slabFromMesh(element.positions, element.indices);
       if ("reason" in slab)
-        refuse(`${element.type === "IfcRoof" ? "Dach" : "Decke"} ${slab.reason}`);
+        refuse(`${element.type === "IfcRoof" ? "Dach" : "Decke"} ${slab.reason}`, element);
       else slabs.push({ ...slab, storey: element.storey });
     }
   }
@@ -79,7 +119,7 @@ export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
     const element = elements.get(o.guid);
     const wall = o.hostGuid === null ? undefined : wallIndex.get(o.hostGuid);
     if (!element || wall === undefined) {
-      refuse(`${o.kind === "door" ? "Tür" : "Fenster"} ohne übernommene Wand`);
+      refuse(`${o.kind === "door" ? "Tür" : "Fenster"} ohne übernommene Wand`, element);
       continue;
     }
     let minX = Infinity,
@@ -112,11 +152,30 @@ export function ifcWallInput(content: IfcContent, keepCoordinates: boolean) {
     shift = { x: -Math.min(...xs), y: -Math.min(...ys) };
   }
   const move = (p: { x: number; y: number }) => ({ x: p.x + shift.x, y: p.y + shift.y });
+  // Free elements (K4): the chosen classes, and what could not be converted.
+  const freeElements: ImportedFree[] = [
+    ...[...rest.values()].filter((e) => free.types === "all" || free.types.has(e.type)),
+    ...(free.refused ? refusedElements : []),
+  ].map((e) => ({
+    storey: e.storey,
+    name: e.name,
+    type: e.type,
+    parts: e.parts.map((p) => {
+      const positions = new Float32Array(p.positions.length);
+      for (let k = 0; k < p.positions.length; k += 3) {
+        positions[k] = p.positions[k]! + content.origin.x + shift.x;
+        positions[k + 1] = p.positions[k + 1]! + content.origin.y + shift.y;
+        positions[k + 2] = p.positions[k + 2]! + content.origin.z;
+      }
+      return { color: p.color, opacity: p.opacity, positions, indices: p.indices };
+    }),
+  }));
   const input: IfcWallInput = {
     storeys: content.storeys,
     walls: walls.map((w) => ({ ...w, start: move(w.start), end: move(w.end) })),
     openings: openings.map((o) => ({ ...o, centre: move(o.centre) })),
     slabs: slabs.map((s) => ({ ...s, outline: s.outline.map(move) })),
+    free: freeElements,
   };
   return { input, refused, others, shift };
 }

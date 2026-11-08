@@ -65,7 +65,7 @@ export function copySelection(
           else if (chosen) skippedHosted++;
           continue;
         }
-        if (chosen) items.push({ kind, element: structuredClone(element) });
+        if (chosen) items.push({ kind, element: cloneElement(element) });
       }
     joins.push(
       ...storey.wallJoins.filter((j) => walls.has(j.first.wallId) && walls.has(j.second.wallId)),
@@ -108,7 +108,7 @@ export function pasteClipboard(
   const rooms = project.storeys.flatMap((s) => s.rooms ?? []);
   const targets: ElementTarget[] = [];
   for (const { kind, element } of content.items) {
-    const copy = structuredClone(element) as ElementOf<ElementKind> & Record<string, unknown>;
+    const copy = cloneElement(element) as ElementOf<ElementKind> & Record<string, unknown>;
     copy.id = ids.get(element.id)!;
     if (hosted(copy)) copy.wallId = wallId(copy.wallId);
     if (roofHosted(copy)) copy.roofId = ids.get(copy.roofId) ?? copy.roofId;
@@ -159,4 +159,11 @@ export function clipboardSummary(content: ClipboardContent, verb: string): strin
   return content.skippedHosted
     ? `${text}; ${content.skippedHosted} Fenster/Türen ohne ihre Wand nicht übernommen`
     : text;
+}
+
+/** A deep copy; a free element keeps its shared, frozen mesh (docs/FREIES_BAUTEIL.md). */
+function cloneElement<T extends object>(element: T): T {
+  if (!("mesh" in element)) return structuredClone(element);
+  const { mesh, ...rest } = element as T & { mesh: unknown };
+  return { ...structuredClone(rest), mesh } as T;
 }

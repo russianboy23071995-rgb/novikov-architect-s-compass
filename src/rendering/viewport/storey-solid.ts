@@ -20,6 +20,7 @@ import { columnBody } from "./column-solid.ts";
 import { railingBody } from "./railing-solid.ts";
 import { objectBody } from "./object-solid.ts";
 import { terrainBody } from "./terrain-solid.ts";
+import { freeElementBody } from "./free-element-solid.ts";
 import { roofWindowSolid } from "./roof-solid.ts";
 import { openingInsertBodies } from "./opening-insert-solid.ts";
 
@@ -43,6 +44,8 @@ export type Face = {
   /** Placed object face (docs/OBJEKTBIBLIOTHEK.md). */
   object?: true;
   terrain?: true;
+  /** Free element face (docs/FREIES_BAUTEIL.md). */
+  freeElement?: true;
   /** Own colour, red green blue 0–1 (docs/OBJEKTBIBLIOTHEK.md, M2). */
   color?: Vec3;
   /** Facet of a curved surface (round slab opening): no drawn edge to a smooth neighbour. */
@@ -272,6 +275,9 @@ export function buildPreviewSolid(project: ModelGeometry, elevation: number): So
   // The terrain lies in the ground storey, its heights count from ±0,00 (docs/GELAENDE.md).
   for (const terrain of "terrains" in storey ? (storey.terrains ?? []) : [])
     bodies.push(terrainBody(terrain));
+  // Free elements (docs/FREIES_BAUTEIL.md): relative to the storey floor.
+  for (const element of "freeElements" in storey ? (storey.freeElements ?? []) : [])
+    bodies.push(freeElementBody(element, elevation));
   // Window and door elements in their openings (docs/FENSTER_TUEREN.md, FT2).
   if ("walls" in storey) bodies.push(...openingInsertBodies(storey, elevation));
   if (bodies.length) {

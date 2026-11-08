@@ -2,7 +2,7 @@
 
 Nutzerentscheidung vom 08.11.2026: Bild und PDF bleiben Unterlagen im Werkzeug Bildunterlage. **IFC und DXF** kommen über **Datei → Importieren**, und was dabei hereinkommt, ist danach eigenes Modell: auswählen, bearbeiten, löschen, bemaßen, in Grundriss, Schnitt, 3D und auf Layouts wie selbst gezeichnet. Die IFC-Referenz aus Teil 1 (`docs/IFC_REFERENZ.md`) gibt es im Werkzeug nicht mehr; Projekte, die eine enthalten, laden weiter und können sie entfernen.
 
-Stufen (Änderungskarte vom 08.11.2026): F0 Menü, K0 Geschosse, K1 Wände (PR696), K2 Fenster und Türen, K3 Decken (PR697); K4 Freies Bauteil für alles andere, K5 Importfenster fertig (folgen).
+Stufen (Änderungskarte vom 08.11.2026): F0 Menü, K0 Geschosse, K1 Wände (PR696), K2 Fenster und Türen, K3 Decken (PR697), K4 Freies Bauteil, K5 Importfenster (PR698). Damit ist der Import fertig.
 
 ## F0 – Menü
 
@@ -49,6 +49,14 @@ Noch nicht: Treppen, Bauteilteile, Wandschichten und Materialien aus der Datei, 
 
 Tests: `src/geometry/solids/mesh-wall.test.ts` (Rechteck auch gedreht, Nord-Süd-Richtung, runde und zu dicke Grundrisse, Ecke und T-Anschluss), `src/application/walls/ifc-walls.test.ts` (Geschosse: gleiche Höhe, UG neu, „nächstes darunter“; Wände mit Fuß, Höhe, Ecke, T-Anschluss, zu kurze Wand, Speichern und Laden; die Fixture-IFC durch Leser und Wandlesen, mit und ohne Koordinaten; Fenster mit Brüstung und Lage, Tür am Wandende passend gemacht, Fenster ohne Wand gezählt, Decke auf dem Geschoss ihrer Oberkante; eigener IFC-Export mit Wand, Fensterelement und Decke kommt als eigene Bauteile zurück), `src/geometry/solids/mesh-slab.test.ts` (Rechteck, L-Form, Loch gezählt, geneigt), `src/interop/ifc-import/read.test.ts`.
 
+## K4 – Freies Bauteil
+
+Alles, was nicht Wand, Fenster, Tür oder Decke wird, kommt als **Freies Bauteil** (`docs/FREIES_BAUTEIL.md`): ein fester Körper, auswählbar, verschieb-, dreh- und löschbar, in Grundriss, Schnitt, 3D und IFC-Export. Teile eines Ganzen (z. B. die Fliesen einer Treppe) bilden mit ihm ein Freies Bauteil. Auch was sich nicht umwandeln lässt (runde Wand, geneigte Decke, Fenster ohne übernommene Wand), wird auf Wunsch ein Freies Bauteil. Lage: Grundrissmitte des Körpers, Fuß an seiner Unterkante, Geschoss aus der Datei; Ebene „Freie Bauteile“.
+
+## K5 – Importfenster
+
+Das Fenster zeigt, was eigene Bauteile werden („72 Wände, 17 Fenster, 16 Türen, 0 Decken, 2 Freie Bauteile“), und je übrige IFC-Klasse einen Schalter „IfcStair (1) als Freies Bauteil“; dazu „Nicht umwandelbare (n) als Freies Bauteil“, wenn es solche gibt. Abgewählte Klassen werden nicht übernommen. Die Meldung nach dem Übernehmen nennt alle Arten.
+
 ## Abnahme mit der Archicad-Datei (08.11.2026)
 
 Einfamilienhaus des Nutzers (IFC4 ReferenceView, 6,4 MB), Dev-Server, Standardprojekt mit EG und 1. OG und einer Testwand:
@@ -61,5 +69,7 @@ Einfamilienhaus des Nutzers (IFC4 ReferenceView, 6,4 MB), Dev-Server, Standardpr
 - Die Datei des Nutzers ist nicht im Repository.
 
 **K2 im Browser (08.11.2026):** Fenster sagt „Werden eigene Bauteile: 72 Wände, 17 Fenster, 16 Türen, 0 Decken“, noch nicht übernommen „IfcBuildingElementPart 30, IfcStairFlight 1“ (die 30 Teile sind die Fliesen der Treppe). Übernommen: „69 Wände, 17 Fenster, 16 Türen, 0 Decken · neue Geschosse: UG · 32 Ecken, 47 T-Anschlüsse · 3 Anschlüsse nicht möglich“. Grundriss EG mit Türaufschlägen und Fenstern in den Wänden, 3D mit weißen Fensterrahmen und Holztüren; ein Fenster ausgewählt: Breite 1,51 m, Höhe 1,50 m, Brüstung 1,05 m. Decken hat Archicad in dieser Datei nicht exportiert; K3 ist mit dem eigenen IFC-Export geprüft (Test).
+
+**K4+K5 im Browser:** Fenster mit „2 Freie Bauteile“, Schalter „IfcStairFlight (1)“ und „IfcStair (1)“; einen abgewählt → „1 Freie Bauteile“, wieder an → 2. Übernommen: „69 Wände, 17 Fenster, 16 Türen, 0 Decken, 2 Freie Bauteile · neue Geschosse: UG · 32 Ecken, 47 T-Anschlüsse · 3 Anschlüsse nicht möglich“. Treppe auswählen, löschen, bewegen und Schnitt siehe `docs/FREIES_BAUTEIL.md`.
 
 Nicht geprüft: Tür-Drehrichtungen gegen das Original, sehr große Modelle (die Anschlüsse werden bei Ablehnung einzeln geprüft, höchstens 400 je Import einzeln, darüber entfallen abgelehnte Sätze ganz), Dateien mit Geschossen über dem obersten eigenen.

@@ -498,6 +498,7 @@ const PLAN_PENS: Partial<Record<PlanRun["kind"], PdfPen>> = {
   slabOpening: "view",
   roof: "view",
   object: "symbol",
+  freeElement: "cut",
   stair: "symbol",
   railing: "symbol",
   roofWindow: "symbol",
@@ -537,6 +538,7 @@ export function PlanSceneContent({
     railings: kind === "railing" ? ids.map((id) => scene.railings.get(id)!) : [],
     roofWindows: kind === "roofWindow" ? ids.map((id) => scene.roofWindows.get(id)!) : [],
     objects: kind === "object" ? ids.map((id) => scene.objects.get(id)!) : [],
+    freeElements: kind === "freeElement" ? ids.map((id) => scene.freeElements.get(id)!) : [],
     terrains: kind === "terrain" ? ids.map((id) => scene.terrains.get(id)!) : [],
     dimensions: kind === "dimension" ? ids.map((id) => scene.dimensions.get(id)!) : [],
     texts: kind === "text" ? ids.map((id) => scene.texts.get(id)!) : [],
@@ -1093,6 +1095,40 @@ export function PlanSceneContent({
                 </text>
               </g>
             ))}
+          </g>
+        );
+      })}
+      {plan.freeElements.map((element) => {
+        // Free element (docs/FREIES_BAUTEIL.md): its cut at the plan cut height in a cut pen,
+        // its outline from above in a thin line; the outline is the pick area.
+        const view = scene.freeElementViews.get(element.id)!;
+        const selected = selectedIds.has(element.id);
+        const outline = view.outline.map((p) => `${p.x},${-p.y}`).join(" ");
+        return (
+          <g key={element.id} aria-label={`Freies Bauteil ${element.id}`}>
+            <polygon
+              {...selectProps("freeElement", element.id)}
+              points={outline}
+              fill={selected ? "#38bdf8" : "var(--background)"}
+              fillOpacity={selected ? 0.15 : 0.01}
+              stroke={selected ? "#38bdf8" : "var(--primary)"}
+              strokeOpacity={selected ? 0.6 : 0.5}
+              strokeWidth={selected ? 3 : 0.6}
+              strokeDasharray={selected ? undefined : "4 3"}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents={placement ? "none" : "all"}
+              className="cursor-pointer outline-none"
+            />
+            {view.cut && (
+              <path
+                d={view.cut}
+                fill="none"
+                stroke={selected ? "#0284c7" : "var(--foreground)"}
+                strokeWidth={1.4}
+                vectorEffect="non-scaling-stroke"
+                pointerEvents="none"
+              />
+            )}
           </g>
         );
       })}

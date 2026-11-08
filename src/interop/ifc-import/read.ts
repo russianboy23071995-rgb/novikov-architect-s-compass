@@ -41,7 +41,9 @@ export type IfcPart = {
    * The element this one is a part of, e.g. a slab whose layers come as parts or a stair whose
    * treads do (docs/IFC_IMPORT.md, K3); null for an element on its own.
    */
-  whole?: { guid: string; type: string } | null;
+  whole?: { guid: string; type: string; name: string } | null;
+  /** Name of the element in the file, e.g. "Treppe-003" (K4). */
+  name?: string;
 };
 
 /** A window or door with its sizes and the wall it sits in (docs/IFC_IMPORT.md, K2). */
@@ -251,6 +253,10 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
       const g = value((api.GetLine(model, id) as Line)["GlobalId"]);
       return typeof g === "string" ? g : String(id);
     };
+    const nameOf = (id: number) => {
+      const n = value((api.GetLine(model, id) as Line)["Name"]);
+      return typeof n === "string" ? n.slice(0, 200) : "";
+    };
     const classOf = (id: number) => {
       const t = api.GetNameFromTypeCode(api.GetLineType(model, id));
       return pretty(t.startsWith("IFC") ? `Ifc${t.slice(3).toLowerCase()}` : t, t);
@@ -324,10 +330,12 @@ export function readIfc(api: IfcAPI, bytes: Uint8Array): IfcContent {
           opacity: bucket.opacity,
           positions: Float32Array.from(bucket.pos),
           indices: Uint32Array.from(bucket.idx),
+          name: nameOf(mesh.expressID),
           whole: wholeOf.has(mesh.expressID)
             ? {
                 guid: guidOf(wholeOf.get(mesh.expressID)!),
                 type: classOf(wholeOf.get(mesh.expressID)!),
+                name: nameOf(wholeOf.get(mesh.expressID)!),
               }
             : null,
         });

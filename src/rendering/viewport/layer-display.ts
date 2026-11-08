@@ -30,6 +30,7 @@ export type DisplaySurfaces = Pick<Solid, "min" | "max"> & {
     /** Placed object face (docs/OBJEKTBIBLIOTHEK.md). */
     object?: true;
     terrain?: true;
+    freeElement?: true;
     /** Own colour, red green blue 0–1 (docs/OBJEKTBIBLIOTHEK.md, M2). */
     color?: [number, number, number];
     /** Window or door element face (docs/FENSTER_TUEREN.md, FT2); glass marks the pane. */
@@ -56,6 +57,7 @@ export function visiblePlanGeometry(project: ModelGeometry, allows: (id: string)
     roofWindows: (storeyOf(project).roofWindows ?? []).filter((w) => allows(w.id)),
     objects: (storeyOf(project).objects ?? []).filter((o) => allows(o.id)),
     terrains: (storeyOf(project).terrains ?? []).filter((t) => allows(t.id)),
+    freeElements: (storeyOf(project).freeElements ?? []).filter((e) => allows(e.id)),
     dimensions: (storeyOf(project).dimensions ?? []).filter((d) => allows(d.id)),
     texts: (storeyOf(project).texts ?? []).filter((t) => allows(t.id)),
     hatches: storeyOf(project).hatches.filter((h) => allows(h.id)),

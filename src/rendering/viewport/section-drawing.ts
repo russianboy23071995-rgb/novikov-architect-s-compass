@@ -99,7 +99,16 @@ type PartView = {
 type PartSection = { edges: PartEdges; cuts: SectionCut[]; views: PartView[] };
 /** Edges of one storey part, the same for every section: the key of each face edge, the
  * normals of the faces meeting there, and the edges not only between smooth facets. */
-type PartEdges = { keys: string[][]; normals: Map<string, Vec3[]>; rough: Set<string> };
+type PartEdges = {
+  keys: string[][];
+  normals: Map<string, Vec3[]>;
+  rough: Set<string>;
+  /** Edges of faces other than free elements. */
+  own: Set<string>;
+};
+/** A free element's mesh (docs/FREIES_BAUTEIL.md) shows an edge only where it bends by more
+ * than this; its curved surfaces come as many slightly bent triangles. */
+const FREE_EDGE_COS = Math.cos((20 * Math.PI) / 180);
 // Per storey part (identity kept while its storey is unchanged), and per section line.
 const partEdgeTables = new WeakMap<Solid, PartEdges>();
 const partSections = new WeakMap<Solid, Map<string, PartSection>>();
@@ -114,6 +123,7 @@ function partEdges(part: Solid, frozen: boolean): PartEdges {
   const normals = new Map<string, Vec3[]>();
   // Edges where only facets of one curved surface meet (a round opening) stay undrawn.
   const rough = new Set<string>();
+  const own = new Set<string>();
   const keys = (part.faces as readonly Face[]).map((face) =>
     face.vertices.map((a, i) => {
       const k = edgeKey(a, face.vertices[(i + 1) % face.vertices.length]!);
@@ -121,10 +131,11 @@ function partEdges(part: Solid, frozen: boolean): PartEdges {
       if (list) list.push(face.normal);
       else normals.set(k, [face.normal]);
       if (!face.smooth) rough.add(k);
+      if (!face.freeElement) own.add(k);
       return k;
     }),
   );
-  const result = { keys, normals, rough };
+  const result = { keys, normals, rough, own };
   if (frozen) partEdgeTables.set(part, result);
   return result;
 }
@@ -259,12 +270,15 @@ export function sectionDrawing(project: Project, section: Section): SectionDrawi
     let first: Vec3 | undefined,
       count = 0,
       rough = false,
-      bent = false;
+      bent = false,
+      own = false;
+    for (const piece of pieces) if (piece.edges.own.has(k)) own = true;
+    const limit = own ? 1 - 1e-6 : FREE_EDGE_COS;
     for (const piece of pieces) {
       if (piece.edges.rough.has(k)) rough = true;
       for (const m of piece.edges.normals.get(k) ?? []) {
         if (!first) first = m;
-        else if (first[0] * m[0] + first[1] * m[1] + first[2] * m[2] < 1 - 1e-6) bent = true;
+        else if (first[0] * m[0] + first[1] * m[1] + first[2] * m[2] < limit) bent = true;
         count++;
       }
     }

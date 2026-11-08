@@ -36,6 +36,7 @@ export function getWallFootSources(project: Project) {
       face.railing ||
       face.object ||
       face.terrain ||
+      face.freeElement ||
       face.opening
     )
       continue;

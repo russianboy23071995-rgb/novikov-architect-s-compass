@@ -45,10 +45,13 @@ export function validatedProjectByteLength(
   const storeys = project.storeys.reduce((sum, storey) => {
     let size = storeyBytes?.get(storey);
     if (size === undefined) {
-      size = bytes(storeyStorageData(storey));
+      size = bytes(storeyFrame(storey));
       storeyBytes?.set(storey, size);
     }
-    return sum + size;
+    // Mesh payloads of free elements, counted without stringifying them (docs/FREIES_BAUTEIL.md).
+    return (
+      sum + size + (storey.freeElements ?? []).reduce((n, e) => n + ifcMeshStorageLength(e.mesh), 0)
+    );
   }, 0);
   return (
     frame +
@@ -58,6 +61,19 @@ export function validatedProjectByteLength(
     project.assets.reduce((sum, asset) => sum + asset.data.length, 0) +
     (project.ifcReferences ?? []).reduce((sum, r) => sum + ifcMeshStorageLength(r.mesh), 0)
   );
+}
+
+/** A storey's storage data with the mesh payloads of free elements left empty. */
+export function storeyFrame(storey: Project["storeys"][number]) {
+  const data = storeyStorageData(storey);
+  if (!storey.freeElements?.length) return data;
+  return {
+    ...data,
+    freeElements: storey.freeElements.map((e) => ({
+      ...e,
+      mesh: { ...e.mesh, positions: "", indices: "" },
+    })),
+  };
 }
 
 /** Byte lengths by storey object. Pass one only for deeply immutable owned snapshots:

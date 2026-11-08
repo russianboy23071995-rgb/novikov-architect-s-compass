@@ -7,6 +7,7 @@ import { dimensionLayout } from "../../domain/elements/dimension/model.ts";
 import { columnOutline } from "../../domain/elements/column/model.ts";
 import { slabOpeningOutline } from "../../domain/elements/slab/opening.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
+import { freeElementOutline } from "../../domain/elements/free-element/model.ts";
 import { imageReferenceCorners } from "./image-reference.ts";
 import type { Project, Point } from "../../domain/project/schema.ts";
 import type { ElementTarget } from "../../application/selection/target.ts";
@@ -106,6 +107,8 @@ const PLAN_SHAPES: {
   object: (o) => ({ points: objectOutline(o), closed: true, pick: objectPickRings(o) }),
   // Outline only: the terrain lies under everything else (docs/GELAENDE.md).
   terrain: (t) => ({ points: [...t.outline, t.outline[0]!], closed: false }),
+  // The plan outline of the body (docs/FREIES_BAUTEIL.md).
+  freeElement: (e) => ({ points: freeElementOutline(e), closed: true }),
   // Its opening on the roof top, seen from above (docs/DACHFLAECHENFENSTER.md).
   roofWindow: (w, { project }) => {
     const roof = storeyOf(project).roofs?.find((r) => r.id === w.roofId);
@@ -134,6 +137,7 @@ const PLAN_CAPTIONS: { [K in ElementKind]: (element: ElementOf<K>) => string | u
   roofWindow: () => undefined,
   object: (o) => objectDefinition(o.catalogId).name,
   terrain: () => undefined,
+  freeElement: (e) => e.name || undefined,
 };
 
 /** Shape order of the box selection (kept stable for existing callers). */
@@ -156,6 +160,7 @@ const SHAPE_ORDER: readonly ElementKind[] = [
   "roofWindow",
   "object",
   "terrain",
+  "freeElement",
 ];
 
 /** Plan paint order, topmost first (lines over walls with their openings over hatches over
@@ -170,6 +175,8 @@ const PICK_RANK: Record<ElementKind, number> = {
   roofWindow: 3.5,
   // Beneath walls and columns, above hatches and rooms (docs/OBJEKTBIBLIOTHEK.md).
   object: 2.5,
+  // Like objects: beneath walls and columns (docs/FREIES_BAUTEIL.md).
+  freeElement: 2.5,
   terrain: 8,
   window: 1,
   door: 1,

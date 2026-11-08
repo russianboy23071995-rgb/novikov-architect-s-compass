@@ -118,7 +118,8 @@ function buildingEntry(input: Project): BuildingEntry {
         (s.stairs?.length ?? 0) > 0 ||
         (s.railings?.length ?? 0) > 0 ||
         (s.objects?.length ?? 0) > 0 ||
-        (s.terrains?.length ?? 0) > 0,
+        (s.terrains?.length ?? 0) > 0 ||
+        (s.freeElements?.length ?? 0) > 0,
     )
     .map((s) => storeyPart(project, s, immutable));
   const result: Solid = {

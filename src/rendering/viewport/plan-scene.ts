@@ -11,6 +11,11 @@ import {
 } from "../../domain/elements/object/model.ts";
 import { slabOpeningSymbol } from "../../domain/elements/slab/opening.ts";
 import { TERRAIN_DEFAULTS, terrainContours } from "../../domain/elements/terrain/model.ts";
+import {
+  freeElementLocalCut,
+  freeElementOutline,
+  freeElementPlanPoint,
+} from "../../domain/elements/free-element/model.ts";
 import type { HatchPatternDefinition } from "../../domain/elements/hatch/pattern.ts";
 import type { ModelGeometry } from "../../domain/project/geometry-scope.ts";
 import { connectedWallSolids } from "../../domain/elements/wall/connections.ts";
@@ -176,6 +181,24 @@ export function derivePlanScene(
       ),
     ),
     objects: new Map(plan.objects.map((o) => [o.id, o])),
+    // Free elements: their cut at the plan cut height, and their outline seen from above
+    // (docs/FREIES_BAUTEIL.md).
+    freeElements: new Map(plan.freeElements.map((e) => [e.id, e])),
+    freeElementViews: new Map(
+      plan.freeElements.map((e) => {
+        const cut = freeElementLocalCut(e.mesh, PLAN_CUT_HEIGHT - e.baseOffset)
+          .map((line) =>
+            line
+              .map((p, i) => {
+                const q = freeElementPlanPoint(e, p.x, p.y);
+                return `${i ? "L" : "M"}${q.x},${-q.y}`;
+              })
+              .join(""),
+          )
+          .join("");
+        return [e.id, { outline: freeElementOutline(e), cut }] as const;
+      }),
+    ),
     objectViews: new Map(
       plan.objects.map(
         (o) =>
@@ -212,6 +235,7 @@ export type PlanRun = {
     | "railing"
     | "roofWindow"
     | "object"
+    | "freeElement"
     | "terrain"
     | "line"
     | "dimension"
@@ -265,6 +289,7 @@ export function planSceneRuns(scene: PlanScene, replacedIds: readonly string[]):
     ["hatch", scene.plan.hatches],
     // Furniture lies beneath the walls that bound it (docs/OBJEKTBIBLIOTHEK.md).
     ["object", scene.plan.objects],
+    ["freeElement", scene.plan.freeElements],
     // Walls of other storeys lie beneath the own ones (docs/MEHRGESCHOSS.md, M2).
     ["guestWall", [...scene.guests.values()].map((g) => g.wall)],
     ["wall", scene.plan.walls],
