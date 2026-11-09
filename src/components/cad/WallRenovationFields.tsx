@@ -37,9 +37,7 @@ export function WallRenovationFields({
               className="inline-block h-3 w-6 rounded-sm border"
               style={{
                 background:
-                  status === "existing"
-                    ? "var(--muted-foreground)"
-                    : WALL_RENOVATION_COLORS[status],
+                  status === "existing" ? "var(--zeichnung-ink)" : WALL_RENOVATION_COLORS[status],
                 opacity: status === "existing" ? 0.55 : 1,
               }}
             />

@@ -16,8 +16,8 @@ Nach Teil A bis C fehlte noch der Aufbau des Entwurfs. Der Nutzer wollte ihn vol
 
 | PR  | Teile                                                                             | Stand     |
 | --- | --------------------------------------------------------------------------------- | --------- |
-| D   | V1 Aufbau, V2 Kopfleiste, V3 Eigenschaftenleiste, V7 Befehlsfeld, V8 Statusleiste | dieser PR |
-| E   | V4 Navigator, V5 Transparenzpause, V6 Dock, V9 Schrift und Farben                 | offen     |
+| D   | V1 Aufbau, V2 Kopfleiste, V3 Eigenschaftenleiste, V7 Befehlsfeld, V8 Statusleiste | PR711     |
+| E   | V4 Navigator, V5 Transparenzpause, V6 Dock, V9 Schrift und Farben                 | dieser PR |
 
 ### V1 Aufbau
 
@@ -66,6 +66,37 @@ Nach Teil A bis C fehlte noch der Aufbau des Entwurfs. Der Nutzer wollte ihn vol
 
 - Sie schwebt 16 px vom Rand und 8 px über der Unterkante.
 - Der Minimalstreifen hat rechts einen kleinen Pfeil nach oben. Das Ausfahren nach 0,5 s bleibt.
+
+### V4 Navigator
+
+- Er ist schmal: 220 px statt 320 px. Ziehen am linken Rand macht ihn breiter, mindestens 180 px.
+  - Die gespeicherte Breite hat einen neuen Schlüssel (`novikov.navigator.width.v2`), damit die alte 320-px-Breite nicht bleibt.
+- Es gibt keine Kopfzeile mehr. Oben stehen die Reiter **Gebäude · Abbilder · Layoutbuch**, daneben der Knopf zum Schließen.
+  - Die Tooltips nennen die vollen Namen.
+- Die oberste Ebene (Gebäudestruktur, Schnitte, Ansichten) erscheint als kleine Überschrift in Großbuchstaben. Ein Klick wählt wie bisher aus, der Pfeil rechts klappt zu.
+- Die Zeilen sind 28 px hoch, mit Piktogramm und Namen.
+  - Bei Geschossen steht rechts die Höhe, z. B. ±0,00 oder +3,00 (`resolveStoreyLevels`).
+  - Die aktive Zeile ist Petrol auf weichem Grund.
+- Der Balken „Model elements“ ist entfallen, wie im Entwurf.
+
+### V5 Transparenzpause
+
+Die Transparenzpause ist eine eigene Glaskarte mit 16 px Radius unter dem Navigator. Der Kopf zeigt das Kästchen, das Pausen-Piktogramm (zwei versetzte Blätter) und den Titel. Der Inhalt ist unverändert.
+
+### V6 Werkzeugdock
+
+- Die Knöpfe sind 40 × 40 px mit 11 px Radius, die Leiste ist 52 px breit bzw. hoch.
+- Die Gruppen sind nur noch durch feine Linien getrennt. Die Namen 3D, 2D und DOK stehen weiter im Tooltip und als Screenreader-Name.
+
+### V9 Schrift und Farben
+
+- Die Schrift ist überall **Inter**.
+  - Die Stärke 400 kommt neu von Google Fonts dazu. Der Nutzer hat das mit „Go“ freigegeben.
+  - DM Sans bleibt als Ersatz.
+- Haupttext `#0B1B26`, Nebentext und Beschriftungen `#4A5C69`.
+  - Das ersetzt die Regel UI1 vom 02.11.2026 („Beschriftungen schwarz“), weil der Nutzer den Entwurf vollständig wollte.
+- **Zeichnungen bleiben unverändert:** Schnittfüllungen, Höhenkoten, Schnittlinien und Drehhilfen nehmen `--zeichnung-ink`, das alte Schwarz.
+  - Sonst wären die Wände im Grundriss mit der neuen Nebentextfarbe heller geworden. Das ist bei der Abnahme aufgefallen und behoben.
 
 ## M1 Look
 
@@ -168,6 +199,17 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis PR-E
+
+- **Browser (1440 × 900):**
+  - Inter 400 ist geladen (`document.fonts.check`).
+  - Navigator: Reiter „Gebäude · Abbilder · Layoutbuch“ passen in die Breite, Geschosse zeigen +3,00 und ±0,00, Überschriften GEBÄUDESTRUKTUR, SCHNITTE und ANSICHTEN.
+  - Dock-Knöpfe 40 px, Trenner ohne Text.
+  - Die Wände sind wieder dunkel wie vorher.
+  - Die Transparenzpause ist eine eigene Karte.
+  - keine neuen Konsolenfehler
+- **Nicht geprüft:** `school-acceptance`. Dort heißen die Reiter jetzt „Gebäude“ und „Layoutbuch“.
 
 ## Nachweis PR-D
 

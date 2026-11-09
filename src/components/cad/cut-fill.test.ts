@@ -4,7 +4,7 @@ import { cutPaint, defaultCutFill, parseCutFill, wallCutPaint } from "./cut-fill
 
 test("grey keeps the earlier plan look", () => {
   assert.deepEqual(cutPaint(defaultCutFill), {
-    fill: "var(--muted-foreground)",
+    fill: "var(--zeichnung-ink)",
     fillOpacity: 0.55,
   });
 });

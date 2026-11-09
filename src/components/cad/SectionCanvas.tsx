@@ -137,7 +137,7 @@ function canvasStyle(
     colors: {
       background: resolve("var(--background)"),
       foreground: resolve("var(--foreground)"),
-      muted: resolve("var(--muted-foreground)"),
+      muted: resolve("var(--zeichnung-ink)"),
     },
     cut: { fill: resolve(paint.fill), fillOpacity: paint.fillOpacity },
     selection: CAD_TURQUOISE,

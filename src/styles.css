@@ -35,7 +35,8 @@
   --color-status-ok: var(--status-ok);
   --color-glass-highlight: var(--glass-highlight);
   --color-glass-deep: var(--glass-deep);
-  --font-sans: "DM Sans", "Segoe UI", sans-serif;
+  /* Inter everywhere, as in Variante 2 (V9); DM Sans stays as fallback. */
+  --font-sans: "Inter", "DM Sans", "Segoe UI", sans-serif;
   --font-display: "Inter", "DM Sans", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", monospace;
 }
@@ -51,7 +52,8 @@
      surface takes the darker turquoise the package recommends. */
   --pikto-aktiv: var(--pikto-aktiv-hell, #0b6e78);
   --background: oklch(0.975 0.004 230);
-  --foreground: oklch(0.19 0.006 255);
+  /* Text #0B1B26 and quiet text #4A5C69 of Variante 2 (V9). */
+  --foreground: #0b1b26;
   --card: oklch(0.99 0.003 250 / 58%);
   --card-foreground: oklch(0.19 0.006 255);
   --popover: oklch(0.99 0.003 250 / 88%);
@@ -61,8 +63,10 @@
   --secondary: oklch(0.9 0.006 250 / 76%);
   --secondary-foreground: oklch(0.24 0.006 255);
   --muted: oklch(0.9 0.005 250 / 68%);
-  /* Labels, titles and menu texts are black, not grey (UI1, 02.11.2026). */
-  --muted-foreground: oklch(0.19 0.006 255);
+  /* Labels, titles and menu texts: the slate of Variante 2 (V9, replaces UI1's black, 09.11.2026). */
+  --muted-foreground: #4a5c69;
+  /* Drawings keep their former black ink: cut fills, height marks, section lines (V9). */
+  --zeichnung-ink: oklch(0.19 0.006 255);
   --accent: oklch(0.84 0.007 250 / 78%);
   --accent-foreground: oklch(0.18 0.006 255);
   --destructive: oklch(0.62 0.2 27);

@@ -57,7 +57,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
             onClick={() => !planned && onSelect(tool.id)}
             onDoubleClick={() => !planned && onSettings?.(tool.id)}
             className={cn(
-              "relative h-9 w-9 shrink-0 rounded-md border border-transparent text-muted-foreground transition-all duration-150 hover:border-border hover:bg-accent hover:text-foreground",
+              "relative h-[40px] w-[40px] shrink-0 rounded-[11px] border border-transparent text-muted-foreground transition-colors duration-150 hover:bg-[rgb(14_40_60/6%)] hover:text-foreground",
               planned &&
                 "cursor-not-allowed opacity-40 hover:border-transparent hover:bg-transparent",
               active &&
@@ -96,7 +96,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
     <aside
       className={cn(
         "glass-panel-strong z-20 flex shrink-0 overflow-hidden rounded-2xl",
-        upright ? "h-full w-12 flex-col" : "h-12 max-w-[calc(100vw-3rem)] flex-row",
+        upright ? "h-full w-[52px] flex-col" : "h-[52px] max-w-[calc(100vw-3rem)] flex-row",
       )}
       aria-label="CAD tools"
     >
@@ -118,15 +118,12 @@ export const ToolRail = withStableHandlers(function ToolRail({
               aria-label={group.label}
               title={group.label}
               data-fl
+              // A plain line as in Variante 2 (V6); the group's name stays in the tooltip.
               className={cn(
-                "shrink-0 text-center text-[8px] font-semibold tracking-wide text-muted-foreground/80",
-                upright
-                  ? "mt-1 w-full border-t border-border pt-0.5"
-                  : "ml-1 flex h-9 w-4 items-center justify-center border-l border-border pl-1",
+                "shrink-0 bg-[rgb(14_40_60/12%)]",
+                upright ? "my-1 h-px w-6" : "mx-1 h-6 w-px",
               )}
-            >
-              {group.short}
-            </div>
+            />
             {layout[group.id].map((id) => {
               const tool = RAIL_TOOLS[id];
               return tool ? button(tool) : null;
@@ -141,7 +138,10 @@ export const ToolRail = withStableHandlers(function ToolRail({
               variant="ghost"
               size="icon"
               data-fl
-              className={cn("text-muted-foreground", upright ? "h-8 w-full" : "h-9 w-8")}
+              className={cn(
+                "rounded-[11px] text-muted-foreground",
+                upright ? "h-8 w-[40px]" : "h-[40px] w-8",
+              )}
               onClick={onCustomize}
               aria-label="Werkzeugleiste anpassen"
             >

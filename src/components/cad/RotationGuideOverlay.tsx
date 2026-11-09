@@ -95,7 +95,7 @@ export function RotationGuideOverlay({
             fontSize={10 / pixelsPerMetre}
             textAnchor="middle"
             dominantBaseline="central"
-            fill="var(--muted-foreground)"
+            fill="var(--zeichnung-ink)"
           >
             {t}°
           </text>
