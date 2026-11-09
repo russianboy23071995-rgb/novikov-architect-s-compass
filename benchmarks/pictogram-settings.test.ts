@@ -27,6 +27,10 @@ test("pictogram settings: limits, unknown values and the defaults", () => {
   assert.equal(parsePictogramSettings({ scale: Number.NaN }).scale, 1);
   // An invalid own line colour falls back to the text colour.
   assert.equal(parsePictogramSettings({ line: "blau" }).line, null);
+  // Style (P1): line pictograms unless the package is chosen.
+  assert.equal(parsePictogramSettings({}).style, "linie");
+  assert.equal(parsePictogramSettings({ style: "paket" }).style, "paket");
+  assert.equal(parsePictogramSettings({ style: "bunt" }).style, "linie");
   assert.deepEqual(pictogramVariables(DEFAULT_PICTOGRAM_SETTINGS), {
     "--pikto-scale": "1",
     "--pikto-aktiv-hell": "#0b6e78",

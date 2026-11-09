@@ -1,13 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  File,
-  FileStack,
-  Folder,
-  PanelBottom,
-  RefreshCw,
-} from "lucide-react";
+import { Pictogram } from "./Pictogram";
+import { ChevronDown, ChevronRight, Folder, RefreshCw } from "lucide-react";
 import type { Project } from "@/domain/project/schema";
 import {
   LAYOUT_COLLECTION_ID,
@@ -219,14 +212,9 @@ export function LayoutNavigator({
       setError("");
       setRenaming({ id, kind, name });
     };
-    const Icon =
-      kind === "folder"
-        ? Folder
-        : kind === "master"
-          ? FileStack
-          : kind === "block"
-            ? PanelBottom
-            : File;
+    // Folders keep their symbol; sheets take the line pictograms of the design (P2).
+    const Icon = kind === "folder" ? Folder : null;
+    const sheet = kind === "master" ? "masterlayout" : kind === "block" ? "plankopf" : "layout";
     const open = () => (kind === "block" ? onOpenTitleBlock?.(id) : onOpenLayout?.(id));
     return (
       <ContextMenu key={id}>
@@ -309,7 +297,11 @@ export function LayoutNavigator({
             ) : (
               <span className="w-3" />
             )}
-            <Icon className="size-3.5 shrink-0" />
+            {Icon ? (
+              <Icon className="size-3.5 shrink-0" />
+            ) : (
+              <Pictogram group="navigator" name={sheet} size={16} />
+            )}
             {renaming?.id === id ? (
               <input
                 autoFocus

@@ -1,6 +1,7 @@
 import { useId, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import type { ToolIconProps } from "./tool-icons";
+import { LINE_PICTOGRAMS, PACKAGE_FALLBACK } from "./line-pictograms";
 
 /**
  * Pictograms of the tool rail, the constructions and the navigator (docs/WERKZEUGLEISTE.md, WL3;
@@ -52,7 +53,11 @@ export function Pictogram({
   className?: string | undefined;
 }) {
   const uid = "p" + useId().replace(/[^a-zA-Z0-9]/g, "");
-  const markup = source(group, name, active);
+  const key = `${group}/${name}`;
+  const line = LINE_PICTOGRAMS[key];
+  const markup =
+    source(group, name, active) ??
+    (PACKAGE_FALLBACK[key] ? source(group, PACKAGE_FALLBACK[key], active) : undefined);
   const html = useMemo(() => (markup ? inline(markup, uid) : ""), [markup, uid]);
   const extent = `calc(${size}px * var(--pikto-scale, 1))`;
   const colour = active
@@ -63,10 +68,27 @@ export function Pictogram({
   return (
     <span
       aria-hidden="true"
+      data-linie={line ? "" : undefined}
       className={cn("pikto inline-flex shrink-0 items-center justify-center", className)}
       style={{ width: extent, height: extent, ...(colour ? { color: colour } : {}) }}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    >
+      {line && (
+        // Line pictogram of the Milchglas design (P1); the package one stays for its style.
+        <svg
+          className="pikto-linie block size-full"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={active ? 1.9 : 1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          focusable="false"
+        >
+          <path d={line} />
+        </svg>
+      )}
+      <span className="pikto-paket block size-full" dangerouslySetInnerHTML={{ __html: html }} />
+    </span>
   );
 }
 

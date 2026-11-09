@@ -43,6 +43,18 @@ function levelText(level: number | null | undefined): string | undefined {
   return Math.abs(level) < 0.005 ? `±${abs}` : `${level > 0 ? "+" : "−"}${abs}`;
 }
 
+/** Storey pictogram as in the design (P2): roof, ground floor, basement, else a floor. */
+function storeyPictogram(name: string, level: number | null | undefined) {
+  if (/dach/i.test(name)) return "dach" as const;
+  if (level !== null && level !== undefined && Number.isFinite(level)) {
+    if (Math.abs(level) < 0.005) return "erdgeschoss" as const;
+    if (level < 0) return "untergeschoss" as const;
+  }
+  if (/erdgeschoss|^eg$/i.test(name)) return "erdgeschoss" as const;
+  if (/keller|untergeschoss|^ug$/i.test(name)) return "untergeschoss" as const;
+  return "grundriss" as const;
+}
+
 function TreeItem({
   node,
   depth,
@@ -229,7 +241,7 @@ function NavigatorContent({
             id: s.id,
             label: s.name,
             kind: "group",
-            pictogram: "grundriss",
+            pictogram: storeyPictogram(s.name, levels.get(s.id)),
             info: levelText(levels.get(s.id)),
           })),
         },
@@ -410,7 +422,7 @@ const StableNavigator = memo(NavigatorContent);
 /** Pointer-driven parent renders never rebuild the unchanged project tree. */
 /** Navigator tabs as a pill (M6): the open one is a white chip. */
 const TAB =
-  "h-[26px] min-w-0 flex-1 rounded-lg px-1 text-[11px] font-normal text-muted-foreground/80";
+  "h-[26px] min-w-0 flex-1 truncate rounded-lg px-0.5 text-[10.5px] font-normal text-muted-foreground/80";
 const TAB_ON =
   "bg-white font-medium text-foreground shadow-[0_1px_2px_rgb(14_40_60/14%)] hover:bg-white";
 

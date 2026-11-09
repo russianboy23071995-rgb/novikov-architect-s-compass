@@ -15,7 +15,8 @@ const sameSettings = (a: PictogramSettings, b: PictogramSettings) =>
   a.activeLight === b.activeLight &&
   a.activeDark === b.activeDark &&
   a.line === b.line &&
-  a.duotone === b.duotone;
+  a.duotone === b.duotone &&
+  a.style === b.style;
 
 export function usePictogramSettings() {
   const [settings, setState] = useState<PictogramSettings>(DEFAULT_PICTOGRAM_SETTINGS);
@@ -27,6 +28,8 @@ export function usePictogramSettings() {
     }
   }, []);
   useEffect(() => {
+    // Which pictograms show (P1): CSS in styles.css hides the other kind.
+    document.documentElement.dataset["piktoStil"] = settings.style;
     const root = document.documentElement.style;
     for (const [name, value] of Object.entries(pictogramVariables(settings)))
       if (value === null) root.removeProperty(name);

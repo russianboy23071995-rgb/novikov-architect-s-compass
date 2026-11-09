@@ -64,16 +64,8 @@ export const ToolRail = withStableHandlers(function ToolRail({
                 "border-transparent bg-[var(--akzent-weich)] text-[color:var(--pikto-aktiv)] hover:bg-[var(--akzent-weich)]",
             )}
           >
-            {active && (
-              <span
-                className={cn(
-                  "absolute rounded bg-[var(--pikto-aktiv)]",
-                  upright ? "-left-1 h-5 w-0.5" : "-bottom-1 h-0.5 w-5",
-                )}
-              />
-            )}
             {tool.pictogram ? (
-              <Pictogram group="werkzeuge" name={tool.pictogram} active={active} size={24} />
+              <Pictogram group="werkzeuge" name={tool.pictogram} active={active} size={21} />
             ) : (
               <tool.icon className="size-[18px]" strokeWidth={1.65} />
             )}
@@ -95,17 +87,17 @@ export const ToolRail = withStableHandlers(function ToolRail({
   return (
     <aside
       className={cn(
-        "glass-panel-strong z-20 flex shrink-0 overflow-hidden rounded-2xl",
+        "glass-panel-strong z-20 flex shrink-0 overflow-hidden rounded-[18px]",
         upright ? "h-full w-[52px] flex-col" : "h-[52px] max-w-[calc(100vw-3rem)] flex-row",
       )}
       aria-label="CAD tools"
     >
       <div
         className={cn(
-          "flex flex-1 items-center gap-1",
+          "flex flex-1 items-center gap-[2px]",
           upright
-            ? "flex-col overflow-y-auto px-1.5 pb-2 pt-1.5"
-            : "scrollbar-none flex-row overflow-x-auto py-1.5 pl-1 pr-1.5",
+            ? "scrollbar-none flex-col overflow-y-auto p-[6px]"
+            : "scrollbar-none flex-row overflow-x-auto p-[6px]",
         )}
       >
         {grip}
@@ -121,7 +113,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
               // A plain line as in Variante 2 (V6); the group's name stays in the tooltip.
               className={cn(
                 "shrink-0 bg-[rgb(14_40_60/12%)]",
-                upright ? "my-1 h-px w-6" : "mx-1 h-6 w-px",
+                upright ? "mx-auto my-[5px] h-px w-[26px]" : "mx-[5px] my-auto h-[26px] w-px",
               )}
             />
             {layout[group.id].map((id) => {
@@ -131,7 +123,14 @@ export const ToolRail = withStableHandlers(function ToolRail({
           </Fragment>
         ))}
       </div>
-      <div className={cn("border-border p-1.5", upright ? "border-t" : "border-l")}>
+      <div className={cn("flex items-center", upright ? "flex-col px-[6px] pb-[6px]" : "pr-[6px]")}>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "bg-[rgb(14_40_60/12%)]",
+            upright ? "mb-[5px] h-px w-[26px]" : "mr-[5px] h-[26px] w-px",
+          )}
+        />
         <Tooltip delayDuration={250}>
           <TooltipTrigger asChild>
             <Button

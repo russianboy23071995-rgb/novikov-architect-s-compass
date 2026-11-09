@@ -13,6 +13,8 @@ export type PictogramSettings = {
   line: string | null;
   /** Opacity of the duotone face of inactive pictograms. */
   duotone: number;
+  /** "linie": the line pictograms of the Milchglas design; "paket": the package (P1). */
+  style: "linie" | "paket";
 };
 
 export const PICTOGRAM_SCALE = { min: 0.75, max: 1.25, step: 0.05 } as const;
@@ -25,6 +27,7 @@ export const DEFAULT_PICTOGRAM_SETTINGS: PictogramSettings = {
   activeDark: "#42d9df",
   line: null,
   duotone: 0.2,
+  style: "linie",
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -46,6 +49,7 @@ export function parsePictogramSettings(raw: unknown): PictogramSettings {
     activeDark: colour(v["activeDark"], d.activeDark),
     line: v["line"] === null || v["line"] === undefined ? null : colour(v["line"], "") || null,
     duotone: clamp(v["duotone"], PICTOGRAM_DUOTONE, d.duotone),
+    style: v["style"] === "paket" ? "paket" : "linie",
   };
 }
 

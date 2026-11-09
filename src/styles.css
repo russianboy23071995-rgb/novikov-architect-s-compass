@@ -94,6 +94,13 @@
   --pikto-aktiv: var(--pikto-aktiv-dunkel, #42d9df);
 }
 
+/* Pictogram style (docs/OBERFLAECHE_MILCHGLAS.md, P1): line pictograms of the design unless the
+   package is chosen; names that only exist as a line keep their package fallback there. */
+:root:not([data-pikto-stil="paket"]) .pikto[data-linie] > .pikto-paket,
+:root[data-pikto-stil="paket"] .pikto > .pikto-linie {
+  display: none;
+}
+
 /* Duotone face of inactive pictograms (docs/WERKZEUGLEISTE.md, WL4); CSS wins over the file's
    fill-opacity attribute. */
 .pikto .accent {
