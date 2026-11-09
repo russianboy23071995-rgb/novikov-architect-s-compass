@@ -265,19 +265,13 @@ export function BimInspector({
   };
   return (
     <section className="flex flex-wrap items-end gap-x-4 gap-y-2" aria-label="Element properties">
-      <h2 className="text-sm font-semibold">
-        {wall ? "Wandeigenschaften" : "Fenstereigenschaften"}
-      </h2>
+      <h2 className="sr-only">{wall ? "Wandeigenschaften" : "Fenstereigenschaften"}</h2>
       {wall &&
         storeyOf(project).wallJoins.some(
           (j) => j.first.wallId === wall.id || j.second.wallId === wall.id,
         ) && <span className="text-xs text-muted-foreground">Wandanschluss aktiv</span>}
-      <p className="max-w-48 truncate font-mono text-[10px] text-muted-foreground">
-        {wall?.id ?? opening?.id}
-      </p>
-      {opening && (
-        <p className="max-w-48 truncate text-xs text-muted-foreground">Wand: {opening.wallId}</p>
-      )}
+      <p className="sr-only">{wall?.id ?? opening?.id}</p>
+      {opening && <p className="sr-only">Wand: {opening.wallId}</p>}
       {/* Order of docs/EIGENSCHAFTENLEISTE.md: height (from the foot up), size, placement,
           specific, naming, notes. The layer is shown once in front of the bar. */}
       {wall && (

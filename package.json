@@ -375,6 +375,7 @@
     "benchmarks/run-selection.test.ts",
     "benchmarks/pictograms.test.ts",
     "benchmarks/pictogram-settings.test.ts",
-    "src/components/cad/tool-dock.test.ts"
+    "src/components/cad/tool-dock.test.ts",
+    "src/components/cad/unit-label.test.ts"
   ]
 }

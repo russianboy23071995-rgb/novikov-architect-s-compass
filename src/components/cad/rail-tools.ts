@@ -141,3 +141,35 @@ export function pictogramOf(kind: string): string | undefined {
   const id = (kind === "object" ? "library" : kind) as ToolId;
   return RAIL_TOOLS[id]?.pictogram;
 }
+
+/** German name of a tool or element kind for the properties bar (P4). */
+const KIND_NAMES: Readonly<Record<string, string>> = {
+  select: "Auswahl",
+  wall: "Wand",
+  column: "Stütze",
+  stair: "Treppe",
+  window: "Fenster",
+  door: "Tür",
+  slab: "Decke",
+  slabOpening: "Deckendurchbruch",
+  roof: "Dach",
+  room: "Raum",
+  line: "Linie",
+  hatch: "Schraffur",
+  dimension: "Maßkette",
+  text: "Text",
+  drawing: "Zeichnung",
+  underlay: "Bildunterlage",
+  section: "Schnitt",
+  elevation: "Ansicht",
+  roofWindow: "Dachflächenfenster",
+  library: "Bibliothek",
+  object: "Objekt",
+  railing: "Geländer",
+  terrain: "Gelände",
+  reference: "Referenz",
+  freeElement: "Freies Bauteil",
+};
+export function kindName(kind: string): string | undefined {
+  return KIND_NAMES[kind];
+}

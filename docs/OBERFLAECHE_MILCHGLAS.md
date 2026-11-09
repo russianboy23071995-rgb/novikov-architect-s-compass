@@ -104,8 +104,8 @@ Der Nutzer verglich die App am Abend des 09.11.2026 mit dem Entwurf und wollte d
 
 | PR  | Teile                                                           | Stand     |
 | --- | --------------------------------------------------------------- | --------- |
-| F   | P1 Werkzeug-Piktogramme, P2 Navigator-Piktogramme, P3 Dock-Look | dieser PR |
-| G   | P4 Eigenschaftenleiste aufräumen                                | offen     |
+| F   | P1 Werkzeug-Piktogramme, P2 Navigator-Piktogramme, P3 Dock-Look | PR713     |
+| G   | P4 Eigenschaftenleiste aufräumen                                | dieser PR |
 
 ### P1 Werkzeug-Piktogramme
 
@@ -131,6 +131,19 @@ Der Nutzer verglich die App am Abend des 09.11.2026 mit dem Entwurf und wollte d
 - Knöpfe 40 px ohne Rahmen. Hover ist ein leichtes Grau, aktiv eine weiche Petrol-Fläche mit Petrol-Symbol, ohne Seitenstrich.
 - Symbole 21 px
 - Trennlinien 26 px. Vor „Werkzeugleiste anpassen“ steht ebenfalls eine Linie statt eines Rahmens.
+
+### P4 Eigenschaftenleiste aufgeräumt
+
+- **Links:** das Piktogramm und der deutsche Name des Werkzeugs oder des gewählten Bauteils („Wand“, `kindName` in `rail-tools.ts`), danach eine Trennlinie. Dahinter folgen die Felder in der Reihenfolge von `docs/EIGENSCHAFTENLEISTE.md`.
+- **Keine Doppelungen:** „Wandeigenschaften“ bzw. „Fenstereigenschaften“, die interne Kennung („wall-1“) und „Wand: …“ stehen nur noch für Screenreader in der Leiste.
+- **Einheit hinter dem Feld:**
+  - Aus „Wandhöhe (m) [2.8]“ wird „Wandhöhe [2.8] m“.
+  - Das gilt für alle Werkzeuge und Bauteile auf einmal: `unit-label.ts` zieht die Einheit (m, cm, mm, °, %, m², m³, px, pt) aus der Beschriftung und gibt sie dem Feld als `data-unit` mit, das CSS hinter dem Feld zeigt.
+  - Es beobachtet die Leiste, auch neu erscheinende Felder folgen. Die aria-Namen der Felder und alle Fenster und Dialoge bleiben unverändert.
+- **Nicht gemacht:**
+  - Kürzere Wörter („Höhe“ statt „Wandhöhe“): die Beschriftungen stammen aus rund 20 Feldsätzen und gelten auch in Fenstern.
+  - Komma statt Punkt: Das ändert die Zahleneingabe in allen Feldern.
+  - Länge als reine Anzeige rechts: In der App ist die Länge ein änderbares Feld, im Entwurf eine Anzeige. Sie bleibt ein Feld.
 
 ## M1 Look
 
@@ -233,6 +246,14 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis PR-G
+
+- **Browser (1440 × 900):**
+  - Gewählte Wand: „Wand | Ebene · Z-Versatz zum Geschoss [0] m · Höhenmodus · Wandhöhe [2.8] m · Länge [3] m · Stärke …“, ohne „Wandeigenschaften“ und ohne „wall-1“.
+  - Wandwerkzeug: „Wand | Ebene · Wandhöhe [2.8] m · Wandstärke [0.36] m · Achslage · Körperversatz [0.18] m“, wie im Entwurf.
+  - keine Konsolenfehler
+- **Tests:** `unit-label.test.ts` (Einheiten, Fälle ohne Einheit). Insgesamt 1803 Tests.
 
 ## Nachweis PR-F
 

@@ -523,3 +523,10 @@ label {
   outline: 2px solid var(--akzent);
   outline-offset: 0;
 }
+
+/* Unit behind the field (P4): unit-label.ts moves it out of the label text. */
+.props-inline label[data-unit]::after {
+  content: attr(data-unit);
+  margin-left: -0.15rem;
+  color: oklch(0.55 0.02 235);
+}

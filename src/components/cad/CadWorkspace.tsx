@@ -222,7 +222,8 @@ import {
   Trash2,
   Unlink,
 } from "lucide-react";
-import { pictogramOf } from "./rail-tools";
+import { kindName, pictogramOf } from "./rail-tools";
+import { watchPropertyUnits } from "./unit-label";
 import { ToolDock } from "./ToolDock";
 import { useToolDock } from "./useToolDock";
 import { Pictogram } from "./Pictogram";
@@ -1097,6 +1098,11 @@ export function CadWorkspace({
   const propertiesRef = useRef<HTMLElement>(null);
   // The one-row properties bar (UI2): which side has more to scroll to, and a drag in progress.
   const propertiesRow = useRef<HTMLDivElement>(null);
+  // Units behind the fields of the properties bar (P4), for every tool and element alike.
+  useEffect(() => {
+    const row = propertiesRow.current;
+    return row ? watchPropertyUnits(row) : undefined;
+  }, []);
   const rowDrag = useRef<{ id: number; x: number; left: number } | null>(null);
   const [propertiesMore, setPropertiesMore] = useState<"none" | "left" | "right" | "both">("none");
   const measurePropertiesRow = (row: HTMLElement) => {
@@ -5514,16 +5520,18 @@ export function CadWorkspace({
                 <div className="flex shrink-0 items-center gap-3">
                   {/* Pictogram of the tool, or of the selected element (M3), instead of a title. */}
                   {(() => {
-                    const name =
-                      tool === "select" && selection
-                        ? pictogramOf(selection.kind)
-                        : pictogramOf(tool);
+                    // Pictogram and name of the tool or the selected element, then a divider (P4).
+                    const kind = tool === "select" && selection ? selection.kind : tool;
+                    const name = pictogramOf(kind);
+                    const label = kindName(kind);
                     return name ? (
-                      <span
-                        className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--akzent-weich)]"
-                        title="Werkzeugeigenschaften"
-                      >
-                        <Pictogram group="werkzeuge" name={name} active size={18} />
+                      <span className="flex shrink-0 items-center gap-2 border-r border-[rgb(14_40_60/8%)] pr-3.5">
+                        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--akzent-weich)]">
+                          <Pictogram group="werkzeuge" name={name} active size={18} />
+                        </span>
+                        {label && (
+                          <span className="text-[12px] font-semibold text-foreground">{label}</span>
+                        )}
                       </span>
                     ) : null;
                   })()}
