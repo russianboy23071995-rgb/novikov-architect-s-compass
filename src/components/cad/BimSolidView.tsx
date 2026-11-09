@@ -24,7 +24,7 @@ import { createSolidRenderer as createRenderer } from "@/rendering/viewport/soli
 import { cornerPreviewSurfaces } from "@/rendering/viewport/corner-preview";
 import { doorLeafFaces } from "@/rendering/viewport/door-leaf";
 import { defaultGridSettings, gridSpacing } from "@/application/snapping/grid-settings";
-import { visibleSurfaces } from "@/rendering/viewport/layer-display";
+import { visibleSurfaces, visibleSurfacesFor } from "@/rendering/viewport/layer-display";
 import { isLayerVisible } from "@/application/layers/visibility";
 import type { DisplaySurfaces } from "@/rendering/viewport/layer-display";
 import { createProjectionFrame, projectionDepthRadius } from "@/geometry/projections/orthographic";
@@ -254,7 +254,7 @@ export function BimSolidView({
     [geometryPatch, project, previewProject],
   );
   const visibleBase = useMemo(
-    () => visibleSurfaces(baseSolid, (id) => isLayerVisible(project, visibility, id)),
+    () => visibleSurfacesFor(baseSolid, project, visibility),
     [baseSolid, project, visibility],
   );
   const solid = useMemo(() => {

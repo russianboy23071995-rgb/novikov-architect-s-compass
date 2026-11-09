@@ -2,7 +2,7 @@ import { viewportModel, type PreparedViewportModel } from "./prepared-model.ts";
 import { wallBase } from "../../domain/elements/wall/heights.ts";
 import { workingStoreyElevation } from "../../domain/storeys/elevation.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
-import { visibleSurfaces } from "./layer-display.ts";
+import { visibleSurfacesFor } from "./layer-display.ts";
 import { isLayerVisible } from "../../application/layers/visibility.ts";
 import type { LayerVisibilityPolicy } from "../../application/layers/visibility.ts";
 import type { Project } from "../../domain/project/schema.ts";
@@ -27,7 +27,8 @@ export function createWallPointCandidates(
 ) {
   const model = viewportModel(project, prepared);
   const complete = buildBuildingSolid(model);
-  const baseSolid = visibleSurfaces(complete, (id) => isLayerVisible(project, visibility, id));
+  // Remembered per solid and visibility: built again on every camera move (F4).
+  const baseSolid = visibleSurfacesFor(complete, project, visibility);
   // A moving preview is neither a target nor an occluder of its stationary sources.
   const solid = movingWallId
     ? { ...baseSolid, faces: baseSolid.faces.filter((f) => f.wallId !== movingWallId) }

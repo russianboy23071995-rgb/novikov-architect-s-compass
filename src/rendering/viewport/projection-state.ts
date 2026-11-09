@@ -1,4 +1,4 @@
-import { projectOrthographic } from "../../geometry/projections/orthographic.ts";
+import { orthographicProjector } from "../../geometry/projections/orthographic.ts";
 import type {
   ProjectionFrame,
   OrthographicCamera,
@@ -58,7 +58,7 @@ export function createProjectionState(
     viewport,
     backbuffer,
     aspect,
-    project: (point: Vector3) => projectOrthographic(point, frame, camera, aspect),
+    project: orthographicProjector(frame, camera, aspect),
     toNdc: (point: Point2) => ({
       x: (2 * (point.x - viewport.left)) / viewport.width - 1,
       y: 1 - (2 * (point.y - viewport.top)) / viewport.height,

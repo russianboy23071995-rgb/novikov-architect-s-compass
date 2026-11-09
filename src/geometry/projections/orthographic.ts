@@ -63,6 +63,30 @@ export function projectOrthographic(
     -(s * cp * x - c * cp * y + sp * z) / ((frame.depthRadius ?? frame.radius) * 2),
   ];
 }
+/**
+ * The same projection for one frame, camera and aspect, with the camera factors computed once
+ * instead of for every point (docs/GROSSE_MODELLE.md, F5): identical operations and results.
+ */
+export function orthographicProjector(
+  frame: ProjectionFrame,
+  camera: OrthographicCamera,
+  aspect: number,
+): (point: Vector3) => [number, number, number] {
+  const { c, s, cp, sp, scale, wide, tall } = factors(frame, camera, aspect);
+  const [cx, cy, cz] = frame.center;
+  const depth = (frame.depthRadius ?? frame.radius) * 2;
+  const { panX, panY } = camera;
+  return (point) => {
+    const x = point[0] - cx,
+      y = point[1] - cy,
+      z = point[2] - cz;
+    return [
+      ((c * x + s * y) * scale) / wide + panX,
+      (-s * sp * x + c * sp * y + cp * z) * scale * tall + panY,
+      -(s * cp * x - c * cp * y + sp * z) / depth,
+    ];
+  };
+}
 /** Analytic XY derivatives avoid subtracting projected points with large translations. */
 export function horizontalProjectionAxes(
   frame: ProjectionFrame,

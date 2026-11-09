@@ -115,6 +115,68 @@ const selectPropsFor =
     onKeyDown: (event: React.KeyboardEvent) => handlers.key(kind, id, event),
   });
 
+type FreeElementView =
+  PlanScene["freeElementViews"] extends ReadonlyMap<string, infer V> ? V : never;
+/**
+ * One free element of the plan (docs/FREIES_BAUTEIL.md): its cut at the plan cut height in a cut
+ * pen, its outline from above in a thin line; the outline is the pick area. Memoised on plain
+ * values: zoom, pointer moves, a 3D view in front or another element's selection leave it alone.
+ * An imported model can bring thousands (docs/GROSSE_MODELLE.md, F1); two SVG nodes each (F2).
+ */
+const PlanFreeElement = memo(function PlanFreeElement({
+  id,
+  view,
+  selected,
+  drawing,
+  placement,
+  handlers,
+}: {
+  id: string;
+  view: FreeElementView;
+  selected: boolean;
+  drawing: boolean;
+  placement: boolean;
+  handlers: Props["handlers"];
+}) {
+  const outline = view.outline.map((p) => `${p.x},${-p.y}`).join(" ");
+  return (
+    <>
+      <polygon
+        role="button"
+        data-plan-pick=""
+        data-kind="freeElement"
+        data-id={id}
+        tabIndex={drawing ? -1 : 0}
+        aria-label={`Select freeElement ${id}`}
+        aria-pressed={selected}
+        onContextMenu={(event) => handlers.secondary("freeElement", id, event)}
+        onClick={(event) => handlers.click("freeElement", id, event)}
+        onKeyDown={(event) => handlers.key("freeElement", id, event)}
+        points={outline}
+        fill={selected ? "#38bdf8" : "var(--background)"}
+        fillOpacity={selected ? 0.15 : 0.01}
+        stroke={selected ? "#38bdf8" : "var(--primary)"}
+        strokeOpacity={selected ? 0.6 : 0.5}
+        strokeWidth={selected ? 3 : 0.6}
+        strokeDasharray={selected ? undefined : "4 3"}
+        vectorEffect="non-scaling-stroke"
+        pointerEvents={placement ? "none" : "all"}
+        className="cursor-pointer outline-none"
+      />
+      {view.cut && (
+        <path
+          d={view.cut}
+          fill="none"
+          stroke={selected ? "#0284c7" : "var(--foreground)"}
+          strokeWidth={1.4}
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+        />
+      )}
+    </>
+  );
+});
+
 type PlanWallScene = PlanScene["walls"] extends ReadonlyMap<string, infer W> ? W : never;
 type WallProps = Pick<
   Props,
@@ -1098,40 +1160,17 @@ export function PlanSceneContent({
           </g>
         );
       })}
-      {plan.freeElements.map((element) => {
-        // Free element (docs/FREIES_BAUTEIL.md): its cut at the plan cut height in a cut pen,
-        // its outline from above in a thin line; the outline is the pick area.
-        const view = scene.freeElementViews.get(element.id)!;
-        const selected = selectedIds.has(element.id);
-        const outline = view.outline.map((p) => `${p.x},${-p.y}`).join(" ");
-        return (
-          <g key={element.id} aria-label={`Freies Bauteil ${element.id}`}>
-            <polygon
-              {...selectProps("freeElement", element.id)}
-              points={outline}
-              fill={selected ? "#38bdf8" : "var(--background)"}
-              fillOpacity={selected ? 0.15 : 0.01}
-              stroke={selected ? "#38bdf8" : "var(--primary)"}
-              strokeOpacity={selected ? 0.6 : 0.5}
-              strokeWidth={selected ? 3 : 0.6}
-              strokeDasharray={selected ? undefined : "4 3"}
-              vectorEffect="non-scaling-stroke"
-              pointerEvents={placement ? "none" : "all"}
-              className="cursor-pointer outline-none"
-            />
-            {view.cut && (
-              <path
-                d={view.cut}
-                fill="none"
-                stroke={selected ? "#0284c7" : "var(--foreground)"}
-                strokeWidth={1.4}
-                vectorEffect="non-scaling-stroke"
-                pointerEvents="none"
-              />
-            )}
-          </g>
-        );
-      })}
+      {plan.freeElements.map((element) => (
+        <PlanFreeElement
+          key={element.id}
+          id={element.id}
+          view={scene.freeElementViews.get(element.id)!}
+          selected={selectedIds.has(element.id)}
+          drawing={drawing}
+          placement={placement}
+          handlers={handlers}
+        />
+      ))}
       {plan.objects.map((object) => {
         // Object (docs/OBJEKTBIBLIOTHEK.md, O1): its catalogue symbol seen from above in thin
         // lines; the outlines of its parts are the pick area. "all" also hits the invisible stroke
