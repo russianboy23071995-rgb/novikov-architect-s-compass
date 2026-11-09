@@ -242,13 +242,13 @@ export function BimInspector({
   const shownLength = wall ? Math.round(wallLength(wall) * 1000) / 1000 : 0;
   const fields = wall
     ? ([
-        ["length", "Length (m)", shownLength],
-        ["thickness", "Thickness (m)", wall.thickness],
+        ["length", "Länge (m)", shownLength],
+        ["thickness", "Stärke (m)", wall.thickness],
       ] as const)
     : ([
-        ["width", "Width (m)", opening!.width],
-        ["height", "Height (m)", opening!.height],
-        ["sillHeight", "Sill height (m)", opening!.sillHeight],
+        ["sillHeight", "Brüstungshöhe (m)", opening!.sillHeight],
+        ["width", "Breite (m)", opening!.width],
+        ["height", "Höhe (m)", opening!.height],
         ["position", "Position (0–1)", opening!.position],
       ] as const);
   const run = (command: () => void) => {
@@ -259,13 +259,15 @@ export function BimInspector({
       setError(
         failure instanceof Error && failure.name !== "ZodError"
           ? failure.message
-          : "Cannot apply: use positive dimensions and keep the complete window inside its wall. Position must be between 0 and 1; sill height may be zero.",
+          : "Nicht übernommen: Maße größer als null angeben und das Fenster ganz in seiner Wand lassen. Die Position liegt zwischen 0 und 1; die Brüstung darf null sein.",
       );
     }
   };
   return (
     <section className="flex flex-wrap items-end gap-x-4 gap-y-2" aria-label="Element properties">
-      <h2 className="text-sm font-semibold">{wall ? "Wall properties" : "Window properties"}</h2>
+      <h2 className="text-sm font-semibold">
+        {wall ? "Wandeigenschaften" : "Fenstereigenschaften"}
+      </h2>
       {wall &&
         storeyOf(project).wallJoins.some(
           (j) => j.first.wallId === wall.id || j.second.wallId === wall.id,
@@ -274,21 +276,49 @@ export function BimInspector({
         {wall?.id ?? opening?.id}
       </p>
       {opening && (
-        <p className="max-w-48 truncate text-xs text-muted-foreground">Wall: {opening.wallId}</p>
+        <p className="max-w-48 truncate text-xs text-muted-foreground">Wand: {opening.wallId}</p>
       )}
-      {opening && <OverlapHint text={openingOverlapHintFor(project, opening.id)} />}
-      {opening && (
-        <MarkField
-          value={opening.mark ?? ""}
-          hint={duplicateMarkHint(project, opening.id)}
-          onApply={(mark) =>
-            run(() =>
-              onChange(
-                setOpeningMark(project, { kind: "window", id: opening.id }, mark),
-                selection,
-              ),
-            )
-          }
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: height (from the foot up), size, placement,
+          specific, naming, notes. The layer is shown once in front of the bar. */}
+      {wall && (
+        <PropertyForm
+          aria-label="Wandfußhöhe"
+          className="flex items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const raw = String(new FormData(event.currentTarget).get("baseOffset") ?? "")
+              .trim()
+              .replace(",", ".");
+            run(() => {
+              const baseOffset = raw === "" ? NaN : Number(raw);
+              if (!Number.isFinite(baseOffset))
+                throw new Error("Bitte einen endlichen Z-Versatz in Metern eingeben.");
+              if (baseOffset === (wall.baseOffset ?? 0)) return;
+              onChange(updateWall(project, wall.id, { baseOffset }), selection);
+            });
+          }}
+        >
+          <label
+            className="text-xs"
+            title="Wandfuß relativ zur OK Rohdecke des zugeordneten Geschosses. Fenster folgen der Wand. Enter oder Feld verlassen übernimmt."
+          >
+            Z-Versatz zum Geschoss (m)
+            <Input
+              aria-label="Z-Versatz zum Geschoss (m)"
+              name="baseOffset"
+              inputMode="decimal"
+              required
+              defaultValue={wall.baseOffset ?? 0}
+              className="mt-1 h-8 w-28"
+            />
+          </label>
+        </PropertyForm>
+      )}
+      {wall && (
+        <WallHeightProperties
+          project={project}
+          wall={wall}
+          onChange={(next) => onChange(next, selection)}
         />
       )}
       <PropertyForm
@@ -340,71 +370,6 @@ export function BimInspector({
           </label>
         ))}
       </PropertyForm>
-      {wall && renovationField && (
-        <label className="block text-xs">
-          Bauzustand
-          <select
-            aria-label="Bauzustand"
-            className="mt-1 block h-8 rounded border bg-background px-1"
-            value={wallRenovation(wall)}
-            onChange={(e) =>
-              run(() =>
-                onChange(
-                  setWallRenovation(project, [wall.id], e.target.value as WallRenovation),
-                  selection,
-                ),
-              )
-            }
-          >
-            {WALL_RENOVATIONS.map((status) => (
-              <option key={status} value={status}>
-                {WALL_RENOVATION_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {wall && (
-        <WallHeightProperties
-          project={project}
-          wall={wall}
-          onChange={(next) => onChange(next, selection)}
-        />
-      )}
-      {wall && (
-        <PropertyForm
-          aria-label="Wandfußhöhe"
-          className="flex items-end gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const raw = String(new FormData(event.currentTarget).get("baseOffset") ?? "")
-              .trim()
-              .replace(",", ".");
-            run(() => {
-              const baseOffset = raw === "" ? NaN : Number(raw);
-              if (!Number.isFinite(baseOffset))
-                throw new Error("Bitte einen endlichen Z-Versatz in Metern eingeben.");
-              if (baseOffset === (wall.baseOffset ?? 0)) return;
-              onChange(updateWall(project, wall.id, { baseOffset }), selection);
-            });
-          }}
-        >
-          <label
-            className="text-xs"
-            title="Wandfuß relativ zur OK Rohdecke des zugeordneten Geschosses. Fenster folgen der Wand. Enter oder Feld verlassen übernimmt."
-          >
-            Z-Versatz zum Geschoss (m)
-            <Input
-              aria-label="Z-Versatz zum Geschoss (m)"
-              name="baseOffset"
-              inputMode="decimal"
-              required
-              defaultValue={wall.baseOffset ?? 0}
-              className="mt-1 h-8 w-28"
-            />
-          </label>
-        </PropertyForm>
-      )}
       {wall && (
         <label
           className="text-xs"
@@ -478,6 +443,45 @@ export function BimInspector({
           </label>
         </PropertyForm>
       )}
+      {wall && renovationField && (
+        <label className="block text-xs">
+          Bauzustand
+          <select
+            aria-label="Bauzustand"
+            className="mt-1 block h-8 rounded border bg-background px-1"
+            value={wallRenovation(wall)}
+            onChange={(e) =>
+              run(() =>
+                onChange(
+                  setWallRenovation(project, [wall.id], e.target.value as WallRenovation),
+                  selection,
+                ),
+              )
+            }
+          >
+            {WALL_RENOVATIONS.map((status) => (
+              <option key={status} value={status}>
+                {WALL_RENOVATION_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {opening && (
+        <MarkField
+          value={opening.mark ?? ""}
+          hint={duplicateMarkHint(project, opening.id)}
+          onApply={(mark) =>
+            run(() =>
+              onChange(
+                setOpeningMark(project, { kind: "window", id: opening.id }, mark),
+                selection,
+              ),
+            )
+          }
+        />
+      )}
+      {opening && <OverlapHint text={openingOverlapHintFor(project, opening.id)} />}
       {wall && (
         <Button
           variant="outline"
@@ -500,7 +504,7 @@ export function BimInspector({
             })
           }
         >
-          Add centred window
+          Fenster mittig einfügen
         </Button>
       )}
       {error && (
@@ -509,7 +513,7 @@ export function BimInspector({
         </p>
       )}
       <p className="text-[10px] text-muted-foreground">
-        Dimensions in metres. Use Save project to keep applied changes as JSON.
+        Maße in Metern. Gespeichert wird mit „Projekt speichern“ als JSON-Datei.
       </p>
     </section>
   );

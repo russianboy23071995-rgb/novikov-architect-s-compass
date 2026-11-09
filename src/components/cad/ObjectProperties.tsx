@@ -58,6 +58,7 @@ export function ObjectProperties({
         layers={project.layers}
         materials={projectMaterials(project)}
         compact={compact}
+        showLayer={false}
       />
       {error && (
         <p role="alert" className="text-xs text-destructive">

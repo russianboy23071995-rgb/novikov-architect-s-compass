@@ -33,12 +33,15 @@ export function RailingFields({
   layers,
   label = "Geländerwerkzeug",
   onCommit,
+  showLayer = true,
 }: {
   value: RailingDefaults;
   onChange: (value: RailingDefaults) => void;
   onCommit?: (value: RailingDefaults) => void;
   layers: readonly Layer[];
   label?: string;
+  /** False in the element properties: the bar shows the layer once in front (E4). */
+  showLayer?: boolean;
 }) {
   const choose = (next: RailingDefaults) => {
     onChange(next);
@@ -80,6 +83,25 @@ export function RailingFields({
   };
   return (
     <section aria-label={label} className="flex flex-wrap items-end gap-3">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height (from the foot up), specific. */}
+      {showLayer && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Geländerebene"
+            value={value.layerId}
+            onChange={(e) => choose({ ...value, layerId: e.target.value })}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {number("baseOffset")}
       {number("height")}
       <label className="text-xs">
         Füllung
@@ -97,22 +119,6 @@ export function RailingFields({
         </select>
       </label>
       {number("postSpacing")}
-      {number("baseOffset")}
-      <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Geländerebene"
-          value={value.layerId}
-          onChange={(e) => choose({ ...value, layerId: e.target.value })}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
-      </label>
     </section>
   );
 }

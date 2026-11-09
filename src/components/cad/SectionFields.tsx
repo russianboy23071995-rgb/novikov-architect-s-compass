@@ -21,9 +21,16 @@ export function SectionFields({
 }) {
   return (
     <section aria-label="Schnitteinstellungen" className="flex flex-wrap items-end gap-3">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: look (symbol size), naming, notes. */}
+      <SectionSizeField
+        value={value.symbolSize}
+        onChange={(symbolSize) => onChange({ ...value, symbolSize })}
+        denominator={denominator}
+      />
       <label className="text-xs">
         Kennung
         <select
+          aria-label="Kennung"
           value={value.markKind}
           onChange={(event) =>
             onChange({ ...value, markKind: event.target.value as SectionDefaults["markKind"] })
@@ -40,17 +47,13 @@ export function SectionFields({
       <label className="text-xs">
         Name
         <input
+          aria-label="Name"
           value={value.namePrefix}
           maxLength={100}
           onChange={(event) => onChange({ ...value, namePrefix: event.target.value })}
           className="block w-28 rounded border bg-background p-1"
         />
       </label>
-      <SectionSizeField
-        value={value.symbolSize}
-        onChange={(symbolSize) => onChange({ ...value, symbolSize })}
-        denominator={denominator}
-      />
       <p className="text-xs text-muted-foreground">
         Nächster: {next.name} · Klick Anfang, Klick Ende, Klick Blickrichtung
       </p>

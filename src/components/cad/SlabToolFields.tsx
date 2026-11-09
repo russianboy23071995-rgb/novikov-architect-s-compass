@@ -36,22 +36,22 @@ export function SlabToolFields({
         onValue={onConstruction}
       />
       <label className="text-xs">
-        Stärke (m)
-        <input
-          aria-label="Deckenstärke"
-          inputMode="decimal"
-          value={draft.thickness}
-          onChange={(e) => take("thickness", e.target.value)}
-          className="block w-20 rounded border bg-background p-1"
-        />
-      </label>
-      <label className="text-xs">
         Versatz OK (m)
         <input
           aria-label="Versatz Deckenoberkante"
           inputMode="decimal"
           value={draft.topOffset}
           onChange={(e) => take("topOffset", e.target.value)}
+          className="block w-20 rounded border bg-background p-1"
+        />
+      </label>
+      <label className="text-xs">
+        Stärke (m)
+        <input
+          aria-label="Deckenstärke"
+          inputMode="decimal"
+          value={draft.thickness}
+          onChange={(e) => take("thickness", e.target.value)}
           className="block w-20 rounded border bg-background p-1"
         />
       </label>

@@ -23,6 +23,7 @@ export function TextFields({
   onCommit,
   layers,
   denominator,
+  showLayer = true,
 }: {
   value: TextDefaults;
   onChange: (value: TextDefaults) => void;
@@ -30,6 +31,8 @@ export function TextFields({
   layers: readonly Layer[];
   /** Output scale 1:denominator: switching paper/model keeps the visible size. */
   denominator: number;
+  /** False in the element properties: the bar shows the layer once in front (E4). */
+  showLayer?: boolean;
 }) {
   const [draft, setDraft] = useState<{ size?: string; rotation?: string }>({});
   const choose = (next: TextDefaults) => {
@@ -86,6 +89,35 @@ export function TextFields({
   );
   return (
     <section aria-label="Texteinstellungen" className="flex flex-wrap items-end gap-3">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, placement, look. */}
+      {showLayer && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Textebene"
+            value={value.layerId}
+            onChange={(e) => choose({ ...value, layerId: e.target.value })}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {select("align", "Ausrichtung", [
+        ["left", "Links"],
+        ["center", "Mitte"],
+        ["right", "Rechts"],
+      ])}
+      {select("anchor", "Bezug", [
+        ["bottom", "Unten"],
+        ["middle", "Mitte"],
+        ["top", "Oben"],
+      ])}
+      {number("rotation", "Drehung (°)")}
       {select(
         "font",
         "Schrift",
@@ -114,17 +146,6 @@ export function TextFields({
           <option value="model">Modellmaß</option>
         </select>
       </label>
-      {select("align", "Ausrichtung", [
-        ["left", "Links"],
-        ["center", "Mitte"],
-        ["right", "Rechts"],
-      ])}
-      {select("anchor", "Bezug", [
-        ["bottom", "Unten"],
-        ["middle", "Mitte"],
-        ["top", "Oben"],
-      ])}
-      {number("rotation", "Drehung (°)")}
       <label className="text-xs">
         Farbe
         <ColorField
@@ -133,21 +154,6 @@ export function TextFields({
           value={value.color}
           onChange={(color) => choose({ ...value, color })}
         />
-      </label>
-      <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Textebene"
-          value={value.layerId}
-          onChange={(e) => choose({ ...value, layerId: e.target.value })}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
       </label>
       <TextDecorationFields value={value} onChoose={choose} />
     </section>

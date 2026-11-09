@@ -106,37 +106,28 @@ export function RoomProperties({
         })}{" "}
         m² · Wohnfläche {squareMetres(workingRoomLiving(project, room).livingArea)} m²
       </p>
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: specific (floor, living area), naming, buttons. */}
+      <label className="flex items-center gap-1 pb-2 text-xs">
+        <input
+          type="checkbox"
+          aria-label="Fußbodenaufbau verwenden"
+          checked={withBuildUp}
+          onChange={(e) =>
+            apply({ floorBuildUp: e.target.checked ? DEFAULT_FLOOR_BUILD_UP : undefined })
+          }
+        />
+        Fußbodenaufbau
+      </label>
       <PropertyForm
-        key={`${room.id}:${room.name}:${room.number}:${room.floorBuildUp}`}
+        key={`${room.id}:floor:${room.floorBuildUp}`}
         onSubmit={(event) => {
           event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          const text = (name: string) => String(data.get(name) ?? "");
-          const raw = data.get("floorBuildUp");
-          apply({
-            name: text("name"),
-            number: text("number").trim(),
-            ...(withBuildUp && typeof raw === "string" && raw.trim() !== ""
-              ? { floorBuildUp: Number(raw) }
-              : {}),
-          });
+          const raw = new FormData(event.currentTarget).get("floorBuildUp");
+          if (withBuildUp && typeof raw === "string" && raw.trim() !== "")
+            apply({ floorBuildUp: Number(raw) });
         }}
         className="flex flex-wrap items-end gap-2"
       >
-        <label className="block text-xs">
-          Name
-          <Input name="name" maxLength={120} defaultValue={room.name} className="mt-1 h-8 w-36" />
-        </label>
-        <label className="block text-xs">
-          Nummer
-          <Input
-            name="number"
-            required
-            maxLength={40}
-            defaultValue={room.number}
-            className="mt-1 h-8 w-24"
-          />
-        </label>
         {withBuildUp && (
           <label className="block text-xs">
             Fußbodenaufbau (m)
@@ -153,17 +144,6 @@ export function RoomProperties({
           </label>
         )}
       </PropertyForm>
-      <label className="flex items-center gap-1 pb-2 text-xs">
-        <input
-          type="checkbox"
-          aria-label="Fußbodenaufbau verwenden"
-          checked={withBuildUp}
-          onChange={(e) =>
-            apply({ floorBuildUp: e.target.checked ? DEFAULT_FLOOR_BUILD_UP : undefined })
-          }
-        />
-        Fußbodenaufbau
-      </label>
       <label className="block text-xs">
         Wohnfläche
         <select
@@ -202,21 +182,31 @@ export function RoomProperties({
           />
         </label>
       )}
-      <label className="block text-xs">
-        Ebene
-        <select
-          aria-label="Ebene des Raums"
-          value={room.layerId}
-          onChange={(e) => apply({ layerId: e.target.value })}
-          className="mt-1 block h-8 rounded border bg-background px-1"
-        >
-          {project.layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <PropertyForm
+        key={`${room.id}:names:${room.name}:${room.number}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const text = (name: string) => String(data.get(name) ?? "");
+          apply({ name: text("name"), number: text("number").trim() });
+        }}
+        className="flex flex-wrap items-end gap-2"
+      >
+        <label className="block text-xs">
+          Name
+          <Input name="name" maxLength={120} defaultValue={room.name} className="mt-1 h-8 w-36" />
+        </label>
+        <label className="block text-xs">
+          Nummer
+          <Input
+            name="number"
+            required
+            maxLength={40}
+            defaultValue={room.number}
+            className="mt-1 h-8 w-24"
+          />
+        </label>
+      </PropertyForm>
       <button
         type="button"
         onClick={() => setLivingOpen(true)}

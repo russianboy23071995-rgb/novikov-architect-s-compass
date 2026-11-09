@@ -19,7 +19,23 @@ export function WallDrawingFields({
           : "custom";
   return (
     <section aria-label="Wandwerkzeug" className="flex flex-wrap items-end gap-3 text-xs">
-      {(["thickness", "height"] as const).map((field) => (
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height, size, placement. */}
+      <label>
+        Ebene
+        <select
+          aria-label="Wand-Zielebene"
+          className="block h-8 rounded border bg-background"
+          value={value.layerId}
+          onChange={(e) => onChange({ ...value, layerId: e.target.value })}
+        >
+          {project.layers.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {(["height", "thickness"] as const).map((field) => (
         <label key={field}>
           {field === "thickness" ? "Wandstärke (m)" : "Wandhöhe (m)"}
           <input
@@ -94,21 +110,6 @@ export function WallDrawingFields({
           value={Number.isFinite(value.bodyOffset) ? value.bodyOffset : ""}
           onChange={(e) => onChange({ ...value, bodyOffset: e.target.valueAsNumber })}
         />
-      </label>
-      <label>
-        Ebene
-        <select
-          aria-label="Wand-Zielebene"
-          className="block h-8 rounded border bg-background"
-          value={value.layerId}
-          onChange={(e) => onChange({ ...value, layerId: e.target.value })}
-        >
-          {project.layers.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
       </label>
     </section>
   );

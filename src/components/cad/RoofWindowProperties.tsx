@@ -46,6 +46,7 @@ export function RoofWindowProperties({
         onChange={setValue}
         onCommit={commit}
         layers={project.layers}
+        showLayer={false}
       />
       {error && (
         <p role="alert" className="text-xs text-destructive">

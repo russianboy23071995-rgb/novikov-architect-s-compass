@@ -3,9 +3,9 @@ import type { DoorSettingsDraft } from "@/application/drawing/door-placement";
 import { Input } from "@/components/ui/input";
 
 const fields = [
+  ["zOffset", "Z-Versatz zum Geschoss (m)"],
   ["width", "Türbreite (m)"],
   ["height", "Türhöhe (m)"],
-  ["zOffset", "Z-Versatz zum Geschoss (m)"],
 ] as const;
 /**
  * Geometric wording: hinge jamb toward wall start/end. The side the door opens to comes from
@@ -33,31 +33,7 @@ export function DoorPlacementFields({
 }) {
   return (
     <section aria-label="Türwerkzeug" className="flex flex-wrap items-end gap-3">
-      {fields.map(([key, label]) => (
-        <label key={key} className="text-xs">
-          {label}
-          <Input
-            className="mt-1 w-28"
-            inputMode="decimal"
-            value={value[key]}
-            onChange={(event) => onChange({ ...value, [key]: event.target.value })}
-          />
-        </label>
-      ))}
-      <label className="text-xs">
-        Anschlag
-        <select
-          aria-label="Türanschlag"
-          className="block h-8 rounded border bg-background"
-          value={value.hinge}
-          onChange={(event) =>
-            onChange({ ...value, hinge: event.target.value as DoorSettingsDraft["hinge"] })
-          }
-        >
-          <option value="start">Seite Wandanfang</option>
-          <option value="end">Seite Wandende</option>
-        </select>
-      </label>
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height, size, placement, specific. */}
       <label className="text-xs">
         Ebene
         <select
@@ -73,6 +49,17 @@ export function DoorPlacementFields({
           ))}
         </select>
       </label>
+      {fields.map(([key, label]) => (
+        <label key={key} className="text-xs">
+          {label}
+          <Input
+            className="mt-1 w-28"
+            inputMode="decimal"
+            value={value[key]}
+            onChange={(event) => onChange({ ...value, [key]: event.target.value })}
+          />
+        </label>
+      ))}
       <label className="text-xs">
         <input
           type="checkbox"
@@ -80,6 +67,20 @@ export function DoorPlacementFields({
           onChange={(event) => onPrecision(event.target.checked)}
         />{" "}
         Position per Maß
+      </label>
+      <label className="text-xs">
+        Anschlag
+        <select
+          aria-label="Türanschlag"
+          className="block h-8 rounded border bg-background"
+          value={value.hinge}
+          onChange={(event) =>
+            onChange({ ...value, hinge: event.target.value as DoorSettingsDraft["hinge"] })
+          }
+        >
+          <option value="start">Seite Wandanfang</option>
+          <option value="end">Seite Wandende</option>
+        </select>
       </label>
       <p className="text-xs text-muted-foreground">
         {choosingSide

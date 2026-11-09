@@ -62,6 +62,12 @@ export function UnderlayToolFields({
   const input = "w-20 rounded border bg-background p-1";
   return (
     <section aria-label="Bildunterlage Vorgaben" className="flex flex-wrap items-end gap-3 text-xs">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: creation (choose the file), size, look, specific. */}
+      {onPick && (
+        <Button size="sm" variant="outline" onClick={onPick}>
+          Bild oder PDF wählen…
+        </Button>
+      )}
       <label className="flex flex-col">
         Größe über
         <select
@@ -204,11 +210,6 @@ export function UnderlayToolFields({
             </div>
           )}
         </>
-      )}
-      {onPick && (
-        <Button size="sm" variant="outline" onClick={onPick}>
-          Bild oder PDF wählen…
-        </Button>
       )}
       {(size || fileDpi || pdf) && (
         <span className="text-muted-foreground">

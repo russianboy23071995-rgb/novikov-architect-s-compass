@@ -3,9 +3,9 @@ import type { WindowDimensionDraft } from "@/application/drawing/window-placemen
 import { Input } from "@/components/ui/input";
 
 const fields = [
+  ["sillHeight", "Brüstungshöhe (m)"],
   ["width", "Fensterbreite (m)"],
   ["height", "Fensterhöhe (m)"],
-  ["sillHeight", "Brüstungshöhe (m)"],
 ] as const;
 export function WindowPlacementFields({
   layers,
@@ -29,17 +29,7 @@ export function WindowPlacementFields({
 }) {
   return (
     <section aria-label="Fensterwerkzeug" className="flex flex-wrap items-end gap-3">
-      {fields.map(([key, label]) => (
-        <label key={key} className="text-xs">
-          {label}
-          <Input
-            className="mt-1 w-28"
-            inputMode="decimal"
-            value={value[key]}
-            onChange={(event) => onChange({ ...value, [key]: event.target.value })}
-          />
-        </label>
-      ))}
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height, size, placement, specific. */}
       <label className="text-xs">
         Ebene
         <select
@@ -55,6 +45,17 @@ export function WindowPlacementFields({
           ))}
         </select>
       </label>
+      {fields.map(([key, label]) => (
+        <label key={key} className="text-xs">
+          {label}
+          <Input
+            className="mt-1 w-28"
+            inputMode="decimal"
+            value={value[key]}
+            onChange={(event) => onChange({ ...value, [key]: event.target.value })}
+          />
+        </label>
+      ))}
       <label className="text-xs">
         <input
           type="checkbox"

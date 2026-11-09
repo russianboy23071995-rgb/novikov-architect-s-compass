@@ -48,15 +48,21 @@ function RoomDefaultFields({
   }, [value.floorBuildUp]);
   return (
     <>
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, specific, naming. */}
       <label className="text-xs">
-        Name
-        <input
-          aria-label="Raumname"
-          value={value.name}
-          maxLength={120}
-          onChange={(e) => onChange({ ...value, name: e.target.value })}
-          className="block w-32 rounded border bg-background p-1"
-        />
+        Ebene
+        <select
+          aria-label="Raum-Ebene"
+          value={value.layerId}
+          onChange={(e) => onChange({ ...value, layerId: e.target.value })}
+          className="block rounded border bg-background p-1"
+        >
+          {layers.map((layer) => (
+            <option key={layer.id} value={layer.id}>
+              {layer.name}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="flex items-center gap-1 self-end pb-1 text-xs">
         <input
@@ -99,19 +105,14 @@ function RoomDefaultFields({
         </select>
       </label>
       <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Raum-Ebene"
-          value={value.layerId}
-          onChange={(e) => onChange({ ...value, layerId: e.target.value })}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
+        Name
+        <input
+          aria-label="Raumname"
+          value={value.name}
+          maxLength={120}
+          onChange={(e) => onChange({ ...value, name: e.target.value })}
+          className="block w-32 rounded border bg-background p-1"
+        />
       </label>
     </>
   );

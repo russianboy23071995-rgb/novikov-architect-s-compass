@@ -116,14 +116,32 @@ function RoofDefaultFields({
   const show = (p: "form" | "cuts" | "layer") => part === "all" || part === p;
   return (
     <>
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height, size, specific. */}
+      {show("layer") && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Dach-Ebene"
+            value={value.layerId}
+            onChange={(e) => onChange({ ...value, layerId: e.target.value })}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {show("form") && (
         <>
           <NumberDefault
-            label="Neigung (°)"
-            aria="Dachneigung"
-            value={value.pitch}
-            valid={(n) => n >= MIN_ROOF_PITCH && n <= MAX_ROOF_PITCH}
-            onValue={(pitch) => onChange({ ...value, pitch })}
+            label="Bezugshöhe (m)"
+            aria="Bezugshöhe Unterseite"
+            value={value.referenceHeight}
+            valid={() => true}
+            onValue={(referenceHeight) => onChange({ ...value, referenceHeight })}
           />
           <NumberDefault
             label="Stärke (m)"
@@ -133,11 +151,11 @@ function RoofDefaultFields({
             onValue={(thickness) => onChange({ ...value, thickness })}
           />
           <NumberDefault
-            label="Bezugshöhe (m)"
-            aria="Bezugshöhe Unterseite"
-            value={value.referenceHeight}
-            valid={() => true}
-            onValue={(referenceHeight) => onChange({ ...value, referenceHeight })}
+            label="Neigung (°)"
+            aria="Dachneigung"
+            value={value.pitch}
+            valid={(n) => n >= MIN_ROOF_PITCH && n <= MAX_ROOF_PITCH}
+            onValue={(pitch) => onChange({ ...value, pitch })}
           />
         </>
       )}
@@ -156,23 +174,6 @@ function RoofDefaultFields({
             onValue={(topCut) => onChange({ ...value, topCut })}
           />
         </>
-      )}
-      {show("layer") && (
-        <label className="text-xs">
-          Ebene
-          <select
-            aria-label="Dach-Ebene"
-            value={value.layerId}
-            onChange={(e) => onChange({ ...value, layerId: e.target.value })}
-            className="block rounded border bg-background p-1"
-          >
-            {layers.map((layer) => (
-              <option key={layer.id} value={layer.id}>
-                {layer.name}
-              </option>
-            ))}
-          </select>
-        </label>
       )}
     </>
   );

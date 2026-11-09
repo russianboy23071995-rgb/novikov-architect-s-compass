@@ -33,6 +33,17 @@ export function TextProperties({
   return (
     <section aria-label="Texteigenschaften" className="flex flex-wrap items-end gap-3">
       <h2 className="text-sm font-semibold">Text</h2>
+      <TextFields
+        value={value}
+        onChange={setValue}
+        onCommit={(next) => {
+          if (JSON.stringify(next) !== JSON.stringify(stored)) apply(next);
+        }}
+        layers={project.layers}
+        denominator={planDenominator(project)}
+        showLayer={false}
+      />
+      {/* The content is the naming of a text: after its settings (docs/EIGENSCHAFTENLEISTE.md). */}
       <label className="text-xs">
         Inhalt
         <textarea
@@ -44,15 +55,6 @@ export function TextProperties({
           className="block w-56 rounded border bg-background p-1"
         />
       </label>
-      <TextFields
-        value={value}
-        onChange={setValue}
-        onCommit={(next) => {
-          if (JSON.stringify(next) !== JSON.stringify(stored)) apply(next);
-        }}
-        layers={project.layers}
-        denominator={planDenominator(project)}
-      />
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}
