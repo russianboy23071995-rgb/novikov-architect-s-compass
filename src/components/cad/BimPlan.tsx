@@ -1183,9 +1183,10 @@ export function BimPlan({
     const kind = node?.getAttribute("data-kind"),
       id = node?.getAttribute("data-id");
     if (kind && id) return { kind, id } as NonNullable<Selection>;
-    const point = kind === "line" ? rawPoint(event) : null;
+    // Blocks of lines and of free elements have no single id: found by geometry (Z1).
+    const point = kind === "line" || kind === "freeElement" ? rawPoint(event) : null;
     return point
-      ? ((shapesAt(shapes, point, 7 / camera.pixelsPerMetre).find((s) => s.target.kind === "line")
+      ? ((shapesAt(shapes, point, 7 / camera.pixelsPerMetre).find((s) => s.target.kind === kind)
           ?.target as NonNullable<Selection> | undefined) ?? null)
       : null;
   };

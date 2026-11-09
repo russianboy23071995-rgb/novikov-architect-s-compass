@@ -1,3 +1,4 @@
+import { segmentDistance } from "@/rendering/viewport/selection-shapes";
 import { TextGraphic } from "./TextGraphic";
 import { StairPlanGraphic } from "./StairPlanGraphic";
 import { measuredTextWidth } from "./text-measure";
@@ -176,6 +177,146 @@ const PlanFreeElement = memo(function PlanFreeElement({
     </>
   );
 });
+
+/** Free elements per block of the plan (docs/GROSSE_MODELLE.md, Z1), as lines (DXF_IMPORT.md). */
+const FREE_CHUNK = 256;
+function freeChunks(ids: string[]) {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += FREE_CHUNK) chunks.push(ids.slice(i, i + FREE_CHUNK));
+  return chunks;
+}
+type FreeChunkProps = {
+  ids: readonly string[];
+  views: PlanScene["freeElementViews"];
+  selectedIds: ReadonlySet<string>;
+  drawing: boolean;
+  placement: boolean;
+  handlers: Props["handlers"];
+};
+/** Same block drawing: the same elements and views, the selection only for them; the zoom
+ * does not count (outlines and cuts draw with non-scaling strokes). */
+function sameFreeChunk(prev: FreeChunkProps, next: FreeChunkProps) {
+  if (
+    prev.ids.length !== next.ids.length ||
+    prev.drawing !== next.drawing ||
+    prev.placement !== next.placement ||
+    prev.handlers !== next.handlers
+  )
+    return false;
+  for (let i = 0; i < next.ids.length; i++) {
+    const id = next.ids[i]!;
+    if (prev.ids[i] !== id || prev.views.get(id) !== next.views.get(id)) return false;
+    if (
+      prev.selectedIds !== next.selectedIds &&
+      prev.selectedIds.has(id) !== next.selectedIds.has(id)
+    )
+      return false;
+  }
+  return true;
+}
+const outlinePath = (view: FreeElementView) =>
+  view.outline.length ? `M${view.outline.map((p) => `${p.x},${-p.y}`).join("L")}Z` : "";
+/** Whether a plan point lies inside a closed outline (even–odd). */
+function insideOutline(outline: readonly { x: number; y: number }[], x: number, y: number) {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const a = outline[i]!,
+      b = outline[j]!;
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+/**
+ * A block of free elements (docs/GROSSE_MODELLE.md, Z1): the outlines of the block are one
+ * dashed path, their cuts one path, and the outline path picks the element under the pointer by
+ * its geometry, the topmost (last drawn) first. A selected element keeps its highlight and its
+ * own button (PlanFreeElement). Memoised, see sameFreeChunk: thousands of imported parts in one
+ * storey draw as a few dozen SVG nodes, and zoom, pointer moves or a 3D view rebuild nothing.
+ */
+const PlanFreeElementChunk = memo(function PlanFreeElementChunk({
+  ids,
+  views,
+  selectedIds,
+  drawing,
+  placement,
+  handlers,
+}: FreeChunkProps) {
+  const unselected = ids.filter((id) => !selectedIds.has(id));
+  const outline = unselected.map((id) => outlinePath(views.get(id)!)).join("");
+  const cut = unselected.map((id) => views.get(id)!.cut).join("");
+  const picked = (event: React.MouseEvent, act: (id: string) => void) => {
+    const ctm = (event.currentTarget as SVGGraphicsElement).getScreenCTM();
+    if (!ctm) return;
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+    const x = p.x,
+      y = -p.y;
+    for (let i = unselected.length - 1; i >= 0; i--) {
+      const id = unselected[i]!;
+      if (insideOutline(views.get(id)!.outline, x, y)) return act(id);
+    }
+    // On the dashed stroke between outlines: the nearest outline within 6 px, as for lines.
+    const reach = 6 / Math.hypot(ctm.a, ctm.b);
+    let best: string | null = null,
+      bestDistance = reach;
+    for (const id of unselected) {
+      const outline = views.get(id)!.outline;
+      for (let i = 0; i < outline.length; i++) {
+        const d = segmentDistance({ x, y }, outline[i]!, outline[(i + 1) % outline.length]!);
+        if (d <= bestDistance) [best, bestDistance] = [id, d];
+      }
+    }
+    if (best) act(best);
+  };
+  return (
+    <>
+      {outline && (
+        <path
+          data-plan-pick=""
+          data-kind="freeElement"
+          data-free-block=""
+          aria-hidden="true"
+          d={outline}
+          fill="var(--background)"
+          fillOpacity={0.01}
+          stroke="var(--primary)"
+          strokeOpacity={0.5}
+          strokeWidth={0.6}
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          pointerEvents={placement ? "none" : "all"}
+          className="cursor-pointer"
+          onClick={(event) => picked(event, (id) => handlers.click("freeElement", id, event))}
+          onContextMenu={(event) =>
+            picked(event, (id) => handlers.secondary("freeElement", id, event))
+          }
+        />
+      )}
+      {cut && (
+        <path
+          d={cut}
+          fill="none"
+          stroke="var(--foreground)"
+          strokeWidth={1.4}
+          vectorEffect="non-scaling-stroke"
+          pointerEvents="none"
+        />
+      )}
+      {ids
+        .filter((id) => selectedIds.has(id))
+        .map((id) => (
+          <PlanFreeElement
+            key={id}
+            id={id}
+            view={views.get(id)!}
+            selected
+            drawing={drawing}
+            placement={placement}
+            handlers={handlers}
+          />
+        ))}
+    </>
+  );
+}, sameFreeChunk);
 
 type PlanWallScene = PlanScene["walls"] extends ReadonlyMap<string, infer W> ? W : never;
 type WallProps = Pick<
@@ -1160,12 +1301,12 @@ export function PlanSceneContent({
           </g>
         );
       })}
-      {plan.freeElements.map((element) => (
-        <PlanFreeElement
-          key={element.id}
-          id={element.id}
-          view={scene.freeElementViews.get(element.id)!}
-          selected={selectedIds.has(element.id)}
+      {freeChunks(plan.freeElements.map((e) => e.id)).map((ids) => (
+        <PlanFreeElementChunk
+          key={ids[0]!}
+          ids={ids}
+          views={scene.freeElementViews}
+          selectedIds={selectedIds}
           drawing={drawing}
           placement={placement}
           handlers={handlers}

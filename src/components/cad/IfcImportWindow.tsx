@@ -55,6 +55,10 @@ export function IfcImportWindow({
   const base = adoptHeights && adopted ? adopted : project;
   // S5: per heavy element whether it is taken whole, simplified (default) or left out.
   const [heavyChoice, setHeavyChoice] = useState<ReadonlyMap<string, HeavyChoice>>(new Map());
+  // K3: per group of small parts whether it becomes one free element (default) or stays single.
+  const [bundleChoice, setBundleChoice] = useState<ReadonlyMap<string, "bundle" | "single">>(
+    new Map(),
+  );
   // Only for the classes and their counts: no free element is built here.
   const all = useMemo(
     () => ifcWallInput(content, keep, { types: new Set(), refused: false }),
@@ -66,8 +70,9 @@ export function IfcImportWindow({
         types: new Set(Object.keys(all.others).filter((t) => !leftOut.has(t))),
         refused: freeRefused,
         heavy: heavyChoice,
+        bundle: bundleChoice,
       }),
-    [content, keep, all, leftOut, freeRefused, heavyChoice],
+    [content, keep, all, leftOut, freeRefused, heavyChoice, bundleChoice],
   );
   // The free elements' triangles dominate the project file; the rest is small next to them.
   const own = useMemo(() => validatedProjectByteLength(project), [project]);
@@ -124,6 +129,12 @@ export function IfcImportWindow({
               .join(", ")}`
           : "",
         adoptHeights && adopted ? "Geschosshöhen aus der IFC" : "",
+        read.small.some((g) => g.choice === "bundle")
+          ? `gebündelt: ${read.small
+              .filter((g) => g.choice === "bundle")
+              .map((g) => `${count(g.parts)} × ${g.name}`)
+              .join(", ")}`
+          : "",
       ].filter(Boolean);
       onImport(next, `IFC übernommen: ${parts.join(" · ")}.`);
     } catch (e) {
@@ -239,6 +250,41 @@ export function IfcImportWindow({
                         {HEAVY_LABELS[c]}
                       </option>
                     ))}
+                  </select>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {read.small.length > 0 && (
+          <section aria-label="Kleinteile">
+            <h3 className="mb-1 font-semibold">Kleinteile</h3>
+            <p className="mb-1 text-muted-foreground">
+              Viele gleichartige kleine Teile eines Geschosses. Gebündelt werden sie ein Freies
+              Bauteil mit voller Geometrie; das hält Grundriss und Auswahl schnell.
+            </p>
+            <ul className="space-y-1">
+              {read.small.map((g) => (
+                <li key={g.key} className="flex flex-wrap items-center gap-1">
+                  <span>
+                    {g.name} ({g.type}): {count(g.parts)} Teile je bis {metres(g.partSize)} m,
+                    Fläche {metres(g.width)} × {metres(g.depth)} m, Höhe {metres(g.bottom)} bis{" "}
+                    {metres(g.top)} m
+                    {g.choice === "bundle" &&
+                      ` → ${g.elements} Freie${g.elements === 1 ? "s" : ""} Bauteil${g.elements === 1 ? "" : "e"}`}
+                  </span>
+                  <select
+                    aria-label={`${g.name} bündeln`}
+                    className="ml-auto rounded border border-border bg-background px-1"
+                    value={g.choice}
+                    onChange={(e) =>
+                      setBundleChoice((old) =>
+                        new Map(old).set(g.key, e.target.value as "bundle" | "single"),
+                      )
+                    }
+                  >
+                    <option value="bundle">bündeln</option>
+                    <option value="single">einzeln</option>
                   </select>
                 </li>
               ))}

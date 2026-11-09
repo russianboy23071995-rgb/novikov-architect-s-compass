@@ -156,6 +156,46 @@ Rückmeldung des Nutzers nach PR704: „3D ist immer noch laggy, und Erdgeschoss
 
 Das verbleibende kurze Stocken in 3D ist der neu gebaute Bildschirmindex für die neue Kameraposition. Ganz verschwinden würde es nur mit einem Index, der nicht von der Kamera abhängt (z. B. ein Raster im Raum mit Strahlabfrage). Das wäre ein eigener Schritt. Beim Zoomen im EG bleiben 60–100 ms für das Neuzeichnen der 5.162 gestrichelten Umrisse durch den Browser; schneller ginge es nur mit einer Canvas statt SVG.
 
+## K1–K3, Z1–Z2 – Kleinteile bündeln, Freie Bauteile in Blöcken
+
+Befund: Im EG der Datei des Nutzers liegen 5.116 Objekte „Object_1…5116“, je etwa 30 cm groß, zusammen 12 × 14 m in 2,53–3,00 m Höhe (ein Raster unter der Decke eines Raums). Archicad exportiert jedes Teil als eigenes Bauteil; in den anderen Geschossen sind es 25–46 Freie Bauteile. Freigabe der Änderungskarte K1–K3, Z1–Z2 am 09.11.2026 („Go“).
+
+- **K1 Erkennen** (`walls.ts`): Kleinteile sind Freie Bauteile, deren längste Kante unter 1 m liegt (`SMALL_PART_SIZE`). Ab 200 Stück (`SMALL_PART_GROUP`) mit gleichem Geschoss, gleicher IFC-Klasse und gleichem Namensstamm bilden sie eine Gruppe. Der Namensstamm ist der Name ohne angehängte Nummer: „Object_12“, „Leuchte-003“, „Kachel 7“ werden zu „Object“, „Leuchte“, „Kachel“.
+- **K2 Bündeln:**
+  - Eine Gruppe wird ein Freies Bauteil mit der vollständigen Geometrie, Teile gleicher Farbe in einem Netzteil, z. B. „Object (5.116 Teile)“.
+  - Über 500.000 Dreiecken (`BUNDLE_MAX_TRIANGLES`) wird die Gruppe auf mehrere Bauteile aufgeteilt.
+- **K3 Importfenster:**
+  - Abschnitt „Kleinteile“ je Gruppe mit Anzahl, Teilgröße, Fläche und Höhe, wählbar „bündeln“ (vorgewählt) oder „einzeln“.
+  - Die Meldung nach der Übernahme nennt die Bündel („gebündelt: 5.116 × Object“).
+- **Z1 Blöcke im Grundriss** (`PlanSceneRun.tsx`, wie die DXF-Linien in `docs/DXF_IMPORT.md`):
+  - Freie Bauteile werden in Blöcken zu 256 gezeichnet (`PlanFreeElementChunk`). Je Block gibt es einen gestrichelten Umrisspfad und einen Schnittpfad.
+  - Der Umrisspfad nimmt Klick und Rechtsklick an und sucht das Bauteil über die Geometrie: das oberste, dessen Umriss den Punkt enthält, sonst der nächste Umriss innerhalb von 6 Pixeln.
+  - Ein ausgewähltes Bauteil wird einzeln mit Hervorhebung und eigenem Knopf gezeichnet (`PlanFreeElement`).
+  - Gemerkt pro Block: Zoom, Mausbewegung und 3D bauen nichts neu.
+- **Z2 Bedienung:**
+  - Klick, Strg+Klick und Kontextmenü wirken wie bisher.
+  - Doppelklick und Zielauswahl finden ein Bauteil unter einem Block über die Geometrie (`domPick` in `BimPlan.tsx`).
+  - Nicht ausgewählte Freie Bauteile sind wie die DXF-Linien nicht mehr einzeln mit der Tabulatortaste erreichbar. Der Tab-Wechsel durch überlappende Elemente (`TAB_AUSWAHL.md`) läuft über die Geometrie und bleibt.
+
+Tests:
+
+- `large-import.test.ts`: 250 Würfel „Object_n“ werden ein Bündel mit allen Dreiecken; 20 Leuchten bleiben einzeln (unter 200); „einzeln“ gibt 271 Bauteile; Übernahme ins Projekt.
+- `benchmarks/free-element-plan.test.ts`: Blöcke zu 256, gemerkt, auf einfachen Werten; ein Block hat zwei Pfade; ein ausgewähltes Bauteil hat zwei Knoten.
+
+**Abnahme im Browser (09.11.2026)**, Datei des Nutzers, gleicher Rechner:
+
+| Messung                  | vor K/Z (PR705) | gebündelt (Vorgabe)         | einzeln                                                           |
+| ------------------------ | --------------- | --------------------------- | ----------------------------------------------------------------- |
+| Freie Bauteile im EG     | 5.162           | 47                          | 5.162 in 21 Blöcken                                               |
+| SVG-Knoten im Grundriss  | 5.911           | 707                         | 728                                                               |
+| Wechsel ins EG           | 0,33–0,40 s     | 0,07–0,15 s                 | 0,18–0,29 s                                                       |
+| EG zoomen, längstes Bild | 0,16 s          | 49 ms                       | 49 ms                                                             |
+| Anklicken                | –               | Bündel per Klick ausgewählt | Kachel per Klick, zweite per Strg+Klick, Kontextmenü „2 Elemente“ |
+
+Hinweis aus der Abnahme: An den meisten Stellen über dem Kachelraster liegt im Grundriss eine Decke der Datei über den Kacheln; ein Klick dort wählt die Decke. Das war schon vorher so (Zeichenreihenfolge der Decken).
+
+Nicht enthalten: „Auflösen“ eines Bündels nach dem Import; dafür müsste das Dateiformat die Einzelteile kennen. Bis dahin: erneut importieren mit „einzeln“.
+
 ## Grenzen
 
 - Die Projektgrenze (128 MiB) bleibt; sie schützt Speichern und Autosicherung. Das Importfenster nennt sie vor der Übernahme.
