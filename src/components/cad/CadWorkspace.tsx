@@ -222,7 +222,8 @@ import {
   Trash2,
   Unlink,
 } from "lucide-react";
-import { RAIL_TOOLS } from "./rail-tools";
+import { pictogramOf } from "./rail-tools";
+import { Pictogram } from "./Pictogram";
 import { Button } from "@/components/ui/button";
 import { PALETTE_GAP, PROPERTIES_HEIGHT, paletteInsets } from "./palette-layout";
 import { useNavigatorWidth } from "./useNavigatorWidth";
@@ -4122,11 +4123,7 @@ export function CadWorkspace({
           }
           pictogram={
             contextMenu.target && selections.length <= 1
-              ? (RAIL_TOOLS[
-                  (contextMenu.target.kind === "object"
-                    ? "library"
-                    : contextMenu.target.kind) as keyof typeof RAIL_TOOLS
-                ]?.pictogram ?? undefined)
+              ? pictogramOf(contextMenu.target.kind)
               : undefined
           }
           entries={contextEntries(contextMenu.target)}
@@ -5493,7 +5490,22 @@ export function CadWorkspace({
             >
               <>
                 <div className="flex shrink-0 items-center gap-3">
-                  <h2 className="text-xs font-semibold">Werkzeugeigenschaften</h2>
+                  {/* Pictogram of the tool, or of the selected element (M3), instead of a title. */}
+                  {(() => {
+                    const name =
+                      tool === "select" && selection
+                        ? pictogramOf(selection.kind)
+                        : pictogramOf(tool);
+                    return name ? (
+                      <span
+                        className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--akzent-weich)]"
+                        title="Werkzeugeigenschaften"
+                      >
+                        <Pictogram group="werkzeuge" name={name} active size={18} />
+                      </span>
+                    ) : null;
+                  })()}
+                  <h2 className="sr-only">Werkzeugeigenschaften</h2>
                   {tool === "select" && (
                     <LayerProperties
                       key={`layer:${propertyFormKey(project, selection)}`}
