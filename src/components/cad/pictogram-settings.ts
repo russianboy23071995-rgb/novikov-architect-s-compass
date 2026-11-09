@@ -17,11 +17,11 @@ export type PictogramSettings = {
 
 export const PICTOGRAM_SCALE = { min: 0.75, max: 1.25, step: 0.05 } as const;
 export const PICTOGRAM_DUOTONE = { min: 0, max: 0.5, step: 0.05 } as const;
-/** The values of the package (farben.json), with the darker turquoise it advises for light
- * surfaces. */
+/** The values of the package (farben.json); light surfaces take the petrol accent of the Milchglas
+ * look (docs/OBERFLAECHE_MILCHGLAS.md, M1), darker than the turquoise the package advises. */
 export const DEFAULT_PICTOGRAM_SETTINGS: PictogramSettings = {
   scale: 1,
-  activeLight: "#0e9aa0",
+  activeLight: "#0b6e78",
   activeDark: "#42d9df",
   line: null,
   duotone: 0.2,

@@ -65,16 +65,18 @@ export function CanvasTabs({
     <div
       role="tablist"
       aria-label="Canvas-Ansichten"
-      className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-md border border-border bg-popover/60 p-0.5 text-[11px] shadow-[inset_0_1px_0_var(--glass-highlight)] backdrop-blur-2xl"
+      className="glass-panel flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[11px] p-[3px] text-[11px]"
     >
       {tabs.map((view) => {
         const label = canvasTabLabel(view, storeyName, sections, layouts);
+        // Pill tabs (docs/OBERFLAECHE_MILCHGLAS.md, M7): the open tab is a white chip.
         return (
           <div
             key={view}
             className={cn(
-              "flex h-6 shrink-0 items-center rounded-sm text-muted-foreground",
-              view === active && "bg-primary/15 text-primary",
+              "flex h-[26px] shrink-0 items-center rounded-lg text-muted-foreground/75",
+              view === active &&
+                "bg-white font-medium text-foreground shadow-[0_1px_2px_rgb(14_40_60/14%)]",
             )}
           >
             <ContextMenu>
@@ -83,7 +85,7 @@ export function CanvasTabs({
                   type="button"
                   role="tab"
                   aria-selected={view === active}
-                  className="h-6 px-2 hover:text-foreground"
+                  className="h-[26px] px-2.5 hover:text-foreground"
                   onClick={() => onSelect(view)}
                 >
                   {label}

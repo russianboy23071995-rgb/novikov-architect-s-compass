@@ -206,7 +206,23 @@ import {
   type SplitDirection,
 } from "@/application/views/canvas-split";
 import { SplitDivider } from "./SplitDivider";
-import { PanelRightOpen } from "lucide-react";
+import {
+  ClipboardPaste,
+  Copy,
+  Crop,
+  FlipHorizontal2,
+  Layers,
+  Move,
+  PanelRightOpen,
+  Pipette,
+  RotateCw,
+  ScanSearch,
+  Scissors,
+  Settings2,
+  Trash2,
+  Unlink,
+} from "lucide-react";
+import { RAIL_TOOLS } from "./rail-tools";
 import { Button } from "@/components/ui/button";
 import { PALETTE_GAP, PROPERTIES_HEIGHT, paletteInsets } from "./palette-layout";
 import { useNavigatorWidth } from "./useNavigatorWidth";
@@ -2187,6 +2203,7 @@ export function CadWorkspace({
     return [
       {
         id: "move",
+        icon: Move,
         label: "Bewegen",
         shortcut: transformHint("move"),
         disabled:
@@ -2196,6 +2213,7 @@ export function CadWorkspace({
       },
       {
         id: "rotate",
+        icon: RotateCw,
         label: "Drehen",
         shortcut: transformHint("rotate"),
         disabled:
@@ -2205,6 +2223,7 @@ export function CadWorkspace({
       },
       {
         id: "mirror",
+        icon: FlipHorizontal2,
         label: "Spiegeln",
         shortcut: transformHint("mirror"),
         disabled:
@@ -2215,6 +2234,7 @@ export function CadWorkspace({
       "separator",
       {
         id: "cut",
+        icon: Scissors,
         label: "Ausschneiden",
         shortcut: "Strg+X",
         disabled: none || (!canEditSelection && "Gerade nicht möglich."),
@@ -2222,6 +2242,7 @@ export function CadWorkspace({
       },
       {
         id: "copy",
+        icon: Copy,
         label: "Kopieren",
         shortcut: "Strg+C",
         disabled: none,
@@ -2229,6 +2250,7 @@ export function CadWorkspace({
       },
       {
         id: "paste",
+        icon: ClipboardPaste,
         label: "Einfügen",
         shortcut: "Strg+V",
         disabled: clipboard.current ? false : "Zwischenablage ist leer.",
@@ -2236,6 +2258,7 @@ export function CadWorkspace({
       },
       {
         id: "delete",
+        icon: Trash2,
         label: selections.length > 1 ? "Auswahl löschen" : "Löschen",
         shortcut: "Entf",
         danger: true,
@@ -2245,12 +2268,14 @@ export function CadWorkspace({
       "separator",
       {
         id: "pickup",
+        icon: Pipette,
         label: "Parameter übernehmen (Pipette)",
         disabled: single ? false : "Ein Element auswählen.",
         run: () => single && pickupFrom(single),
       },
       {
         id: "similar",
+        icon: ScanSearch,
         label: "Ähnliche auswählen",
         disabled:
           (filterPlace.kind !== "plan" && "Nur im Grundriss.") ||
@@ -2268,6 +2293,7 @@ export function CadWorkspace({
       },
       {
         id: "tool-settings",
+        icon: Settings2,
         label: "Werkzeugeinstellungen…",
         run: () => openToolSettings(target),
       },
@@ -2276,6 +2302,7 @@ export function CadWorkspace({
         const request = trimRequest();
         return {
           id: "trim",
+          icon: Crop,
           label: "Trimmen…",
           disabled: typeof request === "string" ? request : false,
           run: askTrim,
@@ -2283,12 +2310,14 @@ export function CadWorkspace({
       })(),
       {
         id: "untrim",
+        icon: Unlink,
         label: "Trimmung aufheben",
         disabled: trimmedSelection().length ? false : "Keine getrimmte Wand ausgewählt.",
         run: untrimSelected,
       },
       {
         id: "order",
+        icon: Layers,
         label: "Darstellungsreihenfolge",
         submenu: (["front", "forward", "backward", "back", "reset"] as const).map((step) => ({
           id: `order-${step}`,
@@ -4090,6 +4119,15 @@ export function CadWorkspace({
                 ? `${selections.length} Elemente`
                 : planElementCaption(project, contextMenu.target)
               : "Zeichenfläche"
+          }
+          pictogram={
+            contextMenu.target && selections.length <= 1
+              ? (RAIL_TOOLS[
+                  (contextMenu.target.kind === "object"
+                    ? "library"
+                    : contextMenu.target.kind) as keyof typeof RAIL_TOOLS
+                ]?.pictogram ?? undefined)
+              : undefined
           }
           entries={contextEntries(contextMenu.target)}
           onClose={() => setContextMenu(null)}

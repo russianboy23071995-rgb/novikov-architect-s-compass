@@ -1685,12 +1685,29 @@ export function BimPlan({
           // Drawing aids never reach the PDF (docs/PDF_EXPORT.md).
           <g pointerEvents="none" data-export="skip">
             <defs>
-              <pattern id={gridId} width={gridStep} height={gridStep} patternUnits="userSpaceOnUse">
+              {/* Line grid (docs/OBERFLAECHE_MILCHGLAS.md, M1): fine lines every step, a
+                  stronger one every fifth, anchored at the origin. */}
+              <pattern
+                id={gridId}
+                width={gridStep * 5}
+                height={gridStep * 5}
+                patternUnits="userSpaceOnUse"
+              >
                 <path
-                  d={`M ${gridStep} 0 L 0 0 0 ${gridStep}`}
+                  d={[1, 2, 3, 4]
+                    .map(
+                      (i) =>
+                        `M ${i * gridStep} 0 V ${gridStep * 5} M 0 ${i * gridStep} H ${gridStep * 5}`,
+                    )
+                    .join(" ")}
                   fill="none"
-                  stroke="var(--muted-foreground)"
-                  strokeOpacity={0.15}
+                  stroke="var(--grid-minor)"
+                  strokeWidth={1 / camera.pixelsPerMetre}
+                />
+                <path
+                  d={`M ${gridStep * 5} 0 L 0 0 0 ${gridStep * 5}`}
+                  fill="none"
+                  stroke="var(--grid-major)"
                   strokeWidth={1 / camera.pixelsPerMetre}
                 />
               </pattern>

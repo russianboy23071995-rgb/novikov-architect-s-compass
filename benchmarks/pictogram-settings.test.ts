@@ -29,7 +29,7 @@ test("pictogram settings: limits, unknown values and the defaults", () => {
   assert.equal(parsePictogramSettings({ line: "blau" }).line, null);
   assert.deepEqual(pictogramVariables(DEFAULT_PICTOGRAM_SETTINGS), {
     "--pikto-scale": "1",
-    "--pikto-aktiv-hell": "#0e9aa0",
+    "--pikto-aktiv-hell": "#0b6e78",
     "--pikto-aktiv-dunkel": "#42d9df",
     "--pikto-linie": null,
     "--pikto-duoton": "0.2",

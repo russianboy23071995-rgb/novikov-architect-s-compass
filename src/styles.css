@@ -41,11 +41,16 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  /* Milchglas (docs/OBERFLAECHE_MILCHGLAS.md, M1): one glass level, cool white, petrol accent,
+     slightly smaller type (15 px root instead of 16 px). */
+  font-size: 15px;
+  --radius: 0.625rem;
+  --akzent: #0b6e78;
+  --akzent-weich: rgb(11 110 120 / 12%);
   /* Active pictograms (docs/WERKZEUGLEISTE.md, WL3): #42D9DF has 1.7:1 on white, so the light
      surface takes the darker turquoise the package recommends. */
-  --pikto-aktiv: var(--pikto-aktiv-hell, #0e9aa0);
-  --background: oklch(0.93 0.006 250);
+  --pikto-aktiv: var(--pikto-aktiv-hell, #0b6e78);
+  --background: oklch(0.975 0.004 230);
   --foreground: oklch(0.19 0.006 255);
   --card: oklch(0.99 0.003 250 / 58%);
   --card-foreground: oklch(0.19 0.006 255);
@@ -64,21 +69,21 @@
   --destructive-foreground: oklch(0.96 0 0);
   --border: oklch(0.25 0.008 250 / 15%);
   --input: oklch(0.25 0.008 250 / 18%);
-  --ring: oklch(0.23 0.006 255);
-  --workspace: oklch(0.955 0.004 250);
-  --grid-minor: oklch(0.28 0.012 245 / 5%);
-  --grid-major: oklch(0.25 0.012 245 / 10%);
+  --ring: #0b6e78;
+  --workspace: oklch(0.99 0.002 230);
+  --grid-minor: rgb(14 40 60 / 7%);
+  --grid-major: rgb(14 40 60 / 13%);
   --axis-x: oklch(0.68 0.18 28);
   --axis-z: oklch(0.72 0.14 160);
   --status-ok: oklch(0.72 0.15 150);
-  --glass-highlight: oklch(1 0 0 / 78%);
+  --glass-highlight: oklch(1 0 0 / 90%);
   --glass-deep: oklch(0.38 0.008 250 / 16%);
   --glass-shadow:
-    0 24px 70px oklch(0.32 0.01 250 / 17%), inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 oklch(0.3 0.008 250 / 6%);
+    inset 0 1px 0 var(--glass-highlight), 0 0 0 1px rgb(14 40 60 / 7%),
+    0 16px 40px -18px rgb(14 40 60 / 25%);
   --glass-shadow-soft:
-    0 12px 36px oklch(0.32 0.01 250 / 12%), inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 oklch(0.3 0.008 250 / 5%);
+    inset 0 1px 0 var(--glass-highlight), 0 0 0 1px rgb(14 40 60 / 6%),
+    0 10px 28px -16px rgb(14 40 60 / 20%);
 }
 
 .dark {
@@ -117,12 +122,7 @@ input {
 .cad-shell {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(
-    135deg,
-    oklch(0.965 0.006 245),
-    oklch(0.9 0.009 255) 48%,
-    oklch(0.95 0.005 235)
-  );
+  background: oklch(0.975 0.004 230);
 }
 .cad-shell::before {
   content: "";
@@ -130,33 +130,25 @@ input {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    118deg,
-    oklch(1 0 0 / 50%),
-    transparent 35%,
-    oklch(0.72 0.025 235 / 12%) 70%,
-    transparent
-  );
+  background: none;
 }
+/* One glass level (Variante B): cool white frost, white rim, hairline ring, soft drop. */
 .glass-panel {
-  background: linear-gradient(145deg, oklch(1 0 0 / 72%), oklch(0.94 0.006 250 / 52%));
-  border: 1px solid var(--border);
+  background: rgb(248 251 253 / 72%);
+  border: 1px solid oklch(1 0 0 / 90%);
   box-shadow: var(--glass-shadow-soft);
-  backdrop-filter: blur(30px) saturate(118%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
 .glass-panel-strong {
-  background: linear-gradient(145deg, oklch(1 0 0 / 82%), oklch(0.93 0.006 250 / 64%));
-  border: 1px solid var(--border);
+  background: rgb(248 251 253 / 84%);
+  border: 1px solid oklch(1 0 0 / 90%);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(40px) saturate(122%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
 .command-glass {
-  background: linear-gradient(135deg, oklch(1 0 0 / 86%), oklch(0.94 0.006 250 / 72%));
-  box-shadow:
-    0 24px 60px oklch(0.32 0.01 250 / 20%),
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 oklch(0.3 0.008 250 / 6%);
-  backdrop-filter: blur(40px) saturate(125%);
+  background: rgb(248 251 253 / 88%);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(140%);
 }
 .novikov-mark {
   position: relative;
