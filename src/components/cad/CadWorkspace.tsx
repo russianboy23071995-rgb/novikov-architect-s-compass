@@ -1961,18 +1961,36 @@ export function CadWorkspace({
             setHatchConstruction(construction);
           }}
         />
-        <HatchRotationField
-          enabled={!!toolDefaults.hatch.patternDefinition}
-          value={toolDefaults.hatch.patternRotation ?? 0}
-          onChange={(patternRotation) =>
-            toolDefaults.setHatch({ ...toolDefaults.hatch, patternRotation })
-          }
-        />
+        {/* Order of docs/EIGENSCHAFTENLEISTE.md: creation, layer, look. */}
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Schraffur-Zielebene"
+            className="block h-8 rounded border bg-background"
+            value={toolDefaults.hatch.layerId}
+            onChange={(e) =>
+              toolDefaults.setHatch({ ...toolDefaults.hatch, layerId: e.target.value })
+            }
+          >
+            {project.layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <HatchPatternFields
           project={project}
           value={toolDefaults.hatch.patternDefinition}
           onChange={(patternDefinition) =>
             toolDefaults.setHatch({ ...toolDefaults.hatch, patternDefinition })
+          }
+        />
+        <HatchRotationField
+          enabled={!!toolDefaults.hatch.patternDefinition}
+          value={toolDefaults.hatch.patternRotation ?? 0}
+          onChange={(patternRotation) =>
+            toolDefaults.setHatch({ ...toolDefaults.hatch, patternRotation })
           }
         />
         <HatchSizeFields
@@ -1995,23 +2013,6 @@ export function CadWorkspace({
           value={toolDefaults.hatch.contour}
           onChange={(contour) => toolDefaults.setHatch({ ...toolDefaults.hatch, contour })}
         />
-        <label className="text-xs">
-          Ebene
-          <select
-            aria-label="Schraffur-Zielebene"
-            className="block h-8 rounded border bg-background"
-            value={toolDefaults.hatch.layerId}
-            onChange={(e) =>
-              toolDefaults.setHatch({ ...toolDefaults.hatch, layerId: e.target.value })
-            }
-          >
-            {project.layers.map((layer) => (
-              <option key={layer.id} value={layer.id}>
-                {layer.name}
-              </option>
-            ))}
-          </select>
-        </label>
         {place === "bar" && (
           <>
             <span className="text-xs">
@@ -2063,10 +2064,7 @@ export function CadWorkspace({
             <option value="polyline">Polylinie</option>
           </select>
         </label>
-        <LineStyleFields
-          value={lineAppearance}
-          onChange={(appearance) => toolDefaults.setLine({ ...toolDefaults.line, ...appearance })}
-        />
+        {/* Order of docs/EIGENSCHAFTENLEISTE.md: creation, layer, look, specific. */}
         <label className="text-xs">
           Ebene
           <select
@@ -2084,6 +2082,10 @@ export function CadWorkspace({
             ))}
           </select>
         </label>
+        <LineStyleFields
+          value={lineAppearance}
+          onChange={(appearance) => toolDefaults.setLine({ ...toolDefaults.line, ...appearance })}
+        />
         <label className="text-xs">
           Hover-Referenz
           <select
@@ -5454,20 +5456,6 @@ export function CadWorkspace({
               <>
                 <div className="flex shrink-0 items-center gap-3">
                   <h2 className="text-xs font-semibold">Werkzeugeigenschaften</h2>
-                  {tool === "select" && selection?.kind === "wall" && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={referenceSelection.selecting}
-                      onClick={() => {
-                        cancelInteraction();
-                        setDemandOpen(false);
-                        setCornerWall(selection.id);
-                      }}
-                    >
-                      Wandanschluss vorschauen
-                    </Button>
-                  )}
                   {tool === "select" && (
                     <LayerProperties
                       key={`layer:${propertyFormKey(project, selection)}`}
@@ -5591,6 +5579,21 @@ export function CadWorkspace({
                       })
                     }
                   />
+                )}
+                {/* A button of the selected wall: after its fields (docs/EIGENSCHAFTENLEISTE.md). */}
+                {tool === "select" && selection?.kind === "wall" && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={referenceSelection.selecting}
+                    onClick={() => {
+                      cancelInteraction();
+                      setDemandOpen(false);
+                      setCornerWall(selection.id);
+                    }}
+                  >
+                    Wandanschluss vorschauen
+                  </Button>
                 )}
               </>
             </div>

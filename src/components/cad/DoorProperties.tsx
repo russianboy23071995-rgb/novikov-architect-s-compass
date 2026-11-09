@@ -18,10 +18,11 @@ import { setOpeningMark } from "@/application/openings/marks";
 import { duplicateMarkHint } from "@/domain/elements/wall/opening-marks";
 import type { Selection } from "./bim-view";
 
+// Order of docs/EIGENSCHAFTENLEISTE.md: height, size, placement.
 const numbers = [
+  ["zOffset", "Z-Versatz zum Geschoss (m)"],
   ["width", "Breite (m)"],
   ["height", "Höhe (m)"],
-  ["zOffset", "Z-Versatz zum Geschoss (m)"],
   ["position", "Position (0–1)"],
 ] as const;
 
@@ -56,19 +57,6 @@ export function DoorProperties({
       <h2 className="text-sm font-semibold">{ELEMENT_KINDS.door.label}</h2>
       <p className="max-w-48 truncate font-mono text-[10px] text-muted-foreground">{door.id}</p>
       <p className="max-w-48 truncate text-xs text-muted-foreground">Wand: {wall?.id}</p>
-      <OverlapHint text={openingOverlapHintFor(project, door.id)} />
-      <MarkField
-        value={door.mark ?? ""}
-        hint={duplicateMarkHint(project, door.id)}
-        onApply={(mark) => {
-          try {
-            onChange(setOpeningMark(project, { kind: "door", id: door.id }, mark), selection);
-            setError("");
-          } catch (failure) {
-            setError(failure instanceof Error ? failure.message : "Nummer nicht übernommen.");
-          }
-        }}
-      />
       <PropertyForm
         key={`${door.id}:${door.width}:${door.height}:${door.zOffset}:${door.position}`}
         onSubmit={(event) => {
@@ -139,6 +127,19 @@ export function DoorProperties({
           <option value="rechts">DIN rechts</option>
         </select>
       </label>
+      <MarkField
+        value={door.mark ?? ""}
+        hint={duplicateMarkHint(project, door.id)}
+        onApply={(mark) => {
+          try {
+            onChange(setOpeningMark(project, { kind: "door", id: door.id }, mark), selection);
+            setError("");
+          } catch (failure) {
+            setError(failure instanceof Error ? failure.message : "Nummer nicht übernommen.");
+          }
+        }}
+      />
+      <OverlapHint text={openingOverlapHintFor(project, door.id)} />
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}

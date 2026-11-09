@@ -70,6 +70,24 @@ export function ReferenceFields({
   };
   return (
     <section aria-label="Bildunterlage" className="flex flex-wrap items-end gap-3 text-xs">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: size and placement, look, specific. */}
+      {(Object.keys(LABELS) as Field[]).map((field) => (
+        <label key={field} className="flex flex-col">
+          {LABELS[field]}
+          <input
+            aria-label={`Bildunterlage ${LABELS[field]}`}
+            inputMode="decimal"
+            value={draft[field] ?? shown[field]}
+            onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
+            onBlur={() => commit(field)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commit(field);
+              if (e.key === "Escape") setDraft((d) => ({ ...d, [field]: undefined }));
+            }}
+            className="w-24 rounded border bg-background p-1"
+          />
+        </label>
+      ))}
       <label className="flex flex-col">
         Deckkraft {percent} %
         <input
@@ -107,23 +125,6 @@ export function ReferenceFields({
         />
         Gesperrt
       </label>
-      {(Object.keys(LABELS) as Field[]).map((field) => (
-        <label key={field} className="flex flex-col">
-          {LABELS[field]}
-          <input
-            aria-label={`Bildunterlage ${LABELS[field]}`}
-            inputMode="decimal"
-            value={draft[field] ?? shown[field]}
-            onChange={(e) => setDraft((d) => ({ ...d, [field]: e.target.value }))}
-            onBlur={() => commit(field)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commit(field);
-              if (e.key === "Escape") setDraft((d) => ({ ...d, [field]: undefined }));
-            }}
-            className="w-24 rounded border bg-background p-1"
-          />
-        </label>
-      ))}
       <span className="text-muted-foreground">
         {asset.pixelWidth} × {asset.pixelHeight} px · Höhe{" "}
         {round(asset.pixelHeight * reference.metresPerPixel, 3)} m

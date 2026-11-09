@@ -42,12 +42,15 @@ export function RoofWindowFields({
   layers,
   label = "Dachflächenfensterwerkzeug",
   onCommit,
+  showLayer = true,
 }: {
   value: RoofWindowDefaults;
   onChange: (value: RoofWindowDefaults) => void;
   onCommit?: (value: RoofWindowDefaults) => void;
   layers: readonly Layer[];
   label?: string;
+  /** False in the element properties: the bar shows the layer once in front (E4). */
+  showLayer?: boolean;
 }) {
   const [draft, setDraft] = useState<Partial<Record<NumberField, string>>>({});
   const number = (field: NumberField) => {
@@ -86,6 +89,28 @@ export function RoofWindowFields({
   };
   return (
     <section aria-label={label} className="flex flex-wrap items-end gap-3">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, size, specific. */}
+      {showLayer && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Dachflächenfensterebene"
+            value={value.layerId}
+            onChange={(e) => {
+              const next = { ...value, layerId: e.target.value };
+              onChange(next);
+              onCommit?.(next);
+            }}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {number("width")}
       {number("length")}
       {number("frame")}
@@ -123,25 +148,6 @@ export function RoofWindowFields({
           {Object.entries(LOWER_REVEALS).map(([key, text]) => (
             <option key={key} value={key}>
               {text}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Dachflächenfensterebene"
-          value={value.layerId}
-          onChange={(e) => {
-            const next = { ...value, layerId: e.target.value };
-            onChange(next);
-            onCommit?.(next);
-          }}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
             </option>
           ))}
         </select>

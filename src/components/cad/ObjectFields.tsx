@@ -144,6 +144,7 @@ export function ObjectFields({
   materials,
   compact = false,
   label = "Bibliothekswerkzeug",
+  showLayer = true,
 }: {
   value: ObjectToolDefaults;
   onChange: (value: ObjectToolDefaults) => void;
@@ -155,6 +156,8 @@ export function ObjectFields({
   /** The tool bar: sizes only; options and finishes live in the windows. */
   compact?: boolean;
   label?: string;
+  /** False in the element properties: the bar shows the layer once in front (E4). */
+  showLayer?: boolean;
 }) {
   const choose = (next: ObjectToolDefaults) => {
     onChange(next);
@@ -226,11 +229,29 @@ export function ObjectFields({
           {objectDefinition(value.catalogId).name} · Katalog …
         </button>
       )}
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: catalogue, layer, height, size, placement. */}
+      {showLayer && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Objektebene"
+            value={value.layerId}
+            onChange={(e) => choose({ ...value, layerId: e.target.value })}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {number("baseOffset")}
       {number("width")}
       {number("depth")}
       {number("height")}
       {number("rotation")}
-      {number("baseOffset")}
       <label className="flex items-center gap-1 py-1 text-xs">
         <input
           type="checkbox"
@@ -239,21 +260,6 @@ export function ObjectFields({
           onChange={(e) => choose({ ...value, mirrored: e.target.checked })}
         />
         Gespiegelt
-      </label>
-      <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Objektebene"
-          value={value.layerId}
-          onChange={(e) => choose({ ...value, layerId: e.target.value })}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
       </label>
       {!compact && value.catalogId === "fridge" && (
         <Choice

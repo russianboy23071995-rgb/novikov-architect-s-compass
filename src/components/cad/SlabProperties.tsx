@@ -60,17 +60,6 @@ export function SlabProperties({
         className="flex flex-wrap items-end gap-2"
       >
         <label className="block text-xs">
-          Stärke (m)
-          <Input
-            name="thickness"
-            type="number"
-            step="any"
-            required
-            defaultValue={slab.thickness}
-            className="mt-1 h-8 w-28"
-          />
-        </label>
-        <label className="block text-xs">
           Versatz OK zum Rohfußboden (m)
           <Input
             name="topOffset"
@@ -78,6 +67,17 @@ export function SlabProperties({
             step="any"
             required
             defaultValue={slab.topOffset}
+            className="mt-1 h-8 w-28"
+          />
+        </label>
+        <label className="block text-xs">
+          Stärke (m)
+          <Input
+            name="thickness"
+            type="number"
+            step="any"
+            required
+            defaultValue={slab.thickness}
             className="mt-1 h-8 w-28"
           />
         </label>

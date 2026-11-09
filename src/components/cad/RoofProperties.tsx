@@ -81,14 +81,14 @@ export function RoofProperties({
         className="flex flex-wrap items-end gap-2"
       >
         <label className="block text-xs">
-          Neigung (°)
+          Bezugshöhe Unterseite (m)
           <Input
-            name="pitch"
+            name="referenceHeight"
             type="number"
             step="any"
             required
-            defaultValue={roof.pitch}
-            className="mt-1 h-8 w-20"
+            defaultValue={roof.referenceHeight}
+            className="mt-1 h-8 w-24"
           />
         </label>
         <label className="block text-xs">
@@ -103,34 +103,19 @@ export function RoofProperties({
           />
         </label>
         <label className="block text-xs">
-          Bezugshöhe Unterseite (m)
+          Neigung (°)
           <Input
-            name="referenceHeight"
+            name="pitch"
             type="number"
             step="any"
             required
-            defaultValue={roof.referenceHeight}
-            className="mt-1 h-8 w-24"
+            defaultValue={roof.pitch}
+            className="mt-1 h-8 w-20"
           />
         </label>
       </PropertyForm>
       {cutSelect("eaveCut", "Abschluss Traufe")}
       {cutSelect("topCut", "Abschluss obere Kante")}
-      <label className="block text-xs">
-        Ebene
-        <select
-          aria-label="Ebene des Dachs"
-          value={roof.layerId}
-          onChange={(e) => apply({ layerId: e.target.value })}
-          className="mt-1 block h-8 rounded border bg-background px-1"
-        >
-          {project.layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
-      </label>
       <Button
         type="button"
         size="sm"

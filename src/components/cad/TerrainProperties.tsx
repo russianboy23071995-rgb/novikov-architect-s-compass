@@ -107,6 +107,7 @@ export function TerrainProperties({
         onCommit={commit}
         layers={project.layers}
         fields={["depth", "contourStep"]}
+        showLayer={false}
       />
       {!compact && (
         <table className="text-xs">

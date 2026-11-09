@@ -54,6 +54,7 @@ export function StairProperties({
         onCommit={commit}
         layers={project.layers}
         storeyHeight={storeyOf(project).height ?? null}
+        showLayer={false}
       />
       {error && (
         <p role="alert" className="text-xs text-destructive">

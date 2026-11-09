@@ -28,12 +28,15 @@ export function ColumnFields({
   layers,
   label = "Stützenwerkzeug",
   onCommit,
+  showLayer = true,
 }: {
   value: ColumnDefaults;
   onChange: (value: ColumnDefaults) => void;
   onCommit?: (value: ColumnDefaults) => void;
   layers: readonly Layer[];
   label?: string;
+  /** False in the element properties: the bar shows the layer once in front (E4). */
+  showLayer?: boolean;
 }) {
   const choose = (next: ColumnDefaults) => {
     onChange(next);
@@ -67,6 +70,40 @@ export function ColumnFields({
   );
   return (
     <section aria-label={label} className="flex flex-wrap items-end gap-3">
+      {/* Order of docs/EIGENSCHAFTENLEISTE.md: layer, height (from the foot up), size, placement. */}
+      {showLayer && (
+        <label className="text-xs">
+          Ebene
+          <select
+            aria-label="Stützenebene"
+            value={value.layerId}
+            onChange={(e) => choose({ ...value, layerId: e.target.value })}
+            className="block rounded border bg-background p-1"
+          >
+            {layers.map((layer) => (
+              <option key={layer.id} value={layer.id}>
+                {layer.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {number("baseOffset")}
+      <label className="text-xs">
+        Höhe
+        <select
+          aria-label="Stützenhöhe"
+          value={value.heightMode}
+          onChange={(e) =>
+            choose({ ...value, heightMode: e.target.value as ColumnDefaults["heightMode"] })
+          }
+          className="block rounded border bg-background p-1"
+        >
+          <option value="storey">Bis Geschoss darüber</option>
+          <option value="fixed">Feste Höhe</option>
+        </select>
+      </label>
+      {value.heightMode === "fixed" ? number("height") : number("topOffset")}
       <label className="text-xs">
         Form
         <select
@@ -88,37 +125,6 @@ export function ColumnFields({
       ) : (
         number("diameter")
       )}
-      <label className="text-xs">
-        Höhe
-        <select
-          aria-label="Stützenhöhe"
-          value={value.heightMode}
-          onChange={(e) =>
-            choose({ ...value, heightMode: e.target.value as ColumnDefaults["heightMode"] })
-          }
-          className="block rounded border bg-background p-1"
-        >
-          <option value="storey">Bis Geschoss darüber</option>
-          <option value="fixed">Feste Höhe</option>
-        </select>
-      </label>
-      {value.heightMode === "fixed" ? number("height") : number("topOffset")}
-      {number("baseOffset")}
-      <label className="text-xs">
-        Ebene
-        <select
-          aria-label="Stützenebene"
-          value={value.layerId}
-          onChange={(e) => choose({ ...value, layerId: e.target.value })}
-          className="block rounded border bg-background p-1"
-        >
-          {layers.map((layer) => (
-            <option key={layer.id} value={layer.id}>
-              {layer.name}
-            </option>
-          ))}
-        </select>
-      </label>
     </section>
   );
 }
