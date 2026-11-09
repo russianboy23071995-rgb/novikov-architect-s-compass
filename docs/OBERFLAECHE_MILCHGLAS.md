@@ -14,10 +14,10 @@ Die Umsetzung kommt in drei Pull Requests:
 
 Nach Teil A bis C fehlte noch der Aufbau des Entwurfs. Der Nutzer wollte ihn vollständig („Go“, 09.11.2026), mit Inter und ohne „Teilen“. Öffnen und IFC sind ins Menü Datei gezogen.
 
-| PR  | Teile                                                                             | Stand     |
-| --- | --------------------------------------------------------------------------------- | --------- |
-| D   | V1 Aufbau, V2 Kopfleiste, V3 Eigenschaftenleiste, V7 Befehlsfeld, V8 Statusleiste | PR711     |
-| E   | V4 Navigator, V5 Transparenzpause, V6 Dock, V9 Schrift und Farben                 | dieser PR |
+| PR  | Teile                                                                             | Stand |
+| --- | --------------------------------------------------------------------------------- | ----- |
+| D   | V1 Aufbau, V2 Kopfleiste, V3 Eigenschaftenleiste, V7 Befehlsfeld, V8 Statusleiste | PR711 |
+| E   | V4 Navigator, V5 Transparenzpause, V6 Dock, V9 Schrift und Farben                 | PR712 |
 
 ### V1 Aufbau
 
@@ -97,6 +97,40 @@ Die Transparenzpause ist eine eigene Glaskarte mit 16 px Radius unter dem Naviga
   - Das ersetzt die Regel UI1 vom 02.11.2026 („Beschriftungen schwarz“), weil der Nutzer den Entwurf vollständig wollte.
 - **Zeichnungen bleiben unverändert:** Schnittfüllungen, Höhenkoten, Schnittlinien und Drehhilfen nehmen `--zeichnung-ink`, das alte Schwarz.
   - Sonst wären die Wände im Grundriss mit der neuen Nebentextfarbe heller geworden. Das ist bei der Abnahme aufgefallen und behoben.
+
+## Symbole, Dock, Eigenschaftenleiste (P1–P4)
+
+Der Nutzer verglich die App am Abend des 09.11.2026 mit dem Entwurf und wollte die Piktogramme des Entwurfs, dazu den Dock-Look und eine aufgeräumte Eigenschaftenleiste („Go“, mit Umschalter zurück aufs Paket).
+
+| PR  | Teile                                                           | Stand     |
+| --- | --------------------------------------------------------------- | --------- |
+| F   | P1 Werkzeug-Piktogramme, P2 Navigator-Piktogramme, P3 Dock-Look | dieser PR |
+| G   | P4 Eigenschaftenleiste aufräumen                                | offen     |
+
+### P1 Werkzeug-Piktogramme
+
+- **Liniensymbole wie im Entwurf:**
+  - ein Pfad auf dem 24-px-Raster, Strich 1,6 (aktiv 1,9), runde Enden, keine Fläche
+  - alle 22 Werkzeuge der Leiste und die Konstruktionen Kreis, Polygon und Rechteck, gesammelt in `line-pictograms.ts`
+  - 14 Symbole stammen aus dem Entwurf. Die übrigen sind im selben Stil nachgezeichnet: Auswahl, Deckendurchbruch, Dachflächenfenster, Geländer, Gelände, Bibliothek, Bildunterlage, technische Zeichnung, Ansicht, Kreis, Polygon, Rechteck.
+- `Pictogram.tsx` zeigt das Liniensymbol oder das Paket. Damit gilt der Stil überall gleich: Dock, Eigenschaftenleiste, Kontextmenü, Konstruktionen, Navigator.
+- **Umschalter:** Darstellung → Piktogramme → „Stil: Linie (Entwurf Milchglas) / Paket (eigene Piktogramme)“.
+  - Voreingestellt ist Linie. Die Wahl wird in diesem Browser gespeichert.
+  - Technisch setzt sie `data-pikto-stil` auf das Dokument, CSS blendet die andere Art aus.
+
+### P2 Navigator-Piktogramme
+
+- **Geschosse:** Dach (über den Namen), Erdgeschoss (Höhe ±0), Untergeschoss (Höhe unter 0), sonst Obergeschoss.
+- **Schnitte, Ansichten, Abbilder:** Liniensymbole.
+- **Layoutbuch:** Blatt, Masterlayout und Plankopf als Liniensymbole. Ordner behalten das Ordnersymbol.
+- **Paket-Stil:** Namen, die es nur als Linie gibt, nehmen dort ein Paket-Ersatzsymbol (`PACKAGE_FALLBACK`).
+
+### P3 Dock-Look
+
+- 18 px Radius, 6 px Innenabstand, 2 px Lücken
+- Knöpfe 40 px ohne Rahmen. Hover ist ein leichtes Grau, aktiv eine weiche Petrol-Fläche mit Petrol-Symbol, ohne Seitenstrich.
+- Symbole 21 px
+- Trennlinien 26 px. Vor „Werkzeugleiste anpassen“ steht ebenfalls eine Linie statt eines Rahmens.
 
 ## M1 Look
 
@@ -199,6 +233,15 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis PR-F
+
+- **Browser (1440 × 900):**
+  - Das Dock zeigt die Liniensymbole (21 px).
+  - Der Navigator zeigt das Erdgeschoss-Symbol bei ±0,00.
+  - Umschalten auf Paket blendet die Linie aus und das Paket ein, zurück ebenso.
+  - Die Navigator-Reiter passen in die Breite.
+- **Tests:** `pictograms.test.ts` prüft zusätzlich, dass jedes Werkzeug und jeder Navigator-Name ein Liniensymbol hat und jedes Ersatzsymbol im Paket existiert. `pictogram-settings.test.ts` prüft den Stil.
 
 ## Nachweis PR-E
 

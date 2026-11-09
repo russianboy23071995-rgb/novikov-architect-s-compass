@@ -149,6 +149,23 @@ export function CanvasDisplaySettings({
             </span>
           </label>
           <label className="flex items-center justify-between gap-4 text-sm">
+            Stil
+            <select
+              aria-label="Piktogrammstil"
+              value={pictograms.style}
+              onChange={(e) =>
+                onPictograms({
+                  ...pictograms,
+                  style: e.target.value === "paket" ? "paket" : "linie",
+                })
+              }
+              className="rounded border bg-background px-2"
+            >
+              <option value="linie">Linie (Entwurf Milchglas)</option>
+              <option value="paket">Paket (eigene Piktogramme)</option>
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-4 text-sm">
             Farbe aktiv, helle Oberfläche
             <ColorField
               compact
