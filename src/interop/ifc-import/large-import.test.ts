@@ -133,3 +133,75 @@ test("large import: a heavy group of one class and name is simplified, kept or l
   );
   assert.equal(report.free, 4);
 });
+
+/** A cube of `size` m at (x, y, z) as one part named `name`. */
+function cube(guid: string, name: string, x: number, y: number, z: number, size = 0.3): IfcPart {
+  const s = size;
+  // prettier-ignore
+  const positions = new Float32Array([
+    x, y, z, x + s, y, z, x + s, y + s, z, x, y + s, z,
+    x, y, z + s, x + s, y, z + s, x + s, y + s, z + s, x, y + s, z + s,
+  ]);
+  // prettier-ignore
+  const indices = new Uint32Array([
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
+    1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7,
+  ]);
+  return {
+    guid,
+    type: "IfcBuildingElementProxy",
+    storey: 0,
+    color: "#cccccc",
+    opacity: 1,
+    positions,
+    indices,
+    name,
+    whole: null,
+  };
+}
+
+test("large import: many alike small parts of one storey are bundled into one free element (K1–K3)", async () => {
+  const { SMALL_PART_GROUP } = await import("./walls.ts");
+  const tiles = Array.from({ length: 250 }, (_, i) =>
+    cube(`t${i}`, `Object_${i + 1}`, (i % 25) * 0.31, Math.floor(i / 25) * 0.31, 2.6),
+  );
+  const few = Array.from({ length: 20 }, (_, i) => cube(`l${i}`, `Leuchte-${i}`, i, 5, 2.7));
+  const big = cube("k", "Küche-1", 0, 8, 0, 2);
+  const content = {
+    schema: "IFC4",
+    unitMetres: 1,
+    storeys: [{ name: "EG", elevation: 0 }],
+    parts: [...tiles, ...few, big],
+    origin: { x: 0, y: 0, z: 0 },
+    triangles: 0,
+    types: {},
+    openings: [],
+  } as unknown as IfcContent;
+  assert.ok(tiles.length >= SMALL_PART_GROUP && few.length < SMALL_PART_GROUP);
+  const read = ifcWallInput(content, true);
+  assert.equal(read.small.length, 1);
+  const group = read.small[0]!;
+  assert.equal(group.name, "Object");
+  assert.equal(group.parts, 250);
+  assert.equal(group.choice, "bundle");
+  assert.equal(group.elements, 1);
+  assert.ok(Math.abs(group.partSize - 0.3) < 1e-6);
+  assert.ok(Math.abs(group.bottom - 2.6) < 1e-6 && Math.abs(group.top - 2.9) < 1e-6);
+  // 1 bundle + 20 lights + 1 kitchen; the bundle keeps every triangle.
+  assert.equal(read.input.free!.length, 22);
+  const bundle = read.input.free!.find((f) => f.name === "Object (250 Teile)")!;
+  assert.equal(
+    bundle.parts.reduce((n, p) => n + p.indices.length / 3, 0),
+    250 * 12,
+  );
+  const single = ifcWallInput(content, true, {
+    types: "all",
+    refused: true,
+    bundle: new Map([[group.key, "single" as const]]),
+  });
+  assert.equal(single.input.free!.length, 271);
+  assert.equal(single.small[0]!.choice, "single");
+  // Into a project like any free element: one element in the storey.
+  const { project } = importIfcWalls(createStandardProject("p", "eg", "og"), read.input, "b");
+  assert.equal(project.storeys.find((s) => s.id === "eg")!.freeElements!.length, 22);
+});
