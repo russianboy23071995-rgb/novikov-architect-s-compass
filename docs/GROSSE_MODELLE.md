@@ -2,14 +2,15 @@
 
 Anlass: Belastungstest mit der Abschlussarbeit des Nutzers (Archicad 29, IFC4, 361 MB, 6 Geschosse, 551 Wände, 106 Decken, 99 Vorhangfassaden, 5.136 Proxys, 4,46 Mio. Dreiecke). Der Nutzer meldete Ruckeln und einen Absturz beim Erzeugen eines Schnitts. Freigabe der Änderungskarte S1–S5 am 08.11.2026 („Go, beide PRs“).
 
-| Teil | Inhalt                                                      | PR  |
-| ---- | ----------------------------------------------------------- | --- |
-| S1   | Minimum und Maximum langer Listen ohne Argumentliste        | A   |
-| S2   | Fehler einer Ansicht bleiben in der Ansicht                 | A   |
-| S3   | Schnitt leichter: winzige Möbelflächen, begrenzter Speicher | A   |
-| S4   | IFC im Hintergrund lesen                                    | B   |
-| S5   | Importmeldungen, Geschosse, schwere Bauteile                | B   |
-| S6   | Lesegrenzen angehoben                                       | C   |
+| Teil  | Inhalt                                                      | PR  |
+| ----- | ----------------------------------------------------------- | --- |
+| S1    | Minimum und Maximum langer Listen ohne Argumentliste        | A   |
+| S2    | Fehler einer Ansicht bleiben in der Ansicht                 | A   |
+| S3    | Schnitt leichter: winzige Möbelflächen, begrenzter Speicher | A   |
+| S4    | IFC im Hintergrund lesen                                    | B   |
+| S5    | Importmeldungen, Geschosse, schwere Bauteile                | B   |
+| S6    | Lesegrenzen angehoben                                       | C   |
+| F1–F5 | Grundriss und 3D flüssig                                    | D   |
 
 ## Befund vor den Änderungen
 
@@ -122,6 +123,38 @@ Die Meldungen nennen die Grenze aus derselben Konstante (`IFC_FILE_LIMIT_TEXT`),
 Speicher: Die Datei des Nutzers (344 MiB, 4,46 Mio. Dreiecke) brauchte im Worker etwa 1,5 GB, danach auf der Seite 320 MB. Eine Datei an der neuen Grenze braucht im Worker etwa das Anderthalbfache; WebAssembly mit einem Thread kann bis 4 GB nutzen.
 
 **Abnahme im Browser (08.11.2026)** mit der Datei des Nutzers über den normalen Importweg, ohne lokale Anpassung: gelesen in 23 s, keine Ablehnung; Importfenster mit 6 Geschossen, „Fassade-019“ vereinfacht, geschätzt 20 MB; übernommen (13 s, der Browserbereich war dabei gedrosselt, vorher 4,5 s): 6 Geschosse, 538 Wände, 106 Decken.
+
+## F1–F5 – Grundriss und 3D flüssig
+
+Rückmeldung des Nutzers nach PR704: „3D ist immer noch laggy, und Erdgeschoss Grundriss lädt lange, alle anderen Geschosse ok“. Freigabe der Änderungskarte F1–F3 am 09.11.2026 („Go“); F4 und F5 kamen bei der Messung dazu.
+
+**Befund** (Browser auf dem Rechner des Nutzers, Modell mit 5.162 Freien Bauteilen im EG):
+
+- Jedes Neuzeichnen des EG-Grundrisses baute in React alle 5.162 Freien Bauteile neu auf: 260–670 ms je Bild bei Zoomen, Überfahren und Geschosswechsel.
+- Der Grundriss bleibt hinter der 3D-Ansicht eingehängt, damit das Umschalten schnell ist. Jede Drehung in 3D löste deshalb denselben Neuaufbau aus.
+- In 3D filterte der Fang bei jeder Kameraänderung alle 398.000 Flächen nach Ebenen (46 ms), obwohl keine Ebene ausgeblendet war.
+- Bei der ersten Mausbewegung nach jeder Drehung baute der Fang einen Bildschirmindex aller Flächen neu auf: 1,3–1,8 s.
+
+**Änderungen:**
+
+- **F1** `PlanSceneRun.tsx`: Jedes Freie Bauteil ist ein eigener, gemerkter Baustein (`PlanFreeElement`) auf einfachen Werten. Er bekommt Kennung, Ansicht, ausgewählt ja/nein, Zeichnen, Platzieren und die Handler, aber weder Zoom noch die ganze Auswahl. Zoom, Mausbewegung und 3D lassen ihn in Ruhe.
+- **F2** Zwei SVG-Knoten je Freiem Bauteil statt drei (keine Hüllgruppe). Im EG sind es 5.911 statt 11.074 Knoten.
+- **F3** `benchmarks/free-element-plan.test.ts` sichert F1 und F2.
+- **F4** `visibleSurfacesFor` (`layer-display.ts`): Die Flächen auf sichtbaren Ebenen werden je Körper und Sichtbarkeit gemerkt. Sind alle Ebenen sichtbar, ist der Körper selbst die Antwort. Genutzt im Fang (`wall-point-candidates.ts`) und in der 3D-Ansicht. Kosten je Kameraänderung: 46 ms → 0,1 ms. Test in `layer-display.test.ts`.
+- **F5** `wall-depth.ts`: Der Bildschirmindex ist ein festes Raster mit 256 × 256 Feldern, in zwei linearen Durchgängen gebaut. Vorher war es ein Baum, der auf jeder Ebene alle Flächen sortierte. Die Abfrage liefert dieselben Flächen in derselben Reihenfolge, die vorhandenen Vergleiche mit der vollen Suche bleiben grün.
+  - `orthographicProjector` rechnet Kosinus, Sinus und Maßstab einmal je Kamera statt für jeden Punkt, mit derselben Rechenreihenfolge.
+  - Aufbau mit dem Modell des Nutzers: 1.440 ms → 221 ms (Node).
+
+**Abnahme im Browser (09.11.2026)**, gleiche Datei und gleicher Rechner:
+
+| Messung                                 | vorher                   | nachher                                                       |
+| --------------------------------------- | ------------------------ | ------------------------------------------------------------- |
+| Wechsel ins EG                          | 0,67–0,71 s              | 0,33–0,40 s                                                   |
+| EG zoomen und überfahren, längstes Bild | 0,5 s (React 260–670 ms) | 0,16 s, sonst 60–100 ms                                       |
+| 3D drehen, Bilder je Sekunde            | 75                       | 138                                                           |
+| 3D, längstes Bild                       | 1,8 s                    | 0,17–0,19 s, einmal nach jeder Drehung beim ersten Überfahren |
+
+Das verbleibende kurze Stocken in 3D ist der neu gebaute Bildschirmindex für die neue Kameraposition. Ganz verschwinden würde es nur mit einem Index, der nicht von der Kamera abhängt (z. B. ein Raster im Raum mit Strahlabfrage). Das wäre ein eigener Schritt. Beim Zoomen im EG bleiben 60–100 ms für das Neuzeichnen der 5.162 gestrichelten Umrisse durch den Browser; schneller ginge es nur mit einer Canvas statt SVG.
 
 ## Grenzen
 

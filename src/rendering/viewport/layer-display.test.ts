@@ -195,3 +195,28 @@ test("draft walls inherit layer display without becoming committed pick targets"
   assert.equal(drawingWallVisibility(draft, draft, visible)("draft"), false);
   assert.equal(drawingWallVisibility(base, draft, visible)("missing"), false);
 });
+
+test("visible surfaces are remembered per solid and visibility (docs/GROSSE_MODELLE.md, F4)", async () => {
+  const { visibleSurfaces, visibleSurfacesFor } = await import("./layer-display.ts");
+  const { isLayerVisible } = await import("../../application/layers/visibility.ts");
+  const p = createExampleProject();
+  const solid = buildSolid(p);
+  const all = createLayerVisibilityPolicy(p, {
+    scope: { kind: "bim-project" },
+    hiddenLayerIds: [],
+  });
+  // Every layer shown: the solid itself, no filtering on every camera move.
+  assert.equal(visibleSurfacesFor(solid, p, all), solid);
+  assert.equal(visibleSurfacesFor(solid, p, undefined), solid);
+  const hidden = createLayerVisibilityPolicy(p, {
+    scope: { kind: "bim-project" },
+    hiddenLayerIds: [p.defaultLayerIds.wall],
+  });
+  const first = visibleSurfacesFor(solid, p, hidden);
+  assert.deepEqual(
+    first,
+    visibleSurfaces(solid, (id) => isLayerVisible(p, hidden, id)),
+  );
+  assert.ok(first.faces.length < solid.faces.length);
+  assert.equal(visibleSurfacesFor(solid, p, hidden), first);
+});

@@ -75,6 +75,37 @@ export function visibleSurfaces(
   return { faces: solid.faces.filter((f) => allows(f.wallId)), min: solid.min, max: solid.max };
 }
 
+// Per solid and visibility policy, with the project the policy was asked for.
+const visibleBySolid = new WeakMap<
+  DisplaySurfaces,
+  WeakMap<LayerVisibilityPolicy, { project: Project; surfaces: DisplaySurfaces }>
+>();
+/**
+ * The surfaces on visible layers, remembered per solid and visibility (docs/GROSSE_MODELLE.md,
+ * F4): the 3D view asks for them on every camera move, and filtering 400,000 faces of a large
+ * imported model took 40 ms each time. With every layer shown the solid itself is the answer.
+ * Same faces as visibleSurfaces with isLayerVisible.
+ */
+export function visibleSurfacesFor(
+  solid: DisplaySurfaces,
+  project: Project,
+  visibility: LayerVisibilityPolicy | undefined,
+): DisplaySurfaces {
+  if (!visibility) return solid;
+  if (
+    !visibility.context.hiddenLayerIds.length &&
+    visibility.isCurrent(project, visibility.context)
+  )
+    return solid;
+  let byPolicy = visibleBySolid.get(solid);
+  if (!byPolicy) visibleBySolid.set(solid, (byPolicy = new WeakMap()));
+  const known = byPolicy.get(visibility);
+  if (known?.project === project) return known.surfaces;
+  const surfaces = visibleSurfaces(solid, (id) => isLayerVisible(project, visibility, id));
+  byPolicy.set(visibility, { project, surfaces });
+  return surfaces;
+}
+
 /** One disposable display snapshot for plan primitives, normal picking and solid occlusion.
  * No filtered Project is created. Callers must rebuild on model/context changes.
  * Bounds remain those of the full model so hiding a layer does not refit the camera.
