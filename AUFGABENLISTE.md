@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 08.11.2026 · main nach PR705
+**Stand:** 08.11.2026 · main nach PR706
 
 ## Deine Wünsche
 
@@ -95,7 +95,7 @@ Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus d
 | L30 | Bewegungsstart beim Stressmodell x (noch ≈ 1,5 s) |      | offen                 | MOVE_START_ORIGIN.md           |
 | L31 | Fangindex-Rest und große Anschlussgruppen         |      | offen                 | AUD14-04/05                    |
 | L32 | Wandweiser 3D-Neuaufbau (Stufe B1/B2)             |      | zurückgestellt 28.10. | WALLWISE_REBUILD_CHANGE_MAP.md |
-| L46 | Große Modelle (Abschlussarbeit des Nutzers, 361 MB IFC) | | erledigt (PR702–705, docs/GROSSE_MODELLE.md): Schnitte ohne Absturz, Import im Hintergrund, Lesegrenzen 512 MiB, Grundriss und 3D flüssig; offen: kurzes Stocken nach jeder 3D-Drehung (Index im Raum), Canvas für tausende Freie Bauteile | GROSSE_MODELLE.md |
+| L46 | Große Modelle (Abschlussarbeit des Nutzers, 361 MB IFC) | | erledigt (PR702–706, docs/GROSSE_MODELLE.md): Schnitte ohne Absturz, Import im Hintergrund, Lesegrenzen 512 MiB, Grundriss und 3D flüssig, Kleinteile gebündelt; offen: kurzes Stocken nach jeder 3D-Drehung (Index im Raum), Auflösen von Bündeln | GROSSE_MODELLE.md |
 
 ## Sicherheit, Daten und Veröffentlichung
 
