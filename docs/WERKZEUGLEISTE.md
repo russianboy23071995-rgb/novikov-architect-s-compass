@@ -47,7 +47,7 @@ Nutzervorlage: das Paket „Piktogramme – Navigator und Werkzeuge“ mit 28 Pi
 - **Dateien:** Die farbneutralen SVGs liegen in `src/assets/piktogramme/{inaktiv,aktiv}/{navigator,werkzeuge}/`. Das Quellpaket mit `erzeugen.py`, `farben.json`, Quellzeichnungen und Anleitung liegt in `assets/piktogramme/`. Wie man neu erzeugt, steht in `IM_PROJEKT.md` dort.
 - **Baustein** `components/cad/Pictogram.tsx`: zeigt ein Piktogramm inaktiv oder aktiv an.
   - Inaktiv nimmt es die Textfarbe.
-  - Aktiv nimmt es `--pikto-aktiv`. Im hellen Design ist das `#0E9AA0`; `#42D9DF` hätte auf Weiß nur etwa 1,7 : 1 Kontrast, so empfiehlt es auch das Paket. Im dunklen Design ist es `#42D9DF`, das Türkis des Programms.
+  - Aktiv nimmt es `--pikto-aktiv`. Im hellen Design ist das seit der Milchglas-Oberfläche das Petrol `#0B6E78` (vorher `#0E9AA0`, docs/OBERFLAECHE_MILCHGLAS.md); `#42D9DF` hätte auf Weiß nur etwa 1,7 : 1 Kontrast, so empfiehlt es auch das Paket. Im dunklen Design ist es `#42D9DF`, das Türkis des Programms.
   - Masken der Aktiv-Variante bekommen je Instanz eine eigene Kennung, der Titel des SVG entfällt, weil der Knopf sich selbst benennt.
 - **Werkzeugleiste und „Werkzeugleiste anpassen“:** Jedes Werkzeug zeigt sein Piktogramm, das gewählte die Aktiv-Variante:
 
@@ -103,7 +103,7 @@ Nutzerhinweis: Die Piktogramme waren zu klein und saßen in den Knöpfen nicht m
 - **Grundgrößen:** Werkzeugleiste 24 px (1:1 im Raster), Zeichenarten 22 px, Navigator und Anpassen-Fenster 18 px. Der Knopf der Leiste bleibt 36 px groß.
 - **Einstellungen im Fenster „Darstellung“**, neuer Abschnitt „Piktogramme“ mit Vorschau:
   - **Größe:** 75–125 % der Grundgröße, gemeinsam für alle Piktogramme.
-  - **Farbe aktiv:** je für die helle und die dunkle Oberfläche, voreingestellt `#0E9AA0` und `#42D9DF`.
+  - **Farbe aktiv:** je für die helle und die dunkle Oberfläche, voreingestellt `#0B6E78` und `#42D9DF`.
   - **Linienfarbe:** wie Text oder eine eigene Farbe.
   - **Deckkraft der Duoton-Fläche:** 0–50 %, voreingestellt 20 %.
   - **Zurücksetzen** auf die Werte des Pakets.
@@ -119,7 +119,7 @@ Nutzerhinweis: Die Piktogramme waren zu klein und saßen in den Knöpfen nicht m
   - Alle 20 Knöpfe der Leiste: Das Piktogramm ist 24 px groß und sitzt mit 0 px Abweichung in der Mitte.
   - Größe 125 % ergibt 30 px, weiter mittig; der Navigator wird 22,5 px.
   - Die Aktivfarbe ändert sich sofort (getestet mit Rot) und bleibt nach dem Neuladen erhalten.
-  - „Zurücksetzen“ stellt 24 px und `#0E9AA0` wieder her; dunkel ist sie `#42D9DF`.
+  - „Zurücksetzen“ stellt 24 px und `#0B6E78` wieder her; dunkel ist sie `#42D9DF`.
   - Keine Konsolenfehler.
 
 **Grenze:** Die Zentrierung ist für die Werkzeugleiste nachgemessen; Zeichenarten und Navigator nutzen denselben Rahmen, sind aber nicht einzeln vermessen.
