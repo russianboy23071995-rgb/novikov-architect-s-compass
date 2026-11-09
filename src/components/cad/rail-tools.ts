@@ -133,3 +133,11 @@ export const RAIL_TOOLS: Partial<Record<ToolId, CadTool>> = {
     pictogram: "gelaende",
   },
 };
+
+/** Pictogram of a tool or element kind (docs/OBERFLAECHE_MILCHGLAS.md, M3 and M8): the rail's,
+ * objects take the library's; kinds without a tool (free elements, references) have none. */
+export function pictogramOf(kind: string): string | undefined {
+  if (kind === "select") return SELECT_TOOL.pictogram;
+  const id = (kind === "object" ? "library" : kind) as ToolId;
+  return RAIL_TOOLS[id]?.pictogram;
+}

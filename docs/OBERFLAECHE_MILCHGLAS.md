@@ -6,8 +6,8 @@ Die Umsetzung kommt in drei Pull Requests:
 
 | PR  | Teile                                                                                                                                 | Stand     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| A   | M1 Look, M7 Ansichts-Tabs, M8 Kontextmenü                                                                                             | dieser PR |
-| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | offen     |
+| A   | M1 Look, M7 Ansichts-Tabs, M8 Kontextmenü                                                                                             | PR708     |
+| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | dieser PR |
 | C   | M4 Werkzeugdock (frei verschiebbar, links senkrecht, Animation), M6 Navigator mit Abbildern und Layoutbuch, Transparenzpause darunter | offen     |
 
 ## M1 Look
@@ -22,6 +22,44 @@ Die Umsetzung kommt in drei Pull Requests:
 - **Schrift etwa 1 px kleiner:** Die Wurzelgröße ist 15 statt 16 px. Alles, was in `rem` angegeben ist, schrumpft dadurch um gut 6 %, also Schrift, Abstände und Knöpfe. Feste Pixelgrößen wie `text-[11px]` bleiben gleich.
 - **Radien:** `--radius` ist 10 statt 8 px.
 - **Schriftarten:** Es bleiben DM Sans und Inter, beide waren schon eingebunden. Es wird keine neue Schrift geladen.
+
+## M2 Menüleiste in zwei Zeilen
+
+- **Zeile 1:**
+  - Logo, „NOVIKOV CAD“ und „BIM-Projekt · Geschoss“
+  - die Menüs, jetzt deutsch: Datei, Bearbeiten, Ansicht, Einfügen, Ändern, Werkzeuge, Organisation
+  - rechts Navigator, Einstellungen und Profil
+- **Zeile 2 (Schnellzugriff):**
+  - Rückgängig, Wiederherstellen, Speichern
+  - der Ebenenumschalter mit allen bisherigen Knöpfen
+  - Messen und Filter als Piktogramme
+- **Rechts außen** stehen „Projekt öffnen“ und „IFC“.
+  - Der Entwurf sah dafür keinen Platz vor.
+  - Sie bleiben trotzdem Knöpfe, weil die Browser-Abnahme (`benchmarks/school-acceptance.tsx`) Speichern und IFC-Export über diese Knöpfe auslöst.
+- Die Knöpfe sind 28 px groß. Hover ist Petrol-weich.
+- Die Tooltips von Rückgängig, Speichern und Öffnen sind noch englisch, weil sie zugleich die Namen sind, die die Benchmarks suchen.
+
+## M3 Eigenschaftenleiste
+
+- Statt der Überschrift „Werkzeugeigenschaften“ steht links das Piktogramm des aktiven Werkzeugs in Petrol auf weichem Grund.
+- Im Auswahlwerkzeug mit einem gewählten Element steht dessen Piktogramm, also Wand, Fenster usw.
+- Die Überschrift bleibt für Screenreader erhalten.
+- Die Feldreihenfolge aus PR707 ist unverändert.
+- Piktogramme kommen aus `pictogramOf` (`rail-tools.ts`), das auch das Kontextmenü nutzt.
+
+## M5 Statusleiste
+
+- **Minimal:**
+  - Ein 20 px hoher, leicht durchsichtiger Streifen zeigt Raster, Fang und Ortho als Punkte, die Zahl der gewählten Elemente und das Geschoss.
+  - Ein voller Punkt bedeutet an, ein Ring bedeutet aus.
+- **Ausgefahren:**
+  - Ruht der Zeiger 0,5 s auf dem Streifen, wächst er auf 30 px. Dann zeigt er die volle Leiste: Wiederherstellung, Zoom, Raster, Rasterengine, Rasterfang, Ortho, Auswahl, Geschoss.
+  - Er wächst nach oben über die Zeichenfläche. Das Layout behält 20 px, die Zeichenfläche springt also nicht.
+- **Einklappen:**
+  - Sie klappt 0,25 s nach dem Verlassen wieder ein.
+  - Sie bleibt offen, solange der Fokus in ihr liegt, etwa bei offenem Rastermenü.
+  - Mit der Tastatur fährt sie sofort aus.
+- „Grid“ heißt jetzt „Raster“, „selected“ heißt „ausgewählt“.
 
 ## M7 Ansichts-Tabs
 
@@ -52,7 +90,16 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
 
-## Nachweis
+## Nachweis Teil B
+
+- **Browser (1440 × 900):**
+  - Die Kopfleiste hat zwei Zeilen und deutsche Menüs.
+  - In der Eigenschaftenleiste steht das Wand-Piktogramm bei gewählter Wand.
+  - Statusleiste: Sie misst 18,75 px (20 px bei 15 px Wurzelschrift). Nach 0,3 s Hover ist sie noch minimal, nach 0,9 s ist sie 30 px hoch, 0,6 s nach dem Verlassen ist sie wieder minimal.
+  - In der Konsole stehen keine Fehler.
+- **Nicht geprüft:** die Browser-Benchmarks (`school-acceptance` usw.). Ihre Knopfnamen sind unverändert.
+
+## Nachweis Teil A
 
 - **Browser (1440 × 900):**
   - Die Glasflächen haben `rgba(248, 251, 253, 0.84)`, die Wurzelschrift ist 15 px, der offene Tab ist weiß.

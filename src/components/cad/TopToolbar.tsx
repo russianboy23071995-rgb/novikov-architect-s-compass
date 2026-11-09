@@ -87,6 +87,9 @@ type TopToolbarProps = {
   onLayerVisibility: (action: VisibilityAction) => void;
 };
 
+/** Menu bar entries (M2): small, quiet, black on hover. */
+const MENU = "h-6 px-2 text-[11.5px] font-normal text-muted-foreground/85 hover:text-foreground";
+
 function IconControl({
   label,
   children,
@@ -114,7 +117,7 @@ function IconControl({
           onClick={onClick}
           disabled={disabled}
           className={cn(
-            "size-8 rounded text-muted-foreground hover:bg-accent hover:text-foreground",
+            "size-7 rounded-md text-muted-foreground hover:bg-[var(--akzent-weich)] hover:text-foreground [&_svg]:size-4",
             active && ACTIVE_CONTROL,
           )}
         >
@@ -132,39 +135,33 @@ function IconControl({
 /** Memoised with stable callbacks: workspace renders (tab switches, hover) skip it (docs/TABS.md). */
 export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolbarProps) {
   return (
-    <header className="glass-panel-strong z-40 shrink-0 overflow-hidden rounded-lg">
-      <div className="flex h-11 min-w-0 items-center gap-2 overflow-x-auto px-2.5">
-        <div className="flex min-w-[190px] items-center gap-2 border-r border-border pr-3">
+    // Two rows (docs/OBERFLAECHE_MILCHGLAS.md, M2): identity and menus, then the quick actions.
+    <header className="glass-panel-strong z-40 shrink-0 overflow-hidden rounded-xl">
+      <div className="flex h-9 min-w-0 items-center gap-2 overflow-x-auto border-b border-[rgb(14_40_60/7%)] px-2.5">
+        <div className="flex min-w-[170px] items-center gap-2 pr-2">
           <img
             src={novikovLogo}
             alt="NOVIKOV Logo"
             width={1024}
             height={1024}
-            className="size-7 shrink-0 rounded-md object-contain"
+            className="size-6 shrink-0 rounded-md object-contain"
           />
           <div className="min-w-0">
-            <div className="font-display text-[13px] font-semibold text-foreground">
+            <div className="font-display text-[12px] font-semibold leading-tight text-foreground">
               NOVIKOV <span className="font-normal text-primary">CAD</span>
             </div>
-            <div className="truncate text-[11px] text-muted-foreground">
-              BIM Project · {props.storeyName}
+            <div className="truncate text-[10.5px] leading-tight text-muted-foreground/75">
+              BIM-Projekt · {props.storeyName}
             </div>
           </div>
         </div>
-        <nav
-          className="hidden items-center gap-0.5 border-r border-border pr-2 xl:flex"
-          aria-label="Application menu"
-        >
+        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Application menu">
           {["File", "Edit", "View", "Insert", "Modify", "Tools"].map((item) =>
             item === "File" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
-                  >
-                    File
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Datei
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -188,12 +185,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             ) : item === "Edit" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
-                  >
-                    Edit
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Bearbeiten
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -203,12 +196,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             ) : item === "Tools" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
-                  >
-                    Tools
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Werkzeuge
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -224,12 +213,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             ) : item === "Modify" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
-                  >
-                    Modify
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Ändern
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -252,8 +237,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             ) : item === "Insert" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm">
-                    Insert
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Einfügen
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -265,12 +250,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             ) : item === "View" ? (
               <DropdownMenu key={item}>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
-                  >
-                    View
+                  <Button variant="ghost" size="sm" className={MENU}>
+                    Ansicht
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -282,7 +263,7 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
                 key={item}
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal text-muted-foreground"
+                className={MENU}
                 onClick={() => props.onAction(`${item} menu`)}
               >
                 {item}
@@ -292,7 +273,7 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
         </nav>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-[11px] font-normal">
+            <Button variant="ghost" size="sm" className={cn(MENU, "shrink-0")}>
               Organisation
             </Button>
           </DropdownMenuTrigger>
@@ -305,18 +286,33 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             <DropdownMenuItem onSelect={props.onProjectInfo}>Projektinformationen</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="flex items-center gap-0.5 border-r border-border pr-2">
-          <IconControl label="Messen" onClick={props.onMeasure} active={props.measuring}>
-            <Ruler className="size-4" />
-          </IconControl>
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
           <IconControl
-            label="Filter"
-            onClick={props.onFilter}
-            active={props.filterOpen}
-            {...(props.filterBlocked ? { hint: props.filterBlocked } : {})}
+            label="Project navigator"
+            active={props.navigatorOpen}
+            onClick={props.onNavigator}
           >
-            <Filter className="size-4" />
+            <PanelRightOpen />
           </IconControl>
+          <IconControl label="Settings" onClick={props.onCanvasDisplay}>
+            <Settings />
+          </IconControl>
+          <Button variant="ghost" size="icon" className="size-8" aria-label="User profile">
+            <span className="flex size-6 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary">
+              CN
+            </span>
+          </Button>
+          <Button variant="ghost" size="icon" className="size-8 xl:hidden" aria-label="Menu">
+            <Menu />
+          </Button>
+        </div>
+      </div>
+      <div
+        role="toolbar"
+        aria-label="Schnellzugriff"
+        className="flex h-9 min-w-0 items-center gap-1 overflow-x-auto px-2"
+      >
+        <div className="flex shrink-0 items-center gap-0.5 pr-1">
           <IconControl
             label="Undo"
             onClick={props.onUndo}
@@ -331,25 +327,11 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
           <IconControl label="Save project" onClick={props.onSave}>
             <Save />
           </IconControl>
-          <IconControl label="Open project" onClick={props.onOpen}>
-            <FolderOpen />
-          </IconControl>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 gap-1 px-2 text-[11px]"
-            onClick={props.onExportIfc}
-            disabled={props.exportingIfc}
-            aria-label="Export IFC"
-          >
-            <Download className="size-4" />
-            {props.exportingIfc ? "Exporting…" : "IFC"}
-          </Button>
         </div>
         <div
           role="group"
           aria-label="Ebenenumschalter"
-          className="flex shrink-0 items-center gap-0.5 border-x border-border px-2"
+          className="flex shrink-0 items-center gap-0.5 border-x border-[rgb(14_40_60/10%)] px-2"
         >
           <div className="mr-1 max-w-24 text-[10px] leading-tight">
             <span className="block font-semibold">Ebenen</span>
@@ -408,24 +390,33 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             <Redo2 />
           </IconControl>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 pl-1">
+          <IconControl label="Messen" onClick={props.onMeasure} active={props.measuring}>
+            <Ruler className="size-4" />
+          </IconControl>
           <IconControl
-            label="Project navigator"
-            active={props.navigatorOpen}
-            onClick={props.onNavigator}
+            label="Filter"
+            onClick={props.onFilter}
+            active={props.filterOpen}
+            {...(props.filterBlocked ? { hint: props.filterBlocked } : {})}
           >
-            <PanelRightOpen />
+            <Filter className="size-4" />
           </IconControl>
-          <IconControl label="Settings" onClick={props.onCanvasDisplay}>
-            <Settings />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          <IconControl label="Open project" onClick={props.onOpen}>
+            <FolderOpen />
           </IconControl>
-          <Button variant="ghost" size="icon" className="size-8" aria-label="User profile">
-            <span className="flex size-6 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-[11px] font-semibold text-primary">
-              CN
-            </span>
-          </Button>
-          <Button variant="ghost" size="icon" className="size-8 xl:hidden" aria-label="Menu">
-            <Menu />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1 px-2 text-[11px]"
+            onClick={props.onExportIfc}
+            disabled={props.exportingIfc}
+            aria-label="Export IFC"
+          >
+            <Download className="size-4" />
+            {props.exportingIfc ? "Exporting…" : "IFC"}
           </Button>
         </div>
       </div>
