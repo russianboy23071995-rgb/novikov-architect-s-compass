@@ -21,7 +21,8 @@ export const CHROME_TOP = 12 + HEADER_HEIGHT + PALETTE_GAP;
 export const PROPERTIES_HEIGHT = 44;
 /** The floating status strip at the bottom (20 px, 8 px from the edge, one gap above). */
 export const STATUS_SPACE = 36;
-export const NAVIGATOR_WIDTH = { min: 240, max: 560, initial: 320 } as const;
+/** Narrow as in Variante 2 (V4); still widened by dragging its left edge. */
+export const NAVIGATOR_WIDTH = { min: 180, max: 560, initial: 220 } as const;
 
 export function clampNavigatorWidth(width: number): number {
   if (!Number.isFinite(width)) return NAVIGATOR_WIDTH.initial;
@@ -36,7 +37,7 @@ export function paletteInsets(layout: {
   navigator: boolean;
   navigatorWidth: number;
 }): ScreenInsets {
-  const railWidth = layout.railCollapsed ? 48 : 76;
+  const railWidth = layout.railCollapsed ? 52 : 76;
   return {
     left: layout.rail && layout.railDocked !== false ? CHROME_MARGIN + railWidth + PALETTE_GAP : 0,
     top: CHROME_TOP + PROPERTIES_HEIGHT + PALETTE_GAP,

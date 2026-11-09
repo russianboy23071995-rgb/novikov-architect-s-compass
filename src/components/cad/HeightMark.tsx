@@ -58,7 +58,7 @@ export function HeightMark({
           y={-z + size * 1.1}
           fontSize={size * 0.85}
           textAnchor={g.text.anchor}
-          fill="var(--muted-foreground)"
+          fill="var(--zeichnung-ink)"
         >
           {name}
         </text>

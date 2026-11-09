@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { clampNavigatorWidth, NAVIGATOR_WIDTH } from "./palette-layout";
 
-const key = "novikov.navigator.width";
+// v2: Variante 2 starts narrow; the former 320 px default should not stay behind (V4).
+const key = "novikov.navigator.width.v2";
 
 /** Width of the floating navigator palette, remembered in this browser (docs/GLAS_PALETTEN.md). */
 export function useNavigatorWidth() {

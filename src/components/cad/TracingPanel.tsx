@@ -21,15 +21,29 @@ export function TracingPanel({
   return (
     <section
       aria-label="Transparenzpause"
-      className="glass-panel-strong grid gap-2 rounded-lg px-3 py-2 text-xs"
+      // Own glass card below the navigator, as in Variante 2 (V5).
+      className="glass-panel-strong grid gap-2 rounded-2xl px-3 py-2.5 text-xs"
     >
-      <label className="flex items-center gap-2 font-medium">
+      <label className="flex items-center gap-2 text-[12px] font-semibold">
         <input
           type="checkbox"
           checked={value.enabled}
           disabled={!others.length}
           onChange={(event) => onChange({ ...value, enabled: event.target.checked })}
+          className="size-3.5 accent-[var(--akzent)]"
         />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="size-3.5 text-muted-foreground"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="7" width="13" height="13" rx="1.5" />
+          <rect x="8" y="3" width="13" height="13" rx="1.5" strokeDasharray="2 2" />
+        </svg>
         Transparenzpause
       </label>
       {!others.length && (

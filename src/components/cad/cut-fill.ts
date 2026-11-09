@@ -46,7 +46,7 @@ export function wallCutPaint(
   return paint.fillOpacity < 1 ? { fill: OPAQUE_GREY, fillOpacity: 1 } : paint;
 }
 
-const OPAQUE_GREY = "color-mix(in oklab, var(--muted-foreground) 55%, var(--background))";
+const OPAQUE_GREY = "color-mix(in oklab, var(--zeichnung-ink) 55%, var(--background))";
 
 /** SVG paint of a cut: grey keeps the earlier theme-aware look, white keeps the contour alone. */
 export function cutPaint(fill: CutFill): { fill: string; fillOpacity: number } {
@@ -58,6 +58,6 @@ export function cutPaint(fill: CutFill): { fill: string; fillOpacity: number } {
     case "custom":
       return { fill: fill.color, fillOpacity: 1 };
     default:
-      return { fill: "var(--muted-foreground)", fillOpacity: 0.55 };
+      return { fill: "var(--zeichnung-ink)", fillOpacity: 0.55 };
   }
 }

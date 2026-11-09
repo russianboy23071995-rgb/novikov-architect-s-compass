@@ -492,7 +492,7 @@ async function viewSteps() {
   );
   await step(
     "Gebäudestruktur-Navigator",
-    () => click(tab("Gebäudestruktur")!),
+    () => click(tab("Gebäude")!),
     () =>
       [...document.querySelectorAll("button")].some((b) => b.textContent?.trim() === targets.home),
   );

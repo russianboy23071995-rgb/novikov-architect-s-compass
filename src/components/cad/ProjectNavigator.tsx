@@ -1,4 +1,4 @@
-import { allStoreyElements } from "@/domain/elements/registry";
+import { resolveStoreyLevels } from "@/domain/storeys/heights";
 import type { BuildingChange } from "@/application/storeys/actions";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { BuildingSettings } from "./BuildingSettings";
@@ -36,6 +36,13 @@ const iconFor = (id: string, isGroup: boolean) => {
   return isGroup ? Folder : File;
 };
 
+/** A storey's level as in the drawings: ±0,00, +3,25, −3,00 (two decimals, comma). */
+function levelText(level: number | null | undefined): string | undefined {
+  if (level === null || level === undefined || !Number.isFinite(level)) return undefined;
+  const abs = Math.abs(level).toFixed(2).replace(".", ",");
+  return Math.abs(level) < 0.005 ? `±${abs}` : `${level > 0 ? "+" : "−"}${abs}`;
+}
+
 function TreeItem({
   node,
   depth,
@@ -52,14 +59,54 @@ function TreeItem({
   const [open, setOpen] = useState(!["saved-views", "sheets"].includes(node.id));
   const hasChildren = Boolean(node.children?.length);
   const Icon = iconFor(node.id, node.kind === "group");
+  // Top level as a quiet heading, as in Variante 2 (V4); a click still selects, the chevron folds.
+  if (depth === 0)
+    return (
+      <div className="mt-1.5 first:mt-0">
+        <div className="flex h-6 items-center gap-1 pl-1.5 pr-1">
+          <button
+            type="button"
+            className="min-w-0 flex-1 truncate text-left text-[9.5px] font-semibold uppercase tracking-[0.07em] text-muted-foreground/80 hover:text-foreground"
+            aria-pressed={active.includes(node.id)}
+            onDoubleClick={() => onRename(node.id)}
+            onClick={(event) => onSelect(node.id, node.label, event.ctrlKey || event.metaKey)}
+          >
+            {node.label}
+          </button>
+          {hasChildren && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-5 shrink-0 rounded-sm text-muted-foreground/70"
+              onClick={() => setOpen((value) => !value)}
+              aria-label={`${open ? "Collapse" : "Expand"} ${node.label}`}
+            >
+              {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
+            </Button>
+          )}
+        </div>
+        {open &&
+          node.children?.map((child) => (
+            <TreeItem
+              key={child.id}
+              node={child}
+              depth={1}
+              active={active}
+              onSelect={onSelect}
+              onRename={onRename}
+            />
+          ))}
+      </div>
+    );
   return (
     <div>
       <div
         className={cn(
-          "group flex h-7 items-center gap-1 rounded-sm pr-1 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-          active.includes(node.id) && "bg-primary/12 text-primary",
+          "group flex h-7 items-center gap-1 rounded-lg pr-1.5 text-[12px] text-foreground/85 transition-colors hover:bg-[var(--akzent-weich)] hover:text-foreground",
+          active.includes(node.id) &&
+            "bg-[var(--akzent-weich)] font-semibold text-[color:var(--pikto-aktiv)]",
         )}
-        style={{ paddingLeft: `${6 + depth * 13}px` }}
+        style={{ paddingLeft: `${Math.max(0, depth - 1) * 13}px` }}
       >
         {hasChildren ? (
           <Button
@@ -72,11 +119,11 @@ function TreeItem({
             {open ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
           </Button>
         ) : (
-          <span className="w-5" />
+          <span className="w-1.5" />
         )}
         <Button
           variant="ghost"
-          className="h-7 min-w-0 flex-1 justify-start gap-1.5 rounded-sm px-0 text-[13px] font-normal hover:bg-transparent"
+          className="h-7 min-w-0 flex-1 justify-start gap-2 rounded-sm px-0 text-[12px] font-[inherit] hover:bg-transparent"
           aria-pressed={active.includes(node.id)}
           onDoubleClick={() => onRename(node.id)}
           title={
@@ -99,6 +146,11 @@ function TreeItem({
             <Icon className="size-3.5 shrink-0 opacity-70" />
           )}
           <span className="truncate">{node.label}</span>
+          {node.info && (
+            <span className="ml-auto shrink-0 pl-2 text-[10px] font-normal tabular-nums text-muted-foreground/75">
+              {node.info}
+            </span>
+          )}
         </Button>
       </div>
       {open &&
@@ -151,6 +203,18 @@ function NavigatorContent({
   const [settings, setSettings] = useState(false);
   const [rename, setRename] = useState<{ base: Project; name: string } | null>(null);
   const [tab, setTab] = useState<"model" | "documents" | "layouts">("model");
+  const levels = useMemo(() => {
+    try {
+      return new globalThis.Map(
+        resolveStoreyLevels(project.storeys, project.groundStoreyId).map((s) => [
+          s.storeyId,
+          s.elevation,
+        ]),
+      );
+    } catch {
+      return new globalThis.Map<string, number | null>();
+    }
+  }, [project.storeys, project.groundStoreyId]);
   // The navigator represents project/storey structure, never individual geometry.
   // Its row count is independent of the number of elements in the storey.
   const modelTree = useMemo(
@@ -161,9 +225,13 @@ function NavigatorContent({
           label: "Gebäudestruktur",
           kind: "group",
           pictogram: "gesamtuebersicht",
-          children: [...project.storeys]
-            .reverse()
-            .map((s) => ({ id: s.id, label: s.name, kind: "group", pictogram: "grundriss" })),
+          children: [...project.storeys].reverse().map((s) => ({
+            id: s.id,
+            label: s.name,
+            kind: "group",
+            pictogram: "grundriss",
+            info: levelText(levels.get(s.id)),
+          })),
         },
         {
           id: SECTIONS_FOLDER_ID,
@@ -194,66 +262,65 @@ function NavigatorContent({
             })),
         },
       ] satisfies TreeNode[],
-    [project.id, project.storeys, project.sections],
+    [project.id, project.storeys, project.sections, levels],
   );
   return (
     <aside
-      className="glass-panel-strong flex h-full min-w-0 flex-col overflow-hidden rounded-lg"
+      className="glass-panel-strong flex h-full min-w-0 flex-col overflow-hidden rounded-2xl"
       aria-label="Project navigator"
     >
-      <header className="flex h-10 items-center justify-between border-b border-border px-3">
-        <div>
-          <p className="font-display text-[12px] font-semibold uppercase text-primary">Navigator</p>
-          <p className="text-xs font-medium text-foreground">Projektbrowser</p>
+      {/* No title row in Variante 2 (V4): the tabs lead, the close button sits beside them. */}
+      <div className="mx-2 mb-1 mt-2 flex items-center gap-1">
+        <div
+          role="tablist"
+          aria-label="Navigatorbereiche"
+          className="flex min-w-0 flex-1 gap-0.5 rounded-[10px] bg-[rgb(14_40_60/5%)] p-[3px]"
+        >
+          <Button
+            role="tab"
+            aria-selected={tab === "model"}
+            variant="ghost"
+            size="sm"
+            className={cn(TAB, tab === "model" && TAB_ON)}
+            title="Gebäudestruktur"
+            onClick={() => {
+              setTab("model");
+              documents.onOpenDocument(null);
+            }}
+          >
+            Gebäude
+          </Button>
+          <Button
+            role="tab"
+            aria-selected={tab === "documents"}
+            variant="ghost"
+            size="sm"
+            className={cn(TAB, tab === "documents" && TAB_ON)}
+            onClick={() => setTab("documents")}
+          >
+            Abbilder
+          </Button>
+          <Button
+            role="tab"
+            aria-selected={tab === "layouts"}
+            variant="ghost"
+            size="sm"
+            className={cn(TAB, tab === "layouts" && TAB_ON)}
+            onClick={() => setTab("layouts")}
+            title="Layouts"
+          >
+            Layoutbuch
+          </Button>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          className="size-7 text-muted-foreground"
+          className="size-7 shrink-0 text-muted-foreground"
           onClick={onClose}
           aria-label="Close project navigator"
+          title="Navigator schließen"
         >
           <PanelRightClose className="size-4" />
-        </Button>
-      </header>
-      <div
-        role="tablist"
-        aria-label="Navigatorbereiche"
-        className="mx-2 mb-1 mt-2 flex gap-0.5 rounded-[10px] bg-[rgb(14_40_60/5%)] p-[3px]"
-      >
-        <Button
-          role="tab"
-          aria-selected={tab === "model"}
-          variant="ghost"
-          size="sm"
-          className={cn(TAB, "flex-[1.4]", tab === "model" && TAB_ON)}
-          onClick={() => {
-            setTab("model");
-            documents.onOpenDocument(null);
-          }}
-        >
-          Gebäudestruktur
-        </Button>
-        <Button
-          role="tab"
-          aria-selected={tab === "documents"}
-          variant="ghost"
-          size="sm"
-          className={cn(TAB, tab === "documents" && TAB_ON)}
-          onClick={() => setTab("documents")}
-        >
-          Abbilder
-        </Button>
-        <Button
-          role="tab"
-          aria-selected={tab === "layouts"}
-          variant="ghost"
-          size="sm"
-          className={cn(TAB, tab === "layouts" && TAB_ON)}
-          onClick={() => setTab("layouts")}
-          title="Layouts"
-        >
-          Layoutbuch
         </Button>
       </div>
       {tab === "layouts" ? (
@@ -328,17 +395,6 @@ function NavigatorContent({
           )}
         </ScrollArea>
       )}
-      <div className="border-t border-border px-3 py-2 text-[12px] text-muted-foreground">
-        <div className="flex justify-between">
-          <span>Model elements</span>
-          <span className="font-mono text-foreground">
-            {allStoreyElements(storeyOf(project)).length}
-          </span>
-        </div>
-        <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-2/3 bg-primary/70" />
-        </div>
-      </div>
       {settings && (
         <BuildingSettings
           project={project}

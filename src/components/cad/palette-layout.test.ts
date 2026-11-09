@@ -10,7 +10,7 @@ test("palettes cover the top, the rail on the left and the navigator on the righ
   );
   assert.deepEqual(
     paletteInsets({ rail: true, railCollapsed: true, navigator: false, navigatorWidth: 320 }),
-    { left: 72, top: 147, right: 0, bottom: 36 },
+    { left: 76, top: 147, right: 0, bottom: 36 },
   );
   assert.deepEqual(
     paletteInsets({ rail: false, railCollapsed: false, navigator: false, navigatorWidth: 320 }),

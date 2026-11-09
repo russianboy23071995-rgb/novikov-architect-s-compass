@@ -50,4 +50,6 @@ export type TreeNode = {
   children?: TreeNode[];
   /** Navigator pictogram of the package (docs/WERKZEUGLEISTE.md, WL3), active while chosen. */
   pictogram?: "gesamtuebersicht" | "grundriss" | "schnitt" | "ansicht" | "auswertung";
+  /** Quiet value at the right end of the row, e.g. a storey's level (Variante 2, V4). */
+  info?: string | undefined;
 };

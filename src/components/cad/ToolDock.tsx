@@ -43,7 +43,7 @@ export function ToolDock({
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const flip = useRef<DockSnapshot | null>(null);
   // Last measured size of the horizontal bar, to keep it inside the stage while dragging.
-  const barSize = useRef({ width: 820, height: 48 });
+  const barSize = useRef({ width: 900, height: 52 });
   const [live, setLive] = useState<Dock | null>(null);
   const shown = live ?? dock;
   const bar = () => frame.current?.querySelector<HTMLElement>("aside") ?? null;
@@ -92,7 +92,7 @@ export function ToolDock({
       title="Ziehen: verschieben · links ablegen: senkrecht · Pfeiltasten: schrittweise"
       className={
         "grid shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground/60 hover:bg-[var(--akzent-weich)] hover:text-foreground active:cursor-grabbing " +
-        (upright ? "h-4 w-9" : "h-9 w-4")
+        (upright ? "h-4 w-[40px]" : "h-[40px] w-4")
       }
       onPointerDown={(event) => {
         if (event.button !== 0) return;
