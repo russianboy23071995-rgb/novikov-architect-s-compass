@@ -204,7 +204,7 @@ function NavigatorContent({
       <header className="flex h-10 items-center justify-between border-b border-border px-3">
         <div>
           <p className="font-display text-[12px] font-semibold uppercase text-primary">Navigator</p>
-          <p className="text-xs font-medium text-foreground">Project browser</p>
+          <p className="text-xs font-medium text-foreground">Projektbrowser</p>
         </div>
         <Button
           variant="ghost"
@@ -216,13 +216,17 @@ function NavigatorContent({
           <PanelRightClose className="size-4" />
         </Button>
       </header>
-      <div role="tablist" aria-label="Navigatorbereiche" className="flex border-b border-border">
+      <div
+        role="tablist"
+        aria-label="Navigatorbereiche"
+        className="mx-2 mb-1 mt-2 flex gap-0.5 rounded-[10px] bg-[rgb(14_40_60/5%)] p-[3px]"
+      >
         <Button
           role="tab"
           aria-selected={tab === "model"}
           variant="ghost"
           size="sm"
-          className="h-8 min-w-0 flex-[1.4] px-1 text-[11.5px]"
+          className={cn(TAB, "flex-[1.4]", tab === "model" && TAB_ON)}
           onClick={() => {
             setTab("model");
             documents.onOpenDocument(null);
@@ -235,7 +239,7 @@ function NavigatorContent({
           aria-selected={tab === "documents"}
           variant="ghost"
           size="sm"
-          className="h-8 min-w-0 flex-1 px-1 text-[11.5px]"
+          className={cn(TAB, tab === "documents" && TAB_ON)}
           onClick={() => setTab("documents")}
         >
           Abbilder
@@ -245,10 +249,11 @@ function NavigatorContent({
           aria-selected={tab === "layouts"}
           variant="ghost"
           size="sm"
-          className="h-8 min-w-0 flex-1 px-1 text-[11.5px]"
+          className={cn(TAB, tab === "layouts" && TAB_ON)}
           onClick={() => setTab("layouts")}
+          title="Layouts"
         >
-          Layouts
+          Layoutbuch
         </Button>
       </div>
       {tab === "layouts" ? (
@@ -347,6 +352,12 @@ function NavigatorContent({
 
 const StableNavigator = memo(NavigatorContent);
 /** Pointer-driven parent renders never rebuild the unchanged project tree. */
+/** Navigator tabs as a pill (M6): the open one is a white chip. */
+const TAB =
+  "h-[26px] min-w-0 flex-1 rounded-lg px-1 text-[11px] font-normal text-muted-foreground/80";
+const TAB_ON =
+  "bg-white font-medium text-foreground shadow-[0_1px_2px_rgb(14_40_60/14%)] hover:bg-white";
+
 export function ProjectNavigator(props: ProjectNavigatorProps) {
   const latest = useRef(props);
   latest.current = props;

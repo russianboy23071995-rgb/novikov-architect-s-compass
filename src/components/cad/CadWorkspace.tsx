@@ -223,6 +223,8 @@ import {
   Unlink,
 } from "lucide-react";
 import { pictogramOf } from "./rail-tools";
+import { ToolDock } from "./ToolDock";
+import { useToolDock } from "./useToolDock";
 import { Pictogram } from "./Pictogram";
 import { Button } from "@/components/ui/button";
 import { PALETTE_GAP, PROPERTIES_HEIGHT, paletteInsets } from "./palette-layout";
@@ -1063,10 +1065,12 @@ export function CadWorkspace({
   const [stairTread, setStairTread] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const { navigatorWidth, setNavigatorWidth } = useNavigatorWidth();
+  const { dock: toolDock, setDock: setToolDock } = useToolDock();
   const navigatorShown = navigatorOpen;
   const insets = paletteInsets({
     rail: true,
     railCollapsed: true,
+    railDocked: toolDock.orientation === "vertical",
     navigator: navigatorShown,
     navigatorWidth,
   });
@@ -5648,16 +5652,26 @@ export function CadWorkspace({
               </>
             </div>
           </section>
-          <div className="absolute bottom-2 left-2 z-20" style={{ top: insets.top }}>
-            <ToolRail
-              allowed={spaceTools ?? undefined}
-              activeTool={tool}
-              layout={toolLayout}
-              onSelect={selectTool}
-              onSettings={openToolDefaults}
-              onCustomize={() => setRailCustomizing(true)}
-            />
-          </div>
+          <ToolDock
+            dock={toolDock}
+            onDock={setToolDock}
+            stage={stageRef}
+            top={PALETTE_GAP * 2 + PROPERTIES_HEIGHT}
+            right={insets.right}
+          >
+            {(grip, orientation) => (
+              <ToolRail
+                allowed={spaceTools ?? undefined}
+                activeTool={tool}
+                layout={toolLayout}
+                onSelect={selectTool}
+                onSettings={openToolDefaults}
+                onCustomize={() => setRailCustomizing(true)}
+                orientation={orientation}
+                grip={grip}
+              />
+            )}
+          </ToolDock>
           {railCustomizing && (
             <FloatingPanel
               open
