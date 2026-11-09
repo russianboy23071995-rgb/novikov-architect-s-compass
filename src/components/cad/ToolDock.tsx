@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { GripHorizontal, GripVertical } from "lucide-react";
-import { PALETTE_GAP } from "./palette-layout";
+import { CHROME_MARGIN, STATUS_SPACE } from "./palette-layout";
 import { captureDock, playDockFlip, type DockSnapshot } from "./dock-flip";
 import {
   clampToStage,
@@ -137,7 +137,7 @@ export function ToolDock({
       className={upright ? "absolute z-20" : "absolute z-30"}
       style={
         upright
-          ? { left: PALETTE_GAP, top, bottom: PALETTE_GAP }
+          ? { left: CHROME_MARGIN, top, bottom: STATUS_SPACE }
           : {
               left: shown.x,
               top: shown.y,

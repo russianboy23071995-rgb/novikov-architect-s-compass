@@ -11,12 +11,9 @@ import {
   PanelRightOpen,
   Redo2,
   Save,
-  Download,
-  FolderOpen,
   Settings,
   Undo2,
 } from "lucide-react";
-import novikovLogo from "@/assets/novikov-logo.png";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -34,6 +31,9 @@ import { ACTIVE_CONTROL } from "./active-control";
 
 type TopToolbarProps = {
   storeyName: string;
+  /** Layers of the project and how many of them are hidden now (V2, right end of row 2). */
+  layerCount: number;
+  hiddenLayerCount: number;
   onPenSets: () => void;
   onLineCreator: () => void;
   onHatchLibrary: () => void;
@@ -136,24 +136,16 @@ function IconControl({
 export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolbarProps) {
   return (
     // Two rows (docs/OBERFLAECHE_MILCHGLAS.md, M2): identity and menus, then the quick actions.
-    <header className="glass-panel-strong z-40 shrink-0 overflow-hidden rounded-xl">
-      <div className="flex h-9 min-w-0 items-center gap-2 overflow-x-auto border-b border-[rgb(14_40_60/7%)] px-2.5">
-        <div className="flex min-w-[170px] items-center gap-2 pr-2">
-          <img
-            src={novikovLogo}
-            alt="NOVIKOV Logo"
-            width={1024}
-            height={1024}
-            className="size-6 shrink-0 rounded-md object-contain"
-          />
-          <div className="min-w-0">
-            <div className="font-display text-[12px] font-semibold leading-tight text-foreground">
-              NOVIKOV <span className="font-normal text-primary">CAD</span>
-            </div>
-            <div className="truncate text-[10.5px] leading-tight text-muted-foreground/75">
-              BIM-Projekt · {props.storeyName}
-            </div>
-          </div>
+    <header className="glass-panel-strong z-40 shrink-0 overflow-hidden rounded-2xl">
+      <div className="flex h-[36px] min-w-0 items-center gap-3 overflow-x-auto border-b border-[rgb(14_40_60/7%)] pl-3.5 pr-2">
+        {/* Word mark and project, as in Variante 2 (V2). */}
+        <div className="flex shrink-0 items-baseline gap-3 pr-1">
+          <span className="text-[12px] font-semibold tracking-[0.05em] text-foreground">
+            NOVIKOV
+          </span>
+          <span className="truncate text-[11px] text-muted-foreground/75">
+            BIM-Projekt · {props.storeyName}
+          </span>
         </div>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Application menu">
           {["File", "Edit", "View", "Insert", "Modify", "Tools"].map((item) =>
@@ -169,6 +161,9 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
                     Projektdatei speichern
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={props.onOpen}>Projektdatei öffnen</DropdownMenuItem>
+                  <DropdownMenuItem disabled={props.exportingIfc} onSelect={props.onExportIfc}>
+                    {props.exportingIfc ? "IFC wird exportiert…" : "IFC exportieren"}
+                  </DropdownMenuItem>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>Importieren</DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
@@ -310,7 +305,7 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
       <div
         role="toolbar"
         aria-label="Schnellzugriff"
-        className="flex h-9 min-w-0 items-center gap-1 overflow-x-auto px-2"
+        className="flex h-[36px] min-w-0 items-center gap-1 overflow-x-auto px-2"
       >
         <div className="flex shrink-0 items-center gap-0.5 pr-1">
           <IconControl
@@ -403,22 +398,9 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
             <Filter className="size-4" />
           </IconControl>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          <IconControl label="Open project" onClick={props.onOpen}>
-            <FolderOpen />
-          </IconControl>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1 px-2 text-[11px]"
-            onClick={props.onExportIfc}
-            disabled={props.exportingIfc}
-            aria-label="Export IFC"
-          >
-            <Download className="size-4" />
-            {props.exportingIfc ? "Exporting…" : "IFC"}
-          </Button>
-        </div>
+        <span className="ml-auto shrink-0 whitespace-nowrap pr-1.5 text-[11px] text-muted-foreground/75">
+          {props.layerCount - props.hiddenLayerCount} von {props.layerCount} Ebenen sichtbar
+        </span>
       </div>
     </header>
   );

@@ -479,3 +479,36 @@ textarea,
 label {
   font-size: var(--field-font);
 }
+
+/*
+ * Properties bar of Variante 2 (docs/OBERFLAECHE_MILCHGLAS.md, V3): the label stands beside its
+ * field, fields have no frame but a quiet grey ground. Only inside the bar; windows keep theirs.
+ */
+.props-inline label:has(> input, > select) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: oklch(0.42 0.02 235);
+}
+.props-inline label > .block {
+  display: inline-block;
+}
+.props-inline
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
+    select
+  ) {
+  height: 1.75rem;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: rgb(14 40 60 / 5%);
+}
+.props-inline
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
+    select
+  ):focus {
+  background: #fff;
+  outline: 2px solid var(--akzent);
+  outline-offset: 0;
+}

@@ -1,7 +1,6 @@
 import type { CalibrationContext } from "@/application/references/calibration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Check, Eye, Mic, MousePointerClick, X } from "lucide-react";
-import novikovLogo from "@/assets/novikov-logo.png";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -195,7 +194,12 @@ export function AiCommandBar({
   return (
     <div
       data-menu-obstacle
-      className="command-glass absolute bottom-5 left-1/2 z-30 w-[min(620px,calc(100%-32px))] -translate-x-1/2 rounded-xl border border-border p-2"
+      // Small at the bottom left until there is something to show (V7, Variante 2).
+      className={`command-glass absolute bottom-3 left-3 z-30 rounded-[13px] border border-border p-1 transition-[width] duration-200 ${
+        command.trim() || error || message || activeAnswer || activeChange || activePreview
+          ? "w-[min(620px,calc(100%-24px))]"
+          : "w-60"
+      }`}
     >
       <form
         onFocus={onFocus}
@@ -205,7 +209,6 @@ export function AiCommandBar({
           interpret();
         }}
       >
-        <img src={novikovLogo} alt="NOVIKOV" className="size-6 object-contain" />
         <div className="min-w-0 flex-1">
           <Input
             disabled={listening}
@@ -245,14 +248,11 @@ export function AiCommandBar({
         >
           <Mic />
         </Button>
-        <Button
-          type="submit"
-          size="icon"
-          disabled={listening || !command.trim()}
-          aria-label="Befehl prüfen"
-        >
-          <ArrowUp />
-        </Button>
+        {command.trim() && (
+          <Button type="submit" size="icon" disabled={listening} aria-label="Befehl prüfen">
+            <ArrowUp />
+          </Button>
+        )}
       </form>
       {selection?.kind === "reference" && (
         <p className="mt-1 text-xs">

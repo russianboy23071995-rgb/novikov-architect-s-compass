@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GridControls } from "./GridControls";
 import type { GridSettings } from "@/application/snapping/grid-settings";
-import { CircleDot, Grid3X3, Magnet, MoveHorizontal, MousePointer2 } from "lucide-react";
+import { ChevronUp, CircleDot, Grid3X3, Magnet, MoveHorizontal, MousePointer2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ACTIVE_CONTROL } from "./active-control";
@@ -103,6 +103,7 @@ export function StatusBar({
           </span>
           <span className="ml-auto">{selection} ausgewählt</span>
           <span>{storeyName}</span>
+          <ChevronUp className="size-3" />
         </div>
         <div
           className={cn(
