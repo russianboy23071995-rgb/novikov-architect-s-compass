@@ -227,7 +227,15 @@ import { ToolDock } from "./ToolDock";
 import { useToolDock } from "./useToolDock";
 import { Pictogram } from "./Pictogram";
 import { Button } from "@/components/ui/button";
-import { PALETTE_GAP, PROPERTIES_HEIGHT, paletteInsets } from "./palette-layout";
+import {
+  CHROME_MARGIN,
+  CHROME_TOP,
+  PALETTE_GAP,
+  PROPERTIES_HEIGHT,
+  STATUS_SPACE,
+  clampNavigatorWidth,
+  paletteInsets,
+} from "./palette-layout";
 import { useNavigatorWidth } from "./useNavigatorWidth";
 import { AiCommandBar } from "./AiCommandBar";
 import { InteractionInput } from "./InteractionInput";
@@ -4197,7 +4205,7 @@ export function CadWorkspace({
         onPointerDownCapture={(event) => {
           lastPointer.current = { x: event.clientX, y: event.clientY };
         }}
-        className="cad-shell flex h-dvh min-h-[560px] flex-col gap-2 overflow-hidden p-2 text-foreground"
+        className="cad-shell relative h-dvh min-h-[560px] overflow-hidden text-foreground"
       >
         <input
           ref={fileInput}
@@ -4272,101 +4280,106 @@ export function CadWorkspace({
         )}
         {lineCreatorOpen && <LineStyleCreator onClose={() => setLineCreatorOpen(false)} />}
         <HatchPatternCreator open={hatchLibraryOpen} onOpenChange={setHatchLibraryOpen} />
-        <TopToolbar
-          storeyName={storeyOf(project).name}
-          onPenSets={() => setPenSetsOpen(true)}
-          onLineCreator={() => setLineCreatorOpen(true)}
-          onHatchLibrary={() => setHatchLibraryOpen(true)}
-          onMeasure={() => selectTool("measure")}
-          onFilter={() => setFilterOpen((o) => !o)}
-          filterOpen={filterOpen}
-          filterBlocked={filterPlace.kind === "blocked" ? filterPlace.reason : undefined}
-          measuring={tool === "measure"}
-          onImportImage={() => selectTool("underlay")}
-          onCanvasDisplay={() => setDisplaySettingsOpen(true)}
-          onHotkeys={() => setHotkeysOpen(true)}
-          onLayers={() => {
-            cancelInteraction();
-            setDemandOpen(false);
-            setModelError("");
-            setLayersOpen(true);
-          }}
-          onPipette={() => selections.length === 1 && pickupFrom(selections[0]!)}
-          canPipette={selections.length === 1}
-          onTrim={askTrim}
-          canTrim={typeof trimRequest() !== "string"}
-          onUntrim={untrimSelected}
-          canUntrim={trimmedSelection().length > 0}
-          onRoomList={() => {
-            cancelInteraction();
-            setDemandOpen(false);
-            setModelError("");
-            setRoomListOpen(true);
-          }}
-          onLivingList={() => {
-            cancelInteraction();
-            setDemandOpen(false);
-            setModelError("");
-            setLivingListOpen(true);
-          }}
-          onElementList={() => {
-            cancelInteraction();
-            setDemandOpen(false);
-            setModelError("");
-            setElementListOpen(true);
-          }}
-          onProjectInfo={() => {
-            setDemandOpen(false);
-            setModelError("");
-            setProjectInfoOpen(true);
-          }}
-          onTitleBlockPlanner={() => {
-            setDemandOpen(false);
-            setModelError("");
-            // The last one edited, else the first; without any, a new „Plankopf“ (PK2).
-            const blocks = realProject.titleBlocks ?? [];
-            const open = blocks.find((t) => t.id === lastTitleBlockId) ?? blocks[0] ?? null;
-            if (open) return selectCanvasTab(titleBlockTab(open.id));
-            try {
-              const id = crypto.randomUUID();
-              const action = { kind: "create" as const, id, name: "Plankopf" };
-              changeTitleBlocks(realProject, realProject, action);
-              dispatchEditing({ type: "title-block", base: realProject, action });
-              selectCanvasTab(titleBlockTab(id));
-            } catch (cause) {
-              setModelError((cause as Error).message);
+        {/* Header floats over the sheet (V1). */}
+        <div className="absolute inset-x-4 top-3 z-40">
+          <TopToolbar
+            storeyName={storeyOf(project).name}
+            layerCount={project.layers.length}
+            hiddenLayerCount={visibility.context.hiddenLayerIds.length}
+            onPenSets={() => setPenSetsOpen(true)}
+            onLineCreator={() => setLineCreatorOpen(true)}
+            onHatchLibrary={() => setHatchLibraryOpen(true)}
+            onMeasure={() => selectTool("measure")}
+            onFilter={() => setFilterOpen((o) => !o)}
+            filterOpen={filterOpen}
+            filterBlocked={filterPlace.kind === "blocked" ? filterPlace.reason : undefined}
+            measuring={tool === "measure"}
+            onImportImage={() => selectTool("underlay")}
+            onCanvasDisplay={() => setDisplaySettingsOpen(true)}
+            onHotkeys={() => setHotkeysOpen(true)}
+            onLayers={() => {
+              cancelInteraction();
+              setDemandOpen(false);
+              setModelError("");
+              setLayersOpen(true);
+            }}
+            onPipette={() => selections.length === 1 && pickupFrom(selections[0]!)}
+            canPipette={selections.length === 1}
+            onTrim={askTrim}
+            canTrim={typeof trimRequest() !== "string"}
+            onUntrim={untrimSelected}
+            canUntrim={trimmedSelection().length > 0}
+            onRoomList={() => {
+              cancelInteraction();
+              setDemandOpen(false);
+              setModelError("");
+              setRoomListOpen(true);
+            }}
+            onLivingList={() => {
+              cancelInteraction();
+              setDemandOpen(false);
+              setModelError("");
+              setLivingListOpen(true);
+            }}
+            onElementList={() => {
+              cancelInteraction();
+              setDemandOpen(false);
+              setModelError("");
+              setElementListOpen(true);
+            }}
+            onProjectInfo={() => {
+              setDemandOpen(false);
+              setModelError("");
+              setProjectInfoOpen(true);
+            }}
+            onTitleBlockPlanner={() => {
+              setDemandOpen(false);
+              setModelError("");
+              // The last one edited, else the first; without any, a new „Plankopf“ (PK2).
+              const blocks = realProject.titleBlocks ?? [];
+              const open = blocks.find((t) => t.id === lastTitleBlockId) ?? blocks[0] ?? null;
+              if (open) return selectCanvasTab(titleBlockTab(open.id));
+              try {
+                const id = crypto.randomUUID();
+                const action = { kind: "create" as const, id, name: "Plankopf" };
+                changeTitleBlocks(realProject, realProject, action);
+                dispatchEditing({ type: "title-block", base: realProject, action });
+                selectCanvasTab(titleBlockTab(id));
+              } catch (cause) {
+                setModelError((cause as Error).message);
+              }
+            }}
+            navigatorOpen={navigatorOpen}
+            onNavigator={() => setNavigatorOpen((value) => !value)}
+            onAction={showNotice}
+            onExportIfc={downloadIfc}
+            exportingIfc={exportingIfc}
+            onSave={saveProject}
+            onRecovery={() => setRecoveryOpen(true)}
+            onOpen={() => {
+              if (!readingFile) fileInput.current?.click();
+            }}
+            onImportDxf={() => {
+              pendingDxf.current = true;
+              selectTool("underlay");
+            }}
+            onImportIfc={() => {
+              if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
+              else if (!readingIfc) ifcInput.current?.click();
+            }}
+            onUndo={() => navigateHistory("undo")}
+            onRedo={() => navigateHistory("redo")}
+            selectedLayer={project.layers.find((l) => l.id === selectedLayerId) ?? null}
+            onLayerVisibility={(action) =>
+              dispatchEditing({ type: "visibility", base: project, action, scope: visibilityScope })
             }
-          }}
-          navigatorOpen={navigatorOpen}
-          onNavigator={() => setNavigatorOpen((value) => !value)}
-          onAction={showNotice}
-          onExportIfc={downloadIfc}
-          exportingIfc={exportingIfc}
-          onSave={saveProject}
-          onRecovery={() => setRecoveryOpen(true)}
-          onOpen={() => {
-            if (!readingFile) fileInput.current?.click();
-          }}
-          onImportDxf={() => {
-            pendingDxf.current = true;
-            selectTool("underlay");
-          }}
-          onImportIfc={() => {
-            if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
-            else if (!readingIfc) ifcInput.current?.click();
-          }}
-          onUndo={() => navigateHistory("undo")}
-          onRedo={() => navigateHistory("redo")}
-          selectedLayer={project.layers.find((l) => l.id === selectedLayerId) ?? null}
-          onLayerVisibility={(action) =>
-            dispatchEditing({ type: "visibility", base: project, action, scope: visibilityScope })
-          }
-          canUndoVisibility={Boolean(visibilityHistory?.past.length)}
-          canRedoVisibility={Boolean(visibilityHistory?.future.length)}
-          canUndo={history.past.length > 0}
-          canRedo={history.future.length > 0}
-          historyTrimmed={Boolean(history.trimmed)}
-        />
+            canUndoVisibility={Boolean(visibilityHistory?.past.length)}
+            canRedoVisibility={Boolean(visibilityHistory?.future.length)}
+            canUndo={history.past.length > 0}
+            canRedo={history.future.length > 0}
+            historyTrimmed={Boolean(history.trimmed)}
+          />
+        </div>
         <input
           ref={imageInput}
           type="file"
@@ -4536,10 +4549,7 @@ export function CadWorkspace({
         )}
         {/* One drawing surface over the whole stage; tool properties, tool rail and navigator
             float above it as glass palettes (docs/GLAS_PALETTEN.md). */}
-        <div
-          ref={stageRef}
-          className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-workspace shadow-[0_20px_60px_var(--glass-deep)]"
-        >
+        <div ref={stageRef} className="absolute inset-0 overflow-hidden bg-workspace">
           {/* The free part between the palettes: notices and view controls live here. */}
           <div className="absolute" style={insets}>
             <div>
@@ -5452,8 +5462,16 @@ export function CadWorkspace({
             ref={propertiesRef}
             tabIndex={-1}
             aria-label="Werkzeugeigenschaften"
-            className="glass-panel-strong absolute left-2 right-2 top-2 z-20 overflow-hidden rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            style={{ height: PROPERTIES_HEIGHT }}
+            className="glass-panel-strong props-inline absolute z-20 overflow-hidden rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            style={{
+              height: PROPERTIES_HEIGHT,
+              top: CHROME_TOP,
+              left: CHROME_MARGIN,
+              // Ends before the navigator, as in Variante 2 (V3).
+              right: navigatorShown
+                ? CHROME_MARGIN + clampNavigatorWidth(navigatorWidth) + PALETTE_GAP
+                : CHROME_MARGIN,
+            }}
           >
             {/* One row across the whole width (UI1); what does not fit scrolls sideways by wheel,
                 touchpad or dragging a free spot, without a visible bar, and fades out on the side
@@ -5656,7 +5674,7 @@ export function CadWorkspace({
             dock={toolDock}
             onDock={setToolDock}
             stage={stageRef}
-            top={PALETTE_GAP * 2 + PROPERTIES_HEIGHT}
+            top={CHROME_TOP + PROPERTIES_HEIGHT + PALETTE_GAP}
             right={insets.right}
           >
             {(grip, orientation) => (
@@ -5685,8 +5703,13 @@ export function CadWorkspace({
           )}
           {navigatorShown && (
             <div
-              className="absolute bottom-2 right-2 z-20 flex flex-col gap-2"
-              style={{ width: navigatorWidth, top: insets.top }}
+              className="absolute z-20 flex flex-col gap-2"
+              style={{
+                width: clampNavigatorWidth(navigatorWidth),
+                top: CHROME_TOP,
+                right: CHROME_MARGIN,
+                bottom: STATUS_SPACE,
+              }}
             >
               <div
                 role="separator"
@@ -5698,7 +5721,7 @@ export function CadWorkspace({
                 onPointerMove={(event) => {
                   if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
                   const stage = stageRef.current?.getBoundingClientRect();
-                  if (stage) setNavigatorWidth(stage.right - PALETTE_GAP - event.clientX);
+                  if (stage) setNavigatorWidth(stage.right - CHROME_MARGIN - event.clientX);
                 }}
               />
               <div className="min-h-0 flex-1">
@@ -5816,28 +5839,30 @@ export function CadWorkspace({
             </div>
           )}
         </div>
-        <StatusBar
-          storeyName={storeyOf(project).name}
-          recoveryStatus={
-            <LocalRecoveryStatus
-              autosave={autosave.state}
-              project={project}
-              context={editing.projectLoad ?? project.id}
-              onOpen={() => setRecoveryOpen(true)}
-            />
-          }
-          zoomSlot={setZoomSlot}
-          zoomKind={space ? "layout" : mode === "3D" ? "solid" : "plan"}
-          gridSettings={gridSettings}
-          onGridSettings={space ? setPaperGridSettings : setPlanGridSettings}
-          grid={grid}
-          snap={snap}
-          ortho={ortho}
-          selection={selections.length}
-          onGrid={() => setGrid((value) => !value)}
-          onSnap={() => setSnap((value) => !value)}
-          onOrtho={() => setOrtho((value) => !value)}
-        />
+        <div className="absolute inset-x-4 bottom-2 z-40">
+          <StatusBar
+            storeyName={storeyOf(project).name}
+            recoveryStatus={
+              <LocalRecoveryStatus
+                autosave={autosave.state}
+                project={project}
+                context={editing.projectLoad ?? project.id}
+                onOpen={() => setRecoveryOpen(true)}
+              />
+            }
+            zoomSlot={setZoomSlot}
+            zoomKind={space ? "layout" : mode === "3D" ? "solid" : "plan"}
+            gridSettings={gridSettings}
+            onGridSettings={space ? setPaperGridSettings : setPlanGridSettings}
+            grid={grid}
+            snap={snap}
+            ortho={ortho}
+            selection={selections.length}
+            onGrid={() => setGrid((value) => !value)}
+            onSnap={() => setSnap((value) => !value)}
+            onOrtho={() => setOrtho((value) => !value)}
+          />
+        </div>
       </main>
     </CadAppearanceProvider>
   );

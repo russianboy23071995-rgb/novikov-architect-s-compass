@@ -8,8 +8,19 @@ import type { ScreenInsets } from "../../rendering/viewport/plan-camera.ts";
  * inside the rest.
  */
 export const PALETTE_GAP = 8;
-/** One row of fields across the whole width (UI1, 02.11.2026: half of the former 130 px). */
-export const PROPERTIES_HEIGHT = 65;
+/**
+ * Variante 2 (docs/OBERFLAECHE_MILCHGLAS.md, V1): the whole window is the drawing sheet; header,
+ * properties, rail, navigator and status bar float over it, 16 px from the window edge.
+ */
+export const CHROME_MARGIN = 16;
+/** Two header rows of 36 px, a hairline between and the glass rim. */
+export const HEADER_HEIGHT = 75;
+/** Top of the properties bar and the navigator: header 12 px from the top, then one gap. */
+export const CHROME_TOP = 12 + HEADER_HEIGHT + PALETTE_GAP;
+/** One row of fields, labels beside them (V3). */
+export const PROPERTIES_HEIGHT = 44;
+/** The floating status strip at the bottom (20 px, 8 px from the edge, one gap above). */
+export const STATUS_SPACE = 36;
 export const NAVIGATOR_WIDTH = { min: 240, max: 560, initial: 320 } as const;
 
 export function clampNavigatorWidth(width: number): number {
@@ -27,9 +38,11 @@ export function paletteInsets(layout: {
 }): ScreenInsets {
   const railWidth = layout.railCollapsed ? 48 : 76;
   return {
-    left: layout.rail && layout.railDocked !== false ? PALETTE_GAP * 2 + railWidth : 0,
-    top: PALETTE_GAP * 2 + PROPERTIES_HEIGHT,
-    right: layout.navigator ? PALETTE_GAP * 2 + clampNavigatorWidth(layout.navigatorWidth) : 0,
-    bottom: 0,
+    left: layout.rail && layout.railDocked !== false ? CHROME_MARGIN + railWidth + PALETTE_GAP : 0,
+    top: CHROME_TOP + PROPERTIES_HEIGHT + PALETTE_GAP,
+    right: layout.navigator
+      ? CHROME_MARGIN + clampNavigatorWidth(layout.navigatorWidth) + PALETTE_GAP
+      : 0,
+    bottom: STATUS_SPACE,
   };
 }

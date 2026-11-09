@@ -134,6 +134,15 @@ function click(target: Element, at = centre(target)) {
     new MouseEvent("click", { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y }),
   );
 }
+/** Entry of the Datei menu (Öffnen and IFC moved there with Variante 2, V2). */
+function fileMenuItem(text: string) {
+  click(button("Datei")!);
+  const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((e) =>
+    e.textContent?.trim().startsWith(text),
+  );
+  if (!item) throw new Error(`Menüpunkt ${text} fehlt`);
+  click(item);
+}
 function key(k: string, ctrl = false) {
   dispatchEvent(new KeyboardEvent("keydown", { key: k, ctrlKey: ctrl, bubbles: true }));
 }
@@ -183,7 +192,7 @@ async function captureFiles(name: string) {
     captured = null;
     await step(
       `${name} – ${key === "project" ? "Datei" : "IFC"}`,
-      () => click(label(control)!),
+      () => (control === "Export IFC" ? fileMenuItem("IFC exportieren") : click(label(control)!)),
       () => !!captured,
     );
     files[key] = (captured as { text: string } | null)?.text;
@@ -759,7 +768,7 @@ async function phaseOne() {
   captured = null;
   await step(
     "IFC exportieren",
-    () => click(label("Export IFC")!),
+    () => fileMenuItem("IFC exportieren"),
     () => !!captured,
     120000,
   );

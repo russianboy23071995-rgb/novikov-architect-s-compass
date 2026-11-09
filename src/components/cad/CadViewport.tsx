@@ -410,7 +410,8 @@ export function CadViewport({
             zoomSlot,
           )}
         {startupNotice && index === 0 && (
-          <div className="absolute bottom-2 left-3 z-10 max-w-[calc(100%-4rem)]">
+          // Above the small command field at the bottom left (Variante 2, V7).
+          <div className="absolute bottom-[60px] left-3 z-10 max-w-[calc(100%-4rem)]">
             {startupNotice}
           </div>
         )}

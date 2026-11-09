@@ -4,11 +4,68 @@ Der Entwurf „Variante B“ aus dem Design-Canvas (09.11.2026) wird Schritt fü
 
 Die Umsetzung kommt in drei Pull Requests:
 
-| PR  | Teile                                                                                                                                 | Stand     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| A   | M1 Look, M7 Ansichts-Tabs, M8 Kontextmenü                                                                                             | PR708     |
-| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | PR709     |
-| C   | M4 Werkzeugdock (frei verschiebbar, links senkrecht, Animation), M6 Navigator mit Abbildern und Layoutbuch, Transparenzpause darunter | dieser PR |
+| PR  | Teile                                                                                                                                 | Stand |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| A   | M1 Look, M7 Ansichts-Tabs, M8 Kontextmenü                                                                                             | PR708 |
+| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | PR709 |
+| C   | M4 Werkzeugdock (frei verschiebbar, links senkrecht, Animation), M6 Navigator mit Abbildern und Layoutbuch, Transparenzpause darunter | PR710 |
+
+## Variante 2 vollständig (V1–V10)
+
+Nach Teil A bis C fehlte noch der Aufbau des Entwurfs. Der Nutzer wollte ihn vollständig („Go“, 09.11.2026), mit Inter und ohne „Teilen“. Öffnen und IFC sind ins Menü Datei gezogen.
+
+| PR  | Teile                                                                             | Stand     |
+| --- | --------------------------------------------------------------------------------- | --------- |
+| D   | V1 Aufbau, V2 Kopfleiste, V3 Eigenschaftenleiste, V7 Befehlsfeld, V8 Statusleiste | dieser PR |
+| E   | V4 Navigator, V5 Transparenzpause, V6 Dock, V9 Schrift und Farben                 | offen     |
+
+### V1 Aufbau
+
+- Das ganze Fenster ist das Zeichenblatt. Der graue Rahmen und die eingerahmte Zeichenfläche sind entfallen.
+- Kopfleiste, Eigenschaftenleiste, Werkzeugleiste, Navigator und Statusleiste schweben mit 16 px Abstand zum Fensterrand darüber.
+- Die Maße stehen in `palette-layout.ts`:
+
+  | Maß                 | Wert  |
+  | ------------------- | ----- |
+  | `CHROME_MARGIN`     | 16 px |
+  | `HEADER_HEIGHT`     | 75 px |
+  | `CHROME_TOP`        | 95 px |
+  | `PROPERTIES_HEIGHT` | 44 px |
+  | `STATUS_SPACE`      | 36 px |
+
+- Die Zeichnung hält sich an die freie Fläche dazwischen. Das ist auch der Rahmen für „Einpassen“.
+
+### V2 Kopfleiste
+
+- Zeile 1:
+  - die Wortmarke „NOVIKOV“ statt Logo-Bild und „NOVIKOV CAD“
+  - daneben „BIM-Projekt · Geschoss“
+  - die Menüs
+  - rechts Navigator, Einstellungen und Profil
+- Zeile 2 rechts: „x von y Ebenen sichtbar“ statt Öffnen und IFC.
+  - Die beiden Befehle stehen jetzt im Menü Datei: „Projektdatei öffnen“ und „IFC exportieren“.
+  - Die Browser-Abnahme `school-acceptance` öffnet dafür das Menü.
+- „Teilen“ aus dem Entwurf fehlt bewusst, weil das Programm keine Teilen-Funktion hat.
+- Radius 16 px, beide Zeilen 36 px hoch.
+
+### V3 Eigenschaftenleiste
+
+- 44 px hoch und 14 px rund. Sie endet vor dem Navigator.
+- Die Beschriftung steht links neben dem Feld.
+- Die Felder haben keinen Rahmen, sondern einen ruhigen grauen Grund. Beim Fokus werden sie weiß mit Petrol-Rand.
+- Das gilt nur in der Leiste (Klasse `props-inline` in `styles.css`). Fenster und Dialoge behalten ihre Felder.
+
+### V7 Befehlsfeld
+
+- Es ist klein (240 px) und sitzt unten links in der freien Fläche. Steht das Dock links, rückt es mit.
+- Sobald Text, eine Antwort, eine Vorschau oder ein Fehler da ist, wächst es auf bis zu 620 px.
+- Das Logo ist entfallen. Der Absenden-Pfeil erscheint erst, wenn Text eingegeben ist. Enter sendet ebenfalls.
+- Der Wiederherstellungshinweis beim Start sitzt darüber.
+
+### V8 Statusleiste
+
+- Sie schwebt 16 px vom Rand und 8 px über der Unterkante.
+- Der Minimalstreifen hat rechts einen kleinen Pfeil nach oben. Das Ausfahren nach 0,5 s bleibt.
 
 ## M1 Look
 
@@ -111,6 +168,17 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis PR-D
+
+- **Browser (1440 × 900):**
+  - Zeichenfläche über das ganze Fenster mit der Wand in der Mitte
+  - Kopfleiste schwebend, „16 von 16 Ebenen sichtbar“
+  - Eigenschaftenleiste mit Beschriftungen links, endet vor dem Navigator
+  - Befehlsfeld 225 px, beim Tippen 620 px
+  - Menü Datei: speichern, öffnen, IFC exportieren, Importieren, Wiederherstellung
+  - keine neuen Konsolenfehler
+- **Nicht geprüft:** `school-acceptance` mit dem neuen Menüweg (der Menüpunkt öffnet im Browser per Klick sofort) und kleine Bildschirme.
 
 ## Nachweis Teil C
 
