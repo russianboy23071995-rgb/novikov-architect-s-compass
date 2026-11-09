@@ -459,7 +459,7 @@ async function viewSteps() {
   );
   await step(
     "Layouts-Navigator",
-    () => click(tab("Layouts")!),
+    () => click(tab("Layoutbuch")!),
     () => !!label("Plan 1"),
   );
   await step(

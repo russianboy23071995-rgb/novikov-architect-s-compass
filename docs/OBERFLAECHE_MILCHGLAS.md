@@ -7,8 +7,8 @@ Die Umsetzung kommt in drei Pull Requests:
 | PR  | Teile                                                                                                                                 | Stand     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | A   | M1 Look, M7 Ansichts-Tabs, M8 Kontextmenü                                                                                             | PR708     |
-| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | dieser PR |
-| C   | M4 Werkzeugdock (frei verschiebbar, links senkrecht, Animation), M6 Navigator mit Abbildern und Layoutbuch, Transparenzpause darunter | offen     |
+| B   | M2 Menüleiste in zwei Zeilen, M3 Eigenschaftenleiste mit Piktogramm, M5 Statusleiste mit Minimal- und Vollmodus                       | PR709     |
+| C   | M4 Werkzeugdock (frei verschiebbar, links senkrecht, Animation), M6 Navigator mit Abbildern und Layoutbuch, Transparenzpause darunter | dieser PR |
 
 ## M1 Look
 
@@ -61,6 +61,28 @@ Die Umsetzung kommt in drei Pull Requests:
   - Mit der Tastatur fährt sie sofort aus.
 - „Grid“ heißt jetzt „Raster“, „selected“ heißt „ausgewählt“.
 
+## M4 Werkzeugdock
+
+- Die Werkzeugleiste hat oben (senkrecht) bzw. links (waagerecht) einen **Griff**.
+- **Ziehen:**
+  - Links ablegen: Liegt die linke Kante beim Loslassen weniger als 96 px vom Rand der Zeichenfläche entfernt, steht die Leiste wie bisher **senkrecht** am linken Rand und schiebt die Zeichnung zur Seite.
+  - Überall sonst schwebt sie als **waagerechte** Leiste über der Zeichnung. Sie hält sich dabei an Zeichenfläche und Navigator, und die Zeichnung nutzt dann die volle Breite.
+  - Schon während des Ziehens springt die Leiste in die passende Ausrichtung.
+- **Animation:** Beim Umklappen gleiten alle Knöpfe in 0,36 s von der alten an die neue Stelle, leicht nacheinander, und die Glasfläche ändert weich ihre Größe (`dock-flip.ts`). Bei „Bewegung reduzieren“ im System entfällt die Animation.
+- **Tastatur:** Auf dem Griff verschieben die Pfeiltasten um 24 px, mit Umschalt um 96 px. Aus der senkrechten Lage führt „Pfeil rechts“ heraus, „Pfeil links“ an der Zonengrenze legt sie wieder senkrecht.
+- **Speicher:** Die Lage wird pro Rechner gespeichert (`novikov.toolDock`), nicht im Projekt. Sie wird erst nach dem Laden gelesen, weil die Seite zuerst auf dem Server entsteht. Wird das Fenster kleiner, rückt eine schwebende Leiste wieder hinein.
+- Gruppen (3D, 2D, DOK) und „Werkzeugleiste anpassen“ bleiben erhalten. Waagerecht stehen die Gruppenkürzel als schmale Trenner, und Tooltips erscheinen oben.
+- Das aktive Werkzeug ist Petrol auf weichem Grund, mit einer Markierung links bzw. unten.
+- Logik und Grenzen: `tool-dock.ts` mit Test (`tool-dock.test.ts`).
+
+## M6 Navigator
+
+- Die Reiter Gebäudestruktur, Abbilder und **Layoutbuch** sind eine Pille wie die Ansichts-Tabs. „Layoutbuch“ war vorher „Layouts“, der Tooltip nennt den alten Namen.
+- Die Kopfzeile ist deutsch: „Projektbrowser“.
+- **Abbilder:** Jedes Abbild zeigt das Piktogramm seiner Art aus dem Paket (Grundriss, Schnitt, Ansicht). Beim offenen Abbild ist es aktiv. Ordner behalten das Ordnersymbol.
+- **Gebäudestruktur** hatte schon Paket-Piktogramme. Das Layoutbuch behält seine Symbole für Layout, Masterlayout und Plankopf, weil das Paket dafür keine hat.
+- Die **Transparenzpause** sitzt wie im Code unter dem Navigator (`TracingPanel`). Sie hat jetzt dieselbe Glasstufe.
+
 ## M7 Ansichts-Tabs
 
 Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab ist ein weißer Chip mit leichtem Schatten, die anderen sind gedämpft. Schließen, „+“ und Teilen per Rechtsklick sind unverändert.
@@ -89,6 +111,17 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis Teil C
+
+- **Browser (1440 × 900):**
+  - Die Leiste am Griff in die Zeichenfläche gezogen: Sie wird waagerecht (961 × 45 px), und die Zeichenfläche verliert ihren linken Rand.
+  - Sie endet vor dem Navigator (rechter Rand bei 1088 px, Navigator ab 1104 px).
+  - Nach dem Neuladen steht sie an derselben Stelle.
+  - Zurück an den linken Rand gezogen: Sie wird senkrecht, und die Animation lief (Startgröße 961 × 45 px, Übergang 360 ms, danach aufgeräumt).
+  - Navigator: Der Reiter „Abbilder“ ist ein weißer Chip. Ein Test-Abbild zeigte das Grundriss-Piktogramm und wurde danach wieder rückgängig gemacht.
+- **Tests:** 1800, davon 4 neu für das Dock.
+- **Nicht geprüft:** Ziehen mit dem Finger auf einem Tablet und die Browser-Benchmarks. In `school-acceptance` heißt der Reiter jetzt „Layoutbuch“.
 
 ## Nachweis Teil B
 

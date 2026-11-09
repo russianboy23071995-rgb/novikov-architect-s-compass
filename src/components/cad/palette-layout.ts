@@ -20,12 +20,14 @@ export function clampNavigatorWidth(width: number): number {
 export function paletteInsets(layout: {
   rail: boolean;
   railCollapsed: boolean;
+  /** False when the tool dock floats as a horizontal bar: it covers no column (M4). */
+  railDocked?: boolean;
   navigator: boolean;
   navigatorWidth: number;
 }): ScreenInsets {
   const railWidth = layout.railCollapsed ? 48 : 76;
   return {
-    left: layout.rail ? PALETTE_GAP * 2 + railWidth : 0,
+    left: layout.rail && layout.railDocked !== false ? PALETTE_GAP * 2 + railWidth : 0,
     top: PALETTE_GAP * 2 + PROPERTIES_HEIGHT,
     right: layout.navigator ? PALETTE_GAP * 2 + clampNavigatorWidth(layout.navigatorWidth) : 0,
     bottom: 0,

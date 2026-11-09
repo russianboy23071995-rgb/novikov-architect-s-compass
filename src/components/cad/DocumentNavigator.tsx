@@ -1,6 +1,7 @@
 import { DocumentLayerDraft } from "./DocumentLayerDraft";
 import { useEffect, useRef, useState } from "react";
-import { Building, ChevronDown, ChevronRight, File, Folder, Plus, Scissors } from "lucide-react";
+import { ChevronDown, ChevronRight, Folder, Plus } from "lucide-react";
+import { Pictogram } from "./Pictogram";
 import { drawingInfo } from "@/application/views/drawing-info";
 import type { Project } from "@/domain/project/schema";
 import type { DocumentFraming } from "@/domain/views/documents";
@@ -248,12 +249,32 @@ export function DocumentNavigator({
             )}
             {folder ? (
               <Folder className="size-3.5 shrink-0" />
-            ) : kindOf(id) === "section" ? (
-              <Scissors aria-label="Schnitt" className="size-3.5 shrink-0" />
-            ) : kindOf(id) === "elevation" ? (
-              <Building aria-label="Ansicht" className="size-3.5 shrink-0" />
             ) : (
-              <File className="size-3.5 shrink-0" />
+              // Pictogram of the drawing kind (docs/OBERFLAECHE_MILCHGLAS.md, M6).
+              <span
+                className="shrink-0"
+                role="img"
+                aria-label={
+                  kindOf(id) === "section"
+                    ? "Schnitt"
+                    : kindOf(id) === "elevation"
+                      ? "Ansicht"
+                      : "Grundriss"
+                }
+              >
+                <Pictogram
+                  group="navigator"
+                  name={
+                    kindOf(id) === "section"
+                      ? "schnitt"
+                      : kindOf(id) === "elevation"
+                        ? "ansicht"
+                        : "grundriss"
+                  }
+                  active={selected === id || activeDocumentId === id}
+                  size={16}
+                />
+              </span>
             )}
             {renaming?.id === id ? (
               <input

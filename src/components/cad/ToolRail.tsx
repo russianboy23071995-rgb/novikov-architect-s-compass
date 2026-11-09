@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { withStableHandlers } from "./stable-handlers";
 import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,10 @@ type ToolRailProps = {
   onCustomize: () => void;
   /** Only these tools work here (Plankopfplaner, docs/PLANKOPF.md); the others are greyed. */
   allowed?: ReadonlySet<ToolId> | undefined;
+  /** Upright at the left edge or a horizontal bar (docs/OBERFLAECHE_MILCHGLAS.md, M4). */
+  orientation?: "vertical" | "horizontal";
+  /** Drag handle of the dock, first in the bar. */
+  grip?: ReactNode;
 };
 
 /** Compact tool rail without labels (user decision 01.11.2026): name and key in the tooltip. */
@@ -30,7 +34,10 @@ export const ToolRail = withStableHandlers(function ToolRail({
   onSettings,
   onCustomize,
   allowed,
+  orientation = "vertical",
+  grip,
 }: ToolRailProps) {
+  const upright = orientation === "vertical";
   const button = (tool: CadTool) => {
     const active = activeTool === tool.id;
     const blocked = !!allowed && !allowed.has(tool.id);
@@ -42,6 +49,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
           <Button
             variant="ghost"
             size="icon"
+            data-fl
             aria-label={`${tool.label} tool`}
             aria-pressed={active}
             disabled={blocked}
@@ -53,10 +61,17 @@ export const ToolRail = withStableHandlers(function ToolRail({
               planned &&
                 "cursor-not-allowed opacity-40 hover:border-transparent hover:bg-transparent",
               active &&
-                "border-primary/30 bg-primary/12 text-primary shadow-[inset_0_1px_0_var(--glass-highlight),0_0_18px_color-mix(in_oklab,var(--primary)_12%,transparent)] hover:bg-primary/18 hover:text-primary",
+                "border-transparent bg-[var(--akzent-weich)] text-[color:var(--pikto-aktiv)] hover:bg-[var(--akzent-weich)]",
             )}
           >
-            {active && <span className="absolute -left-1 h-5 w-0.5 rounded-r bg-primary" />}
+            {active && (
+              <span
+                className={cn(
+                  "absolute rounded bg-[var(--pikto-aktiv)]",
+                  upright ? "-left-1 h-5 w-0.5" : "-bottom-1 h-0.5 w-5",
+                )}
+              />
+            )}
             {tool.pictogram ? (
               <Pictogram group="werkzeuge" name={tool.pictogram} active={active} size={24} />
             ) : (
@@ -65,7 +80,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
           </Button>
         </TooltipTrigger>
         <TooltipContent
-          side="right"
+          side={upright ? "right" : "top"}
           className="border border-border bg-popover text-popover-foreground"
         >
           {tool.label} <span className="ml-2 text-muted-foreground">{tool.shortcut}</span>
@@ -79,18 +94,36 @@ export const ToolRail = withStableHandlers(function ToolRail({
   };
   return (
     <aside
-      className="glass-panel-strong z-20 flex h-full w-12 shrink-0 flex-col overflow-hidden rounded-lg"
+      className={cn(
+        "glass-panel-strong z-20 flex shrink-0 overflow-hidden rounded-2xl",
+        upright ? "h-full w-12 flex-col" : "h-12 max-w-[calc(100vw-3rem)] flex-row",
+      )}
       aria-label="CAD tools"
     >
-      <div className="flex flex-1 flex-col items-center gap-1 overflow-y-auto px-1.5 pb-2 pt-2">
+      <div
+        className={cn(
+          "flex flex-1 items-center gap-1",
+          upright
+            ? "flex-col overflow-y-auto px-1.5 pb-2 pt-1.5"
+            : "scrollbar-none flex-row overflow-x-auto py-1.5 pl-1 pr-1.5",
+        )}
+      >
+        {grip}
         {button(SELECT_TOOL)}
         {TOOL_GROUPS.map((group) => (
           <Fragment key={group.id}>
             <div
               role="separator"
+              aria-orientation={upright ? "horizontal" : "vertical"}
               aria-label={group.label}
               title={group.label}
-              className="mt-1 w-full border-t border-border pt-0.5 text-center text-[8px] font-semibold tracking-wide text-muted-foreground/80"
+              data-fl
+              className={cn(
+                "shrink-0 text-center text-[8px] font-semibold tracking-wide text-muted-foreground/80",
+                upright
+                  ? "mt-1 w-full border-t border-border pt-0.5"
+                  : "ml-1 flex h-9 w-4 items-center justify-center border-l border-border pl-1",
+              )}
             >
               {group.short}
             </div>
@@ -101,20 +134,21 @@ export const ToolRail = withStableHandlers(function ToolRail({
           </Fragment>
         ))}
       </div>
-      <div className="border-t border-border p-1.5">
+      <div className={cn("border-border p-1.5", upright ? "border-t" : "border-l")}>
         <Tooltip delayDuration={250}>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-full text-muted-foreground"
+              data-fl
+              className={cn("text-muted-foreground", upright ? "h-8 w-full" : "h-9 w-8")}
               onClick={onCustomize}
               aria-label="Werkzeugleiste anpassen"
             >
               <Settings2 />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="right">Werkzeugleiste anpassen</TooltipContent>
+          <TooltipContent side={upright ? "right" : "top"}>Werkzeugleiste anpassen</TooltipContent>
         </Tooltip>
       </div>
     </aside>
