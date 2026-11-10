@@ -1,5 +1,10 @@
 import type { Project } from "../../domain/project/schema.ts";
-import { createAutosaveController, type AutosaveState, type RecoveryTimer } from "./autosave.ts";
+import {
+  createAutosaveController,
+  type AutosaveOptions,
+  type AutosaveState,
+  type RecoveryTimer,
+} from "./autosave.ts";
 import type { RecoveryCatalog } from "./recovery-catalog.ts";
 import { createMaintenanceCoordinator, type MaintenanceClock } from "./maintenance-coordinator.ts";
 import type { MaintenanceState, RecoveryMaintenanceStorage } from "./recovery-maintenance.ts";
@@ -11,6 +16,7 @@ export function createRecoverySession(
   notifyMaintenance: (state: MaintenanceState) => void,
   clock: MaintenanceClock & RecoveryTimer,
   enabled: boolean,
+  options: AutosaveOptions = {},
 ) {
   let save: AutosaveState = { enabled: false, busy: false, error: null };
   const holds = new Set<string>();
@@ -35,6 +41,7 @@ export function createRecoverySession(
     clock,
     enabled,
     () => maintenance.committed(),
+    options,
   );
   return {
     update(project: Project, nextContext: unknown) {

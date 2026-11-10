@@ -94,7 +94,7 @@ export function LocalRecoveryStatus({
       type="button"
       onClick={onOpen}
       aria-label={`${automation}. ${text}`}
-      title={`${autosave.enabled ? "Autosicherung an. " : "Autosicherung aus. "}${detail}${budgetWarning ?? ""} Nur lokale Wiederherstellung in diesem Browser, kein externes Backup. Klicken öffnet die Wiederherstellung.`}
+      title={`${autosave.enabled ? "Autosicherung an. " : "Autosicherung aus. "}${autosave.enabled && autosave.error ? `${autosave.error} ` : ""}${detail}${budgetWarning ?? ""} Nur lokale Wiederherstellung in diesem Browser, kein externes Backup. Klicken öffnet die Wiederherstellung.`}
       className={`flex size-6 shrink-0 items-center justify-center rounded hover:bg-secondary/60 ${active ? "text-emerald-600" : "text-red-600"}`}
     >
       <Icon className="size-4" aria-hidden="true" />

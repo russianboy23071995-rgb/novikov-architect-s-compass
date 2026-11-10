@@ -16,12 +16,17 @@ test("download reports initiation only and leaves the snapshot unchanged", () =>
   const project = createExampleProject();
   const before = serializeProject(project);
   let received = "";
+  const now = new Date(2026, 10, 10, 14, 30);
   assert.deepEqual(
-    requestProjectDownload(project, (text, name) => {
-      received = text;
-      assert.equal(name, "novikov-project.json");
-    }),
-    { status: "download-requested" },
+    requestProjectDownload(
+      project,
+      (text, name) => {
+        received = text;
+        assert.equal(name, "Projekt_2026-11-10_1430.json");
+      },
+      now,
+    ),
+    { status: "download-requested", filename: "Projekt_2026-11-10_1430.json" },
   );
   assert.equal(received, before);
   assert.equal(serializeProject(project), before);

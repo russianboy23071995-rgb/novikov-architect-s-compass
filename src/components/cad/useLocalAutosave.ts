@@ -8,6 +8,12 @@ import type { MaintenanceState } from "@/application/project-files/recovery-main
 import { browserRecoveryMaintenance } from "@/interop/project-file/recovery-maintenance-storage";
 import { observeRecoveryActivity } from "@/interop/project-file/recovery-activity";
 import { browserRecoveryCatalog } from "@/interop/project-file/recovery-storage";
+import {
+  browserStorageEstimate,
+  browserTabLock,
+  requestPersistentStorage,
+} from "@/interop/project-file/tab-lock";
+import { RECOVERY_RETRY_DELAYS_MS } from "@/application/project-files/save-state";
 
 import {
   readAutosavePreference,
@@ -25,6 +31,8 @@ export function useLocalAutosave(project: Project, context: unknown) {
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const controller = useRef<ReturnType<typeof createRecoverySession> | null>(null);
   const [state, setState] = useState<AutosaveState>({ enabled: false, busy: false, error: null });
+  // Whether the browser keeps the recovery store when space runs short (S6); null until known.
+  const [persistent, setPersistent] = useState<boolean | null>(null);
   useEffect(() => {
     let enabled = true;
     try {
@@ -49,7 +57,14 @@ export function useLocalAutosave(project: Project, context: unknown) {
         },
       },
       enabled,
+      // S5/S6 (docs/DATEISICHERHEIT.md): one writing tab per project, automatic retry.
+      {
+        lock: browserTabLock(),
+        retryDelays: RECOVERY_RETRY_DELAYS_MS,
+        storageEstimate: () => browserStorageEstimate(),
+      },
     );
+    void requestPersistentStorage().then(setPersistent);
     const stopActivity = observeRecoveryActivity(document, window, service);
     controller.current = service;
     const gate = createRecoveryStartup(
@@ -76,6 +91,7 @@ export function useLocalAutosave(project: Project, context: unknown) {
     startupOffer,
     continueStartup: useCallback(() => startup.current?.resolve(), []),
     state,
+    persistent,
     preferenceError,
     maintenanceState,
     closeMaintenanceDialog: useCallback(() => controller.current?.closeMaintenanceDialog(), []),
