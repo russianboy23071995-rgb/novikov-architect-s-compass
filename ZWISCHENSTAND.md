@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR727 · 1822 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR728 · 1829 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md). PR-D1 Grundgerüst erledigt (PR727): Novikov läuft als eigenes Programmfenster unter Windows, 3D, IFC-Import und PDF geprüft; als Nächstes PR-D2 echte Dateien, dann PR-D3 Installer und Mac-Bau. Leistung (Phase 2, PR724–726) und Dateisicherheit (Phase 1, PR722–723) sind erledigt.
+- Aktiv: Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md). Erledigt: PR-D1 Grundgerüst (PR727) und PR-D2 echte Dateien (PR728): Speichern schreibt in die Datei (alter Stand als .bak), Speichern unter, Öffnen über den System-Dialog, Zuletzt geöffnet, Speichern aus der Schließen-Frage. Als Nächstes PR-D3 Installer und Mac-Bau.
 
 ## Was das Programm heute kann (Kurzfassung)
 
