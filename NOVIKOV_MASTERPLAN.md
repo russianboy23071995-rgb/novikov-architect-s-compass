@@ -207,7 +207,7 @@ Pro Auftrag Eigentümer, Modellquelle, Action/Query, Geometrieservice, Kontext, 
 
 31.10.2026: PR520 (feature/schnittfarbe): S1 Schnittfarbe nach Nutzervorgabe. View → „Darstellung…“ (bisher Canvas-Darstellung) mit Grau (Vorgabe), Schwarz, Weiß (nur Kontur), eigener Farbe für Wände und Dachschnitte im Grundriss; Darstellungseinstellung im Browser. 1377 Tests, Hash unverändert, Browser-Abnahme. main 2977512. Nächster Schritt S2 Bauzustand.
 
-10.11.2026: PR714 (ui/eigenschaftenleiste-p4): Variante 2 G: Eigenschaftenleiste mit Piktogramm und Bauteilname, ohne doppelte Überschrift und Kennung, Einheiten hinter dem Feld (PR714, docs/OBERFLAECHE_MILCHGLAS.md);  Tests. main 30d46ab.
+10.11.2026: PR714 (ui/eigenschaftenleiste-p4): Variante 2 G: Eigenschaftenleiste mit Piktogramm und Bauteilname, ohne doppelte Überschrift und Kennung, Einheiten hinter dem Feld (PR714, docs/OBERFLAECHE_MILCHGLAS.md); 1803 Tests. main 30d46ab.
 
 09.11.2026: PR713 (ui/linien-piktogramme): Variante 2 F: Liniensymbole des Entwurfs für alle Werkzeuge und den Navigator (Umschalter Linie/Paket in den Piktogramm-Einstellungen), Geschosssymbole Dach/EG/UG, Dock-Look wie Variante 2 (PR713, docs/OBERFLAECHE_MILCHGLAS.md); 1801 Tests. main 97b8127.
 
