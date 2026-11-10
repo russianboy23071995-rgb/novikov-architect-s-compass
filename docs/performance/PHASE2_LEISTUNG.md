@@ -10,9 +10,9 @@ Punkte 2–6), Nutzerfreigabe „Go mit Browser“. Gleichheit: Prüfsumme
 | ---- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | L1   | Wandkonturen und Wandkörper ohne quadratischen Aufwand                                                          | erledigt (PR724)                                     |
 | L6   | Speicherzählung der Historie ohne Mehrfachdurchlauf                                                             | erledigt (PR724)                                     |
-| L2   | Wandzeichnen: pro Mausbewegung nur das geänderte Geschoss prüfen; Zeigerziel ohne Neuaufbau des Arbeitsbereichs | erledigt (PR2)                                       |
+| L2   | Wandzeichnen: pro Mausbewegung nur das geänderte Geschoss prüfen; Zeigerziel ohne Neuaufbau des Arbeitsbereichs | erledigt (PR725)                                     |
 | L5   | Hover im Grundriss über einen Index                                                                             | entfällt: gemessen kein Engpass (1,2 ms je Bewegung) |
-| L4   | 3D-Verdeckung für den Fang über die vorhandene Suchstruktur                                                     | geplant (PR3)                                        |
+| L4   | 3D-Verdeckung für den Fang ohne Neuaufbau nach jeder Kamerabewegung                                             | erledigt (PR3)                                       |
 
 ## L1 – Öffnungen einmal je Geschoss
 
@@ -87,3 +87,46 @@ Browser.
   (so beschrieben); Wandzählungen während der Kette zählen die Vorschau mit.
 - Nicht geprüft: Wandkette mit getippter Länge bis zur Übernahme im Browser (die Auswertung ist
   durch bestehende Tests abgedeckt).
+
+## L4 – 3D-Verdeckung für den Fang
+
+- Bisher baute die Sichtbarkeitsprüfung der Fangpunkte nach **jeder Kamerabewegung** ein
+  Bildschirmgitter aus allen Flächen (alle Eckpunkte projiziert, 65 536 Zellen gefüllt).
+- Neu `rendering/viewport/world-depth.ts`: ein Baum aus Weltraum-Boxen je Geschossteil, einmal
+  gebaut und für jede Kamera und für unveränderte Geschosse nach einem Übernehmen wiederverwendet.
+  Je Kamera werden projizierte Boxen und Dreiecke erst bei Bedarf berechnet und gemerkt; die Suche
+  geht von vorne nach hinten und überspringt, was hinter der schon gefundenen Fläche liegt. Der
+  exakte Tiefentest ist derselbe, das Ergebnis identisch (Test an 1350 Bildpunkten, drei Kameras,
+  mit und ohne ausgelassene bewegte Wand).
+- `prepareAnchorVisibility` merkt sich die Antwort je Ankerpunkt und Kamera: aufeinanderfolgende
+  Mausbewegungen fragen meist dieselben Wandecken.
+- Eine gefilterte Flächenliste (bewegte Wand ausgelassen) ersetzt nicht den gemerkten Baum des
+  vollständigen Geschosses.
+
+| Messung (Node, `benchmarks/phase2-depth-bench.ts`, Schulmodell x, 92 000 Flächen) | vorher  | nachher |
+| --------------------------------------------------------------------------------- | ------- | ------- |
+| Erste Abfrage nach einer Kamerabewegung                                           | 51,8 ms | 0,7 ms  |
+| 199 weitere Abfragen derselben Kamera                                             | 1,7 ms  | 8,5 ms  |
+| Erste Abfrage für einen neuen Modellstand (ganzer Bau, einmalig)                  | –       | 213 ms  |
+
+| Browser (Dev-Server, verdeckt, relativ; Wandwerkzeug in 3D, 5 Zoomschritte) | vorher  | nachher |
+| --------------------------------------------------------------------------- | ------- | ------- |
+| Schulmodell x: erste Mausbewegung nach Kameraschritt (Median)               | 49,1 ms | 9,6 ms  |
+| Schulmodell x: nächste Mausbewegung                                         | 11,9 ms | 7,8 ms  |
+| Schulmodell x: allererste Mausbewegung nach dem Laden                       | –       | 218 ms  |
+| Schulmodell l: erste Mausbewegung nach Kameraschritt                        | 10,5 ms | 6,2 ms  |
+
+Einordnung: Einzelne Abfragen sind im Baum teurer als im Gitter; zusammen mit dem Merken je
+Ankerpunkt sind Mausbewegungen nach dem Drehen und danach schneller. Neu kostet der erste 3D-Fang
+nach dem Laden einmalig rund 0,2 s im Modell x; nach einem Übernehmen wird nur das geänderte
+Geschoss neu aufgebaut (etwa ein Fünftel). Die übrigen 3D-Kosten pro Kamerabild im Platzier- und
+Ursprungsmodus (Filtern aller Flächen) sind nicht Teil dieses Schritts.
+
+## Nachweis PR3
+
+- Tests 1816 (neu `world-depth.test.ts`); bestehende Sichtbarkeits- und Fangtests unverändert grün.
+- Browser: 3D-Ansicht mit Schulmodell l und x, Wandwerkzeug, Zoomschritte und Mausbewegungen; keine
+  Konsolenfehler. Die alte Fassung wurde zum Vergleich kurz wiederhergestellt und im selben Ablauf
+  gemessen.
+- Nicht geprüft: echtes Drehen mit der Maus (gemessen wurde mit Zoomschritten, die die Kamera
+  ebenso ändern) und die Bildrate bei sichtbarem Browserbereich.

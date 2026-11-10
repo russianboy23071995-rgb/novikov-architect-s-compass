@@ -1,7 +1,8 @@
 import type { Vector3 } from "../../geometry/projections/orthographic.ts";
 import type { DisplaySurfaces } from "./layer-display.ts";
 import type { ProjectionState } from "./projection-state.ts";
-import { nearestWallSurface, prepareNearestWallSurface } from "./wall-depth.ts";
+import { nearestWallSurface } from "./wall-depth.ts";
+import { prepareWorldDepth } from "./world-depth.ts";
 
 /** Numerical NDC-depth tolerance, not a world-space snapping radius or X-ray policy. */
 export const ANCHOR_DEPTH_TOLERANCE = 1e-7;
@@ -24,8 +25,20 @@ export function prepareAnchorVisibility(
   solid: Pick<DisplaySurfaces, "faces">,
   projection: ProjectionState,
 ) {
-  const query = prepareNearestWallSurface(solid, projection.project);
-  return (anchor: Vector3) => classify(projection, anchor, query);
+  // Camera-independent index, built once per face list (Phase 2, L4); only the depth is needed.
+  const depthAt = prepareWorldDepth(solid, projection.project);
+  const query = (x: number, y: number) => {
+    const depth = depthAt(x, y);
+    return depth === null ? null : { depth };
+  };
+  // One answer per anchor and camera: consecutive pointer moves ask for the same wall corners.
+  const known = new Map<string, AnchorVisibility>();
+  return (anchor: Vector3) => {
+    const key = `${anchor[0]},${anchor[1]},${anchor[2]}`;
+    let result = known.get(key);
+    if (result === undefined) known.set(key, (result = classify(projection, anchor, query)));
+    return result;
+  };
 }
 
 /** As prepareAnchorVisibility, but the index is built on the first query only: snap contexts
@@ -40,7 +53,7 @@ export function lazyAnchorVisibility(
 function classify(
   projection: ProjectionState | null,
   anchor: Vector3,
-  query: (x: number, y: number) => ReturnType<typeof nearestWallSurface>,
+  query: (x: number, y: number) => { depth: number } | null,
 ): AnchorVisibility {
   if (!projection || !anchor.every(Number.isFinite)) return "invalid";
   const point = projection.project(anchor);
