@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 2 – Leistung (Gesamtkarte §6): PR1 erledigt (PR724), PR2 und PR3 in Arbeit.
-- **Letzter Meilenstein:** PR724 Leistung PR1 (Wandkonturen linear, Historienzählung); davor PR723 Dateisicherheit Teil B, PR722 Dateisicherheit Teil A.
+- **Phase:** 2 – Leistung (Gesamtkarte §6): PR1–PR2 erledigt (PR724–725), PR3 3D-Verdeckung in Arbeit.
+- **Letzter Meilenstein:** PR725 Leistung PR2 (Wandzeichnen prüft nur das geänderte Geschoss); davor PR724 Leistung PR1, PR723 Dateisicherheit Teil B.
 - **Aktiver Einzelauftrag:** Phase 2 Leistung (docs/performance/PHASE2_LEISTUNG.md): PR2 Zeigerbewegung und Hover, danach PR3 3D-Verdeckung.
 - **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte (§6); Desktop-Rahmenwerk wählen (Datei-Port).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR724. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR725. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Phase 2 Leistung (docs/performance/PHASE2_LEISTUNG.md): PR1 erledigt (PR724, Wandkonturen linear); PR2 Zeigerbewegung/Hover, PR3 3D-Verdeckung.
+**Genau ein aktiver Einzelauftrag:** Phase 2 Leistung (docs/performance/PHASE2_LEISTUNG.md): PR1 (PR724, Wandkonturen linear) und PR2 (PR725, Wandzeichnen prüft nur das geänderte Geschoss) erledigt; PR3 3D-Verdeckung.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

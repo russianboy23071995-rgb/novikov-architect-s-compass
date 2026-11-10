@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR724 · 1815 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR725 · 1815 automatische Tests grün
 
 ## Gerade aktiv
 
-- Leistung (Phase 2): Teil 1 erledigt (PR724) – Wandkonturen im großen Modell 28,7 → 8,5 ms, Geometrie unverändert. Es folgen Mausbewegung ohne Neuaufbau des Arbeitsbereichs und 3D ohne Stocken nach dem Drehen. Dateisicherheit (Phase 1) ist erledigt (PR722–723).
+- Leistung (Phase 2): Teil 1 und 2 erledigt – Wandkonturen im großen Modell 28,7 → 8,5 ms (PR724); Wandzeichnen im Schulmodell l je Mausbewegung 62 → 2 ms ohne Fang und 77 → 10 ms mit Fang (PR725). Es folgt 3D ohne Stocken nach dem Drehen. Dateisicherheit (Phase 1) ist erledigt (PR722–723).
 
 ## Was das Programm heute kann (Kurzfassung)
 
