@@ -66,4 +66,9 @@ Die Kontur wird in jedem Bild neu aus dem Bild selbst bestimmt. Bewegte Bauteile
   - Die Innenwände zeigen ihre Kanten, die Fensterleibungen und Rahmen ihre Knicke.
   - Die doppelte Linie zwischen den Geschossen ist echt: Das Schulmodell hat keine Decken, die Wände enden 30 cm unter dem nächsten Geschoss.
   - Beide Erweiterungen sind vorhanden, keine WebGL-Fehler, keine Konsolenfehler.
+- **school-acceptance (Schulmodell s, frisch, mit Kontur):**
+  - 50 von 50 Schritten bestanden, keine Konsolenfehler, Datei und IFC nach der Wiederherstellung gleich.
+  - Die 3D-Schritte laufen wie vor der Änderung: 2D → 3D 3014 ms (vorher 3009), Szene fertig 1007 ms (vorher 1011), Tür in 3D ziehen 16 264 ms (vorher 16 288).
+  - Beide Läufe hatten einen verdeckten, gebremsten Browserbereich. Die Zahlen taugen nur zum Vergleich untereinander, nicht als echte Bildraten.
+- **Nicht gemessen:** die Grafikkarten-Zeit je Bild für den zusätzlichen Durchgang.
 - **Prüfsumme** `storey-solid.ts` unverändert (`e42aa36e…`): Die Geometrie bleibt gleich, nur die Darstellung ändert sich.
