@@ -195,6 +195,32 @@ Wunsch des Nutzers: Bewegungen zuerst, dann Änderungen der Form, zuletzt Werkze
 - **„Referenzen auswählen“ wird vorerst nicht angeboten.** Der Nutzer hat die Funktion nicht verstanden, sie hat nie verlässlich gewirkt, und an erster Stelle war sie im Weg. Der Code dahinter (`onReferences`, `ReferenceSelectionPanel`) bleibt bestehen. Die Prop wird weiter übergeben, nur nicht mehr angezeigt.
 - Ohne Auswahl (früher „Fanghilfen“ mit nur diesem Befehl) erscheint das Menü nicht mehr.
 
+## PL Prüflücken geschlossen (10.11.2026)
+
+Nachgeprüft wurde, was nach PR708–PR717 offen war. Gefunden und behoben:
+
+### PL1 Elementmenü bei Mehrfachauswahl
+
+- Vorher standen zwei gleiche Bewegen-Symbole nebeneinander („Auswahl frei bewegen“ und „Element frei bewegen“). Dazu kamen Achse, X und Y, die nur auf das erste Element wirkten.
+- Jetzt zeigt das Menü bei mehreren Elementen nur „Auswahl frei bewegen“, „Werkzeugeigenschaften“ und „Auswahl löschen“.
+- Ist ein Punkt gewählt, steht „Punkt frei bewegen“ an erster Stelle (Wunsch aus OD2: zuerst die Punktbewegung).
+
+### PL2 Menü unter 1280 px Breite
+
+- Unter 1280 px blendet die Kopfleiste die Menüs aus. Das ≡-Symbol hatte keine Funktion, Öffnen, IFC-Export und DXF-Import waren dann nicht erreichbar.
+- Jetzt öffnet ≡ dieselben Menüs als Untermenüs. Beide Wege nutzen eine gemeinsame Liste (`applicationMenus` in `TopToolbar.tsx`), damit sie nicht auseinanderlaufen.
+
+### PL3 Abnahmeskript
+
+- `benchmarks/school-acceptance.tsx` suchte die Geschosse noch über den alten Knopftext und den alten Kopftext „BIM Project · …“.
+- Es wartete nicht, bis das Datei-Menü offen war. Deshalb scheiterten der IFC-Export und der IFC-Abgleich.
+- Jetzt findet es die Geschosszeile über ihren Namen, prüft „BIM-Projekt · …“ und wartet auf den Menüpunkt.
+
+### Kein Befund
+
+- Die Eigenschaftenleiste schneidet nichts ab. Sie lässt sich seitlich scrollen (Mausrad, Ziehen, Verlauf am Rand), auch bei 768 px.
+- Ein dunkles Design gibt es in der Oberfläche nicht, daher war nichts zu prüfen.
+
 ## M1 Look
 
 - **Eine Glasstufe:** `.glass-panel`, `.glass-panel-strong` und `.command-glass` sind kühles Weiß (`rgb(248 251 253)`) mit 72, 84 bzw. 88 % Deckung und 20 px Unschärfe. Dazu kommen ein weißer Rand und eine feine Haarlinie (`rgb(14 40 60 / 7 %)`). Der weiche Schatten fällt nach unten.
