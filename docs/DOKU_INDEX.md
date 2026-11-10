@@ -23,6 +23,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | ZWISCHENSTAND.md                 | Kurzübersicht für den Nutzer                                                  |
 | AUFGABENLISTE.md                 | Wünsche und Aufgaben des Nutzers (W.., L..)                                   |
 | docs/DOKU_INDEX.md               | Dieses Verzeichnis                                                            |
+| docs/STATUSPROTOKOLL.md          | Eine Zeile je zusammengeführtem PR (neueste oben)                             |
 | docs/WIEDERAUFNAHME.md           | Wiederaufnahme nach Neuinstallation                                           |
 | README.md                        | Einstieg ins Repository                                                       |
 
@@ -163,11 +164,19 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | src/lib/bim/README.md            | Parametric BIM core                         | 3   | 2026-09-30       |
 | src/routes/README.md             | Routes                                      | 1   | 2026-09-22       |
 
-## Archiv `docs/archiv/` (114 Dateien, 1522 KB)
+## Archiv `docs/archiv/` (118 Dateien)
 
 Verschoben, nicht gelöscht: Herkunft und Inhalt bleiben erhalten, Verweise sind angepasst. Ihre
 damaligen „nächsten Schritte“ und Statusangaben gelten nicht mehr; der gültige Stand steht in
 `docs/STATUS_ANFORDERUNGEN.md`.
+
+### Verschlankte Steuerdateien (Teil 2, 10.11.2026)
+
+| Datei                      | Inhalt                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| MASTERPLAN_VERLAUF.md      | Früherer Masterplan-Kopf, §4-Statusprotokoll, frühere §5/§6, §9-Rest und historisches Protokoll bis PR719          |
+| REGISTER_ARCHIV.md         | Frühere Prüfstände des Registers, erledigte/historische Detailverträge aus §6, Quelleninventar §7, AUD14-Nachweise |
+| ZWISCHENSTAND_BIS_PR720.md | Frühere lange Fassung von ZWISCHENSTAND.md                                                                         |
 
 ### leitfaeden/ – Frühere Leitfäden und Pläne (bis 10.10.2026), durch Masterplan und Register abgelöst (11 Dateien)
 
