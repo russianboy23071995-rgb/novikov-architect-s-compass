@@ -63,7 +63,6 @@ export function DemandMenu({
   pointIndex,
   edgeIndex,
   onAction,
-  onReferences,
   onChainAction,
   onMoveSelection,
   onDeleteSelection,
@@ -133,8 +132,170 @@ export function DemandMenu({
     (selectionCount > 1 ? `${selectionCount} Elemente` : (summary?.title ?? "Fanghilfen")) +
     (summary && edgeIndex != null ? ` · Seite ${edgeIndex + 1}` : "") +
     (summary && pointIndex !== null ? ` · Punkt ${pointIndex + 1}` : "");
-  if (!summary && !onReferences && !onMoveSelection && !onDeleteSelection && !calibrationControls)
-    return null;
+  // One order for every element (OD2): moving the element or a point, then modifications,
+  // last settings and delete. "Referenzen auswählen" is left out for now.
+  type Command = {
+    command: string;
+    label: string;
+    icon: string;
+    onClick: () => void;
+    danger?: boolean;
+  };
+  const move: Command[] = [];
+  const modify: Command[] = [];
+  const last: Command[] = [];
+  if (onMoveSelection)
+    move.push({
+      command: "move-selection",
+      label: selectionCount === 1 ? "Element frei bewegen" : "Auswahl frei bewegen",
+      icon: DEMAND_ICONS.move,
+      onClick: onMoveSelection,
+    });
+  if (selection?.kind === "dimension" && summary && onChainAction) {
+    move.push({
+      command: "move",
+      label: "Ganze Kette verschieben",
+      icon: DEMAND_ICONS.chainMove,
+      onClick: () => onAction("move"),
+    });
+    modify.push(
+      {
+        command: "chain-add",
+        label: "Punkt hinzufügen",
+        icon: DEMAND_ICONS.chainAdd,
+        onClick: () => onChainAction("add"),
+      },
+      {
+        command: "chain-remove",
+        label: "Punkt entfernen",
+        icon: DEMAND_ICONS.chainRemove,
+        onClick: () => onChainAction("remove"),
+      },
+      {
+        command: "chain-line",
+        label: "Maßlinie verschieben",
+        icon: DEMAND_ICONS.chainLine,
+        onClick: () => onChainAction("line"),
+      },
+    );
+    last.push({
+      command: "tool-settings",
+      label: "Werkzeugeigenschaften",
+      icon: DEMAND_ICONS.settings,
+      onClick: onInfo,
+    });
+  }
+  if (selection && selection.kind !== "reference" && selection.kind !== "dimension" && summary) {
+    // Slab and roof outlines are edited in the plan only (docs/SLAB_ELEMENT.md, E1;
+    // docs/ROOF_ELEMENT.md, D3).
+    const outline =
+      (selection.kind !== "slab" &&
+        selection.kind !== "slabOpening" &&
+        selection.kind !== "roof") ||
+      !solid;
+    const movable = !opening && selection.kind !== "terrain";
+    if (movable)
+      move.push({
+        command: "move",
+        label: "Element frei bewegen",
+        icon: DEMAND_ICONS.move,
+        onClick: () => onAction("move"),
+      });
+    if (
+      edgeIndex == null &&
+      ![
+        "slab",
+        "slabOpening",
+        "drawing",
+        "roof",
+        "column",
+        "railing",
+        "roofWindow",
+        "object",
+        "terrain",
+        "stair",
+        "text",
+      ].includes(selection.kind)
+    )
+      move.push({
+        command: "axis",
+        label:
+          selection.kind === "window"
+            ? "Fenster entlang Wand"
+            : selection.kind === "door"
+              ? "Tür entlang Wand"
+              : "Element entlang Achse",
+        icon: opening ? DEMAND_ICONS.wallAxis : DEMAND_ICONS.axis,
+        onClick: () => onAction("axis"),
+      });
+    if (movable)
+      move.push(
+        {
+          command: "x",
+          label: "Element auf X-Achse",
+          icon: DEMAND_ICONS.x,
+          onClick: () => onAction("x"),
+        },
+        {
+          command: "y",
+          label: "Element auf Y-Achse",
+          icon: DEMAND_ICONS.y,
+          onClick: () => onAction("y"),
+        },
+      );
+    if (outline && !opening && pointIndex !== null) {
+      move.push({
+        command: "point",
+        label: "Punkt frei bewegen",
+        icon: DEMAND_ICONS.point,
+        onClick: () => onAction("point"),
+      });
+      modify.push({
+        command: "stretch",
+        label: "Punkt in Flucht strecken",
+        icon: DEMAND_ICONS.stretch,
+        onClick: () => onAction("stretch"),
+      });
+    }
+    if (outline && edgeIndex != null)
+      modify.push(
+        {
+          command: "edge",
+          label: "Seite strecken",
+          icon: DEMAND_ICONS.edge,
+          onClick: () => onAction("edge"),
+        },
+        {
+          command: "insert",
+          label: "Knicken",
+          icon: DEMAND_ICONS.kink,
+          onClick: () => onAction("insert"),
+        },
+      );
+    if (outline && closedContour(project, selection))
+      modify.push({
+        command: "offset",
+        label: "Kontur versetzen (Offset)",
+        icon: DEMAND_ICONS.offset,
+        onClick: () => onAction("offset"),
+      });
+    last.push({
+      command: "tool-settings",
+      label: "Werkzeugeigenschaften",
+      icon: DEMAND_ICONS.settings,
+      onClick: onInfo,
+    });
+  }
+  if (onDeleteSelection)
+    last.push({
+      command: "delete",
+      label: `${selectionCount > 1 ? "Auswahl löschen" : "Löschen"} (Entf)`,
+      icon: DEMAND_ICONS.delete,
+      onClick: onDeleteSelection,
+      danger: true,
+    });
+  const groups = [move, modify, last].filter((group) => group.length > 0);
+  if (!groups.length && !calibrationControls) return null;
   return (
     <div
       ref={panel}
@@ -202,181 +363,21 @@ export function DemandMenu({
       </button>
 
       {calibrationControls && <div className="mb-1 grid gap-px">{calibrationControls}</div>}
-      {/* Symbols only, as small as possible (OD1); the name stays as tooltip and accessible
-          name. Order and conditions as before. */}
-      <div className="grid grid-cols-5 gap-px">
-        {onMoveSelection && (
-          <Cmd
-            command="move-selection"
-            label={selectionCount === 1 ? "Element frei bewegen" : "Auswahl frei bewegen"}
-            icon={DEMAND_ICONS.move}
-            onClick={onMoveSelection}
-          />
-        )}
-        {/* A drawing placed on a layout is read only: no reference points in it (LAYOUTBUCH.md). */}
-        {onReferences && selection?.kind !== "dimension" && selection?.kind !== "drawing" && (
-          <Cmd
-            command="references"
-            label="Referenzen auswählen"
-            icon={DEMAND_ICONS.references}
-            onClick={onReferences}
-          />
-        )}
-        {selection?.kind === "dimension" && summary && onChainAction && (
-          <>
-            <Cmd
-              command="chain-add"
-              label="Punkt hinzufügen"
-              icon={DEMAND_ICONS.chainAdd}
-              onClick={() => onChainAction("add")}
-            />
-            <Cmd
-              command="chain-remove"
-              label="Punkt entfernen"
-              icon={DEMAND_ICONS.chainRemove}
-              onClick={() => onChainAction("remove")}
-            />
-            <Cmd
-              command="chain-line"
-              label="Maßlinie verschieben"
-              icon={DEMAND_ICONS.chainLine}
-              onClick={() => onChainAction("line")}
-            />
-            <Cmd
-              command="move"
-              label="Ganze Kette verschieben"
-              icon={DEMAND_ICONS.chainMove}
-              onClick={() => onAction("move")}
-            />
-            <Cmd
-              command="tool-settings"
-              label="Werkzeugeigenschaften"
-              icon={DEMAND_ICONS.settings}
-              onClick={onInfo}
-            />
-          </>
-        )}
-        {selection &&
-          selection.kind !== "reference" &&
-          selection.kind !== "dimension" &&
-          summary && (
-            <>
-              {/* Slab outlines are edited in the plan only (docs/SLAB_ELEMENT.md, E1). */}
-              {/* Roof outlines likewise (docs/ROOF_ELEMENT.md, D3). */}
-              {((selection.kind !== "slab" &&
-                selection.kind !== "slabOpening" &&
-                selection.kind !== "roof") ||
-                !solid) && (
-                <>
-                  {closedContour(project, selection) && (
-                    <Cmd
-                      command="offset"
-                      label="Kontur versetzen (Offset)"
-                      icon={DEMAND_ICONS.offset}
-                      onClick={() => onAction("offset")}
-                    />
-                  )}
-                  {edgeIndex != null && (
-                    <>
-                      <Cmd
-                        command="insert"
-                        label="Knicken"
-                        icon={DEMAND_ICONS.kink}
-                        onClick={() => onAction("insert")}
-                      />
-                      <Cmd
-                        command="edge"
-                        label="Seite strecken"
-                        icon={DEMAND_ICONS.edge}
-                        onClick={() => onAction("edge")}
-                      />
-                    </>
-                  )}
-                  {!opening && pointIndex !== null && (
-                    <>
-                      <Cmd
-                        command="point"
-                        label="Punkt frei bewegen"
-                        icon={DEMAND_ICONS.point}
-                        onClick={() => onAction("point")}
-                      />
-                      <Cmd
-                        command="stretch"
-                        label="Punkt in Flucht strecken"
-                        icon={DEMAND_ICONS.stretch}
-                        onClick={() => onAction("stretch")}
-                      />
-                    </>
-                  )}
-                </>
-              )}
-              {!opening && selection.kind !== "terrain" && (
-                <Cmd
-                  command="move"
-                  label="Element frei bewegen"
-                  icon={DEMAND_ICONS.move}
-                  onClick={() => onAction("move")}
-                />
-              )}
-              {edgeIndex == null &&
-                selection.kind !== "slab" &&
-                selection.kind !== "slabOpening" &&
-                selection.kind !== "drawing" &&
-                selection.kind !== "roof" &&
-                selection.kind !== "column" &&
-                selection.kind !== "railing" &&
-                selection.kind !== "roofWindow" &&
-                selection.kind !== "object" &&
-                selection.kind !== "terrain" &&
-                selection.kind !== "stair" &&
-                selection.kind !== "text" && (
-                  <Cmd
-                    command="axis"
-                    label={
-                      selection.kind === "window"
-                        ? "Fenster entlang Wand"
-                        : selection.kind === "door"
-                          ? "Tür entlang Wand"
-                          : "Element entlang Achse"
-                    }
-                    icon={opening ? DEMAND_ICONS.wallAxis : DEMAND_ICONS.axis}
-                    onClick={() => onAction("axis")}
-                  />
-                )}
-              {!opening && selection.kind !== "terrain" && (
-                <>
-                  <Cmd
-                    command="x"
-                    label="Element auf X-Achse"
-                    icon={DEMAND_ICONS.x}
-                    onClick={() => onAction("x")}
-                  />
-                  <Cmd
-                    command="y"
-                    label="Element auf Y-Achse"
-                    icon={DEMAND_ICONS.y}
-                    onClick={() => onAction("y")}
-                  />
-                </>
-              )}
-              <Cmd
-                command="tool-settings"
-                label="Werkzeugeigenschaften"
-                icon={DEMAND_ICONS.settings}
-                onClick={onInfo}
-              />
-            </>
-          )}
-        {onDeleteSelection && (
-          <Cmd
-            command="delete"
-            label={`${selectionCount > 1 ? "Auswahl löschen" : "Löschen"} (Entf)`}
-            icon={DEMAND_ICONS.delete}
-            onClick={onDeleteSelection}
-            danger
-          />
-        )}
-      </div>
+      {/* Symbols only (OD1), one order for every element (OD2): movement first, then the
+          modifications, last settings and delete; a hairline between the groups. */}
+      {groups.map((group, index) => (
+        <div
+          key={index}
+          className={
+            "grid grid-cols-5 gap-px" +
+            (index > 0 ? " mt-0.5 border-t border-[rgb(14_40_60/8%)] pt-0.5" : "")
+          }
+        >
+          {group.map((cmd) => (
+            <Cmd key={cmd.command + cmd.label} {...cmd} />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

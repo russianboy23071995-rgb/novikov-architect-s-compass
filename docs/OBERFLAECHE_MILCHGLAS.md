@@ -180,6 +180,21 @@ Das On-Demand-Menü (`DemandMenu.tsx`, „Elementmenü“) öffnet sich beim Ank
 - **Größe:** 164 × 86 px bei einer Wand mit 7 Befehlen. Vorher waren es 144 px Breite mit einer Zeile pro Befehl.
 - **Kalibrierung:** Die Knöpfe der Referenz-Kalibrierung (`calibrationControls`) bleiben Text und stehen über den Symbolen.
 
+## OD2 Einheitliche Reihenfolge, ohne „Referenzen auswählen“ (10.11.2026)
+
+Wunsch des Nutzers: Bewegungen zuerst, dann Änderungen der Form, zuletzt Werkzeugeigenschaften und Löschen, für alle Bauteile gleich.
+
+| Gruppe     | Befehle, sofern das Element sie hat                                                                                                                                                           |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Bewegen  | Auswahl bzw. Element frei bewegen · Ganze Kette verschieben (Maßkette) · Element entlang Achse bzw. Fenster/Tür entlang Wand · Element auf X-Achse · Element auf Y-Achse · Punkt frei bewegen |
+| 2 Ändern   | Punkt in Flucht strecken · Seite strecken · Knicken · Kontur versetzen (Offset) · Punkt hinzufügen · Punkt entfernen · Maßlinie verschieben (Maßkette)                                        |
+| 3 Weiteres | Werkzeugeigenschaften · Löschen                                                                                                                                                               |
+
+- Jede Gruppe beginnt eine neue Reihe, dazwischen liegt eine Haarlinie. Leere Gruppen entfallen.
+- **Welcher Befehl erscheint, ist unverändert.** Es gelten dieselben Bedingungen wie bisher: Punkt oder Seite gewählt, Öffnung, Decke und Dach im 3D, Gelände. Neu ist nur die Reihenfolge.
+- **„Referenzen auswählen“ wird vorerst nicht angeboten.** Der Nutzer hat die Funktion nicht verstanden, sie hat nie verlässlich gewirkt, und an erster Stelle war sie im Weg. Der Code dahinter (`onReferences`, `ReferenceSelectionPanel`) bleibt bestehen. Die Prop wird weiter übergeben, nur nicht mehr angezeigt.
+- Ohne Auswahl (früher „Fanghilfen“ mit nur diesem Befehl) erscheint das Menü nicht mehr.
+
 ## M1 Look
 
 - **Eine Glasstufe:** `.glass-panel`, `.glass-panel-strong` und `.command-glass` sind kühles Weiß (`rgb(248 251 253)`) mit 72, 84 bzw. 88 % Deckung und 20 px Unschärfe. Dazu kommen ein weißer Rand und eine feine Haarlinie (`rgb(14 40 60 / 7 %)`). Der weiche Schatten fällt nach unten.
