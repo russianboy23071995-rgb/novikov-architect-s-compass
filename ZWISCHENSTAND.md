@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR726 · 1816 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR727 · 1822 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – Leistung (Phase 2) ist erledigt: Wandkonturen im großen Modell 28,7 → 8,5 ms (PR724); Wandzeichnen je Mausbewegung 62 → 2 ms ohne Fang, 77 → 10 ms mit Fang (PR725); 3D-Fang nach einem Kameraschritt im großen Modell 49 → 10 ms, danach 12 → 8 ms (PR726). Geometrie überall unverändert. Dateisicherheit (Phase 1) ist erledigt (PR722–723). Empfohlen als Nächstes: Phase 3 Befehlsschicht.
+- Aktiv: Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md). PR-D1 Grundgerüst erledigt (PR727): Novikov läuft als eigenes Programmfenster unter Windows, 3D, IFC-Import und PDF geprüft; als Nächstes PR-D2 echte Dateien, dann PR-D3 Installer und Mac-Bau. Leistung (Phase 2, PR724–726) und Dateisicherheit (Phase 1, PR722–723) sind erledigt.
 
 ## Was das Programm heute kann (Kurzfassung)
 

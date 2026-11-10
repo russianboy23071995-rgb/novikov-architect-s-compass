@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 2 – Leistung erledigt (PR724–726, docs/performance/PHASE2_LEISTUNG.md); als Nächstes Phase 3 Gemeinsame Befehlsschicht (Gesamtkarte §6).
-- **Letzter Meilenstein:** PR726 Leistung PR3 (3D-Verdeckung ohne Neuaufbau je Kamera); davor PR725 Leistung PR2 (Wandzeichnen), PR724 Leistung PR1 (Wandkonturen).
-- **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte (§9).
-- **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht (§6); offen daneben: Desktop-Rahmenwerk für den Datei-Port, Gespräch zur Spracheingabe.
+- **Phase:** D – Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md): PR-D1 Grundgerüst erledigt (PR727); Phase 3 Befehlsschicht danach.
+- **Letzter Meilenstein:** Desktop PR-D1 Grundgerüst
+- **Aktiver Einzelauftrag:** Desktop PR-D2 Echte Dateien (Speichern in die Datei, sicheres Schreiben mit .bak, System-Dialoge).
+- **Nächster Auftrag:** Desktop PR-D3 Installer und Mac-Bau auf GitHub; danach Phase 3 Gemeinsame Befehlsschicht; offen: Gespräch zur Spracheingabe.
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR726. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR727. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** keiner – Phase 2 Leistung ist erledigt (PR724 Wandkonturen, PR725 Wandzeichnen, PR726 3D-Verdeckung; docs/performance/PHASE2_LEISTUNG.md). Empfohlen als Nächstes: Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte.
+**Genau ein aktiver Einzelauftrag:** Desktop PR-D2 Echte Dateien (docs/DESKTOP.md). PR-D1 Grundgerüst ist erledigt (PR727: Electron-Hülle, novikov://app/, Sandbox und CSP, Fensterlage, Schließen-Schutz).
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
