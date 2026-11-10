@@ -1493,53 +1493,53 @@ Die ursprüngliche Anforderung/Abnahme bleibt erhalten. Historische Befundzahlen
 
 **R26-03 · Tür, Teil A (24.10.2026, feat/door-element-registry, Basis main 19733c1):** Teilweise, noch nicht gemergt. Nutzerentscheidungen: einflügelige Drehtür; Breite/Höhe frei, Standard Rohbaumaß 1,01 × 2,135 m (Wandöffnung); Tür gehört zum Geschoss, Z-Versatz zur Geschossoberkante (Standard 0); Anschlag und Aufschlag einstellbar; Grundriss Türblatt mit 90°-Bogen, 3D Öffnung mit geschlossenem Türblatt; **neue Anforderung:** Darstellungsdetailstufen je Planungsphase (Entwurf/Ausführung) – Symbol daher nur abgeleitet. Umgesetzt: Registry der Bauteilarten, Schema 27 mit Migration, gemeinsame Öffnungsregeln und Platzierung mit dem Fenster, Werkzeug, Eigenschaften, Grundrisssymbol, 3D-Öffnung. Offen (Teil B): 3D-Türblatt, 3D-Auswahl, IFC, Text/Sprache (N19), direkte Bearbeitung, Fang; offene Fachentscheidung Überlappung von Öffnungen; Löschen fehlt für alle Bauteile. Nachweis docs/DOOR_ELEMENT.md.
 
-**Fangindex nach Commit, Stufe 4 (24.10.2026, audit/snap-index-reuse, Basis main 7f0cc91):** Teilweise, noch nicht gemergt. Wandfangpunkte aus `connectedWallContours`, Teilergebnisse je Linie/Schraffur und Wandsatz nur für eigene Snapshots. Gegenprüfung gegen alte Ableitung exakt gleich; 1184 Tests. Node: Schule 20.000 Linie 375→49 ms, Wand 347→103 ms; 1.000 Schraffuren 1748→766 ms. Offen: Nachschlagetabelle/Box-Index voll, keine Browsermessung. Nachweis docs/performance/COMMIT_SHARING.md, docs/snap-index-invalidation.md.
+**Fangindex nach Commit, Stufe 4 (24.10.2026, audit/snap-index-reuse, Basis main 7f0cc91):** Teilweise, noch nicht gemergt. Wandfangpunkte aus `connectedWallContours`, Teilergebnisse je Linie/Schraffur und Wandsatz nur für eigene Snapshots. Gegenprüfung gegen alte Ableitung exakt gleich; 1184 Tests. Node: Schule 20.000 Linie 375→49 ms, Wand 347→103 ms; 1.000 Schraffuren 1748→766 ms. Offen: Nachschlagetabelle/Box-Index voll, keine Browsermessung. Nachweis docs/archiv/messungen/COMMIT_SHARING.md, docs/archiv/messungen/snap-index-invalidation.md.
 
-**Übrige Aktionsfamilien auf eigene Snapshots, Stufe 3 (24.10.2026, audit/remaining-actions-owned, Basis main 41812ee):** Teilweise, noch nicht gemergt. Geschoss-, Abbild-, Maßstabs-, Ebenen-, Schraffur-, Referenz-, Kalibrier-, Z- und T-Anschluss-Aktionen prüfen pro Änderung einmal. Gegenprüfung 19 Fälle exakt gleich; 1181 Tests. Node 20.000: Geschoss umbenennen 2997→215 ms, Schraffur 4067→224 ms, Ebene 3951→1031 ms. Bedienabnahme bestanden. Offen: projektweite Änderungen weiter voll geprüft, Fangindex. Nachweis docs/performance/COMMIT_SHARING.md.
+**Übrige Aktionsfamilien auf eigene Snapshots, Stufe 3 (24.10.2026, audit/remaining-actions-owned, Basis main 41812ee):** Teilweise, noch nicht gemergt. Geschoss-, Abbild-, Maßstabs-, Ebenen-, Schraffur-, Referenz-, Kalibrier-, Z- und T-Anschluss-Aktionen prüfen pro Änderung einmal. Gegenprüfung 19 Fälle exakt gleich; 1181 Tests. Node 20.000: Geschoss umbenennen 2997→215 ms, Schraffur 4067→224 ms, Ebene 3951→1031 ms. Bedienabnahme bestanden. Offen: projektweite Änderungen weiter voll geprüft, Fangindex. Nachweis docs/archiv/messungen/COMMIT_SHARING.md.
 
-**Schema-Parsen und Größenprüfung geschossweise, Stufe 2b (24.10.2026, audit/storey-parse-and-size, Basis main 1f05fea):** Teilweise, noch nicht gemergt. Wiederverwendete Geschosse überspringen auch das Schema-Parsen; die 128-MiB-Prüfung setzt die Byte-Länge aus Projektrahmen und gecachten Geschosslängen zusammen (nur eigene Snapshots). Gegenprüfung: Ergebnis, Fehler und Byte-Länge exakt gleich; Gegenproben greifen; 1162 Tests. Node 20.000: 3100→225 ms, Browser 1646→119 ms, Commit ≈ 5 ms. Offen: Kosten wachsen mit dem geänderten Geschoss, Fangindex, übrige Aktionsfamilien. Nachweis docs/performance/COMMIT_SHARING.md.
+**Schema-Parsen und Größenprüfung geschossweise, Stufe 2b (24.10.2026, audit/storey-parse-and-size, Basis main 1f05fea):** Teilweise, noch nicht gemergt. Wiederverwendete Geschosse überspringen auch das Schema-Parsen; die 128-MiB-Prüfung setzt die Byte-Länge aus Projektrahmen und gecachten Geschosslängen zusammen (nur eigene Snapshots). Gegenprüfung: Ergebnis, Fehler und Byte-Länge exakt gleich; Gegenproben greifen; 1162 Tests. Node 20.000: 3100→225 ms, Browser 1646→119 ms, Commit ≈ 5 ms. Offen: Kosten wachsen mit dem geänderten Geschoss, Fangindex, übrige Aktionsfamilien. Nachweis docs/archiv/messungen/COMMIT_SHARING.md.
 
-**Geschossweise Wiederverwendung der Prüfung, Stufe 2 (24.10.2026, audit/storey-validation-reuse, Basis main e11e681):** Teilweise, noch nicht gemergt. Eigene Snapshots merken je eingefrorenem Geschoss Abhängigkeitsschlüssel und genutzte Muster; bei identischem Geschoss und Schlüssel entfällt nur dessen Fachprüfung, projektweite Prüfungen laufen voll. Gegenprüfung mit 600 Zufallsänderungen exakt gleich, Gegenproben schlagen an; 1162 Tests. Node 20.000: 3120→388 ms, Browser 1631→238 ms. Offen: globales Schema-Parsen (~80 ms), Größenprüfung, Fangindex; Arbeitsgeschoss-/Sichtbarkeitswechsel lösen einmalig volle Prüfung aus. Nachweis docs/performance/COMMIT_SHARING.md.
+**Geschossweise Wiederverwendung der Prüfung, Stufe 2 (24.10.2026, audit/storey-validation-reuse, Basis main e11e681):** Teilweise, noch nicht gemergt. Eigene Snapshots merken je eingefrorenem Geschoss Abhängigkeitsschlüssel und genutzte Muster; bei identischem Geschoss und Schlüssel entfällt nur dessen Fachprüfung, projektweite Prüfungen laufen voll. Gegenprüfung mit 600 Zufallsänderungen exakt gleich, Gegenproben schlagen an; 1162 Tests. Node 20.000: 3120→388 ms, Browser 1631→238 ms. Offen: globales Schema-Parsen (~80 ms), Größenprüfung, Fangindex; Arbeitsgeschoss-/Sichtbarkeitswechsel lösen einmalig volle Prüfung aus. Nachweis docs/archiv/messungen/COMMIT_SHARING.md.
 
-**Eine Vollvalidierung pro Änderung, Stufe 1b (24.10.2026, audit/action-owned-snapshots, Basis main 0843506):** Teilweise, noch nicht gemergt. Wand-, Fenster- und Linienaktionen auf eigenen Ständen liefern eigene, geteilte Snapshots; der Commit übernimmt sie ohne zweite Prüfung, andere Eingänge bleiben voll geprüft. Gleichheit alt/neu, 1160 Tests, Architektur-Check, Typprüfungen, Lint, Build. Node: Summe Aktion+Commit bei 20.000 Elementen 2906→1037 ms; Browser 1242→456 ms. Aktion 4–13 % teurer. Offen: weitere Aktionsfamilien, globale Größenprüfung (~20–28 ms bei 20.000), Fangindex, Maus-Endpunktziehen praktisch. Nachweis docs/performance/COMMIT_SHARING.md.
+**Eine Vollvalidierung pro Änderung, Stufe 1b (24.10.2026, audit/action-owned-snapshots, Basis main 0843506):** Teilweise, noch nicht gemergt. Wand-, Fenster- und Linienaktionen auf eigenen Ständen liefern eigene, geteilte Snapshots; der Commit übernimmt sie ohne zweite Prüfung, andere Eingänge bleiben voll geprüft. Gleichheit alt/neu, 1160 Tests, Architektur-Check, Typprüfungen, Lint, Build. Node: Summe Aktion+Commit bei 20.000 Elementen 2906→1037 ms; Browser 1242→456 ms. Aktion 4–13 % teurer. Offen: weitere Aktionsfamilien, globale Größenprüfung (~20–28 ms bei 20.000), Fangindex, Maus-Endpunktziehen praktisch. Nachweis docs/archiv/messungen/COMMIT_SHARING.md.
 
-**Geteilte Commit-Snapshots, Stufe 1 (24.10.2026, audit/commit-structural-sharing, Basis main 04bdd24):** Teilweise, noch nicht gemergt. `commitProject` legt eigene, tief eingefrorene, voll validierte Snapshots an und übernimmt unveränderte Teilbäume des Vorstands mit gleicher Identität; der eigene Vorstand wird nicht erneut validiert, die Größenprüfung je Snapshot einmal gerechnet. Fremde Stände behalten die volle Prüfung. Gleichheit alt/neu (100/1.000 Elemente, fünf Geschosse) inkl. Undo/Redo, JSON, IFC; 1159 Tests, Architektur-Check, Typprüfungen, Lint, Build. Node 24: Commit 20.000 Elemente 1586→830 ms Median, History-Heap nach 30 Commits 258,5→0,2 MiB. Browser 1127→608 ms; Bedienabnahme bestanden (PR440). Offen: je eine Vollvalidierung in Aktion und Commit, Fangindex-Neuaufbau. Nachweis docs/performance/COMMIT_SHARING.md.
+**Geteilte Commit-Snapshots, Stufe 1 (24.10.2026, audit/commit-structural-sharing, Basis main 04bdd24):** Teilweise, noch nicht gemergt. `commitProject` legt eigene, tief eingefrorene, voll validierte Snapshots an und übernimmt unveränderte Teilbäume des Vorstands mit gleicher Identität; der eigene Vorstand wird nicht erneut validiert, die Größenprüfung je Snapshot einmal gerechnet. Fremde Stände behalten die volle Prüfung. Gleichheit alt/neu (100/1.000 Elemente, fünf Geschosse) inkl. Undo/Redo, JSON, IFC; 1159 Tests, Architektur-Check, Typprüfungen, Lint, Build. Node 24: Commit 20.000 Elemente 1586→830 ms Median, History-Heap nach 30 Commits 258,5→0,2 MiB. Browser 1127→608 ms; Bedienabnahme bestanden (PR440). Offen: je eine Vollvalidierung in Aktion und Commit, Fangindex-Neuaufbau. Nachweis docs/archiv/messungen/COMMIT_SHARING.md.
 
-**100-MiB-Workspace-Datenablauf geprüft (12.10.2026, test/workspace-capacity-100):** PR272 und PR273 nach ausdrücklicher Nutzerfreigabe/grüner CI geordnet zusammengeführt (main f833834). Echter CadWorkspace auf getrenntem Ursprung 8082: 101,96-MiB-Datei geöffnet, Wandhöhe geändert, Undo/Redo, tatsächliche Downloads, erneute Dateiöffnung, lokaler Snapshot und Wiederaufnahme nach Seitenreload. Vollständige Dateivergleiche bestanden, zwölf Bildpayloads erhalten. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). UI-Long-Tasks bis 7.113 ms; keine Freigabe flüssiger Großprojektbedienung. Keine Produktcodeänderung. R26-01/02, K02/03, RC07 bleiben wegen UI-Pausen teilweise offen.
+**100-MiB-Workspace-Datenablauf geprüft (12.10.2026, test/workspace-capacity-100):** PR272 und PR273 nach ausdrücklicher Nutzerfreigabe/grüner CI geordnet zusammengeführt (main f833834). Echter CadWorkspace auf getrenntem Ursprung 8082: 101,96-MiB-Datei geöffnet, Wandhöhe geändert, Undo/Redo, tatsächliche Downloads, erneute Dateiöffnung, lokaler Snapshot und Wiederaufnahme nach Seitenreload. Vollständige Dateivergleiche bestanden, zwölf Bildpayloads erhalten. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). UI-Long-Tasks bis 7.113 ms; keine Freigabe flüssiger Großprojektbedienung. Keine Produktcodeänderung. R26-01/02, K02/03, RC07 bleiben wegen UI-Pausen teilweise offen.
 
-**V2-Gesamtbudget ohne Bildserialisierung (12.10.2026, perf/recovery-budget-size):** Aufbau auf offenem PR272 (eb18af8); main bleibt e685e3b mit zusammengeführtem PR271. Gemeinsamer Größenbaustein ersetzt vollständige Payloadserialisierung nach unveränderter Fachprüfung. Drei A/B-Paare auf 101,96 MiB: Sicherungsmedian 4.645 → 3.234 ms, Lesemedian 2.456 → 1.673 ms; vollständige Inhalte identisch. 14 Browserablaufprüfungen, 19 Sicherheitsfälle, 905 Tests, beide Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). 128-MiB-Grenze unverändert; noch keine vollständige Canvas-/Dateisystemabnahme. R26-01/02, K02/03, RC07 teilweise offen.
+**V2-Gesamtbudget ohne Bildserialisierung (12.10.2026, perf/recovery-budget-size):** Aufbau auf offenem PR272 (eb18af8); main bleibt e685e3b mit zusammengeführtem PR271. Gemeinsamer Größenbaustein ersetzt vollständige Payloadserialisierung nach unveränderter Fachprüfung. Drei A/B-Paare auf 101,96 MiB: Sicherungsmedian 4.645 → 3.234 ms, Lesemedian 2.456 → 1.673 ms; vollständige Inhalte identisch. 14 Browserablaufprüfungen, 19 Sicherheitsfälle, 905 Tests, beide Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). 128-MiB-Grenze unverändert; noch keine vollständige Canvas-/Dateisystemabnahme. R26-01/02, K02/03, RC07 teilweise offen.
 
-**Modell-Commit ohne Bildserialisierung (12.10.2026, perf/commit-asset-size):** PR271 nach grüner CI/Freigabe zusammengeführt (main e685e3b). Vollständige Fachvalidierung und exakte 128-MiB-UTF-8-Grenze bleiben erhalten; geprüfte Base64-Payloads werden nach Länge gezählt, vorhandener strukturierter Vergleich ersetzt vollständige JSON-Gleichheitsprüfung. Drei Browser-A/B-Paare beim 101,96-MiB-Profil: Median 644 → 98 ms, Ergebnisse identisch. Neun Browserprüfungen, 904 Tests und Build bestanden. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Keine neue History-/Format-/Limitentscheidung; Recovery-/Ladepausen bleiben offen (R26-01/02, K02/03, RC07).
+**Modell-Commit ohne Bildserialisierung (12.10.2026, perf/commit-asset-size):** PR271 nach grüner CI/Freigabe zusammengeführt (main e685e3b). Vollständige Fachvalidierung und exakte 128-MiB-UTF-8-Grenze bleiben erhalten; geprüfte Base64-Payloads werden nach Länge gezählt, vorhandener strukturierter Vergleich ersetzt vollständige JSON-Gleichheitsprüfung. Drei Browser-A/B-Paare beim 101,96-MiB-Profil: Median 644 → 98 ms, Ergebnisse identisch. Neun Browserprüfungen, 904 Tests und Build bestanden. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Keine neue History-/Format-/Limitentscheidung; Recovery-/Ladepausen bleiben offen (R26-01/02, K02/03, RC07).
 
-**128-MiB-Projektgrenze und 100-MiB-Serviceablauf (12.10.2026, feat/project-capacity-128):** PR270 nach grüner CI/Freigabe zusammengeführt (main 4daca31). Zentrales portables Projektbudget auf 128 MiB erweitert; individuelle Bildgrenze unverändert. 101,96-MiB-Fixture mit zwölf PNGs/10.000 Linien durch Dateiöffnung, Wandänderung, Undo/Redo, Download-Port, erneutes Öffnen und produktive V2-Recovery geprüft; sechs vollständige Inhalts-/Ablaufprüfungen bestanden. 902 Tests und Build grün. [Nachweis und Grenzen](docs/performance/ASSET_RECOVERY_PILOT.md). Gemessene Commitpause ca. 809 ms, V2-Sicherung 4,46 s; keine flüssige Großprojekt-/Canvas-/OS-Neustartabnahme. R26-01/02, K02/03, RC07 weiter teilweise offen.
+**128-MiB-Projektgrenze und 100-MiB-Serviceablauf (12.10.2026, feat/project-capacity-128):** PR270 nach grüner CI/Freigabe zusammengeführt (main 4daca31). Zentrales portables Projektbudget auf 128 MiB erweitert; individuelle Bildgrenze unverändert. 101,96-MiB-Fixture mit zwölf PNGs/10.000 Linien durch Dateiöffnung, Wandänderung, Undo/Redo, Download-Port, erneutes Öffnen und produktive V2-Recovery geprüft; sechs vollständige Inhalts-/Ablaufprüfungen bestanden. 902 Tests und Build grün. [Nachweis und Grenzen](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Gemessene Commitpause ca. 809 ms, V2-Sicherung 4,46 s; keine flüssige Großprojekt-/Canvas-/OS-Neustartabnahme. R26-01/02, K02/03, RC07 weiter teilweise offen.
 
-**Produktive V2-Recovery angebunden (12.10.2026, feat/recovery-v2-routing):** PR269 nach grüner CI/Freigabe zusammengeführt (main 8656a44). Bestehender Sicherungscontroller und Wiederaufnahme verwenden Versionsrouting; nur ausgewähltes Projekt wird beim Vorbereiten der Sicherung migriert. V1-Originale bleiben erhalten; Katalog und Head sind atomar. 19 isolierte Browserprüfungen, 902 Node-Tests, beide Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Weiterhin 32 MiB portables JSON; keine Großprojekt-/Stromausfallgarantie. R26-01/02, K02/03, RC07 teilweise offen.
+**Produktive V2-Recovery angebunden (12.10.2026, feat/recovery-v2-routing):** PR269 nach grüner CI/Freigabe zusammengeführt (main 8656a44). Bestehender Sicherungscontroller und Wiederaufnahme verwenden Versionsrouting; nur ausgewähltes Projekt wird beim Vorbereiten der Sicherung migriert. V1-Originale bleiben erhalten; Katalog und Head sind atomar. 19 isolierte Browserprüfungen, 902 Node-Tests, beide Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Weiterhin 32 MiB portables JSON; keine Großprojekt-/Stromausfallgarantie. R26-01/02, K02/03, RC07 teilweise offen.
 
-**V2-Sicherungswriter geprüft (12.10.2026, feat/recovery-v2-writer):** PR268 nach grüner CI/Freigabe zusammengeführt (main bf4fadb). Zustandsgebundener Application-Writer mit privater Revision, gültigem Vorgänger, Busy-/Kontext-/Abbruchschutz und explizitem Budgetcodec ergänzt. Adapter prüft Kontext am finalen Headrequest nach allen Payloadwrites. 30 Browserfälle und 902 Node-Tests bestanden; beide Typechecks/Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Keine UI-/Katalogmigration oder Produktionslimitänderung; R26-01/02, K02/03, RC07 teilweise offen.
+**V2-Sicherungswriter geprüft (12.10.2026, feat/recovery-v2-writer):** PR268 nach grüner CI/Freigabe zusammengeführt (main bf4fadb). Zustandsgebundener Application-Writer mit privater Revision, gültigem Vorgänger, Busy-/Kontext-/Abbruchschutz und explizitem Budgetcodec ergänzt. Adapter prüft Kontext am finalen Headrequest nach allen Payloadwrites. 30 Browserfälle und 902 Node-Tests bestanden; beide Typechecks/Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Keine UI-/Katalogmigration oder Produktionslimitänderung; R26-01/02, K02/03, RC07 teilweise offen.
 
-**Recovery-V2-IndexedDB-Adapter nachgewiesen (12.10.2026, feat/recovery-v2-indexeddb):** PR267 nach grüner CI/Freigabe zusammengeführt (main 8751c1a). Gemeinsamer Interop-Codec ersetzt die bisherige Diagnoseimplementierung; isolierter V2-Adapter prüft Quelltoken und Revision atomar und speichert Bildpayloads getrennt. 21 echte Browserfälle mit zwei Verbindungen, Commit-Rollback, Vorgänger, unbekannter Version und defekten Bildern bestanden. 897 Tests, beide Typechecks und Build grün; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Produktionsadapter/-limit unverändert; R26-01/02, K02/03, RC07 weiter teilweise offen.
+**Recovery-V2-IndexedDB-Adapter nachgewiesen (12.10.2026, feat/recovery-v2-indexeddb):** PR267 nach grüner CI/Freigabe zusammengeführt (main 8751c1a). Gemeinsamer Interop-Codec ersetzt die bisherige Diagnoseimplementierung; isolierter V2-Adapter prüft Quelltoken und Revision atomar und speichert Bildpayloads getrennt. 21 echte Browserfälle mit zwei Verbindungen, Commit-Rollback, Vorgänger, unbekannter Version und defekten Bildern bestanden. 897 Tests, beide Typechecks und Build grün; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Produktionsadapter/-limit unverändert; R26-01/02, K02/03, RC07 weiter teilweise offen.
 
 **Recovery-V2-Vertrag und Migration geprüft (12.10.2026, feat/recovery-v2-contract):** PR266 nach grüner CI/Freigabe zusammengeführt (main 7599584). Application-Port für versionierte Manifeste/Payloads, current/previous, Projektkontext und atomaren Vergleich von V1-Quellstand plus V2-Revision ergänzt. V1 bleibt erhalten; Migration meldet Erfolg erst nach Commit. Neun Regressionen mit echtem Pilotcodec für Rundlauf, Vorgänger, Fehler, Konflikt und Abbruch. 897 Tests, beide Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. Kein produktiver Adapterwechsel, kein neues Dateilimit. R26-01/02, K02/03, RC07 weiterhin teilweise offen.
 
-**250-MiB-Recoveryprofil bestanden (12.10.2026, bench/recovery-250):** PR265 mit ausdrücklicher Freigabe zusammengeführt (main 0798087). Isolierter Pilot mit 264.839.809 Byte Projekt-JSON, 30 unterschiedlichen PNGs und 10.000 Linien: 14 Sicherheits-/Rundlaufprüfungen sowie drei isolierte Vollvergleiche und drei Abbrüche bestanden. Zweite Revision ohne Bildwrites/-hashes. Isolierter Lesemedian 4.115 ms, längste Service-Task 154 ms. 888 Tests, Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Messung und Grenzen](docs/performance/ASSET_RECOVERY_PILOT.md). Produktionslimit weiterhin 32 MiB; R26-01/02, K02/03, RC07 teilweise offen.
+**250-MiB-Recoveryprofil bestanden (12.10.2026, bench/recovery-250):** PR265 mit ausdrücklicher Freigabe zusammengeführt (main 0798087). Isolierter Pilot mit 264.839.809 Byte Projekt-JSON, 30 unterschiedlichen PNGs und 10.000 Linien: 14 Sicherheits-/Rundlaufprüfungen sowie drei isolierte Vollvergleiche und drei Abbrüche bestanden. Zweite Revision ohne Bildwrites/-hashes. Isolierter Lesemedian 4.115 ms, längste Service-Task 154 ms. 888 Tests, Typechecks und Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Messung und Grenzen](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Produktionslimit weiterhin 32 MiB; R26-01/02, K02/03, RC07 teilweise offen.
 
-**Asset-Handles im Recovery-Abschluss wiederverwendet (12.10.2026, bench/recovery-asset-handles):** PR264 nach grüner CI/Freigabe zusammengeführt (main c85d2d3). Bestehende unveränderliche Handles pro logischer Asset-ID in kooperativen Abschnitten vorbereitet; Payloadschema/Header/Hash und vollständige Modellprüfung erhalten. Identisches 100-MiB-Profil: Schlussprüfung 347–391 → 43–61 ms; längste Service-Task 390 → 137 ms, Gesamtmedian 1.585 ms. Drei vollständige Vergleiche, drei Abbrüche und 15 Sicherheitsfälle bestanden. 888 Tests, Typechecks/Build grün; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Keine Produktions-/Format-/Limitänderung; R26-01/02, K02/03, RC07 weiter teilweise offen.
+**Asset-Handles im Recovery-Abschluss wiederverwendet (12.10.2026, bench/recovery-asset-handles):** PR264 nach grüner CI/Freigabe zusammengeführt (main c85d2d3). Bestehende unveränderliche Handles pro logischer Asset-ID in kooperativen Abschnitten vorbereitet; Payloadschema/Header/Hash und vollständige Modellprüfung erhalten. Identisches 100-MiB-Profil: Schlussprüfung 347–391 → 43–61 ms; längste Service-Task 390 → 137 ms, Gesamtmedian 1.585 ms. Drei vollständige Vergleiche, drei Abbrüche und 15 Sicherheitsfälle bestanden. 888 Tests, Typechecks/Build grün; Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Keine Produktions-/Format-/Limitänderung; R26-01/02, K02/03, RC07 weiter teilweise offen.
 
-**Kooperative Recovery-Prüfung erprobt (12.10.2026, bench/cooperative-recovery):** PR263 nach grüner CI/Freigabe zusammengeführt (main 10f61f9). Diagnose-Service gibt zwischen geprüften Assets und vor Ergebnisrückgabe an den Browser ab; optionales AbortSignal liefert bei Abbruch kein Modell. Identisches 100-MiB-Profil: längste Service-Task 1.477 → 390 ms, Median-Gesamtzeit 1.679 ms. Modellvalidierung weiterhin synchron 347–391 ms; Assetabschnitte 73–98 ms. Drei vollständige Vergleiche, drei gezielte Signalabbrüche und 15 Sicherheitsregressionen bestanden. 885 Tests, Typechecks/Build bestanden, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/performance/ASSET_RECOVERY_PILOT.md). Keine Produkt-UI-/Worker-/Limitänderung; R26-01/02, K02/03, RC07 teilweise offen.
+**Kooperative Recovery-Prüfung erprobt (12.10.2026, bench/cooperative-recovery):** PR263 nach grüner CI/Freigabe zusammengeführt (main 10f61f9). Diagnose-Service gibt zwischen geprüften Assets und vor Ergebnisrückgabe an den Browser ab; optionales AbortSignal liefert bei Abbruch kein Modell. Identisches 100-MiB-Profil: längste Service-Task 1.477 → 390 ms, Median-Gesamtzeit 1.679 ms. Modellvalidierung weiterhin synchron 347–391 ms; Assetabschnitte 73–98 ms. Drei vollständige Vergleiche, drei gezielte Signalabbrüche und 15 Sicherheitsregressionen bestanden. 885 Tests, Typechecks/Build bestanden, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Keine Produkt-UI-/Worker-/Limitänderung; R26-01/02, K02/03, RC07 teilweise offen.
 
-**Service-/Diagnosekosten getrennt (12.10.2026, bench/recovery-read-isolation):** PR262 nach grüner CI/Freigabe zusammengeführt (main 7ddb5aa). Frische reine Leseseite für vorhandene 100-MiB-Fixture, ohne monolithische Kontrollhülle. Drei vollständige Modell-/Payload-/Revisionsvergleiche bestanden; 15 Fixture-/Fehlerprüfungen erneut grün. Service-Median 1.645 ms; eigene Service-Tasks bis 1.477 ms, zusätzliche Vergleichsaufgaben separat ca. 420–444 ms. Heap-Stichproben nach Service 388–423 MiB, nach Vergleich bis 608 MiB; kein echter Peak/Prozess-RAM. 884 Tests, beide Typechecks, Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Messvertrag/Rohdaten](docs/performance/ASSET_RECOVERY_PILOT.md). Befund rechtfertigt begrenztes kooperatives Scheduling im Piloten; Produktionslimit und Format unverändert. R26-01/02, K02/03, RC07 weiter teilweise offen.
+**Service-/Diagnosekosten getrennt (12.10.2026, bench/recovery-read-isolation):** PR262 nach grüner CI/Freigabe zusammengeführt (main 7ddb5aa). Frische reine Leseseite für vorhandene 100-MiB-Fixture, ohne monolithische Kontrollhülle. Drei vollständige Modell-/Payload-/Revisionsvergleiche bestanden; 15 Fixture-/Fehlerprüfungen erneut grün. Service-Median 1.645 ms; eigene Service-Tasks bis 1.477 ms, zusätzliche Vergleichsaufgaben separat ca. 420–444 ms. Heap-Stichproben nach Service 388–423 MiB, nach Vergleich bis 608 MiB; kein echter Peak/Prozess-RAM. 884 Tests, beide Typechecks, Build bestanden; Lint 0 Fehler/6 bekannte Warnungen. [Messvertrag/Rohdaten](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Befund rechtfertigt begrenztes kooperatives Scheduling im Piloten; Produktionslimit und Format unverändert. R26-01/02, K02/03, RC07 weiter teilweise offen.
 
-**100-MiB-Recoveryprofil bestanden (12.10.2026, bench/asset-recovery-100):** PR261 nach grüner CI/Freigabe zusammengeführt (main b6a51a3). Isolierter Browserpilot mit 101,96 MiB Projekt-JSON, zwölf unterschiedlichen PNGs und 10.000 Linien: 15 Prüfungen bestanden; zweiter Stand weiterhin ohne neue Bildhashes/-writes. Vollständiger Service-Lesemedian 1.573 ms. Gesamtharness: längste Task 1.880 ms, größter Heap-Stichprobenwert 2,08 GiB einschließlich Kontroll-/Prüfkopien; keine isolierte Produktions-RAM-Aussage. 884 Tests, Typechecks und Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis und Grenzen](docs/performance/ASSET_RECOVERY_PILOT.md). Produktionslimit bleibt 32 MiB; R26-01/02, K02/03, RC07 weiterhin teilweise offen.
+**100-MiB-Recoveryprofil bestanden (12.10.2026, bench/asset-recovery-100):** PR261 nach grüner CI/Freigabe zusammengeführt (main b6a51a3). Isolierter Browserpilot mit 101,96 MiB Projekt-JSON, zwölf unterschiedlichen PNGs und 10.000 Linien: 15 Prüfungen bestanden; zweiter Stand weiterhin ohne neue Bildhashes/-writes. Vollständiger Service-Lesemedian 1.573 ms. Gesamtharness: längste Task 1.880 ms, größter Heap-Stichprobenwert 2,08 GiB einschließlich Kontroll-/Prüfkopien; keine isolierte Produktions-RAM-Aussage. 884 Tests, Typechecks und Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Nachweis und Grenzen](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Produktionslimit bleibt 32 MiB; R26-01/02, K02/03, RC07 weiterhin teilweise offen.
 
-**Asset-Recovery-Lesepfad beschleunigt (12.10.2026, bench/asset-recovery-read):** PR260 nach grüner CI/Freigabe zusammengeführt (main 224099c). Im isolierten Piloten vorhandenen `binaryBytes`-Baustein wiederverwendet; vollständige Schema-/Header-/Hash-/Modellprüfung erhalten. 50-MiB-Browserprofil, drei A/B-Paare: Service-Median 3.865 → 707 ms, Byte-Dekodierung 3.284 → 156 ms. Alle 18 Browserprüfungen und 884 Node-Tests bestanden; Typechecks/Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Phasen und Rohdaten](docs/performance/ASSET_RECOVERY_PILOT.md). Keine Produktionsmigration oder weitere Limitänderung; R26-01/02, K02/03, RC07 bleiben teilweise offen.
+**Asset-Recovery-Lesepfad beschleunigt (12.10.2026, bench/asset-recovery-read):** PR260 nach grüner CI/Freigabe zusammengeführt (main 224099c). Im isolierten Piloten vorhandenen `binaryBytes`-Baustein wiederverwendet; vollständige Schema-/Header-/Hash-/Modellprüfung erhalten. 50-MiB-Browserprofil, drei A/B-Paare: Service-Median 3.865 → 707 ms, Byte-Dekodierung 3.284 → 156 ms. Alle 18 Browserprüfungen und 884 Node-Tests bestanden; Typechecks/Build grün, Lint 0 Fehler/6 bekannte Warnungen. [Phasen und Rohdaten](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). Keine Produktionsmigration oder weitere Limitänderung; R26-01/02, K02/03, RC07 bleiben teilweise offen.
 
-**Atomare Asset-Recovery erprobt (12.10.2026, bench/asset-recovery-store):** PR #259 nach grüner CI und ausdrücklicher Freigabe zusammengeführt (main e054647). Isolierter IndexedDB-Pilot auf Port 8084: sechs unterschiedliche PNGs plus 10.000 Linien, 51,75 MiB Projekt-JSON. Unveränderliche Payloads einmalig; current/previous-Manifeste mit CAS atomar veröffentlicht. Zweiter Stand schreibt 0 Bildbytes und hasht keine unveränderten Bilder neu; 3,1 MiB Manifest statt 104,1 MiB monolithischer Hülle. Zwölf Browserprüfungen einschließlich Rundlauf, Vorgänger, Konflikt, Transaktionsabbruch und beschädigter/fehlender Assets bestanden; 883 automatisierte Tests. Wiederherstellung mit vollständiger Prüfung noch ca. 4,2 s; keine Produktionsübernahme oder weitere Limitfreigabe. [Messvertrag und Rohdaten](docs/performance/ASSET_RECOVERY_PILOT.md). R26-01/02, K02/03, RC07 bleiben teilweise offen; Folgeauftrag nur §9.
+**Atomare Asset-Recovery erprobt (12.10.2026, bench/asset-recovery-store):** PR #259 nach grüner CI und ausdrücklicher Freigabe zusammengeführt (main e054647). Isolierter IndexedDB-Pilot auf Port 8084: sechs unterschiedliche PNGs plus 10.000 Linien, 51,75 MiB Projekt-JSON. Unveränderliche Payloads einmalig; current/previous-Manifeste mit CAS atomar veröffentlicht. Zweiter Stand schreibt 0 Bildbytes und hasht keine unveränderten Bilder neu; 3,1 MiB Manifest statt 104,1 MiB monolithischer Hülle. Zwölf Browserprüfungen einschließlich Rundlauf, Vorgänger, Konflikt, Transaktionsabbruch und beschädigter/fehlender Assets bestanden; 883 automatisierte Tests. Wiederherstellung mit vollständiger Prüfung noch ca. 4,2 s; keine Produktionsübernahme oder weitere Limitfreigabe. [Messvertrag und Rohdaten](docs/archiv/messungen/ASSET_RECOVERY_PILOT.md). R26-01/02, K02/03, RC07 bleiben teilweise offen; Folgeauftrag nur §9.
 
-**Größere Kapazitätsstufen untersucht (12.10.2026, bench/large-asset-capacity):** PR #258 nach grüner CI und ausdrücklicher Freigabe zusammengeführt (main 53db718). Isolierter Node-Vergleich des vorhandenen K02-Prototyps mit hypothetisch zugelassenem Inline-JSON bei 50/100/250 MiB Nutzlast, jeweils 10.000 Linien und unterschiedlichen echten PNG-Inhalten. Produktionslimit bleibt 32 MiB. Diagnose-Snapshots bei 1/10/50/100, vollständiger Hash-Rundlauf und Recovery-Hüllenvergleich; Zeit-/Heapgrenzen und Abbruch pro Profil. Sechs finale Läufe/24 explizite Checks abgeschlossen; 880 Tests, Typechecks, Build und Lint (0 Fehler/6 bekannte Warnungen) bestanden. Kein produktiver >32-MiB-Commit-/Browser-/IndexedDB-Nachweis. [Methodik, Rohdaten und Ergebnisse](docs/performance/LARGE_ASSET_CAPACITY.md). Befund: kleines Manifest spart serialisierte Arbeitsmenge, der bestehende Split-Prototyp prüft/hasht jedoch erneut und schreibt weiterhin ganze JSON-Pakete. Unveränderte Übernahme nicht empfohlen. Nächster Pilot soll unveränderliche Payloads einmal speichern und aktuelle/vorherige Recovery-Manifeste atomar veröffentlichen; kein Rendererwechsel und keine weitere pauschale Limitanhebung.
+**Größere Kapazitätsstufen untersucht (12.10.2026, bench/large-asset-capacity):** PR #258 nach grüner CI und ausdrücklicher Freigabe zusammengeführt (main 53db718). Isolierter Node-Vergleich des vorhandenen K02-Prototyps mit hypothetisch zugelassenem Inline-JSON bei 50/100/250 MiB Nutzlast, jeweils 10.000 Linien und unterschiedlichen echten PNG-Inhalten. Produktionslimit bleibt 32 MiB. Diagnose-Snapshots bei 1/10/50/100, vollständiger Hash-Rundlauf und Recovery-Hüllenvergleich; Zeit-/Heapgrenzen und Abbruch pro Profil. Sechs finale Läufe/24 explizite Checks abgeschlossen; 880 Tests, Typechecks, Build und Lint (0 Fehler/6 bekannte Warnungen) bestanden. Kein produktiver >32-MiB-Commit-/Browser-/IndexedDB-Nachweis. [Methodik, Rohdaten und Ergebnisse](docs/archiv/messungen/LARGE_ASSET_CAPACITY.md). Befund: kleines Manifest spart serialisierte Arbeitsmenge, der bestehende Split-Prototyp prüft/hasht jedoch erneut und schreibt weiterhin ganze JSON-Pakete. Unveränderte Übernahme nicht empfohlen. Nächster Pilot soll unveränderliche Payloads einmal speichern und aktuelle/vorherige Recovery-Manifeste atomar veröffentlichen; kein Rendererwechsel und keine weitere pauschale Limitanhebung.
 
 **Kapazitätserweiterung statt Warnpilot (12.10.2026, Nutzerkorrektur / PR #258):** Der 80-%-Warnauftrag ist zurückgestellt. Leitfadenabgleich: 200–300 MB beschreibt bisherige Archicad-Erfahrung (Masterplan §4 und DEVELOPMENT_ALIGNMENT_2026-10-08), keine äquivalente NOVIKOV-Dateigröße. Ziel bleibt die Unterstützung großer realer Projekte. Erster begrenzter Schritt: gemeinsames Gesamtprojektlimit von 10 auf 32 MiB erweitert; Einzelbildquelle 10 MiB, Base64-Storage 10 MiB Zeichen und 16 MP bleiben unabhängig. Kein Formatwechsel, bestehende Migration/Validierung und atomare History-/Recovery-Ablehnung bleiben erhalten. 32 MiB ist eine technische Zwischenstufe, kein finales Produktziel. 880 Tests bestanden; beide Typechecks, Build und Lint (0 Fehler/6 bestehende Warnungen) geprüft. Browser: 28.847.244-Byte-Projekt (27,51 MiB) mit drei Referenzen geladen, Wand geändert, Undo/Redo, Download, IndexedDB-Snapshot, Neuladen und Wiederaufnahme; wiederaufgenommener Export JSON-identisch zum gespeicherten Stand. Grenzen: identische Bildinhalte unter drei IDs, keine GPU-/RAM-/Langhistory- oder 200–300-MB-Freigabe. Siehe RECOVERY_CAPACITY.md.
 
-**Projekt-/Assetbudget abgeglichen (12.10.2026, docs/project-capacity-budget):** PR #257 nach erfolgreicher CI/Freigabe zusammengeführt (main f4bba64). Bestehende Grenzen für Projekt-UTF-8, Bildquelle/Base64/Pixel, URL-Cache, History und Recovery mit Code abgeglichen. Sie sind unterschiedliche Budgets: 10 MiB Projektdatei sind weder RAM-Budget noch Gesamt-Recoveryquota; PNG-Normalisierung kann kleine JPEG-Quellen vergrößern. Historische und neuere Messphasen getrennt. [Konsolidierter Nachweis und Warnvorschlag](docs/performance/RECOVERY_CAPACITY.md): zunächst nicht blockierende Dateireserve-Warnung ab vorgeschlagenen 80 %, ohne Limit-/Formatänderung. Kosten- und Kontextvertrag sowie Abnahme festgelegt; Referenzhardware/Gesamtpixel/RAM und Linked-Asset-Vertrag bleiben offen. Reiner Dokumentationsauftrag, keine neuen Produktfunktionen oder Laufzeitmessungen. 49 bestehende Datei-/Recovery-/Bild-/Asset-Eingangs-/Historytests erneut bestanden; Byteberechnungen und git diff --check geprüft. Kein neuer Build/Browserlauf für diese reine Dokumentationsänderung.
+**Projekt-/Assetbudget abgeglichen (12.10.2026, docs/project-capacity-budget):** PR #257 nach erfolgreicher CI/Freigabe zusammengeführt (main f4bba64). Bestehende Grenzen für Projekt-UTF-8, Bildquelle/Base64/Pixel, URL-Cache, History und Recovery mit Code abgeglichen. Sie sind unterschiedliche Budgets: 10 MiB Projektdatei sind weder RAM-Budget noch Gesamt-Recoveryquota; PNG-Normalisierung kann kleine JPEG-Quellen vergrößern. Historische und neuere Messphasen getrennt. [Konsolidierter Nachweis und Warnvorschlag](docs/archiv/messungen/RECOVERY_CAPACITY.md): zunächst nicht blockierende Dateireserve-Warnung ab vorgeschlagenen 80 %, ohne Limit-/Formatänderung. Kosten- und Kontextvertrag sowie Abnahme festgelegt; Referenzhardware/Gesamtpixel/RAM und Linked-Asset-Vertrag bleiben offen. Reiner Dokumentationsauftrag, keine neuen Produktfunktionen oder Laufzeitmessungen. 49 bestehende Datei-/Recovery-/Bild-/Asset-Eingangs-/Historytests erneut bestanden; Byteberechnungen und git diff --check geprüft. Kein neuer Build/Browserlauf für diese reine Dokumentationsänderung.
 
 **R26-01/02, K02/03, RC07:** Bestandsgrenzen konsolidiert; Warnregel ist Vorschlag, Kapazitätsfreigabe und größere Formate bleiben offen.
 
@@ -1547,33 +1547,33 @@ Die ursprüngliche Anforderung/Abnahme bleibt erhalten. Historische Befundzahlen
 
 **R26-01/02, K02/03, RC07:** Startangebot im geprüften Ablauf korrekt; allgemeine Kapazitätsfreigabe weiterhin offen. Folgeauftrag ausschließlich Masterplan §9.
 
-**Bild-Bytekonvertierung (12.10.2026, perf/image-byte-conversion):** PR255 nach ausdrücklicher Freigabe/grüner CI zusammengeführt (350b64c). Gemeinsamer Bild-URL-Pfad kopiert die von atob gelieferten Bytes in ein vorallokiertes Uint8Array. Dekodierung, Header-/Metadatenprüfung und 48-MiB-/8-Einträge-Inhaltscache unverändert. Zwei neue Differentialtests sichern alle Bytewerte, leere/zufällige/große Binärstrings sowie PNG-/JPEG-/Fehlerfälle ab; bestehende Cacheprüfungen weiter grün. 878 Tests, beide Typechecks, Build und Lint (0 Fehler/6 bekannte Warnungen). Browsermessstand 646ad6b: zwölf Ladebestätigungen bestanden, Export JSON-identisch zur ursprünglichen 9,17-MiB-Fixture, keine Browserfehler. Erstlauf Bytekonvertierung 559,6 → 19,0 ms; gesamte Bestätigung bis zwei Frames 774,9 → 201,2 ms; längste Task 754 → 183 ms. Warme Wiederholungen weiter mit Cache, keine zugesagte Beschleunigung aller Pfade. [Rohdaten/Grenzen](docs/performance/RECOVERY_CAPACITY.md). Keine neue Speicher-/Rendererarchitektur oder Kapazitätsfreigabe.
+**Bild-Bytekonvertierung (12.10.2026, perf/image-byte-conversion):** PR255 nach ausdrücklicher Freigabe/grüner CI zusammengeführt (350b64c). Gemeinsamer Bild-URL-Pfad kopiert die von atob gelieferten Bytes in ein vorallokiertes Uint8Array. Dekodierung, Header-/Metadatenprüfung und 48-MiB-/8-Einträge-Inhaltscache unverändert. Zwei neue Differentialtests sichern alle Bytewerte, leere/zufällige/große Binärstrings sowie PNG-/JPEG-/Fehlerfälle ab; bestehende Cacheprüfungen weiter grün. 878 Tests, beide Typechecks, Build und Lint (0 Fehler/6 bekannte Warnungen). Browsermessstand 646ad6b: zwölf Ladebestätigungen bestanden, Export JSON-identisch zur ursprünglichen 9,17-MiB-Fixture, keine Browserfehler. Erstlauf Bytekonvertierung 559,6 → 19,0 ms; gesamte Bestätigung bis zwei Frames 774,9 → 201,2 ms; längste Task 754 → 183 ms. Warme Wiederholungen weiter mit Cache, keine zugesagte Beschleunigung aller Pfade. [Rohdaten/Grenzen](docs/archiv/messungen/RECOVERY_CAPACITY.md). Keine neue Speicher-/Rendererarchitektur oder Kapazitätsfreigabe.
 
 **R26-01/02, K02/03, RC07:** Gemessener Erstlade-Engpass vermindert, Datenvertrag erhalten. Allgemeine Kapazität und weitere Speicher-/Historykosten weiterhin offen.
 
-**Ladephasen-Diagnose (12.10.2026, bench/workspace-load-phases):** PR254 mit grüner CI/Freigabe zusammengeführt (main f50c4bf). Zwei isolierte Durchläufe mit je kleiner Kontrollfixture und identischer 9,17-MiB-Datei, je erster Lauf plus fünf warme Wiederholungen. Ausschließlich Vite-Serve-Instrumentierung, keine Produktionsänderung. Dominanter Erstladepfad: checkImageUrl 798 ms im ersten Durchlauf, 570 ms im detaillierten zweiten; darin atob 9,8 ms, Uint8Array.from-Zeichenkonvertierung 559,6 ms, Header 0,1 ms. Modellreducer 53,9 ms einschließlich History 28,4 ms; Renderdatenableitung <0,1 ms. Warme Bild-URL-Abfrage 5–10 ms, weil vorhandener Inhaltscache greift. React-Profilzeiten enthalten diese Funktionszeiten und dürfen nicht dazuaddiert werden. 24 Ladebestätigungen/Referenzanzahlprüfungen bestanden, keine Konsolenfehler. 876 Tests, Benchmark-Typecheck, Build und gezieltes Lint bestanden. [Rohdaten/Methodik/Grenzen](docs/performance/RECOVERY_CAPACITY.md). Keine isolierte GPU-/Browserdekodierungs- oder Commit-Dauermessung, keine kontrollierte A/B-Statistik.
+**Ladephasen-Diagnose (12.10.2026, bench/workspace-load-phases):** PR254 mit grüner CI/Freigabe zusammengeführt (main f50c4bf). Zwei isolierte Durchläufe mit je kleiner Kontrollfixture und identischer 9,17-MiB-Datei, je erster Lauf plus fünf warme Wiederholungen. Ausschließlich Vite-Serve-Instrumentierung, keine Produktionsänderung. Dominanter Erstladepfad: checkImageUrl 798 ms im ersten Durchlauf, 570 ms im detaillierten zweiten; darin atob 9,8 ms, Uint8Array.from-Zeichenkonvertierung 559,6 ms, Header 0,1 ms. Modellreducer 53,9 ms einschließlich History 28,4 ms; Renderdatenableitung <0,1 ms. Warme Bild-URL-Abfrage 5–10 ms, weil vorhandener Inhaltscache greift. React-Profilzeiten enthalten diese Funktionszeiten und dürfen nicht dazuaddiert werden. 24 Ladebestätigungen/Referenzanzahlprüfungen bestanden, keine Konsolenfehler. 876 Tests, Benchmark-Typecheck, Build und gezieltes Lint bestanden. [Rohdaten/Methodik/Grenzen](docs/archiv/messungen/RECOVERY_CAPACITY.md). Keine isolierte GPU-/Browserdekodierungs- oder Commit-Dauermessung, keine kontrollierte A/B-Statistik.
 
 **R26-01/02, K02/03, RC07:** Erstlade-Engpass lokalisiert; keine allgemeine Kapazitätsfreigabe. Folgeauftrag allein Masterplan §9.
 
 **Workspace-Abnahme großer Bildreferenz (12.10.2026, test/large-reference-workspace):** PR253 nach ausdrücklicher Freigabe/grüner CI zusammengeführt (main 625031e). Regulärer CadWorkspace mit realen Datei-/IndexedDB-Adaptern auf isoliertem Port 8082. Deterministisches PNG 1550×1550, Projekt 9.616.625 Bytes (9,17 MiB), eine Wand/ein Fenster/eine Referenz. Datei laden: Vorbereitung/Abbruch erhält Ausgangsmodell und leere History; Bestätigung, Lade-Undo/Redo, Wand 3→4 m, Bearbeitungs-Undo/Redo, Download, lokaler Snapshot, Seitenneuladen und Wiederaufnahme bestanden. Geladener Export exakt gleich Fixture; wiederaufgenommener Export exakt gleich gespeichertem Änderungsstand, Assetbytes unverändert. Keine Browserwarnungen/-fehler. Keine Produktionsänderung.
 
-Restbefund: Long Task bei Ladebestätigung 814 ms, bei Wiederaufnahme 890 ms; Servicezeiten erklären damit nicht den ganzen UI-Pfad. Einzelläufe im Entwicklungsserver, keine kontrollierte A/B-/p95-Messung oder genaue CPU-Zuordnung. Startangebot bleibt nach Wiederaufnahme sichtbar (Bedienhinweis, kein Datenverlust). Reproduktion und Rohdaten in [RECOVERY_CAPACITY.md](docs/performance/RECOVERY_CAPACITY.md). R26-01/02, K02/03 und RC07 bleiben wegen verbleibender Hauptthread-Pausen und offener Kapazitätsgrenzen teilweise offen.
+Restbefund: Long Task bei Ladebestätigung 814 ms, bei Wiederaufnahme 890 ms; Servicezeiten erklären damit nicht den ganzen UI-Pfad. Einzelläufe im Entwicklungsserver, keine kontrollierte A/B-/p95-Messung oder genaue CPU-Zuordnung. Startangebot bleibt nach Wiederaufnahme sichtbar (Bedienhinweis, kein Datenverlust). Reproduktion und Rohdaten in [RECOVERY_CAPACITY.md](docs/archiv/messungen/RECOVERY_CAPACITY.md). R26-01/02, K02/03 und RC07 bleiben wegen verbleibender Hauptthread-Pausen und offener Kapazitätsgrenzen teilweise offen.
 
-**Base64-Prüfpilot (12.10.2026, perf/canonical-base64-scan):** Gemeinsamer Storageprüfer mit privater ASCII-Wertetabelle; Akzeptanz durch erschöpfende Endgruppen-/UTF-16-, Zufalls- und große Differentialtests gegen Vorgänger abgesichert. 876 Tests, Typechecks, Build und Lint (0 Fehler/6 bestehende Warnungen). Browsermessstand 16b09d5: 252 Messungen/108 Inhaltsvergleiche bestanden, keine Browserfehler. 9,20-MiB-Profil: Dateivorbereitung 337 → 93 ms, Recovery-Lesen 365 → 136 ms (warme Mediane). [Rohdaten und Grenzen](docs/performance/RECOVERY_CAPACITY.md). Kein Format-/Limit-/Trustwechsel; noch kein vollständiger Workspace-/GPU-/Speicher-/Kapazitätsnachweis.
+**Base64-Prüfpilot (12.10.2026, perf/canonical-base64-scan):** Gemeinsamer Storageprüfer mit privater ASCII-Wertetabelle; Akzeptanz durch erschöpfende Endgruppen-/UTF-16-, Zufalls- und große Differentialtests gegen Vorgänger abgesichert. 876 Tests, Typechecks, Build und Lint (0 Fehler/6 bestehende Warnungen). Browsermessstand 16b09d5: 252 Messungen/108 Inhaltsvergleiche bestanden, keine Browserfehler. 9,20-MiB-Profil: Dateivorbereitung 337 → 93 ms, Recovery-Lesen 365 → 136 ms (warme Mediane). [Rohdaten und Grenzen](docs/archiv/messungen/RECOVERY_CAPACITY.md). Kein Format-/Limit-/Trustwechsel; noch kein vollständiger Workspace-/GPU-/Speicher-/Kapazitätsnachweis.
 
 **R26-01/02, K02/03, RC07:** Begrenzter Service-Nachweis erweitert; vollständige Workspace-Abnahme ist nächster Einzelauftrag.
 
-**Einmaliger Asset-Eingang (12.10.2026, perf/single-asset-ingress):** PR250 nach ausdrücklicher Freigabe/grüner CI zusammengeführt. Öffentlicher Dateieingang erstellt vollständig geprüfte eigene Asset-Handles, private Migration verwendet sie über alle Versionen weiter. Keine mehrfachen Base64-Storageprüfungen pro eingehendem Asset; Modellbeziehungen, Größen-/Pixelgrenzen und Ablehnung ungültiger Daten bleiben vollständig geprüft. Vier neue Tests mit Vergleich zum alten Pfad, Version-9-Migration und gefälschten Identitäten. 869 Tests, App-/Benchmark-Typecheck, Build und Lint bestanden (0 Fehler/6 bestehende Warnungen). Messstand bea8688: 252 Messungen/108 Inhaltsvergleiche bestanden, keine Browserfehler. 9,20-MiB-Bildprofil: Dateivorbereitung 570 → 337 ms, Recovery-Lesen 650 → 365 ms (warme Mediane); längste Tasks dort noch 369 ms. [Rohdaten, Vergleich und Grenzen](docs/performance/RECOVERY_CAPACITY.md). Kein Format-/Limitwechsel oder allgemeiner Kapazitätsnachweis.
+**Einmaliger Asset-Eingang (12.10.2026, perf/single-asset-ingress):** PR250 nach ausdrücklicher Freigabe/grüner CI zusammengeführt. Öffentlicher Dateieingang erstellt vollständig geprüfte eigene Asset-Handles, private Migration verwendet sie über alle Versionen weiter. Keine mehrfachen Base64-Storageprüfungen pro eingehendem Asset; Modellbeziehungen, Größen-/Pixelgrenzen und Ablehnung ungültiger Daten bleiben vollständig geprüft. Vier neue Tests mit Vergleich zum alten Pfad, Version-9-Migration und gefälschten Identitäten. 869 Tests, App-/Benchmark-Typecheck, Build und Lint bestanden (0 Fehler/6 bestehende Warnungen). Messstand bea8688: 252 Messungen/108 Inhaltsvergleiche bestanden, keine Browserfehler. 9,20-MiB-Bildprofil: Dateivorbereitung 570 → 337 ms, Recovery-Lesen 650 → 365 ms (warme Mediane); längste Tasks dort noch 369 ms. [Rohdaten, Vergleich und Grenzen](docs/archiv/messungen/RECOVERY_CAPACITY.md). Kein Format-/Limitwechsel oder allgemeiner Kapazitätsnachweis.
 
 **R26-01/02, K02/03, RC07:** Begrenzter Ladepfad-Nachweis ergänzt; verbleibende Base64-Kosten und allgemeines Projekt-/Assetbudget bleiben offen. Aktiver Folgeauftrag ausschließlich Masterplan §9.
 
 
 **Recovery-Revisionspilot (12.10.2026, perf/recovery-revision-reuse):** PR249 nach ausdrücklicher Freigabe und grüner CI zusammengeführt. Gemeinsamer Application-Writer hält exakt gebundene Speicherbytes und geprüften Vorgänger in einer privaten Sitzung; Fortschreibung ausschließlich nach erfolgreichem CAS-Commit. Neue Inhalte und unbekannte Revisionen weiterhin voll geprüft. Manuelle Aufrufe bei ausgeschalteter Automatik behalten ihre frische Vorbereitung. Kein Format-/UI-/Adapter-/Limitwechsel. Fünf neue Tests vergleichen byteidentische Snapshots mit dem alten vollständigen Pfad und prüfen Fallback, Quota/Abbruch, ungültige Daten, falsche ID, Kontext und konkurrierende Writes. Bestehende Controller-Kontexttests bleiben grün.
 
-**R26-01/02, K02/03, RC07 – Nachweis 12.10.2026:** 865 Tests, beide Typechecks, Build/Lint bestanden; 108 Browser-Inhaltsvergleiche. Auto-Median beim 9,20-MiB-Profil 734 → 157 ms; längste Task 673 → 88 ms. Recovery-Lesen bleibt teuer. Messvertrag/Rohdaten in [RECOVERY_CAPACITY.md](docs/performance/RECOVERY_CAPACITY.md); kein allgemeines Kapazitätsversprechen. Aktiver Folgeauftrag ausschließlich Masterplan §9: einmalige vollständige Assetprüfung an Dateigrenze.
+**R26-01/02, K02/03, RC07 – Nachweis 12.10.2026:** 865 Tests, beide Typechecks, Build/Lint bestanden; 108 Browser-Inhaltsvergleiche. Auto-Median beim 9,20-MiB-Profil 734 → 157 ms; längste Task 673 → 88 ms. Recovery-Lesen bleibt teuer. Messvertrag/Rohdaten in [RECOVERY_CAPACITY.md](docs/archiv/messungen/RECOVERY_CAPACITY.md); kein allgemeines Kapazitätsversprechen. Aktiver Folgeauftrag ausschließlich Masterplan §9: einmalige vollständige Assetprüfung an Dateigrenze.
 
 
-**R26-01/02 – Recovery-Messnachweis 10.10.2026:** PR248 nach ausdrücklicher Freigabe zusammengeführt. `bench/recovery-capacity`, Messstand 2ceb659 auf Produktionsbasis 9eac205: sechs isolierte Geometrie-/PNG-Profile, 252 Phasenmessungen, 108 erfolgreiche Inhaltsvergleiche. Größtes Projekt 9,20 MiB; warmer Median manuell 1.366 ms/automatisch 734 ms gegenüber 75 ms im Speicheradapter. Längste Browser-Tasks 1.302/673 ms. [Messvertrag, Rohdaten und Reproduktion](docs/performance/RECOVERY_CAPACITY.md). 860 Tests, App-/Benchmark-Typecheck und Build bestanden; keine Browserfehler. Produktionscode/Dateigrenze unverändert. Begrenzter Service-Nachweis, kein kalter Browserstart, Gesamt-RAM/GPU, vollständiges UI-Laden oder Stromausfalltest. Aktiver Folgeauftrag ausschließlich Masterplan §9: geprüfte Speicherrevision innerhalb der Schreibsitzung unter unverändertem CAS-/Validierungsvertrag wiederverwenden.
+**R26-01/02 – Recovery-Messnachweis 10.10.2026:** PR248 nach ausdrücklicher Freigabe zusammengeführt. `bench/recovery-capacity`, Messstand 2ceb659 auf Produktionsbasis 9eac205: sechs isolierte Geometrie-/PNG-Profile, 252 Phasenmessungen, 108 erfolgreiche Inhaltsvergleiche. Größtes Projekt 9,20 MiB; warmer Median manuell 1.366 ms/automatisch 734 ms gegenüber 75 ms im Speicheradapter. Längste Browser-Tasks 1.302/673 ms. [Messvertrag, Rohdaten und Reproduktion](docs/archiv/messungen/RECOVERY_CAPACITY.md). 860 Tests, App-/Benchmark-Typecheck und Build bestanden; keine Browserfehler. Produktionscode/Dateigrenze unverändert. Begrenzter Service-Nachweis, kein kalter Browserstart, Gesamt-RAM/GPU, vollständiges UI-Laden oder Stromausfalltest. Aktiver Folgeauftrag ausschließlich Masterplan §9: geprüfte Speicherrevision innerhalb der Schreibsitzung unter unverändertem CAS-/Validierungsvertrag wiederverwenden.
 
 Die ursprüngliche Anforderung/Abnahme bleibt erhalten. Historische Befundzahlen sind keine aktuelle Messung. Prioritäten/Reihenfolge und erledigte Teilaufträge nach Masterplan bewerten.
 
@@ -2479,9 +2479,9 @@ Vor der Implementierung zuerst die bestehende Codebasis analysieren und feststel
 
 
 
-### Detail D02 – docs/3D_INTERACTION_CONTRACT.md
+### Detail D02 – docs/archiv/planung/3D_INTERACTION_CONTRACT.md
 
-Herkunft: `docs/3D_INTERACTION_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/3D_INTERACTION_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Horizontale 3D-Arbeitsebene: Integrations- und Bedienentwurf
 
@@ -2538,9 +2538,9 @@ Projection state, visibility and local candidates described above are implemente
 
 
 
-### Detail D03 – docs/3D_WORKPLANE_PLAN.md
+### Detail D03 – docs/archiv/planung/3D_WORKPLANE_PLAN.md
 
-Herkunft: `docs/3D_WORKPLANE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/3D_WORKPLANE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Aktive horizontale 3D-Arbeitsebene — Arbeitsvertrag
 
@@ -2664,9 +2664,9 @@ Die vier inversen Ecken des CSS-Suchquadrats bilden dessen affines Parallelogram
 
 
 
-### Detail D04 – docs/AUTOMATIC_WALL_CONNECTIONS.md
+### Detail D04 – docs/archiv/planung/AUTOMATIC_WALL_CONNECTIONS.md
 
-Herkunft: `docs/AUTOMATIC_WALL_CONNECTIONS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/AUTOMATIC_WALL_CONNECTIONS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Automatische Wandanschluesse — Abnahme 05.10.2026
 
@@ -2732,9 +2732,9 @@ des expliziten Eck-Testexports bleibt als separater Nachweis bestehen.
 
 
 
-### Detail D05 – docs/LAYER_CONTRACT.md
+### Detail D05 – docs/archiv/planung/LAYER_CONTRACT.md
 
-Herkunft: `docs/LAYER_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/LAYER_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Ebenenvertrag und Dateimigration
 
@@ -2894,9 +2894,9 @@ Die native Dateidialog-Abnahme aus PR #83 bleibt bis zu einem echten Bediennachw
 
 
 
-### Detail D06 – docs/LAYER_VISIBILITY_PLAN.md
+### Detail D06 – docs/archiv/planung/LAYER_VISIBILITY_PLAN.md
 
-Herkunft: `docs/LAYER_VISIBILITY_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/LAYER_VISIBILITY_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Gemeinsame Ebenensichtbarkeit — Entwurf 05.10.2026
 
@@ -2985,9 +2985,9 @@ Die Palette nutzt die gemeinsame Application-Aktion; der Renderer erhaelt den ge
 
 
 
-### Detail D07 – docs/LOCAL_SNAP_QUERY_PLAN.md
+### Detail D07 – docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md
 
-Herkunft: `docs/LOCAL_SNAP_QUERY_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Lokale Fangabfrage: Codeabgleich und Migrationsplan
 
@@ -3062,9 +3062,9 @@ Den reinen lokalen Quellensuchdienst implementieren: primitive Modellableitung o
 
 
 
-### Detail D08 – docs/PERSISTENT_T_RELATIONS.md
+### Detail D08 – docs/archiv/planung/PERSISTENT_T_RELATIONS.md
 
-Herkunft: `docs/PERSISTENT_T_RELATIONS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/PERSISTENT_T_RELATIONS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Dauerhafte T-Verbindungen: Implementierungsvertrag
 
@@ -3228,9 +3228,9 @@ im Diagnosefenster.
 
 
 
-### Detail D09 – docs/REFERENCE_SELECTION_PLAN.md
+### Detail D09 – docs/archiv/planung/REFERENCE_SELECTION_PLAN.md
 
-Herkunft: `docs/REFERENCE_SELECTION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/REFERENCE_SELECTION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Gemeinsamer Vertrag: optionale Referenzauswahl
 
@@ -3307,9 +3307,9 @@ Temporärer Application-Zustand und Segmentfilter sind integriert. Rendering lie
 
 
 
-### Detail D10 – docs/T_WALL_CONNECTION_PLAN.md
+### Detail D10 – docs/archiv/planung/T_WALL_CONNECTION_PLAN.md
 
-Herkunft: `docs/T_WALL_CONNECTION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/T_WALL_CONNECTION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### T-Wandanschluss: begrenzter Arbeitsentwurf
 
@@ -3458,9 +3458,9 @@ noch nicht bestätigt; automatische T-Verbindungen bleiben unverändert offen.
 
 
 
-### Detail D11 – docs/WALL_CORNER_PLAN.md
+### Detail D11 – docs/archiv/planung/WALL_CORNER_PLAN.md
 
-Herkunft: `docs/WALL_CORNER_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/WALL_CORNER_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Erster Wand-Eckanschluss: Arbeitsentwurf
 
@@ -3775,9 +3775,9 @@ Die momentane Ablehnung beruehrender Oeffnungen ist eine technische Grenze.
 
 
 
-### Detail D12 – docs/planning/HATCH_PAPER_SCALE.md
+### Detail D12 – docs/archiv/planung/planning-HATCH_PAPER_SCALE.md
 
-Herkunft: `docs/planning/HATCH_PAPER_SCALE.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/planning-HATCH_PAPER_SCALE.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### V07j: Modellmaß, Papiermaß und Zoom
 
@@ -3909,9 +3909,9 @@ physische Druckstifte bleiben offen. Nächster Einzelauftrag siehe DEVELOPMENT_P
 
 
 
-### Detail D13 – docs/planning/HATCH_PATTERN_LIBRARY.md
+### Detail D13 – docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md
 
-Herkunft: `docs/planning/HATCH_PATTERN_LIBRARY.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### V07a Schraffurverwaltung und Linien-Creator
 
@@ -4212,9 +4212,9 @@ Upload wartet weiterhin auf die Nutzerentscheidung zum konkreten Austauschformat
 
 
 
-### Detail D14 – docs/planning/HATCH_PRESET_PICKUP.md
+### Detail D14 – docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md
 
-Herkunft: `docs/planning/HATCH_PRESET_PICKUP.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### V06b: Gemeinsame Werkzeugvorgabenuebernahme
 
@@ -4265,9 +4265,9 @@ Ebene. Keine Host-ID/Position. Gemeinsame Platzierung und Validierung beibehalte
 
 
 
-### Detail D15 – docs/planning/SAVED_DRAWING_VIEWS.md
+### Detail D15 – docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md
 
-Herkunft: `docs/planning/SAVED_DRAWING_VIEWS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Gespeicherte Ausschnitte — MS-04a
 
@@ -4424,9 +4424,9 @@ rückgängig gemacht werden dürfen; diese konkrete Zuordnung wird vor Umsetzung
 
 
 
-### Detail D16 – docs/planning/VIEW_SCALE_CONTRACT.md
+### Detail D16 – docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md
 
-Herkunft: `docs/planning/VIEW_SCALE_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Bauplan: Ansichtsmaßstab im Bearbeitungsmodus und in Ausschnitten
 
@@ -4619,9 +4619,9 @@ als nächster begrenzter Planungsauftrag gespeicherte Ausschnitte gemäß Entwic
 
 
 
-### Detail D17 – docs/references/IMAGE_REFERENCE_PLAN.md
+### Detail D17 – docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md
 
-Herkunft: `docs/references/IMAGE_REFERENCE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Bildreferenzen und Zweipunkt-Kalibrierung
 
@@ -4762,9 +4762,9 @@ ohne leere Klassen, zweite History oder komplette Dokumentarchitektur anzulegen.
 
 
 
-### Detail D18 – docs/walls/CORNER_T_COMBINATION_PLAN.md
+### Detail D18 – docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md
 
-Herkunft: `docs/walls/CORNER_T_COMBINATION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Eck- und T-Anschluss an derselben Hauptwand
 
@@ -4923,9 +4923,9 @@ sind damit überholt; andere Topologiegrenzen bleiben bestehen. Kein Schemawechs
 
 
 
-### Detail D19 – docs/walls/SELECTION_MOVE_PLAN.md
+### Detail D19 – docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md
 
-Herkunft: `docs/walls/SELECTION_MOVE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Gemeinsamer Auswahlbaustein und spaetere Gruppenbewegung
 
@@ -5063,9 +5063,9 @@ Bewegungsfaehigkeiten und Host-Abhaengigkeiten werden von Aktionen validiert.
 
 
 
-### Detail D20 – docs/walls/TWO_CORNER_T_ACCEPTANCE.md
+### Detail D20 – docs/archiv/planung/walls-TWO_CORNER_T_ACCEPTANCE.md
 
-Herkunft: `docs/walls/TWO_CORNER_T_ACCEPTANCE.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
+Herkunft: `docs/archiv/planung/walls-TWO_CORNER_T_ACCEPTANCE.md`, Snapshot main/PR237. Altstatus nicht als aktuelle Fertigmeldung lesen.
 
 #### Abnahme: T-Hauptwand mit zwei Ecken
 
@@ -5479,7 +5479,7 @@ Historische Reihenfolge/Status nicht mehr aktiv. Jede alte Tabellenanforderung b
 
 | Quelle | Rolle | SHA-256 des gelesenen Inhalts |
 | --- | --- | --- |
-| .lovable/plan/novikov-cad-frontend-prototype-2026-09-29.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `304bfcdeeceb778a6ec11438af515c99ca51482f4b14f4bdc3dc5a3c4df1538c` |
+| docs/archiv/leitfaeden/lovable-prototyp-2026-09-29.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `304bfcdeeceb778a6ec11438af515c99ca51482f4b14f4bdc3dc5a3c4df1538c` |
 | AGENTS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `3e569f9104b69b9172434f4e2d87b3228c526d08b040bc18d0d584584a51035a` |
 | ARCHITECTURE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `ad3ee4ffb059508c60a5af978ef4b8c2a45d48d7f80659ac89d821ee75ab9855` |
 | DEVELOPMENT_GUIDE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `84d55c51f07591b8ecb667295e125d47685a2f7d40c8d141ac91832306795dc0` |
@@ -5493,84 +5493,84 @@ Historische Reihenfolge/Status nicht mehr aktiv. Jede alte Tabellenanforderung b
 | README.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `365563b6236d3a7b8f138e23c64be99c179225fed0c8f8d1f7476d2833749883` |
 | STABILIZATION.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `69c7cd70aa28f83ee884b7795d8bf6eace80151b9e5456fbdf0f987436ac2729` |
 | benchmarks/README.md | Diagnose-/Testevidenz | `ffdc2fa9be0d3687f6826189dbd7bb0b837dd7ce6b76daf87e551a288146ada8` |
-| docs/3D_INTERACTION_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `b45c3d90af6194488049f014803848fbfb181a2119daf7f66dcc3a6aaa088f79` |
-| docs/3D_WORKPLANE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `128592b35fa4eef643959ebec1cf7f486eddbe2048c207db59aabd6065fefd48` |
-| docs/AUTOMATIC_WALL_CONNECTIONS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `ab5c6367d4c071c626d04dc46067170a022ca0a3da21c2a764a8571749853ef1` |
-| docs/CONTOUR_EDGE_PERFORMANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `2ef4317ee8c0301beb9f4183cb6b00af3d5456914e6efa8ee743b56821524e7d` |
+| docs/archiv/planung/3D_INTERACTION_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `b45c3d90af6194488049f014803848fbfb181a2119daf7f66dcc3a6aaa088f79` |
+| docs/archiv/planung/3D_WORKPLANE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `128592b35fa4eef643959ebec1cf7f486eddbe2048c207db59aabd6065fefd48` |
+| docs/archiv/planung/AUTOMATIC_WALL_CONNECTIONS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `ab5c6367d4c071c626d04dc46067170a022ca0a3da21c2a764a8571749853ef1` |
+| docs/archiv/planung/CONTOUR_EDGE_PERFORMANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `2ef4317ee8c0301beb9f4183cb6b00af3d5456914e6efa8ee743b56821524e7d` |
 | docs/CORNER_IFC_ACCEPTANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `bee41e5e4e7be5a17d8889f6b821e39329b6956775325b83e4e5d54acc8d9e53` |
-| docs/LAYER_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `f5aab51a6959587bf697efec3c131229d7fe577d74ed6aa524d3efb4db7f0899` |
-| docs/LAYER_VISIBILITY_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `dd1208f5abbd703f68b11d6cac8f3f8ed75ce062699cbf9dffde2572d30005cb` |
-| docs/LOCAL_SNAP_QUERY_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `502d122271d20173e561f21eeb0bc679833f7fafa3cc9926c7642780ac6a49b4` |
-| docs/PERSISTENT_T_RELATIONS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `a718140109c7508ff532e07f24df919baf3ea2aaef712757639cfdf39ea77a1d` |
-| docs/REFERENCE_SELECTION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `ef2acc729f61d82bc853a9e19566b3150ffdcebc1fb1298c9b1f31efcd10452a` |
+| docs/archiv/planung/LAYER_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `f5aab51a6959587bf697efec3c131229d7fe577d74ed6aa524d3efb4db7f0899` |
+| docs/archiv/planung/LAYER_VISIBILITY_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `dd1208f5abbd703f68b11d6cac8f3f8ed75ce062699cbf9dffde2572d30005cb` |
+| docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `502d122271d20173e561f21eeb0bc679833f7fafa3cc9926c7642780ac6a49b4` |
+| docs/archiv/planung/PERSISTENT_T_RELATIONS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `a718140109c7508ff532e07f24df919baf3ea2aaef712757639cfdf39ea77a1d` |
+| docs/archiv/planung/REFERENCE_SELECTION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `ef2acc729f61d82bc853a9e19566b3150ffdcebc1fb1298c9b1f31efcd10452a` |
 | docs/T_IFC_ACCEPTANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `df6ff37799ed1bf00f37743084a951a85f1fa7f39ff192149bb0f6842c889ce5` |
-| docs/T_WALL_CONNECTION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `2b180d9d2922edccebac5c5c230b03679ac609ddb367508a88794de8171cde84` |
-| docs/T_WINDOW_VALIDATION.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `0eeaaebd390225c9906429810f81f3602fa01c8d5a182e021170272367759ef6` |
-| docs/WALL_CORNER_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `04789c887283a3e7fb5065a574a383c17fe7781e696b861001abea9b7a0a4afd` |
+| docs/archiv/planung/T_WALL_CONNECTION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `2b180d9d2922edccebac5c5c230b03679ac609ddb367508a88794de8171cde84` |
+| docs/archiv/planung/T_WINDOW_VALIDATION.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `0eeaaebd390225c9906429810f81f3602fa01c8d5a182e021170272367759ef6` |
+| docs/archiv/planung/WALL_CORNER_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `04789c887283a3e7fb5065a574a383c17fe7781e696b861001abea9b7a0a4afd` |
 | docs/acceptance/2026-10-04-parallel-workflow.md | Diagnose-/Testevidenz | `3ca6bec5b6e7a03f2433e61d7b924cddf4d4d7467c9075dc1525828c144da763` |
 | docs/ai/AI_CAD_PRIMARY_VISION.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `7d1bb2e72b2c25dfb011c5e741f93b4be692ba1d1ba4c8dd707580d23beb66b1` |
 | docs/ai/AI_FUTURE_VISION.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `dc2ba9ec6123692ffa7eef8c39cbfe35f35df52445bb0a2a2c8b8acecf3cce65` |
-| docs/performance/A03_COMMIT_VALIDATION.md | Diagnose-/Testevidenz | `50e2e4af2b515c17c637252b2645aba5c515bdefed54ead19deb0f3ca6248bcf` |
-| docs/performance/ACTIVE_MOVEMENT_PROFILE.md | Diagnose-/Testevidenz | `1b3b51ab0fb0843d7b13a050500b05c89775ec209783a6d1aae15d7c5e628a8f` |
+| docs/archiv/messungen/A03_COMMIT_VALIDATION.md | Diagnose-/Testevidenz | `50e2e4af2b515c17c637252b2645aba5c515bdefed54ead19deb0f3ca6248bcf` |
+| docs/archiv/messungen/ACTIVE_MOVEMENT_PROFILE.md | Diagnose-/Testevidenz | `1b3b51ab0fb0843d7b13a050500b05c89775ec209783a6d1aae15d7c5e628a8f` |
 | docs/performance/ARCHITECTURE_REVIEW_2026-10-07.md | Diagnose-/Testevidenz | `5a29d2383faa2e2af2b5c6636801fa4c8839f1c3f193e0af6ad3b88c471ed6d8` |
-| docs/performance/ASSET_INGRESS.md | Diagnose-/Testevidenz | `82d5781d7540b33d2be19fe1bd0f8c1c67d459c6e3e6148b082ef866af8bfe05` |
-| docs/performance/ATOMIC_SELECTION_CONFIRMATION.md | Diagnose-/Testevidenz | `8da980c785d291e26b2b7269c7cf6282936395f874261b4efa53c0d583e842e8` |
-| docs/performance/CAPACITY_BASELINE.md | Diagnose-/Testevidenz | `a33fa2e4c361eabcff7c63ba18fbc8102fa84ce80d52b58b0a34e8bdbf63e45b` |
-| docs/performance/COMMIT_PHASE_PROFILE.md | Diagnose-/Testevidenz | `fd6c4abc3fdaf5bcf35c54b7834360289ec8b7eea8e54149719b647992a51dcd` |
-| docs/performance/CONNECTED_WALLS_PROFILE.md | Diagnose-/Testevidenz | `3b60dc92471de05656ffb32461f36fa33beb2ed333c8b592cb092bbdc0b41ad8` |
-| docs/performance/DENSE_SNAPPING.md | Diagnose-/Testevidenz | `ffe92fd0fbf9f68089d7a118c48c13a2894f2e32c7775b2ae868b45f6ea5aa1b` |
+| docs/archiv/messungen/ASSET_INGRESS.md | Diagnose-/Testevidenz | `82d5781d7540b33d2be19fe1bd0f8c1c67d459c6e3e6148b082ef866af8bfe05` |
+| docs/archiv/messungen/ATOMIC_SELECTION_CONFIRMATION.md | Diagnose-/Testevidenz | `8da980c785d291e26b2b7269c7cf6282936395f874261b4efa53c0d583e842e8` |
+| docs/archiv/messungen/CAPACITY_BASELINE.md | Diagnose-/Testevidenz | `a33fa2e4c361eabcff7c63ba18fbc8102fa84ce80d52b58b0a34e8bdbf63e45b` |
+| docs/archiv/messungen/COMMIT_PHASE_PROFILE.md | Diagnose-/Testevidenz | `fd6c4abc3fdaf5bcf35c54b7834360289ec8b7eea8e54149719b647992a51dcd` |
+| docs/archiv/messungen/CONNECTED_WALLS_PROFILE.md | Diagnose-/Testevidenz | `3b60dc92471de05656ffb32461f36fa33beb2ed333c8b592cb092bbdc0b41ad8` |
+| docs/archiv/messungen/DENSE_SNAPPING.md | Diagnose-/Testevidenz | `ffe92fd0fbf9f68089d7a118c48c13a2894f2e32c7775b2ae868b45f6ea5aa1b` |
 | docs/performance/IMAGE_URL_REUSE.md | Diagnose-/Testevidenz | `0a8795ffa03aa7992841c77770fb9c550aaca3b42c4be876a7ae560b170f5c98` |
-| docs/performance/LARGE_PLAN_BOUNDS.md | Diagnose-/Testevidenz | `9ebb224f3253e22c87914053532db217532ed2cab77a077cec6071c282e80bf8` |
-| docs/performance/LOCAL_INTEGRATION.md | Diagnose-/Testevidenz | `07c987860553c319b84e82d2b2fc7a3dee1c35c65e73bf0880c00e87dd5eaee3` |
-| docs/performance/LOCAL_PROXIMITY.md | Diagnose-/Testevidenz | `2e19514a0c6b61d740a0e2e80944e6332c7e7ad53df49b3411c59a5f67bfe14a` |
-| docs/performance/LOCAL_SOURCES.md | Diagnose-/Testevidenz | `c5fb0f4ac76fc72abcbff76a09b2c345f8ff6483d225830f8ee527fe03d8f6a7` |
-| docs/performance/MANUAL_MOVEMENT_TRACE.md | Diagnose-/Testevidenz | `7d03c2ae1237de232f6f550bc0f09022353e728e19279472817bbb462c856bfb` |
-| docs/performance/MODEL_ASSET_CONTRACT.md | Diagnose-/Testevidenz | `73e65eb26bbd55d70797c185de4daf463e8115df02d305e752670ea853f28454` |
-| docs/performance/MODEL_COMPARISON.md | Diagnose-/Testevidenz | `ebf6940d0c4a324712f14b8e1c61b96af3d10937de271b8a46eda5db4a6b3944` |
-| docs/performance/P0_BROWSER_BASELINE.md | Diagnose-/Testevidenz | `e4a9db058a54a382e2692495cddebe7ccc20b7ad13cca5578f28a18d1dbebf04` |
-| docs/performance/PREPARED_CHAIN_CORNER.md | Diagnose-/Testevidenz | `f92dae6c23735dce2150633503bf907b9d8e63434205219292455b7f1c08c118` |
-| docs/performance/PREPARED_CHAIN_MOVE.md | Diagnose-/Testevidenz | `4ae85240c7610e92998f2b2f4055156b0d0d9c4572f68c169cdbebe972d9ff00` |
-| docs/performance/PREPARED_ENDPOINT_PILOT.md | Diagnose-/Testevidenz | `258508a9062aabf5d51e61c4b4e3510bbf6c5591eea7d806c774a08fe677a4d5` |
+| docs/archiv/messungen/LARGE_PLAN_BOUNDS.md | Diagnose-/Testevidenz | `9ebb224f3253e22c87914053532db217532ed2cab77a077cec6071c282e80bf8` |
+| docs/archiv/messungen/LOCAL_INTEGRATION.md | Diagnose-/Testevidenz | `07c987860553c319b84e82d2b2fc7a3dee1c35c65e73bf0880c00e87dd5eaee3` |
+| docs/archiv/messungen/LOCAL_PROXIMITY.md | Diagnose-/Testevidenz | `2e19514a0c6b61d740a0e2e80944e6332c7e7ad53df49b3411c59a5f67bfe14a` |
+| docs/archiv/messungen/LOCAL_SOURCES.md | Diagnose-/Testevidenz | `c5fb0f4ac76fc72abcbff76a09b2c345f8ff6483d225830f8ee527fe03d8f6a7` |
+| docs/archiv/messungen/MANUAL_MOVEMENT_TRACE.md | Diagnose-/Testevidenz | `7d03c2ae1237de232f6f550bc0f09022353e728e19279472817bbb462c856bfb` |
+| docs/archiv/messungen/MODEL_ASSET_CONTRACT.md | Diagnose-/Testevidenz | `73e65eb26bbd55d70797c185de4daf463e8115df02d305e752670ea853f28454` |
+| docs/archiv/messungen/MODEL_COMPARISON.md | Diagnose-/Testevidenz | `ebf6940d0c4a324712f14b8e1c61b96af3d10937de271b8a46eda5db4a6b3944` |
+| docs/archiv/messungen/P0_BROWSER_BASELINE.md | Diagnose-/Testevidenz | `e4a9db058a54a382e2692495cddebe7ccc20b7ad13cca5578f28a18d1dbebf04` |
+| docs/archiv/messungen/PREPARED_CHAIN_CORNER.md | Diagnose-/Testevidenz | `f92dae6c23735dce2150633503bf907b9d8e63434205219292455b7f1c08c118` |
+| docs/archiv/messungen/PREPARED_CHAIN_MOVE.md | Diagnose-/Testevidenz | `4ae85240c7610e92998f2b2f4055156b0d0d9c4572f68c169cdbebe972d9ff00` |
+| docs/archiv/messungen/PREPARED_ENDPOINT_PILOT.md | Diagnose-/Testevidenz | `258508a9062aabf5d51e61c4b4e3510bbf6c5591eea7d806c774a08fe677a4d5` |
 | docs/performance/PREPARED_SELECTION_PREVIEW.md | Diagnose-/Testevidenz | `59f3252e0ff7c195a17643a6f5765fa1086df99cc3c4f36444c27701d8c7cc74` |
-| docs/performance/PREPARED_WALL_DRAWING.md | Diagnose-/Testevidenz | `4cea62874dd6a5e045c758b42be1b8934a4dbc33daf00138279cc68e8d6b754d` |
-| docs/performance/PROJECTED_PICKING_PILOT.md | Diagnose-/Testevidenz | `f4d83457ecad877627cb2f43e643960b6bedbbf2928c5a1c16ac065604a72f61` |
-| docs/performance/SELECTION_EXTRUSION_AB.md | Diagnose-/Testevidenz | `f16f3a6831155fb3538d7a0b867207140c2e02449c406cb934555a61dfd19042` |
+| docs/archiv/messungen/PREPARED_WALL_DRAWING.md | Diagnose-/Testevidenz | `4cea62874dd6a5e045c758b42be1b8934a4dbc33daf00138279cc68e8d6b754d` |
+| docs/archiv/messungen/PROJECTED_PICKING_PILOT.md | Diagnose-/Testevidenz | `f4d83457ecad877627cb2f43e643960b6bedbbf2928c5a1c16ac065604a72f61` |
+| docs/archiv/messungen/SELECTION_EXTRUSION_AB.md | Diagnose-/Testevidenz | `f16f3a6831155fb3538d7a0b867207140c2e02449c406cb934555a61dfd19042` |
 | docs/performance/SELECTION_PREVIEW_REUSE.md | Diagnose-/Testevidenz | `1aff34219dd6ec9da9405565e579e27b59aa200e1d1c42f25045ace8142fda22` |
-| docs/performance/SELECTION_SCALE_PROFILE.md | Diagnose-/Testevidenz | `976a7710bb723cacfe84ef7022ef205d258e281aafc7d2257a2d3eba3bd3a8c1` |
-| docs/performance/SESSION_WALL_EXTRUSION.md | Diagnose-/Testevidenz | `7796eeff58b57b993bfc14d405e5d54d90b4ac0248a38909772f4c9d5c5ba4fe` |
-| docs/performance/SHARED_CHAIN_CORNER.md | Diagnose-/Testevidenz | `b967e84c9367a8819b0e3f10664406fb4802de0036eaca48cfb5c351e5199fb7` |
-| docs/performance/SHARED_CHAIN_MOVE.md | Diagnose-/Testevidenz | `dac3b7c98eb10ce5003610b76719dcb3a61a3b1a7efc2117a4e3a8d79032be78` |
-| docs/performance/SHARED_ENDPOINT_PREVIEW.md | Diagnose-/Testevidenz | `f648f7a03f6e5f1df9bc031287f842bfe635e76296af2317ddd3a8c9feee8905` |
-| docs/performance/SHARED_SOLID_PICKING.md | Diagnose-/Testevidenz | `840fea65ce5056f5a7d72513ff9f76b21531b34ccda4fa1e431f0c20308280b9` |
-| docs/performance/SHARED_WALL_DRAWING.md | Diagnose-/Testevidenz | `2f9dbf85141bea0025937f34b90b22535e46d318ef280fa9e8604f4ea85b187d` |
-| docs/performance/SHIFT_REPEAT_INPUT.md | Diagnose-/Testevidenz | `2d50b991dedc43441102ff80f7f24b7d24106967a5b821891dc12e1b7d8546fd` |
-| docs/performance/SHIFT_SELECTION_DIAGNOSIS.md | Diagnose-/Testevidenz | `e4c2d82db28484197128a48c1911c5d8f14082f2b891b64bccd2dde5b1e74800` |
-| docs/performance/SINGLE_WALL_SHARED_MOVE.md | Diagnose-/Testevidenz | `16a67ff28bcbea316cdefd51388f33e6cba14b1e1b07940bd488263330c75610` |
-| docs/performance/SNAP_BASELINE.md | Diagnose-/Testevidenz | `e4c5cefd77884004fbf970f6b590a4e077e4f542a7a8eae6e2f403729e3437e0` |
-| docs/performance/SNAP_DENSITY.md | Diagnose-/Testevidenz | `fb7660ebc7c4c156529a1dbd327f58d28370b24103889de56c005f192ea273eb` |
-| docs/performance/SOLID_CAMERA_PROFILE.md | Diagnose-/Testevidenz | `7fe746c6568e75de9d6ea4d47c1007be16ac4f2bfc11bf29174ce8cb1b061c71` |
-| docs/performance/SOLID_LIFECYCLE_PILOT.md | Diagnose-/Testevidenz | `50542ece21c2c4b78b599a501005d29e5707792f5a5289c75d7e1bd0c2f55b8b` |
-| docs/performance/SOLID_MATRIX_PILOT.md | Diagnose-/Testevidenz | `b62f17e62efa7f8f750ac671b7478220c0f594df3630ea31dfb272da97ee25d2` |
-| docs/performance/SOLID_RENDERER_INTEGRATION.md | Diagnose-/Testevidenz | `5f21fe1f0454016eca0d75b56dddacd2a5c438114ef13ca3000d80f67a834f10` |
-| docs/performance/VALIDATED_ASSET_HANDLES.md | Diagnose-/Testevidenz | `1ee83d5725247b9c23df2ffea858b62756f9c4fa6df3e67cb72bdf801ecf3b79` |
-| docs/performance/WALL_DRAWING_PROFILE.md | Diagnose-/Testevidenz | `686405a8107efd64e1ce241cd6e9b1574e2243f1ed688d30dcb317c9972d9557` |
-| docs/performance/WALL_ENDPOINT_PROFILE.md | Diagnose-/Testevidenz | `7ed973b082a139843fdf6352dcc54801594c5ece213fa78bf3bf1f461b76def5` |
-| docs/performance/WORLD_PICKING_PILOT.md | Diagnose-/Testevidenz | `7d1808e76964bee9be9781c994bbdd5bb86850b14dd397f744d0c26db6b914d4` |
-| docs/planning/DEVELOPMENT_ALIGNMENT_2026-10-08.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `239d021acf7ceb210bc40d4834bf4a2dd23cddbb9e2ff86bed0c10060d427ab9` |
-| docs/planning/HATCH_PAPER_SCALE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `b53f1bfd2ba6dbbb86d17f2cb2e2b2d67b008a3794062ff65121a111d6eb3e15` |
-| docs/planning/HATCH_PATTERN_LIBRARY.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `8b4311e4cab5709c78ff6b4f30cdfefee0510133699e42dd151f5537567b23be` |
-| docs/planning/HATCH_PRESET_PICKUP.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `bff36ed5a2547db5cc2a545ac9022e0ec600aa6709eb350673139e252960d1a6` |
-| docs/planning/SAVED_DRAWING_VIEWS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `9f2e41a7a97a8e8d5da3b81647bb8b27423329d396b80e50291941d9787d4a14` |
-| docs/planning/VIEW_SCALE_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `0dcdc68d9e5d9e9d98cffb17f18a976d20d59660e576581381784a72ea6b0dfe` |
-| docs/references/IMAGE_REFERENCE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `6916dfe68f74585c6a185f354c0b5450ed721a525e2972a539a46dc404e40c12` |
-| docs/requirements/FUNKTIONEN_2026-10-08_SOURCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `9e5d6460cd2c03100bd6b3ac80cf423b091b29ec26cfe001250126be7272c14d` |
-| docs/validation/HATCH_CONSTRUCTION_MODES.md | Diagnose-/Testevidenz | `d25511f19aab082282c171fe4789c9c877d5dbcac5473560d8215db0f4425bb9` |
-| docs/validation/LIVE_ANGLE_MEASUREMENT.md | Diagnose-/Testevidenz | `6783e991438838a794ad5f0a43a4b62dbe2c6e097f93b9d8cd66c93b78688481` |
-| docs/validation/LIVE_AREA_MEASUREMENT.md | Diagnose-/Testevidenz | `ee810c4a679cdbd1791fbe9e45a34146be3d8a9f55fc67275480b622ac86fa4b` |
-| docs/validation/LIVE_DISTANCE_MEASUREMENT.md | Diagnose-/Testevidenz | `4c4765a39f329779b3b038fc099be47af2e9bb7399c3e8007246d2948c577990` |
-| docs/walls/CORNER_T_COMBINATION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `4f2957b75957359f97eb3e99dfa818011421fe654643d8fc311a68dd94e70b8c` |
-| docs/walls/SELECTION_MOVE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `e5dec4b83e74bee60bf769f1ac0793c732ecc33b097be0f7775c2814f75f20de` |
-| docs/walls/TWO_CORNER_T_ACCEPTANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `14283bd6a9e790b01dbef95e1eb5098ab67b16a51f3a6c98201f0e048b5fd17c` |
+| docs/archiv/messungen/SELECTION_SCALE_PROFILE.md | Diagnose-/Testevidenz | `976a7710bb723cacfe84ef7022ef205d258e281aafc7d2257a2d3eba3bd3a8c1` |
+| docs/archiv/messungen/SESSION_WALL_EXTRUSION.md | Diagnose-/Testevidenz | `7796eeff58b57b993bfc14d405e5d54d90b4ac0248a38909772f4c9d5c5ba4fe` |
+| docs/archiv/messungen/SHARED_CHAIN_CORNER.md | Diagnose-/Testevidenz | `b967e84c9367a8819b0e3f10664406fb4802de0036eaca48cfb5c351e5199fb7` |
+| docs/archiv/messungen/SHARED_CHAIN_MOVE.md | Diagnose-/Testevidenz | `dac3b7c98eb10ce5003610b76719dcb3a61a3b1a7efc2117a4e3a8d79032be78` |
+| docs/archiv/messungen/SHARED_ENDPOINT_PREVIEW.md | Diagnose-/Testevidenz | `f648f7a03f6e5f1df9bc031287f842bfe635e76296af2317ddd3a8c9feee8905` |
+| docs/archiv/messungen/SHARED_SOLID_PICKING.md | Diagnose-/Testevidenz | `840fea65ce5056f5a7d72513ff9f76b21531b34ccda4fa1e431f0c20308280b9` |
+| docs/archiv/messungen/SHARED_WALL_DRAWING.md | Diagnose-/Testevidenz | `2f9dbf85141bea0025937f34b90b22535e46d318ef280fa9e8604f4ea85b187d` |
+| docs/archiv/messungen/SHIFT_REPEAT_INPUT.md | Diagnose-/Testevidenz | `2d50b991dedc43441102ff80f7f24b7d24106967a5b821891dc12e1b7d8546fd` |
+| docs/archiv/messungen/SHIFT_SELECTION_DIAGNOSIS.md | Diagnose-/Testevidenz | `e4c2d82db28484197128a48c1911c5d8f14082f2b891b64bccd2dde5b1e74800` |
+| docs/archiv/messungen/SINGLE_WALL_SHARED_MOVE.md | Diagnose-/Testevidenz | `16a67ff28bcbea316cdefd51388f33e6cba14b1e1b07940bd488263330c75610` |
+| docs/archiv/messungen/SNAP_BASELINE.md | Diagnose-/Testevidenz | `e4c5cefd77884004fbf970f6b590a4e077e4f542a7a8eae6e2f403729e3437e0` |
+| docs/archiv/messungen/SNAP_DENSITY.md | Diagnose-/Testevidenz | `fb7660ebc7c4c156529a1dbd327f58d28370b24103889de56c005f192ea273eb` |
+| docs/archiv/messungen/SOLID_CAMERA_PROFILE.md | Diagnose-/Testevidenz | `7fe746c6568e75de9d6ea4d47c1007be16ac4f2bfc11bf29174ce8cb1b061c71` |
+| docs/archiv/messungen/SOLID_LIFECYCLE_PILOT.md | Diagnose-/Testevidenz | `50542ece21c2c4b78b599a501005d29e5707792f5a5289c75d7e1bd0c2f55b8b` |
+| docs/archiv/messungen/SOLID_MATRIX_PILOT.md | Diagnose-/Testevidenz | `b62f17e62efa7f8f750ac671b7478220c0f594df3630ea31dfb272da97ee25d2` |
+| docs/archiv/messungen/SOLID_RENDERER_INTEGRATION.md | Diagnose-/Testevidenz | `5f21fe1f0454016eca0d75b56dddacd2a5c438114ef13ca3000d80f67a834f10` |
+| docs/archiv/messungen/VALIDATED_ASSET_HANDLES.md | Diagnose-/Testevidenz | `1ee83d5725247b9c23df2ffea858b62756f9c4fa6df3e67cb72bdf801ecf3b79` |
+| docs/archiv/messungen/WALL_DRAWING_PROFILE.md | Diagnose-/Testevidenz | `686405a8107efd64e1ce241cd6e9b1574e2243f1ed688d30dcb317c9972d9557` |
+| docs/archiv/messungen/WALL_ENDPOINT_PROFILE.md | Diagnose-/Testevidenz | `7ed973b082a139843fdf6352dcc54801594c5ece213fa78bf3bf1f461b76def5` |
+| docs/archiv/messungen/WORLD_PICKING_PILOT.md | Diagnose-/Testevidenz | `7d1808e76964bee9be9781c994bbdd5bb86850b14dd397f744d0c26db6b914d4` |
+| docs/archiv/planung/planning-DEVELOPMENT_ALIGNMENT_2026-10-08.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `239d021acf7ceb210bc40d4834bf4a2dd23cddbb9e2ff86bed0c10060d427ab9` |
+| docs/archiv/planung/planning-HATCH_PAPER_SCALE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `b53f1bfd2ba6dbbb86d17f2cb2e2b2d67b008a3794062ff65121a111d6eb3e15` |
+| docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `8b4311e4cab5709c78ff6b4f30cdfefee0510133699e42dd151f5537567b23be` |
+| docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `bff36ed5a2547db5cc2a545ac9022e0ec600aa6709eb350673139e252960d1a6` |
+| docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `9f2e41a7a97a8e8d5da3b81647bb8b27423329d396b80e50291941d9787d4a14` |
+| docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `0dcdc68d9e5d9e9d98cffb17f18a976d20d59660e576581381784a72ea6b0dfe` |
+| docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `6916dfe68f74585c6a185f354c0b5450ed721a525e2972a539a46dc404e40c12` |
+| docs/archiv/planung/requirements-FUNKTIONEN_2026-10-08_SOURCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `9e5d6460cd2c03100bd6b3ac80cf423b091b29ec26cfe001250126be7272c14d` |
+| docs/archiv/planung/validation-HATCH_CONSTRUCTION_MODES.md | Diagnose-/Testevidenz | `d25511f19aab082282c171fe4789c9c877d5dbcac5473560d8215db0f4425bb9` |
+| docs/archiv/planung/validation-LIVE_ANGLE_MEASUREMENT.md | Diagnose-/Testevidenz | `6783e991438838a794ad5f0a43a4b62dbe2c6e097f93b9d8cd66c93b78688481` |
+| docs/archiv/planung/validation-LIVE_AREA_MEASUREMENT.md | Diagnose-/Testevidenz | `ee810c4a679cdbd1791fbe9e45a34146be3d8a9f55fc67275480b622ac86fa4b` |
+| docs/archiv/planung/validation-LIVE_DISTANCE_MEASUREMENT.md | Diagnose-/Testevidenz | `4c4765a39f329779b3b038fc099be47af2e9bb7399c3e8007246d2948c577990` |
+| docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `4f2957b75957359f97eb3e99dfa818011421fe654643d8fc311a68dd94e70b8c` |
+| docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `e5dec4b83e74bee60bf769f1ac0793c732ecc33b097be0f7775c2814f75f20de` |
+| docs/archiv/planung/walls-TWO_CORNER_T_ACCEPTANCE.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `14283bd6a9e790b01dbef95e1eb5098ab67b16a51f3a6c98201f0e048b5fd17c` |
 | src/components/cad/BIM_UI.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `b7912759a1f13f95336dae487359e66dadc4144ebc5d4ce7735ac8841d0eab80` |
 | src/lib/bim/COMMANDS.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `1a4ff6190583433862a7ee07d355e068ac39d3ca111e71f8170fae2cfdaf236e` |
 | src/lib/bim/IFC.md | Guide/Regel/Funktionsquelle; zentral zugeordnet | `bd8e96fbec05e9a460dc9ba3df51fae908bc284c8b5fdf905198489cbaa693a1` |
@@ -5593,8 +5593,8 @@ Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträ
 **Q0001**
 
 - `ARCHITECTURE.md` is the architectural source of truth for NOVIKOV CAD. Read it before architecture-sensitive implementation work and follow its dependency rules, migration policy and layer responsibilities.
-- Before choosing the next task, read `docs/planning/DEVELOPMENT_ALIGNMENT_2026-10-08.md` and its source transcript `docs/requirements/FUNKTIONEN_2026-10-08_SOURCE.md`. The user requested this updated coordination on 2026-10-08. It supplements N01–N60 and AI01–AI35 with V01–V09 and supersedes older next-task wording for the covered priorities. Respect already completed/current PR evidence; do not restart the A/B study or treat the prepared preview as unimplemented. Keep one bounded implementation task active and update DEVELOPMENT_PLAN.md with evidence and the next step.
-- For view/output-scale work, read `docs/planning/VIEW_SCALE_CONTRACT.md`. User decisions of 2026-10-09: the working 2D canvas has a scale selector beside Zoom, initially 1:100; future model-linked DrawingDocuments have independent selectable scales; text, dimensions and numeric annotations expose model versus paper sizing. Internal paper lengths use metres, UI paper sizes use millimetres. Semantic view contexts own output scale; screen panes reference them and own independent zoom. Preserve the BIM/3D scaling prohibition. MS-01/02 and persisted working scale MS-03 are implemented. Scale is stored outside model Undo/Redo. Follow the latest single task in `DEVELOPMENT_PLAN.md`; hatch integration must reuse this context/resolver.
+- Before choosing the next task, read `docs/archiv/planung/planning-DEVELOPMENT_ALIGNMENT_2026-10-08.md` and its source transcript `docs/archiv/planung/requirements-FUNKTIONEN_2026-10-08_SOURCE.md`. The user requested this updated coordination on 2026-10-08. It supplements N01–N60 and AI01–AI35 with V01–V09 and supersedes older next-task wording for the covered priorities. Respect already completed/current PR evidence; do not restart the A/B study or treat the prepared preview as unimplemented. Keep one bounded implementation task active and update DEVELOPMENT_PLAN.md with evidence and the next step.
+- For view/output-scale work, read `docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md`. User decisions of 2026-10-09: the working 2D canvas has a scale selector beside Zoom, initially 1:100; future model-linked DrawingDocuments have independent selectable scales; text, dimensions and numeric annotations expose model versus paper sizing. Internal paper lengths use metres, UI paper sizes use millimetres. Semantic view contexts own output scale; screen panes reference them and own independent zoom. Preserve the BIM/3D scaling prohibition. MS-01/02 and persisted working scale MS-03 are implemented. Scale is stored outside model Undo/Redo. Follow the latest single task in `DEVELOPMENT_PLAN.md`; hatch integration must reuse this context/resolver.
 - Read `DEVELOPMENT_GUIDE.md` (user guide dated 2026-10-02) before planning work. It replaces the earlier user attachment `0.Where it all Begins` as the requirements and sequence source. `DEVELOPMENT_PLAN.md` records the verified progress and next bounded task against this guide. Guide stage numbers and F01–F29 IDs differ from historical numbering; always qualify old references. Feature-specific specifications such as `F13_HILFLINIENSYSTEM.md` define detailed behaviour but must not override the architectural boundaries in `ARCHITECTURE.md` unless an explicit architecture decision updates that document.
 - **Primary product vision (user decision 2026-10-10):** Read `docs/ai/AI_CAD_PRIMARY_VISION.md` before choosing architecture for new CAD capabilities. NOVIKOV CAD aims for autonomous, speech-driven design of complex buildings from site data, gross building volumes, storeys, rooms and source-backed Bebauungsplan analysis. Every new domain capability should be accessible through a typed validated Application action or structured query where applicable; the AI must reuse the same model rules as manual UI. Preserve multi-step planning, sources/uncertainty, preview/diff and bounded acceptance without making the language model a second geometry engine. This is the top-level product direction, not a claim of implementation or an instruction to abandon the current bounded task in DEVELOPMENT_PLAN.md.
 - Future AI/CAD requirements supplied by the user are indexed in `docs/ai/AI_FUTURE_VISION.md`; the unchanged source is `docs/ai/CAD_BIM_2026_AI_Strategie.pdf`. Read them when planning or implementing AI features. Treat AI01–AI35 as future requirements, not completed capabilities or an instruction to replace the current next task. Keep shared validated Application actions, preview/acceptance/undo and the existing BIM scaling prohibition. The original PDF's provider claims and example thresholds must be rechecked for the concrete implementation.
@@ -5650,8 +5650,8 @@ remain undecided. Definitions and repeat lines are not copied into model entitie
 The next MS-01 pilot establishes the shared context/resolver and session-local
 selector without changing production schema 14 or enabling paper hatch properties.
 V07k follows as its hatch consumer within MS-02, not a separate scale implementation.
-See [general contract](docs/planning/VIEW_SCALE_CONTRACT.md) and
-[hatch-specific acceptance](docs/planning/HATCH_PAPER_SCALE.md).
+See [general contract](docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md) and
+[hatch-specific acceptance](docs/archiv/planung/planning-HATCH_PAPER_SCALE.md).
 
 
 **Q0005**
@@ -5717,7 +5717,7 @@ cross-project synchronization use platform adapters and validated Application
 actions; React does not own the library. Embedded project definitions, revisions,
 offline resolution and update/undo policy remain technical proposals, not yet
 implemented decisions. Paper-space rendering needs an explicit view scale.
-See [requirements, proposals and next task](docs/planning/HATCH_PATTERN_LIBRARY.md).
+See [requirements, proposals and next task](docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md).
 
 
 **Q0009**
@@ -5740,7 +5740,7 @@ are owned and pinned when a chain begins, feeding both prepared and full preview
 paths and final creation; source joins/windows/endpoints are excluded.
 Other element adapters remain future work. The user explicitly excluded 3D
 pickup on 2026-10-08: tool-default pickup is a 2D-only workflow.
-[Contract and evidence](docs/planning/HATCH_PRESET_PICKUP.md).
+[Contract and evidence](docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md).
 
 
 **Q0010**
@@ -5751,7 +5751,7 @@ React adapter owns cancellation and lifetime only. Cooperative preparation must
 retain the existing full scan until ready; previews and identity mismatches use
 that same fallback. Displayed-projection validity and footpoint priority remain
 with BimSolidView. No second editable model or per-tool picking implementation.
-See [evidence and limits](docs/performance/SHARED_SOLID_PICKING.md).
+See [evidence and limits](docs/archiv/messungen/SHARED_SOLID_PICKING.md).
 
 
 **Q0011**
@@ -5762,7 +5762,7 @@ local origin and selection changes invalidate buffers; camera changes retain the
 Canvas alone owns context-loss/restoration and displayed-projection validity.
 CPU picking, stable model IDs and validated model actions remain unchanged.
 The old renderer is retained only as a diagnostic oracle under benchmarks.
-See [integration evidence](docs/performance/SOLID_RENDERER_INTEGRATION.md).
+See [integration evidence](docs/archiv/messungen/SOLID_RENDERER_INTEGRATION.md).
 
 
 **Q0012**
@@ -5773,7 +5773,7 @@ Caller IDs, hashes, frozen flags and deserialized/cloned objects confer no trust
 All project geometry/reference checks and file-size/undo rules remain mandatory.
 PNG/JPEG import and schema-9 project loading now issue fresh handles (K02c).
 File storage validation is not a claim of full image decoding at project load.
-See [pilot evidence and limits](docs/performance/VALIDATED_ASSET_HANDLES.md).
+See [pilot evidence and limits](docs/archiv/messungen/VALIDATED_ASSET_HANDLES.md).
 
 
 **Q0013**
@@ -5787,7 +5787,7 @@ caller-supplied hashes or skip geometry/reference validation.
 
 **Q0014**
 
-The [K02 contract and measurements](docs/performance/MODEL_ASSET_CONTRACT.md)
+The [K02 contract and measurements](docs/archiv/messungen/MODEL_ASSET_CONTRACT.md)
 define an isolated versioned experiment. Pool layout, portable container,
 retention/GC and budgets are proposals, not a production schema migration.
 Schema 9, current limits, history and rendering remain unchanged.
@@ -5816,7 +5816,7 @@ Every target still derives/checks connection contours and world coordinates, che
 foreign endpoints and window rules. Stationary neighbours remain in the closure.
 The cache is private to the prepared session and exposes fresh world-space output;
 public derivation and full confirmation/history validation remain independent.
-See [evidence and limits](docs/performance/SESSION_WALL_EXTRUSION.md).
+See [evidence and limits](docs/archiv/messungen/SESSION_WALL_EXTRUSION.md).
 
 
 **Q0017**
@@ -5940,7 +5940,7 @@ the returned preview. Exclude moving entities and hosted windows from snap sourc
 pin the chosen origin immediately. Context changes and cancellation discard the
 preview; commit creates one model history entry. First delivery is 2D. Text/Voice
 must consume this same validated action with pinned whole-selection context, never
-fall back to a single target. See the [selection plan](docs/walls/SELECTION_MOVE_PLAN.md).
+fall back to a single target. See the [selection plan](docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md).
 
 
 **Q0025**
@@ -5992,7 +5992,7 @@ whole elements together. Do not implicitly move an unselected neighbour.
 Selection-set translation must reuse the shared interaction pipeline and atomic
 history; its implementation and connection handling still require verification.
 Individual whole-wall translation retains its existing automatic-detachment rule.
-See [combination plan](docs/walls/CORNER_T_COMBINATION_PLAN.md).
+See [combination plan](docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md).
 
 
 **Q0029**
@@ -6122,7 +6122,7 @@ Schema remains 7; persistence/automatic T relations are not implemented here.
 User confirmed: changing one host endpoint keeps the incoming endpoint at its
 world position; when that point leaves the host interior, detach without moving
 the incoming wall. Individual element movement detaches, without propagation.
-[Persistent T contract](docs/PERSISTENT_T_RELATIONS.md) defines the bounded
+[Persistent T contract](docs/archiv/planung/PERSISTENT_T_RELATIONS.md) defines the bounded
 implementation plan: IDs/end index identify the anchor; do not store redundant
 coordinates or a proportional anchor. Schema 8 is planned, not implemented.
 Separate validated public entry points from pure internal derivation before
@@ -6152,7 +6152,7 @@ The planned anchor/host-movement policies remain open.
 
 **Q0042**
 
-[The bounded T-connection draft](docs/T_WALL_CONNECTION_PLAN.md) records the
+[The bounded T-connection draft](docs/archiv/planung/T_WALL_CONNECTION_PLAN.md) records the
 current endpoint-pair limitation and proposes an unbroken host wall with a
 trimmed incoming wall. It is not an implemented connection or a settled anchor
 policy. Preserve common contours, IDs and validated Application actions. Host
@@ -6305,7 +6305,7 @@ silently drops vertices after the fourth. This is not a general triangulator
 for concave polygons. Renderer meshes never become model or export authority.
 Currently unsupported corner-opening contacts remain a limitation, not a new
 product policy. Persistent connections await the outstanding end-contact and
-detachment decisions documented in docs/WALL_CORNER_PLAN.md.
+detachment decisions documented in docs/archiv/planung/WALL_CORNER_PLAN.md.
 
 
 **Q0055**
@@ -6382,7 +6382,7 @@ and tools. This resolves the earlier open scope, persistence and host questions.
 Initial filters for newly created DrawingDocuments remain open. Update 2026-10-10:
 BIM visibility is implemented with separate palette Undo/Redo, outside model history.
 Document lifecycle/history is not decided by that working-view rule. See
-docs/planning/SAVED_DRAWING_VIEWS.md for the current code/contract distinction.
+docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md for the current code/contract distinction.
 
 
 **Q0062**
@@ -6418,7 +6418,7 @@ membership inheritance is introduced. Visibility decisions below remain open.
 
 **Q0065**
 
-The bounded [layer contract](docs/LAYER_CONTRACT.md) records the inspected schema-1
+The bounded [layer contract](docs/archiv/planung/LAYER_CONTRACT.md) records the inspected schema-1
 baseline, retained requirements and the next migration task. No layer code exists
 at this decision point. Organisation layers have stable project-wide IDs; element
 membership must resolve to those IDs and must not be inferred from mutable names.
@@ -6775,7 +6775,7 @@ is not proof of document persistence or existence validation. The bounded next
 pilot consolidates the existing working-plan wiring, without creating unused
 ModelView/Document classes. Document initialization, crop interaction and lifecycle
 history remain proposals until decided. Existing storey annotations retain scope.
-See [saved-view contract and single pilot](docs/planning/SAVED_DRAWING_VIEWS.md).
+See [saved-view contract and single pilot](docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md).
 
 
 **Q0124**
@@ -6869,7 +6869,7 @@ Immediate point/intersection snapping is independent of the 600 ms reference acq
 
 **Q0141**
 
-Module responsibilities, integration hazards and acceptance cases: docs/LOCAL_SNAP_QUERY_PLAN.md. A static AABB tree, concrete API names and a full primitive-index rebuild on a new snapshot are proposals for the first implementation; incremental updates and index tuning remain evidence-driven choices. The former plan to accelerate a global all-pairs intersection build is superseded. Implementation status and measured limits are recorded below and in docs/performance/LOCAL_INTEGRATION.md and DENSE_SNAPPING.md.
+Module responsibilities, integration hazards and acceptance cases: docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md. A static AABB tree, concrete API names and a full primitive-index rebuild on a new snapshot are proposals for the first implementation; incremental updates and index tuning remain evidence-driven choices. The former plan to accelerate a global all-pairs intersection build is superseded. Implementation status and measured limits are recorded below and in docs/archiv/messungen/LOCAL_INTEGRATION.md and DENSE_SNAPPING.md.
 
 
 **Q0142**
@@ -6879,7 +6879,7 @@ Existing binding rules remain: one authoritative model, one shared snapping/infe
 
 **Q0143**
 
-The working proposal in [docs/3D_WORKPLANE_PLAN.md](docs/3D_WORKPLANE_PLAN.md) starts with the XY plane at z=0, matching the current model. It requires a shared orthographic forward/inverse projection and later a shared CSS-screen metric for foreshortened views; a single pixels-per-metre factor is insufficient. A plane/model operation scope is distinct from camera navigation. Gesture allocation, occlusion policy and numerical conditioning thresholds are explicitly proposals/open issues, not implemented or user-approved product decisions. The next package is only projection extraction and tested inversion, preserving current rendering and picking; no new 3D editing UI or model mutation is authorized by this planning document.
+The working proposal in [docs/archiv/planung/3D_WORKPLANE_PLAN.md](docs/archiv/planung/3D_WORKPLANE_PLAN.md) starts with the XY plane at z=0, matching the current model. It requires a shared orthographic forward/inverse projection and later a shared CSS-screen metric for foreshortened views; a single pixels-per-metre factor is insufficient. A plane/model operation scope is distinct from camera navigation. Gesture allocation, occlusion policy and numerical conditioning thresholds are explicitly proposals/open issues, not implemented or user-approved product decisions. The next package is only projection extraction and tested inversion, preserving current rendering and picking; no new 3D editing UI or model mutation is authorized by this planning document.
 
 
 **Q0144**
@@ -6924,7 +6924,7 @@ Dwell, toggle-on-revisit, suspension, capacity and pinned-reference rules remain
 
 **Q0152**
 
-[docs/3D_INTERACTION_CONTRACT.md](docs/3D_INTERACTION_CONTRACT.md) records the current viewport audit and separates binding technical requirements from proposed product behavior. Element ID, client-space menu anchor and geometric movement origin are distinct. The next implementation binds rendering, wall picking and plane inversion to one immutable projection state; it does not authorize a gesture change or hidden-target acquisition. Current CSS versus rounded-backbuffer aspect usage differs at the call sites and must be unified. Proposed plane presentation, visibility and gesture policies require explicit resolution before their UI implementation.
+[docs/archiv/planung/3D_INTERACTION_CONTRACT.md](docs/archiv/planung/3D_INTERACTION_CONTRACT.md) records the current viewport audit and separates binding technical requirements from proposed product behavior. Element ID, client-space menu anchor and geometric movement origin are distinct. The next implementation binds rendering, wall picking and plane inversion to one immutable projection state; it does not authorize a gesture change or hidden-target acquisition. Current CSS versus rounded-backbuffer aspect usage differs at the call sites and must be unified. Proposed plane presentation, visibility and gesture policies require explicit resolution before their UI implementation.
 
 
 **Q0153**
@@ -7133,7 +7133,7 @@ automatically detaches its joins, without requiring a preceding manual detach.
 Application preview/commit must treat detachment and movement atomically, with
 one undo step and no mutation on cancellation or invalid input. No join is
 implemented yet. Shared-corner editing, endpoint/property edits and cap geometry
-after detachment remain separate unresolved behaviours. See docs/WALL_CORNER_PLAN.md
+after detachment remain separate unresolved behaviours. See docs/archiv/planung/WALL_CORNER_PLAN.md
 for offset examples and the bounded pure contour-derivation proposal. Persisted
 join relations are a technical proposal, not an existing schema capability.
 
@@ -7205,7 +7205,7 @@ numeric preview and contour preview share this resolver. No tool-specific copy.
 A cancelled or replaced session is not reused by subsequent operations.
 Full contour/project validation still runs through the existing preview/commit
 adapters. No trusted-preview bypass, schema change or relaxed commit validation.
-See docs/CONTOUR_EDGE_PERFORMANCE.md for timings and remaining limits.
+See docs/archiv/planung/CONTOUR_EDGE_PERFORMANCE.md for timings and remaining limits.
 
 
 **Q0183**
@@ -7223,7 +7223,7 @@ prevents stale drags. Other on-demand edge and insertion actions remain availabl
 
 **Q0184**
 
-See [image-reference plan](docs/references/IMAGE_REFERENCE_PLAN.md) for the verified
+See [image-reference plan](docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md) for the verified
 schema-8 integration points and proposed embedded-asset/transform/action contract.
 No reference schema or calibration action is implemented by this documentation.
 Binding user decision: imported PNG/JPEG images may be calibrated using two
@@ -7602,7 +7602,7 @@ Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträ
 **Q0214**
 
 PR234 nach erfolgreicher GitHub-CI regulär zusammengeführt. Reiner Planungsauftrag:
-[Codeabgleich und Ausschnittvertrag](docs/planning/SAVED_DRAWING_VIEWS.md).
+[Codeabgleich und Ausschnittvertrag](docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md).
 Schema 16 hat noch keine gespeicherten ModelViews/DrawingDocuments. Gemeinsame
 Größenauflösung und Sichtbarkeit existieren; ihre Verbindung ist derzeit über
 Workspace, Viewport und Plan verteilt. Keine zweite Modell- oder Rendererstruktur
@@ -7787,7 +7787,7 @@ Vertrag dokumentiert: portable Definitionstabelle, stabile Referenzen/Anker,
 Modell-/Papiermaß, künftige monotone Revisionen und automatische zentrale Auflösung,
 keine Downgrades oder stille Konfliktersetzung. Bibliotheks-Undo als neue Revision;
 Projekt-Undo darf globale Aktualisierung nicht durch alte Snapshots zurückdrehen.
-Details und Nachweise in docs/planning/HATCH_PATTERN_LIBRARY.md (V07e).
+Details und Nachweise in docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md (V07e).
 Dokumentations-Diff geprüft; 741 Tests/Build und CI stammen vom PR221-Commit,
 nicht erneut ausgeführt. Praktische V07d-Abnahme bleibt im Browser offen.
 
@@ -7932,7 +7932,7 @@ Das ist keine verbindliche Formatentscheidung des Nutzers.
 Nutzer bestaetigt praktische 2D-Abnahme; V06 abgeschlossen fuer heutige Typen.
 Neue Anforderung: Tools > Schraffurenverwaltung, Liste/Vorschauen, Linien-Creator
 mit Wiederholung und Musterupload. Uploadformat offen, Nutzer recherchiert.
-[Architektur, offene Entscheidungen und Abnahme](docs/planning/HATCH_PATTERN_LIBRARY.md).
+[Architektur, offene Entscheidungen und Abnahme](docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md).
 
 
 **Q0240**
@@ -7974,7 +7974,7 @@ PR202 nach gruener CI zusammengefuehrt. Projizierter Kandidatenindex: 180
 Browservergleiche und 697 Tests bestanden; Typecheck/Lint/Build erfolgreich.
 500 Waende: Abfrage ca. 0,1 statt 19,5-20,5 ms, aber Vorbereitung 42-57 ms je
 Projektion. Daher noch keine Produktintegration.
-[Nachweis und Entscheidung](docs/performance/PROJECTED_PICKING_PILOT.md).
+[Nachweis und Entscheidung](docs/archiv/messungen/PROJECTED_PICKING_PILOT.md).
 
 
 **Q0244**
@@ -7992,7 +7992,7 @@ Geometriepuffer, gemeinsamer Projektionsmatrix. 180 Bildvergleiche bestanden,
 maximal zwei abweichende Pixel. 695 Tests, Typecheck, Lint und Build bestanden.
 500 Waende / eine Ansicht: CPU-Draw 72,3 ms versus nahe Timeraufloesung 0,1 ms.
 Kein GPU-/Framezeitnachweis, noch keine Produktumstellung.
-[Nachweis und Grenzen](docs/performance/SOLID_MATRIX_PILOT.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SOLID_MATRIX_PILOT.md).
 
 
 **Q0246**
@@ -8032,7 +8032,7 @@ vollstaendig geprueft, ein Undo. Andere K-/V-Ziele und manuelle Shift-Abnahme bl
 
 PR186 nach gruener CI zusammengefuehrt (main 335546a). Acht Browser-API-Faelle,
 je 20 Ziele: 100/1.000 Elemente, ohne/mit T-Gruppen, ohne/mit Shift. Vorschau,
-Bestaetigung und Undo/Redo stimmen ueberein. [Befund und Grenzen](docs/performance/WALL_ENDPOINT_PROFILE.md).
+Bestaetigung und Undo/Redo stimmen ueberein. [Befund und Grenzen](docs/archiv/messungen/WALL_ENDPOINT_PROFILE.md).
 Bei 1.000 Elementen Vorschau ca. 3 ms ohne Anschluesse und 8-9 ms mit T-Gruppen;
 Fang/Shift ca. 0,1 ms. Kein DOM-/Renderer-Latenznachweis, Shift-Ruckeln bleibt offen.
 670 Tests, Typechecks, Build und Lint bestanden (sechs bekannte Warnungen).
@@ -8054,7 +8054,7 @@ häufigere lange RAF-Abstände mit Shift. Der kontrollierte Vergleich belegt
 zusätzliche React-Commits durch Auto-Repeat: 481 statt 241 bei 240 Mausupdates.
 Der gemeinsame Tastatureingang verwirft jetzt unveränderte Wiederholungen:
 240 Commits, reine Wiederholungen ohne Mausbewegung verursachen keine Berechnung.
-[Messung, Rohberichte und Einschränkungen](docs/performance/SHIFT_REPEAT_INPUT.md).
+[Messung, Rohberichte und Einschränkungen](docs/archiv/messungen/SHIFT_REPEAT_INPUT.md).
 644 Tests, beide Typprüfungen, Build und Lint (6 bekannte Warnungen) bestanden.
 Zwei Shift-Läufe und ein freier Lauf bestehen Vollpfadvergleich und Bedienprüfung.
 Ein erster Konturvergleich schlug einmal fehl; seine Ursache bleibt offen.
@@ -8076,7 +8076,7 @@ Die separate Diagnoseseite kann jetzt echte Pointer-/Shift-Ereignisse, vorhanden
 Berechnungsphasen, React-Commits, RAF-Abstände und lange Hauptthread-Aufgaben
 aufzeichnen. Start/Stopp, 30-Sekunden-Grenze, maximal 10.000 Einträge und JSON-Export;
 kein neuer Modellpfad und keine Änderung der Produktionsoberfläche.
-[Anleitung, Nachweise und Grenzen](docs/performance/MANUAL_MOVEMENT_TRACE.md).
+[Anleitung, Nachweise und Grenzen](docs/archiv/messungen/MANUAL_MOVEMENT_TRACE.md).
 644 Tests bestanden, Typprüfungen/Lint/Build erfolgreich. Der Shift-Aussetzer
 ist weiterhin offen; die Bedienprüfung bestätigt den Recorder, keinen Bugfix.
 
@@ -8086,7 +8086,7 @@ ist weiterhin offen; die Bedienprüfung bestätigt den Recorder, keinen Bugfix.
 PR172 nach Nutzerfreigabe zusammengeführt (`main` 0bc64aa). Praktische
 Auswahlbewegung bestätigt, jedoch sporadisches Stehenbleiben mit Nachspringen
 bei Shift gemeldet: zwei T-verbundene Wände mit zwei Fenstern.
-[Diagnose und Rohmessungen](docs/performance/SHIFT_SELECTION_DIAGNOSIS.md).
+[Diagnose und Rohmessungen](docs/archiv/messungen/SHIFT_SELECTION_DIAGNOSIS.md).
 Der separate Browser-Harness prüft jetzt gehaltenes Shift, diese Konstellation,
 explizite Vierfachauswahl und kontinuierliche Eingaben. Geometrievergleich,
 Shift/Tab, Abbruch, Platzierung und ein Undo/Redo bestanden. Ein langer
@@ -8144,7 +8144,7 @@ bestehen weiterhin. A-01-Messluecken fuer reale/dichte Faelle bleiben bestehen.
 
 PR168 freigegeben und zusammengefuehrt. Der begrenzte Messauftrag A-01/A-04
 ist abgeschlossen; keine neue Produktfunktion oder Vorschauoptimierung in diesem Schritt.
-[Messbericht](docs/performance/ACTIVE_MOVEMENT_PROFILE.md) und sechs Einzelberichte
+[Messbericht](docs/archiv/messungen/ACTIVE_MOVEMENT_PROFILE.md) und sechs Einzelberichte
 mit je 21 Stichproben dokumentieren den realen gemeinsamen Handler-/Renderpfad
 mit synthetischen DOM-Ereignissen (keine Messung von Hardware- oder GPU-Latenz).
 
@@ -8304,7 +8304,7 @@ keine PDF-Zerlegung und keine Änderung der BIM-Skalierungssperre.
 
 PR158 freigegeben und in main d2d3af9 integriert. Reproduzierbarer Generator
 scripts/generate-two-corner-t-fixtures.mjs und Abnahmeprotokoll
- docs/walls/TWO_CORNER_T_ACCEPTANCE.md ergänzt. Browser: automatisches Zeichnen
+ docs/archiv/planung/walls-TWO_CORNER_T_ACCEPTANCE.md ergänzt. Browser: automatisches Zeichnen
 auf Hauptwand mit zwei Ecken, Fenster entlang Host über T bewegen, Undo/Redo und
 3D geprüft. IFC unabhängig mit IfcOpenShell: Schema fehlerfrei, fünf Wände,
 ein Fenster, Soll-/Ist-Wandvolumen 21,41136 m³. Archicad-Abnahme ausstehend.
@@ -8513,7 +8513,7 @@ Noch keine Projektverknüpfung oder neue Bedienfunktion.
 
 **Q0295**
 
-Siehe [T-Anschluss-Arbeitsentwurf](docs/T_WALL_CONNECTION_PLAN.md): aktuelles
+Siehe [T-Anschluss-Arbeitsentwurf](docs/archiv/planung/T_WALL_CONNECTION_PLAN.md): aktuelles
 Endpunktpaar-Schema, unveränderte Hauptwand, gekürzter Nebenkörper, Öffnungen,
 Migration, Fangkontext, Undo sowie gemeinsame 2D/3D/IFC-Abnahmekriterien geprüft.
 T-spezifischer Achsanker und Folgen einer Hauptwandänderung bleiben offen;
@@ -8752,7 +8752,7 @@ ableiten; keine zweite Geometriequelle, Modellmutation oder neue Fangquelle.
 Auswahlwechsel, ausgeblendete Ebene, Versatz, Kamera/Zoom, Vorschau/Abbruch und
 Undo/Redo pruefen. Achse darf weder Picking noch Eckgriffe blockieren. Damit ist
 die feste Bezugsachse auch bei versetztem Koerper im Raum nachvollziehbar.
-Anschlussregeln bleiben separat offen (docs/WALL_CORNER_PLAN.md).
+Anschlussregeln bleiben separat offen (docs/archiv/planung/WALL_CORNER_PLAN.md).
 
 
 **Q0320**
@@ -8920,12 +8920,12 @@ Die aufeinander aufbauenden PRs ab #41 einschließlich dieses Stabilisierungssch
 
 **Q0352**
 
-Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/performance/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
+Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/archiv/messungen/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
 
 
 **Q0353**
 
-Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/LOCAL_SNAP_QUERY_PLAN.md.
+Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md.
 
 
 **Q0354**
@@ -8980,7 +8980,7 @@ Vorhandene 3D-Kamera, Picking und gemeinsame ToolInteraction gegen den 2D-Fangpf
 
 **Q0364**
 
-Dokumentationsauftrag auf acc5c44 (PR #63 weiterhin offen, kein Merge). Vorhandene orthographische Kamera, Solid-/Wand-Picking, gemeinsame ToolInteraction, skalare Fangmetrik und Moduswechsel im Workspace untersucht. docs/3D_WORKPLANE_PLAN.md trennt Codebefund, verbindliche bestehende Grenzen und Vorschläge. Startvorschlag z=0 passt zum aktuellen XY-Modell; keine erfundene Geschosshöhe oder freie Z-Bewegung. Eine Wand-ID aus pickWall ist noch kein geometrischer Bewegungsursprung.
+Dokumentationsauftrag auf acc5c44 (PR #63 weiterhin offen, kein Merge). Vorhandene orthographische Kamera, Solid-/Wand-Picking, gemeinsame ToolInteraction, skalare Fangmetrik und Moduswechsel im Workspace untersucht. docs/archiv/planung/3D_WORKPLANE_PLAN.md trennt Codebefund, verbindliche bestehende Grenzen und Vorschläge. Startvorschlag z=0 passt zum aktuellen XY-Modell; keine erfundene Geschosshöhe oder freie Z-Bewegung. Eine Wand-ID aus pickWall ist noch kein geometrischer Bewegungsursprung.
 
 
 **Q0365**
@@ -9030,7 +9030,7 @@ Einen gemeinsamen Rendering-Dienst ergänzen, der einen projizierten 3D-Anker an
 
 **Q0374**
 
-Vor dem Anschluss an Mausereignisse die offenen Regeln aus docs/3D_INTERACTION_CONTRACT.md als kurze konkrete Entscheidungsvorlage fuer eine rein lesende 3D-Fangvorschau vorlegen: Umgang mit verdeckten Zielen, Aktivierung der Vorschau und Vorrang von Orbit gegenueber Hover/Referenzerwerb. Bestehende 600-ms-Regel, silbergraue Ringe und gemeinsame Engine bewahren. Nutzerentscheidung einholen, ohne aus PR-Freigaben eine neue Gesten- oder X-Ray-Regel abzuleiten. Erst danach die begrenzte Vorschau integrieren; noch keine Modellbewegung.
+Vor dem Anschluss an Mausereignisse die offenen Regeln aus docs/archiv/planung/3D_INTERACTION_CONTRACT.md als kurze konkrete Entscheidungsvorlage fuer eine rein lesende 3D-Fangvorschau vorlegen: Umgang mit verdeckten Zielen, Aktivierung der Vorschau und Vorrang von Orbit gegenueber Hover/Referenzerwerb. Bestehende 600-ms-Regel, silbergraue Ringe und gemeinsame Engine bewahren. Nutzerentscheidung einholen, ohne aus PR-Freigaben eine neue Gesten- oder X-Ray-Regel abzuleiten. Erst danach die begrenzte Vorschau integrieren; noch keine Modellbewegung.
 
 
 **Q0375**
@@ -9060,7 +9060,7 @@ Der Nutzer hat CAD_BIM_2026_AI_Strategie.pdf als Zukunftsvision bereitgestellt. 
 
 **Q0380**
 
-PR #83 nach Nutzerfreigabe direkt per Merge-Commit 26987d1 in fix/reference-selection-lifecycle uebernommen; keine erneute Testausfuehrung des bereits geprueften Commits. main unveraendert. Auf docs/layer-migration-contract Modell-/Dateigrenze, History, lokale Fangquellen und Guide-Etappe 4 mit den relevanten N-Anforderungen abgeglichen. Schema 1 hat noch keine Ebenen. [docs/LAYER_CONTRACT.md](docs/LAYER_CONTRACT.md) dokumentiert Bestand, technische Grenzen, Schema-2-Vorschlag, kollisionssichere deterministische Migration, Verantwortlichkeiten und Abnahmekriterien. ARCHITECTURE.md erhaelt die verbindlichen Grenzen; keine Produktionsdateien oder Daten geaendert.
+PR #83 nach Nutzerfreigabe direkt per Merge-Commit 26987d1 in fix/reference-selection-lifecycle uebernommen; keine erneute Testausfuehrung des bereits geprueften Commits. main unveraendert. Auf docs/layer-migration-contract Modell-/Dateigrenze, History, lokale Fangquellen und Guide-Etappe 4 mit den relevanten N-Anforderungen abgeglichen. Schema 1 hat noch keine Ebenen. [docs/archiv/planung/LAYER_CONTRACT.md](docs/archiv/planung/LAYER_CONTRACT.md) dokumentiert Bestand, technische Grenzen, Schema-2-Vorschlag, kollisionssichere deterministische Migration, Verantwortlichkeiten und Abnahmekriterien. ARCHITECTURE.md erhaelt die verbindlichen Grenzen; keine Produktionsdateien oder Daten geaendert.
 
 
 **Q0381**
@@ -9090,12 +9090,12 @@ Abnahme: Organisation > Ebenen → eigene Ebene erstellen → schliessen → Wan
 
 **Q0386**
 
-PR #89 nach Nutzerfreigabe normal zusammengefuehrt (48a896f), main unveraendert. docs/LAYER_VISIBILITY_PLAN.md dokumentiert Codeabgleich und vorhandenen allowed-Filter vor lokalen Paarvergleichen. Nutzerentscheidung: BIM-Projekt samt Arbeitsansichten teilt einen Filter; Ausschnitte/Abbilder haben unabhaengige Filter, die auch im Layoutbuch gelten. Kein vorgeschalteter BIM-Filter fuer Ausschnitte. Speicherung, Ausschluss vom Picking/Fang, Abbruch verborgener Bearbeitungsziele, Host-/Fensterregel und vollstaendiger IFC-Export bestaetigt. ARCHITECTURE.md aktualisiert. Startfilter neuer Ausschnitte und Undo-Semantik bleiben offen. Produktionscode unveraendert, Dokumentationsdiff geprueft.
+PR #89 nach Nutzerfreigabe normal zusammengefuehrt (48a896f), main unveraendert. docs/archiv/planung/LAYER_VISIBILITY_PLAN.md dokumentiert Codeabgleich und vorhandenen allowed-Filter vor lokalen Paarvergleichen. Nutzerentscheidung: BIM-Projekt samt Arbeitsansichten teilt einen Filter; Ausschnitte/Abbilder haben unabhaengige Filter, die auch im Layoutbuch gelten. Kein vorgeschalteter BIM-Filter fuer Ausschnitte. Speicherung, Ausschluss vom Picking/Fang, Abbruch verborgener Bearbeitungsziele, Host-/Fensterregel und vollstaendiger IFC-Export bestaetigt. ARCHITECTURE.md aktualisiert. Startfilter neuer Ausschnitte und Undo-Semantik bleiben offen. Produktionscode unveraendert, Dokumentationsdiff geprueft.
 
 
 **Q0387**
 
-Genau ein Folgeauftrag: die reine gemeinsame Eligibility-Policy fuer Wand/Fenster/Linie mit explizitem BIM-/DrawingDocument-Kontext implementieren und gemaess docs/LAYER_VISIBILITY_PLAN.md testen. Insbesondere dieselbe Ebene im BIM-Kontext verborgen und im Ausschnitt sichtbar pruefen. Noch keine UI-/Dateiformat-/Layout-Erweiterung in diesem ersten Auftrag.
+Genau ein Folgeauftrag: die reine gemeinsame Eligibility-Policy fuer Wand/Fenster/Linie mit explizitem BIM-/DrawingDocument-Kontext implementieren und gemaess docs/archiv/planung/LAYER_VISIBILITY_PLAN.md testen. Insbesondere dieselbe Ebene im BIM-Kontext verborgen und im Ausschnitt sichtbar pruefen. Noch keine UI-/Dateiformat-/Layout-Erweiterung in diesem ersten Auftrag.
 
 
 **Q0388**
@@ -9417,7 +9417,7 @@ nicht zum Ziel.
 | **Autonomer Entwurf** | Ein begrenztes Grundstücks-/Baukörper-/Geschoss-/Raum-Szenario erzeugt Varianten und verbessert sie iterativ im gemeinsamen BIM-Modell. | Mehrgeschossigkeit, Räume, Bauteile, Abhängigkeits- und Prüfregeln, Kapazität für reale Dateien. |
 
 
-#### Herkunft: docs/performance/A03_COMMIT_VALIDATION.md
+#### Herkunft: docs/archiv/messungen/A03_COMMIT_VALIDATION.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9440,7 +9440,7 @@ normalized no-op detection, history limits, redo branching, independent layer
 visibility and stale Application action checks retain their contracts.
 
 
-#### Herkunft: docs/performance/ACTIVE_MOVEMENT_PROFILE.md
+#### Herkunft: docs/archiv/messungen/ACTIVE_MOVEMENT_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9531,7 +9531,7 @@ versprochen. Datei-/Assetgrenzen (A-06), Importzyklus (A-05) und übrige UI-Entl
 (A-07) bleiben offen, ebenso die noch fehlenden Produktfunktionen.
 
 
-#### Herkunft: docs/performance/ASSET_INGRESS.md
+#### Herkunft: docs/archiv/messungen/ASSET_INGRESS.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9547,7 +9547,7 @@ Validierung abschalten. K-/V-Wünsche, größere Asset-Kapazität und kleine
 Shift-Diagnose bleiben offen.
 
 
-#### Herkunft: docs/performance/CAPACITY_BASELINE.md
+#### Herkunft: docs/archiv/messungen/CAPACITY_BASELINE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9580,7 +9580,7 @@ Bildern rechtfertigen K02 vor einer pauschalen Erhöhung des Limits.
 bleiben offen und werden durch diese Diagnose nicht als implementiert markiert.
 
 
-#### Herkunft: docs/performance/COMMIT_PHASE_PROFILE.md
+#### Herkunft: docs/archiv/messungen/COMMIT_PHASE_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9611,7 +9611,7 @@ Mit gleicher Fixture messen, keine vorab garantierte Beschleunigung. Erst nach
 Optimierung gleichzeitig. Übrige K-/V-Wünsche und Shift-Diagnose bleiben offen.
 
 
-#### Herkunft: docs/performance/CONNECTED_WALLS_PROFILE.md
+#### Herkunft: docs/archiv/messungen/CONNECTED_WALLS_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9626,7 +9626,7 @@ bei T-/Mehrfachfaellen konservativer Fallback. Noch keine produktive Anbindung
 oder Lockerung der Bestaetigung/Undo-Regeln.
 
 
-#### Herkunft: docs/performance/DENSE_SNAPPING.md
+#### Herkunft: docs/archiv/messungen/DENSE_SNAPPING.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9693,7 +9693,7 @@ then repeat the same six movement scenarios and acceptance checks. Broader local
 validation, wall-solid caching and new features remain separate follow-ups.
 
 
-#### Herkunft: docs/performance/LARGE_PLAN_BOUNDS.md
+#### Herkunft: docs/archiv/messungen/LARGE_PLAN_BOUNDS.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9709,7 +9709,7 @@ passen zu den neuen Funktionen. Ein größeres Dateilimit ohne Speicherprüfung 
 keine tragfähige Kapazitätsstrategie.
 
 
-#### Herkunft: docs/performance/LOCAL_PROXIMITY.md
+#### Herkunft: docs/archiv/messungen/LOCAL_PROXIMITY.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9723,7 +9723,7 @@ vollständigen Projektumgebung. Vor Übernahme: `npm test`, TypeScript-Prüfung,
 Build/Lint und praktische Abnahme von Zeichnen, Segment-Hover und Direct Edit.
 
 
-#### Herkunft: docs/performance/LOCAL_SOURCES.md
+#### Herkunft: docs/archiv/messungen/LOCAL_SOURCES.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9733,7 +9733,7 @@ Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträ
 Unveränderte produktive UI: Der neue Dienst wird erst im nächsten Schritt integriert. Kein allgemeiner Leistungsnachweis für dichte Kreuzungen oder lange überlappende Segmentboxen. Bei k lokalen Segmenten bleiben k(k−1)/2 Prüfungen möglich; keine Trefferkappung. Quellen-Lookup ist modellweit und unveränderlich; aktive Referenzen werden in diesem Dienst noch nicht ausgewertet. Speicherbedarf und vollständige Browserlatenz sind nicht gemessen.
 
 
-#### Herkunft: docs/performance/MANUAL_MOVEMENT_TRACE.md
+#### Herkunft: docs/archiv/messungen/MANUAL_MOVEMENT_TRACE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9752,7 +9752,7 @@ Diese Bedienprüfung reproduziert noch keinen Shift-Aussetzer. Der separate
 ausdrücklich keine neue Latenzmessung.
 
 
-#### Herkunft: docs/performance/MODEL_ASSET_CONTRACT.md
+#### Herkunft: docs/archiv/messungen/MODEL_ASSET_CONTRACT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9791,7 +9791,7 @@ Praktisch: Vergleich starten, `roundtrip: true`, vier logische Assets bei drei
 Payloads prüfen. Die CAD-Anwendung hat noch keine neue Speicherfunktion.
 
 
-#### Herkunft: docs/performance/MODEL_COMPARISON.md
+#### Herkunft: docs/archiv/messungen/MODEL_COMPARISON.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9805,7 +9805,7 @@ sind keine isolierte CPU-Zyklusmessung. Nicht mit älteren Läufen auf anderer L
 zu einem vermeintlichen Gesamtfaktor verrechnen. Kein Nachweis zu Spitzen-RAM.
 
 
-#### Herkunft: docs/performance/P0_BROWSER_BASELINE.md
+#### Herkunft: docs/archiv/messungen/P0_BROWSER_BASELINE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9815,7 +9815,7 @@ Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträ
 A-02 replaces two full-project JSON keys with weakly held immutable project revision and selected kind/ID. Same immutable snapshot and selection retain form drafts; a changed snapshot/selection remounts forms. Layer properties remain controlled. No model/asset is read by the key helper.
 
 
-#### Herkunft: docs/performance/PREPARED_CHAIN_CORNER.md
+#### Herkunft: docs/archiv/messungen/PREPARED_CHAIN_CORNER.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9829,7 +9829,7 @@ Timeraufloesung beachten. [Rohdaten](chain-corner.json).
 Kein DOM-/Renderer-/Frame-Nachweis; sporadisches Shift-Ruckeln bleibt offen.
 
 
-#### Herkunft: docs/performance/PREPARED_ENDPOINT_PILOT.md
+#### Herkunft: docs/archiv/messungen/PREPARED_ENDPOINT_PILOT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9914,7 +9914,7 @@ Vergleichsfällen und genau einem Undo absichern; noch keine breite Migration
 weiterer Werkzeuge. A-01-Messlücken sowie A-05/A-06/A-07 bleiben separat offen.
 
 
-#### Herkunft: docs/performance/PROJECTED_PICKING_PILOT.md
+#### Herkunft: docs/archiv/messungen/PROJECTED_PICKING_PILOT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9927,7 +9927,7 @@ auf derselben Projektion; ein synchroner Aufbau beim Drehen wuerde den gerade
 verbesserten Kamerapfad erneut belasten. Fusspunkt-/Hover-Gesamtpfad bleibt offen.
 
 
-#### Herkunft: docs/performance/SELECTION_EXTRUSION_AB.md
+#### Herkunft: docs/archiv/messungen/SELECTION_EXTRUSION_AB.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9977,7 +9977,7 @@ Tab length/angle entry. Escape must discard; Undo/Redo must each operate on the
 whole placement. Hiding a target layer or changing selection cancels the operation.
 
 
-#### Herkunft: docs/performance/SHARED_SOLID_PICKING.md
+#### Herkunft: docs/archiv/messungen/SHARED_SOLID_PICKING.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -9991,7 +9991,7 @@ persistente Massketten bleiben Folgeumfang. Offene Leistungsgrenzen bleiben
 im Backlog; K07g ist keine pauschale Skalierbarkeitsfreigabe.
 
 
-#### Herkunft: docs/performance/SHARED_WALL_DRAWING.md
+#### Herkunft: docs/archiv/messungen/SHARED_WALL_DRAWING.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10002,7 +10002,7 @@ Grenzen: keine neue Frame-/Hardwarelatenzmessung. Sporadisches Shift-Ruckeln
 bleibt zur manuellen Abnahme offen. Enger Umfang des Piloten bleibt erhalten.
 
 
-#### Herkunft: docs/performance/SHIFT_REPEAT_INPUT.md
+#### Herkunft: docs/archiv/messungen/SHIFT_REPEAT_INPUT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10017,7 +10017,7 @@ erfolgreich. Ursache dieses einmaligen Fehlers noch nicht geklärt; nicht als bl
 Rundungs- oder Hot-Reload-Effekt abtun. PR bleibt bis zur Klärung zur Prüfung offen.
 
 
-#### Herkunft: docs/performance/SHIFT_SELECTION_DIAGNOSIS.md
+#### Herkunft: docs/archiv/messungen/SHIFT_SELECTION_DIAGNOSIS.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10046,7 +10046,7 @@ Die gemeinsame Fang-/Vorschauarchitektur und Modellprüfung bleiben unverändert
   Bedienprüfungen.
 
 
-#### Herkunft: docs/performance/SOLID_CAMERA_PROFILE.md
+#### Herkunft: docs/archiv/messungen/SOLID_CAMERA_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10070,7 +10070,7 @@ mehrere Kontexte, Resize/DPR und Context-Verlust als Grenzen festhalten.
 Bestehendes CPU-Picking bleibt Referenz. Noch keine produktive Umstellung.
 
 
-#### Herkunft: docs/performance/SOLID_LIFECYCLE_PILOT.md
+#### Herkunft: docs/archiv/messungen/SOLID_LIFECYCLE_PILOT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10085,7 +10085,7 @@ Auswahlwechsel baut derzeit konservativ auch Shader/Koerper neu auf; Performance
 bei grossen wechselnden Auswahlen ist nicht Gegenstand dieser Kameraoptimierung.
 
 
-#### Herkunft: docs/performance/SOLID_MATRIX_PILOT.md
+#### Herkunft: docs/archiv/messungen/SOLID_MATRIX_PILOT.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10102,7 +10102,7 @@ Framezeit. Keine Aussage zur Langzeit-GPU-Speichernutzung oder allen Zielgeraete
 Pilot rendert einmalige Snapshotgeometrie, in-place Mutation ist kein Updatevertrag.
 
 
-#### Herkunft: docs/performance/SOLID_RENDERER_INTEGRATION.md
+#### Herkunft: docs/archiv/messungen/SOLID_RENDERER_INTEGRATION.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10125,7 +10125,7 @@ Noch keine produktive Picking-Umstellung und kein neuer Modellindex. Andere
 K-/V-Ziele bleiben erhalten.
 
 
-#### Herkunft: docs/performance/VALIDATED_ASSET_HANDLES.md
+#### Herkunft: docs/archiv/messungen/VALIDATED_ASSET_HANDLES.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10161,7 +10161,7 @@ Varianten. Erst danach Commit-Serialisierung separat bewerten. Übrige K-/V-Ziel
 und Shift-Diagnose bleiben offen.
 
 
-#### Herkunft: docs/performance/WALL_DRAWING_PROFILE.md
+#### Herkunft: docs/archiv/messungen/WALL_DRAWING_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10176,7 +10176,7 @@ bei nicht belegten Bedingungen Vollpfad. Noch keine produktive Anbindung,
 keine Wandketten-Ausweitung. Volle Bestaetigung und ein Undo bleiben Pflicht.
 
 
-#### Herkunft: docs/performance/WALL_ENDPOINT_PROFILE.md
+#### Herkunft: docs/archiv/messungen/WALL_ENDPOINT_PROFILE.md
 
 Status: historische ungeordnete Prüfkandidaten, gegen zentrale aktuelle Einträge abzugleichen.
 
@@ -10653,12 +10653,12 @@ Die aufeinander aufbauenden PRs ab #41 einschließlich dieses Stabilisierungssch
 
 **Q0553**
 
-Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/performance/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
+Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/archiv/messungen/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
 
 
 **Q0554**
 
-Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/LOCAL_SNAP_QUERY_PLAN.md.
+Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md.
 
 
 **Q0555**
@@ -10705,7 +10705,7 @@ Die erneut bereitgestellte FUNKTIONEN-DOCX hat exakt den SHA-256 der Repository-
 
 
 ### R26-01/02 · Workspace-Ladeprofil 12.10.2026
-Zwei echte Dateiöffnungen derselben 100-MiB-Fixture mit getrennten React-/Application-Timern: Navigator 821–987 ms plus Folge-Render 379–439 ms; Grundriss ebenfalls wesentlich. Bild-URL-Cache verursacht 24 Prüfungen für zwölf Bilder. Keine Produktoptimierung oder weitere Kapazitätsfreigabe. Nächster einzelner Auftrag im Masterplan: begrenzte Navigator-Zeilen. K02/03 und RC07 bleiben teilweise offen; Nachweis in docs/performance/ASSET_RECOVERY_PILOT.md.
+Zwei echte Dateiöffnungen derselben 100-MiB-Fixture mit getrennten React-/Application-Timern: Navigator 821–987 ms plus Folge-Render 379–439 ms; Grundriss ebenfalls wesentlich. Bild-URL-Cache verursacht 24 Prüfungen für zwölf Bilder. Keine Produktoptimierung oder weitere Kapazitätsfreigabe. Nächster einzelner Auftrag im Masterplan: begrenzte Navigator-Zeilen. K02/03 und RC07 bleiben teilweise offen; Nachweis in docs/archiv/messungen/ASSET_RECOVERY_PILOT.md.
 
 
 ### Navigator · Nutzerentscheidung 12.10.2026
@@ -10772,7 +10772,7 @@ Diagnose ohne Produktänderung: Geometrieableitung 42,6 ms, Indexaufbau 164,5 ms
 Zoom verwendet beide weiter. Fixture (25): 10014 Elemente, 106911015 Bytes,
 bytegleicher Roundtrip, keine Browserfehler. Frühere Fixture (27) nicht verfügbar;
 kein direkter Vorher-/Nachher-Vergleich. Typprüfung/ESLint/Diagnosebuild bestanden.
-Nachweis: docs/performance/ASSET_RECOVERY_PILOT.md, snap-index-phases.json.
+Nachweis: docs/archiv/messungen/ASSET_RECOVERY_PILOT.md, snap-index-phases.json.
 Nächster Einzelauftrag gemäß Masterplan: kalten Indexaufbau mit Vergleichsnachweis
 optimieren; Fangsemantik, Filter, Unveränderlichkeit und Budgets erhalten.
 
@@ -10783,7 +10783,7 @@ Randfälle, dichte Quellen, ungültige Grenzen und Schutz gegen spätere Inputä
 916 Tests inklusive bestehender Filter-/Fang-/Budgettests, Typecheck, Lint und Builds
 erfolgreich. Lokaler Median Baumvorbereitung 105,4→95,3 ms (sieben Paare), Browser
 164,5→154,9 ms (Einzellauf). Warmes Zoom ohne Neuaufbau, Roundtrip bytegleich.
-Rohdaten/Nachweis: docs/performance/ASSET_RECOVERY_PILOT.md. Nächster Auftrag gemäß
+Rohdaten/Nachweis: docs/archiv/messungen/ASSET_RECOVERY_PILOT.md. Nächster Auftrag gemäß
 Masterplan: konsolidierter Produktionsablauf mit Änderung/Undo/Datei/Recovery.
 
 ### R26-01/02, K02/03, RC07 · Produktions-Rundlauf 12.10.2026 (PR293)
@@ -10793,7 +10793,7 @@ Sicherung mit Wiederaufnahme nach Reload bestanden. Recovery-Export bytegleich
 zum geänderten Projekt; ausschließlich beabsichtigte Wandhöhe gegenüber Eingabe.
 10014 Elemente, keine Konsolenfehler. Produktions-Workspace-Build erfolgreich;
 916 Produkttests aus PR292 unverändert. Kein Crash-/Quota-/Hardwarekapazitätsnachweis.
-Nachweis: docs/performance/ASSET_RECOVERY_PILOT.md und production-roundtrip-recovery.json.
+Nachweis: docs/archiv/messungen/ASSET_RECOVERY_PILOT.md und production-roundtrip-recovery.json.
 Nächster Einzelauftrag: lange Tasks beim Recovery-Lesen phasenweise zuordnen.
 
 ### R26-01/02, K02/03, RC07 · Recovery-Teilphasen 12.10.2026 (PR294)
@@ -13158,130 +13158,130 @@ ist der einzelne nächste Auftrag §9, kein Frame-/Native-Nachweis.
 
 ### AUD14-03/04 – Kombinierte Browserabnahme, 21.10.2026
 
-PR410 in main 827d17a; frischer Produktbuild auf isoliertem Port 8087. Auswahl und Bewegung des EG-Wandpaars, Platzieren, Undo/Redo/Abbruch, EG-Höhe 3,5 m, Wechsel ins OG, Fensterbreite 1,5 m sowie Ebenensichtbarkeit geprüft. Sechs reguläre Exporte stimmen vollständig in Geschossen, Arbeits-/Basisgeschoss und Sichtbarkeit mit dem Referenzpfad überein. Null protokollierte Browserfehler. Nachweis/Änderungskarte: docs/solid-host-browser-acceptance.md. Keine neue Recovery-, IFC-, GPU-/Frame- oder Native-Abnahme; historische CPU-Vorteile sind keine Bildratenzusage. Nächster Einzelauftrag ausschließlich §9.
+PR410 in main 827d17a; frischer Produktbuild auf isoliertem Port 8087. Auswahl und Bewegung des EG-Wandpaars, Platzieren, Undo/Redo/Abbruch, EG-Höhe 3,5 m, Wechsel ins OG, Fensterbreite 1,5 m sowie Ebenensichtbarkeit geprüft. Sechs reguläre Exporte stimmen vollständig in Geschossen, Arbeits-/Basisgeschoss und Sichtbarkeit mit dem Referenzpfad überein. Null protokollierte Browserfehler. Nachweis/Änderungskarte: docs/archiv/messungen/solid-host-browser-acceptance.md. Keine neue Recovery-, IFC-, GPU-/Frame- oder Native-Abnahme; historische CPU-Vorteile sind keine Bildratenzusage. Nächster Einzelauftrag ausschließlich §9.
 
 ### AUD14-03/04 – Aktuelle Restkosten nach PR411, 21.10.2026
 
-Zwei kalte Läufe: insgesamt 336 Wand-/Fenstervergleichsfälle und 84 exakte Puffervergleiche; zusätzliche 42 Gebäudephasenvergleiche bestanden. Große Owned-Szene: Gebäude 37–46 ms, Erstpuffer 21–27 ms, Aktion 1,4–1,9 ms, Wiederholungskomposition rund 0,13 ms. Wandloop ohne Fensterlookup 22,8 ms, Freeze 11,0 ms, Lookup 0,47 ms. Nachweis und Änderungskarte: docs/remaining-preview-costs.md. Nur Messmetadaten/Rohdaten/Dokumentation verändert, keine Produktoptimierung behauptet. Nächster Pilot gemäß §9 begrenzt temporäre Arrays der freien Flächenerzeugung; Ownership und Exaktgleichheit bleiben verbindlich.
+Zwei kalte Läufe: insgesamt 336 Wand-/Fenstervergleichsfälle und 84 exakte Puffervergleiche; zusätzliche 42 Gebäudephasenvergleiche bestanden. Große Owned-Szene: Gebäude 37–46 ms, Erstpuffer 21–27 ms, Aktion 1,4–1,9 ms, Wiederholungskomposition rund 0,13 ms. Wandloop ohne Fensterlookup 22,8 ms, Freeze 11,0 ms, Lookup 0,47 ms. Nachweis und Änderungskarte: docs/archiv/messungen/remaining-preview-costs.md. Nur Messmetadaten/Rohdaten/Dokumentation verändert, keine Produktoptimierung behauptet. Nächster Pilot gemäß §9 begrenzt temporäre Arrays der freien Flächenerzeugung; Ownership und Exaktgleichheit bleiben verbindlich.
 
 ### AUD14-03/04 – Arrayreduktionspilot verworfen, 21.10.2026
 
-135 Vergleichsfälle der gespeicherten Läufe und 1137 Tests bestanden. Gewinn schwankte, kleine Szenen regressierten; Produktänderung zurückgenommen. Kandidat nur als Diagnosefixture, kein Produktimport. Rohdaten, Grenzen und Änderungskarte: docs/wall-face-allocation-pilot.md. Kein Performancegate geschlossen. Nächster begrenzter Messauftrag ausschließlich §9.
+135 Vergleichsfälle der gespeicherten Läufe und 1137 Tests bestanden. Gewinn schwankte, kleine Szenen regressierten; Produktänderung zurückgenommen. Kandidat nur als Diagnosefixture, kein Produktimport. Rohdaten, Grenzen und Änderungskarte: docs/archiv/messungen/wall-face-allocation-pilot.md. Kein Performancegate geschlossen. Nächster begrenzter Messauftrag ausschließlich §9.
 
 ### AUD14-03/04 – Getrennte Wandphasen, 21.10.2026
 
-Öffnungsraster, Transformation und Bounds in temporärem Diagnosemodul getrennt. Zwei serielle Läufe, 84 vollständige Vergleiche bestanden; Typen/Lint grün. Große Fensterfixture instrumentiert 3,2–3,3 / 7–9 / 6,5–6,7 ms; gepaarter Gesamteinfluss der Instrumentierung/Reihenfolge rund 12–16 ms, daher keine direkte Produktionskostenzusage. Produkt unverändert. Nachweis/Änderungskarte: docs/wall-phase-detail.md. Einziger Folgepilot gemäß §9 isoliert XYZ-Grenziteration, kein erneuter kombinierter Arrayumbau.
+Öffnungsraster, Transformation und Bounds in temporärem Diagnosemodul getrennt. Zwei serielle Läufe, 84 vollständige Vergleiche bestanden; Typen/Lint grün. Große Fensterfixture instrumentiert 3,2–3,3 / 7–9 / 6,5–6,7 ms; gepaarter Gesamteinfluss der Instrumentierung/Reihenfolge rund 12–16 ms, daher keine direkte Produktionskostenzusage. Produkt unverändert. Nachweis/Änderungskarte: docs/archiv/messungen/wall-phase-detail.md. Einziger Folgepilot gemäß §9 isoliert XYZ-Grenziteration, kein erneuter kombinierter Arrayumbau.
 
 ### AUD14-03/04 – Isolierter XYZ-Bounds-Pilot, 21.10.2026
 
-Zwei serielle uninstrumentierte Vergleichsläufe, 54 vollständige Vergleichsfälle bestanden. Große Szene rund 1 bzw. 32 % Gewinn, kleine Szenen mit wechselndem Vorzeichen. Kein robuster Vorteil; Kandidat nur im temporären Diagnosemodul, Produkt unverändert. Typen/Lint bestanden. Nachweis und Änderungskarte: docs/wall-xyz-bounds-pilot.md. Nächster Einzelauftrag §9 untersucht Neuaufbau unveränderter Extrusionen nach einzelner Wand-/Fensteränderung; keine neue Cachelogik vor gemessenem Invalidierungsumfang.
+Zwei serielle uninstrumentierte Vergleichsläufe, 54 vollständige Vergleichsfälle bestanden. Große Szene rund 1 bzw. 32 % Gewinn, kleine Szenen mit wechselndem Vorzeichen. Kein robuster Vorteil; Kandidat nur im temporären Diagnosemodul, Produkt unverändert. Typen/Lint bestanden. Nachweis und Änderungskarte: docs/archiv/messungen/wall-xyz-bounds-pilot.md. Nächster Einzelauftrag §9 untersucht Neuaufbau unveränderter Extrusionen nach einzelner Wand-/Fensteränderung; keine neue Cachelogik vor gemessenem Invalidierungsumfang.
 
 ### AUD14-03/04 – Neuaufbau nach Einzeländerung, 21.10.2026
 
-Große Fixture 1005 Wände: Wand-/Fenstereinzeländerung baut alle neu, obwohl nur eine Weltgeometrie abweicht. 1000–1001 freie Extrusionen bleiben gleich; Geschosshöhengegenprobe ändert alle 1005. Zwei Läufe, 168 vollständige Vergleiche bestanden, Typen/Lint grün. Instrumentierungsgrenzen und Änderungskarte: docs/geometry-rebuild-measurement.md. Produkt unverändert. Einziger Folgepilot §9: begrenzte Wiederverwendung mit vollständigem geometrischem Kontext, kein ID-only-Cache und keine ungeprüfte Höhen-/Anschlussübernahme.
+Große Fixture 1005 Wände: Wand-/Fenstereinzeländerung baut alle neu, obwohl nur eine Weltgeometrie abweicht. 1000–1001 freie Extrusionen bleiben gleich; Geschosshöhengegenprobe ändert alle 1005. Zwei Läufe, 168 vollständige Vergleiche bestanden, Typen/Lint grün. Instrumentierungsgrenzen und Änderungskarte: docs/archiv/messungen/geometry-rebuild-measurement.md. Produkt unverändert. Einziger Folgepilot §9: begrenzte Wiederverwendung mit vollständigem geometrischem Kontext, kein ID-only-Cache und keine ungeprüfte Höhen-/Anschlussübernahme.
 
 ### AUD14-03/04 – Extrusionsreuse-Pilot nicht übernommen, 21.10.2026
 
-Vollständige Signaturen und begrenzte schwache Ressourcenzuordnung erhalten Exaktgleichheit. Fensterfälle profitieren, Wandfälle schwanken, Höheninvalidierung wird deutlich teurer. Produkt zurückgenommen; Kandidat und Rohdaten nur Diagnose. Nachweise, Fassungsgrenzen und Änderungskarte: docs/free-wall-reuse-pilot.md. Neue unabhängige Regression für Geometrie-/Host-/Höhen-/Anschlusswechsel. Nächster Einzelauftrag §9 misst Cachepflege und Vollinvalidierung, bevor eine weitere Produktübernahme erwogen wird.
+Vollständige Signaturen und begrenzte schwache Ressourcenzuordnung erhalten Exaktgleichheit. Fensterfälle profitieren, Wandfälle schwanken, Höheninvalidierung wird deutlich teurer. Produkt zurückgenommen; Kandidat und Rohdaten nur Diagnose. Nachweise, Fassungsgrenzen und Änderungskarte: docs/archiv/messungen/free-wall-reuse-pilot.md. Neue unabhängige Regression für Geometrie-/Host-/Höhen-/Anschlusswechsel. Nächster Einzelauftrag §9 misst Cachepflege und Vollinvalidierung, bevor eine weitere Produktübernahme erwogen wird.
 
 ### AUD14-03/04 – Cachepflege und Vollinvalidierung getrennt, 21.10.2026
 
-Zwei Läufe, 224 geänderte Vollpfadvergleiche bestanden; Benchmark-Typen/Lint grün. Signaturaufbau rund 1–2 ms, Vollinvalidierung bezahlt zusätzliche Metadaten-/Höhen-/Freeze-Arbeit. Zähler bestätigen 1000 Hits/1 Miss bei freien Einzeländerungen, 0/1001 bei Höhe. Instrumentierung beeinflusst Laufzeiten erheblich, Kaltaufbau separat offen. Nachweis/Änderungskarte/Budget: docs/extrusion-cache-costs.md. Einziger Folgeauftrag §9 prüft pro Wand gebündelte Ressourcen mit Vollinvalidierungsfallback; keine Produktübernahme aus Trefferzahl allein.
+Zwei Läufe, 224 geänderte Vollpfadvergleiche bestanden; Benchmark-Typen/Lint grün. Signaturaufbau rund 1–2 ms, Vollinvalidierung bezahlt zusätzliche Metadaten-/Höhen-/Freeze-Arbeit. Zähler bestätigen 1000 Hits/1 Miss bei freien Einzeländerungen, 0/1001 bei Höhe. Instrumentierung beeinflusst Laufzeiten erheblich, Kaltaufbau separat offen. Nachweis/Änderungskarte/Budget: docs/archiv/messungen/extrusion-cache-costs.md. Einziger Folgeauftrag §9 prüft pro Wand gebündelte Ressourcen mit Vollinvalidierungsfallback; keine Produktübernahme aus Trefferzahl allein.
 
 ### AUD14-03/04 – Gebündelte Wandressourcen nicht übernommen, 21.10.2026
 
-Ressourcenvergleich mit vollständigem Kontext und Höhenfallback liefert exakte Geometrie/Sharing, aber Kaltaufbau in beiden Abschlussläufen 12–16 % langsamer, Wandvorteil instabil. Produkt vollständig zurückgenommen. Kandidat und Rohdaten ausschließlich Diagnose. Änderungskarte/Fassungsgrenzen: docs/wall-resource-bundle-pilot.md. Nächster Einzelauftrag §9 vergleicht Produktion und archivierten Kandidaten im tatsächlichen isolierten Browserpfad; keine weiteren Node-Mikrovarianten davor.
+Ressourcenvergleich mit vollständigem Kontext und Höhenfallback liefert exakte Geometrie/Sharing, aber Kaltaufbau in beiden Abschlussläufen 12–16 % langsamer, Wandvorteil instabil. Produkt vollständig zurückgenommen. Kandidat und Rohdaten ausschließlich Diagnose. Änderungskarte/Fassungsgrenzen: docs/archiv/messungen/wall-resource-bundle-pilot.md. Nächster Einzelauftrag §9 vergleicht Produktion und archivierten Kandidaten im tatsächlichen isolierten Browserpfad; keine weiteren Node-Mikrovarianten davor.
 
 ### AUD14-03/04 – Ressourcen-Kandidat im Browser verglichen/geparkt, 21.10.2026
 
-Zwei Läufe mit wechselnder/invertierter Reihenfolge, 336 vollständige Kalt-/Änderungsvergleiche bestanden, keine Browserfehler. Große Einzeländerungen schneller, Kalt-/Höhenmehrkosten bleiben; konkreten Kandidaten parken. Browser-CPU ist kein CadWorkspace-/GPU-/Gesamtframe-/Speicherbeleg. Typen/Lint/frischer statischer Build bestanden. Rohdaten, Änderungskarte und Grenzen: docs/wall-resource-browser-comparison.md. Einziger Folgeauftrag §9: vorhandene Legacy-Bewegungs-/Anschlussinventur gegen aktuellen main abgleichen und genau einen offenen Pfad bestimmen.
+Zwei Läufe mit wechselnder/invertierter Reihenfolge, 336 vollständige Kalt-/Änderungsvergleiche bestanden, keine Browserfehler. Große Einzeländerungen schneller, Kalt-/Höhenmehrkosten bleiben; konkreten Kandidaten parken. Browser-CPU ist kein CadWorkspace-/GPU-/Gesamtframe-/Speicherbeleg. Typen/Lint/frischer statischer Build bestanden. Rohdaten, Änderungskarte und Grenzen: docs/archiv/messungen/wall-resource-browser-comparison.md. Einziger Folgeauftrag §9: vorhandene Legacy-Bewegungs-/Anschlussinventur gegen aktuellen main abgleichen und genau einen offenen Pfad bestimmen.
 
 ### AUD14-04/05 – Historische Legacy-Inventur vor Einzelbewegungsanbindung, 21.10.2026
 
-Historische Restangaben für Linienpunkt/-kontur, Fenster2D und Wandkörpergriff/Endstrecken gegen heutige Adapter korrigiert. Einzel-Linie/Schraffur move erreicht weiterhin vollständige Projektvorschau, obwohl gemeinsame Auswahlbewegung unterstützt. Zwei Diagnoseprozesse: insgesamt 72 vollständige Projekte und 72 Zielgeometrien gleich, einschließlich Musterursprung; große direkte Vorschau Linie37–53 ms/Schraffur73–99 ms gegenüber lokalem Auswahlpatch0,05–0,09/0,42–0,59 ms. Kein Gesamtframevergleich. 69 fokussierte Tests und Typen/Lint bestanden. Änderungskarte, Quellen und Grenzen: docs/legacy-movement-inventory-2026-10-21.md. Einziger Folgeauftrag §9: freie Einzelbewegung im Grundriss gemeinsam routen, keine separate Werkzeuglogik.
+Historische Restangaben für Linienpunkt/-kontur, Fenster2D und Wandkörpergriff/Endstrecken gegen heutige Adapter korrigiert. Einzel-Linie/Schraffur move erreicht weiterhin vollständige Projektvorschau, obwohl gemeinsame Auswahlbewegung unterstützt. Zwei Diagnoseprozesse: insgesamt 72 vollständige Projekte und 72 Zielgeometrien gleich, einschließlich Musterursprung; große direkte Vorschau Linie37–53 ms/Schraffur73–99 ms gegenüber lokalem Auswahlpatch0,05–0,09/0,42–0,59 ms. Kein Gesamtframevergleich. 69 fokussierte Tests und Typen/Lint bestanden. Änderungskarte, Quellen und Grenzen: docs/archiv/messungen/legacy-movement-inventory-2026-10-21.md. Einziger Folgeauftrag §9: freie Einzelbewegung im Grundriss gemeinsam routen, keine separate Werkzeuglogik.
 
 
 ### AUD14-04/05 – Gemeinsame freie Einzelbewegung, 21.10.2026
 
-PR421 grün in main 926c720. Folgebranch bindet einzelne Linien/Schraffuren in 2D an vorhandene Auswahlbewegung an; nur UI-Routing, keine neue Domain-/Rendererlogik. Gewählter Ursprung, ToolInteraction, Musterursprung, Stil/Ebene und vollständiger Commit erhalten. 1140 Tests, Typechecks, Architektur, gezieltes Lint und Build bestanden. Browser: Linie per Canvas-Klick, Mauerwerk-Schraffur mit Winkel/Tab/Länge/Enter, Undo/Redo und Abbruch. API-Wiederholung 36 vollständige Projekte und36 Zielgeometrien exaktgleich. Keine native Frame-/Recovery-/IFC-Gesamtfreigabe. Details docs/single-drawing-move.md. Einziger Folgeauftrag Masterplan §9: direkte axis/x/y für Linien/Schraffuren abgleichen und messen; nicht parallel implementieren.
+PR421 grün in main 926c720. Folgebranch bindet einzelne Linien/Schraffuren in 2D an vorhandene Auswahlbewegung an; nur UI-Routing, keine neue Domain-/Rendererlogik. Gewählter Ursprung, ToolInteraction, Musterursprung, Stil/Ebene und vollständiger Commit erhalten. 1140 Tests, Typechecks, Architektur, gezieltes Lint und Build bestanden. Browser: Linie per Canvas-Klick, Mauerwerk-Schraffur mit Winkel/Tab/Länge/Enter, Undo/Redo und Abbruch. API-Wiederholung 36 vollständige Projekte und36 Zielgeometrien exaktgleich. Keine native Frame-/Recovery-/IFC-Gesamtfreigabe. Details docs/archiv/messungen/single-drawing-move.md. Einziger Folgeauftrag Masterplan §9: direkte axis/x/y für Linien/Schraffuren abgleichen und messen; nicht parallel implementieren.
 
 ### AUD14-04/05 – Feste Achsen: Abgleich und numerisches Gate, 21.10.2026
 
-PR422 nach CI39654061739 grün in main28db1af. axis/x/y bleiben im DirectEdit-Vollpfad; feste signierte Gerade und gewählte Konturseite dürfen nicht durch frei änderbaren Polarwinkel/Halbgerade ersetzt werden. Zweimal108 Mausprojekte/108 scoped Ziele/108 Numeric-Projekte verglichen: je44 Mausprojekte und38 Numeric-Projekte in letzten Nachkommastellen verschieden, maximal1,7763568394002505e-15 m; keine strukturelle Abweichung. Je12 reale DirectEdit-Commits entsprechen der Vorschau inklusive Undo/Redo. Ursachen: zweite schräge Achsprojektion und unterschiedliche Rechenreihenfolge des Schraffurmuster-Ursprungs. Der zweite Befund betrifft auch freie Translation; bisher bestandene Fixtures belegen keine universelle Bitgleichheit. 101 gezielte Tests, Benchmark-Typecheck/Lint bestanden. Keine Produktänderung; keine Frame-/Native-Abnahme. Details und Zeiten docs/drawing-axis-inventory.md. Einziger Folgeauftrag §9: gemeinsame numerische Musterverschiebung vereinheitlichen; erst danach feste Achsen anbinden.
+PR422 nach CI39654061739 grün in main28db1af. axis/x/y bleiben im DirectEdit-Vollpfad; feste signierte Gerade und gewählte Konturseite dürfen nicht durch frei änderbaren Polarwinkel/Halbgerade ersetzt werden. Zweimal108 Mausprojekte/108 scoped Ziele/108 Numeric-Projekte verglichen: je44 Mausprojekte und38 Numeric-Projekte in letzten Nachkommastellen verschieden, maximal1,7763568394002505e-15 m; keine strukturelle Abweichung. Je12 reale DirectEdit-Commits entsprechen der Vorschau inklusive Undo/Redo. Ursachen: zweite schräge Achsprojektion und unterschiedliche Rechenreihenfolge des Schraffurmuster-Ursprungs. Der zweite Befund betrifft auch freie Translation; bisher bestandene Fixtures belegen keine universelle Bitgleichheit. 101 gezielte Tests, Benchmark-Typecheck/Lint bestanden. Keine Produktänderung; keine Frame-/Native-Abnahme. Details und Zeiten docs/archiv/messungen/drawing-axis-inventory.md. Einziger Folgeauftrag §9: gemeinsame numerische Musterverschiebung vereinheitlichen; erst danach feste Achsen anbinden.
 
 ### AUD14-04/05 – Gemeinsame Mustertranslationsarithmetik, 21.10.2026
 
-PR423 nach CI39655273206 grün in main f9d47b3. Folgebranch fix/shared-hatch-translation gibt ursprüngliches delta an Musterursprung weiter; Vollpfad und vorbereiteter Domainpfad verwenden vorhandenes geometry.translatePoint. Reshape unverändert, kein Schema-/UI-/Storagewechsel. 1144 Tests, beide Typechecks, Architektur, gezieltes Lint und Produktbuild bestanden. Vier neue Tests/36 Varianten mit Modell-/Papiermuster, ±/Null, frei/x/y, Rotation/Zellgröße und Koordinaten bis1e9: Patch/Vollprojekt, Datei, Undo/Redo exakt. Achsendiagnose:72 X/Y-Mausprojekte und72 Numeric-Projekte exaktgleich; Musterabweichung beseitigt,36 schräge Maus-/30 Numeric-Projektionsabweichungen separat offen. 12 echte DirectEdit-Commits/Undo/Redo exakt. Browser: Mauerwerk X−0,68 m, Undo/Redo und freie Bewegung90°/+0,68 m; Recovery nicht verändert. Keine Frame-/Native-Gesamtfreigabe. Details docs/shared-hatch-translation.md; nächster Einzelauftrag nur Masterplan §9 fester gemeinsamer 2D-X/Y-Adapter.
+PR423 nach CI39655273206 grün in main f9d47b3. Folgebranch fix/shared-hatch-translation gibt ursprüngliches delta an Musterursprung weiter; Vollpfad und vorbereiteter Domainpfad verwenden vorhandenes geometry.translatePoint. Reshape unverändert, kein Schema-/UI-/Storagewechsel. 1144 Tests, beide Typechecks, Architektur, gezieltes Lint und Produktbuild bestanden. Vier neue Tests/36 Varianten mit Modell-/Papiermuster, ±/Null, frei/x/y, Rotation/Zellgröße und Koordinaten bis1e9: Patch/Vollprojekt, Datei, Undo/Redo exakt. Achsendiagnose:72 X/Y-Mausprojekte und72 Numeric-Projekte exaktgleich; Musterabweichung beseitigt,36 schräge Maus-/30 Numeric-Projektionsabweichungen separat offen. 12 echte DirectEdit-Commits/Undo/Redo exakt. Browser: Mauerwerk X−0,68 m, Undo/Redo und freie Bewegung90°/+0,68 m; Recovery nicht verändert. Keine Frame-/Native-Gesamtfreigabe. Details docs/archiv/messungen/shared-hatch-translation.md; nächster Einzelauftrag nur Masterplan §9 fester gemeinsamer 2D-X/Y-Adapter.
 
 ### AUD14-04/05 – Feste gemeinsame2D-X/Y-Bewegung, 21.10.2026
 
-PR424 nach CI39656147211 grün in main be0c9b4. Folgebranch feat/shared-fixed-xy erweitert vorhandene selectionMoveInteraction um feste X/Y-Bindung, verwendet querySnap/projectDirection und signierte Längeneingabe; CadWorkspace/useSelectionMove reichen nur Konfiguration weiter. Keine Geometrieregel im Renderer, keine Schema-/Recovery-/IFC-/AI-Migration. Vier neue Element×Achse-Tests, Vollsuite1148, beide Typprüfungen, Architektur/Lint und Produktbuild bestanden. Echte Adaptermessung:72 volle Projekte,72 Zielgeometrien,72 signierte Numeric-Projekte/Punkte exaktgleich; acht Adapter- und acht unabhängige DirectEdit-Bestätigungen entsprechen Vollpfad. Browser: Linie X−0,68, UndoRedo, Y über seitlichen Shift-Klick; Mauerwerk-Schraffur X+0,68 über Tab, UndoRedo,Y−0,68 und Escape-Abbruch. Kein kontinuierlicher nativer Frame-/Shift-Hovernachweis. Details docs/shared-fixed-xy.md. Nächster Einzelauftrag §9: schräge Projektion gemeinsam vereinheitlichen, noch keine Achsenmigration.
+PR424 nach CI39656147211 grün in main be0c9b4. Folgebranch feat/shared-fixed-xy erweitert vorhandene selectionMoveInteraction um feste X/Y-Bindung, verwendet querySnap/projectDirection und signierte Längeneingabe; CadWorkspace/useSelectionMove reichen nur Konfiguration weiter. Keine Geometrieregel im Renderer, keine Schema-/Recovery-/IFC-/AI-Migration. Vier neue Element×Achse-Tests, Vollsuite1148, beide Typprüfungen, Architektur/Lint und Produktbuild bestanden. Echte Adaptermessung:72 volle Projekte,72 Zielgeometrien,72 signierte Numeric-Projekte/Punkte exaktgleich; acht Adapter- und acht unabhängige DirectEdit-Bestätigungen entsprechen Vollpfad. Browser: Linie X−0,68, UndoRedo, Y über seitlichen Shift-Klick; Mauerwerk-Schraffur X+0,68 über Tab, UndoRedo,Y−0,68 und Escape-Abbruch. Kein kontinuierlicher nativer Frame-/Shift-Hovernachweis. Details docs/archiv/messungen/shared-fixed-xy.md. Nächster Einzelauftrag §9: schräge Projektion gemeinsam vereinheitlichen, noch keine Achsenmigration.
 
 ### AUD14-04/05 – Gemeinsame schräge Achsversatzarithmetik, 21.10.2026
 
-PR425 nach CI39657525588 grün in main4020047. Folgebranch fix/shared-oblique-axis-offset extrahiert bisherige Vollpfad-Arithmetik nach geometry.directionOffset. Vollpfad.axis und vorbereitete Auswahlqueries verwenden denselben Vektor unmittelbar, ohne zusätzliche absolute Zielpunkt/Subtraktionsumrechnung. Rohe gepinnte Konturrichtung maßgebend; nicht vorab normalisieren. Fang-projectDirection, Stretch, X/Y-/3D-Verbraucher und Renderer unverändert.1152 Tests, beide Typen, Architektur/Lint und Build bestanden. Vier neue Tests/72 Varianten mit unabhängig nachgerechneter alter Formel: Griffwahl, ±/Null, Maus/Numeric, Muster/Stil/Ebene, Koordinaten0/1e9, Datei/UndoRedo und Kontextschutz. Diagnose --shared-axis:108 vollständige Projekte,108 Zielgeometrien und108 Numeric-Projekte exaktgleich (Differenz0); zwölf echte DirectEdit-Commits/UndoRedo entsprechen Vollvorschau. Keine neue praktische Browser-/Frame-/Native-Abnahme, keine IFC-/Recovery-/Schemaänderung. Details docs/shared-oblique-axis-offset.md. Einziger Folgeauftrag §9: „Element entlang Achse“ Linie/Schraffur in2D gemeinsam anbinden und praktisch prüfen.
+PR425 nach CI39657525588 grün in main4020047. Folgebranch fix/shared-oblique-axis-offset extrahiert bisherige Vollpfad-Arithmetik nach geometry.directionOffset. Vollpfad.axis und vorbereitete Auswahlqueries verwenden denselben Vektor unmittelbar, ohne zusätzliche absolute Zielpunkt/Subtraktionsumrechnung. Rohe gepinnte Konturrichtung maßgebend; nicht vorab normalisieren. Fang-projectDirection, Stretch, X/Y-/3D-Verbraucher und Renderer unverändert.1152 Tests, beide Typen, Architektur/Lint und Build bestanden. Vier neue Tests/72 Varianten mit unabhängig nachgerechneter alter Formel: Griffwahl, ±/Null, Maus/Numeric, Muster/Stil/Ebene, Koordinaten0/1e9, Datei/UndoRedo und Kontextschutz. Diagnose --shared-axis:108 vollständige Projekte,108 Zielgeometrien und108 Numeric-Projekte exaktgleich (Differenz0); zwölf echte DirectEdit-Commits/UndoRedo entsprechen Vollvorschau. Keine neue praktische Browser-/Frame-/Native-Abnahme, keine IFC-/Recovery-/Schemaänderung. Details docs/archiv/messungen/shared-oblique-axis-offset.md. Einziger Folgeauftrag §9: „Element entlang Achse“ Linie/Schraffur in2D gemeinsam anbinden und praktisch prüfen.
 
 
 ### AUD14-04/05 – Gemeinsame Elementachse, 21.10.2026
 
-21.10.2026: PR426 nach grüner CI39658711284 in main3fb1943 integriert. Folgebranch feat/shared-element-axis bindet „Element entlang Achse“ einzelner Linien/Schraffuren im Grundriss an vorbereitete gemeinsame Auswahlbewegung an. Application pinnt rohe Konturrichtung und bestehende editSnapPolicy; UI reicht nur Bindung weiter.1153 Tests, beide Typprüfungen, Architektur/Lint/Build bestanden; je36 Projekt-/Ziel-/Numeric-Vergleiche exakt. Browser Linie/Schraffur mit anderem Griff, signierter Eingabe, Shift-Klick, UndoRedo und Abbruch geprüft. Keine Frame-/Native-Gesamtfreigabe. Änderungskarte/Nachweis docs/shared-element-axis.md. Einziger Folgeauftrag §9: verbleibende Punktstreckpfade inventarisieren und messen.
+21.10.2026: PR426 nach grüner CI39658711284 in main3fb1943 integriert. Folgebranch feat/shared-element-axis bindet „Element entlang Achse“ einzelner Linien/Schraffuren im Grundriss an vorbereitete gemeinsame Auswahlbewegung an. Application pinnt rohe Konturrichtung und bestehende editSnapPolicy; UI reicht nur Bindung weiter.1153 Tests, beide Typprüfungen, Architektur/Lint/Build bestanden; je36 Projekt-/Ziel-/Numeric-Vergleiche exakt. Browser Linie/Schraffur mit anderem Griff, signierter Eingabe, Shift-Klick, UndoRedo und Abbruch geprüft. Keine Frame-/Native-Gesamtfreigabe. Änderungskarte/Nachweis docs/archiv/messungen/shared-element-axis.md. Einziger Folgeauftrag §9: verbleibende Punktstreckpfade inventarisieren und messen.
 
 
 ### AUD14-04 – Punktstreckinventur, 24.10.2026
 
-24.10.2026: PR427 grün nach main38e9b9f übernommen. Diagnose der Linien-/Schraffur-Punktstreckpfade: vorhandene vorbereitete Punktaktionen geeignet als Basis, direkter Anschluss jedoch durch36/216 Maus- und52/216 Numeric-Abweichungen sowie fehlende Nachbargrenze gesperrt.24 Commit-/UndoRedo-/Abbruchfälle und72 Schutzchecks bestanden. Vollvorschau wächst mit Restmodell, Punktpatch bleibt lokal. Keine Produktänderung; Nachweis docs/point-stretch-inventory.md. Nächster Einzelauftrag: gemeinsame Streckversatzrechnung mit bestehender Nachbargrenze.
+24.10.2026: PR427 grün nach main38e9b9f übernommen. Diagnose der Linien-/Schraffur-Punktstreckpfade: vorhandene vorbereitete Punktaktionen geeignet als Basis, direkter Anschluss jedoch durch36/216 Maus- und52/216 Numeric-Abweichungen sowie fehlende Nachbargrenze gesperrt.24 Commit-/UndoRedo-/Abbruchfälle und72 Schutzchecks bestanden. Vollvorschau wächst mit Restmodell, Punktpatch bleibt lokal. Keine Produktänderung; Nachweis docs/archiv/messungen/point-stretch-inventory.md. Nächster Einzelauftrag: gemeinsame Streckversatzrechnung mit bestehender Nachbargrenze.
 
 
 ### AUD14-04 – Gemeinsame Streckrechnung, 24.10.2026
 
-24.10.2026: PR428 grün in main73023e5 integriert. Geometry stretchOffset und directionOffset teilen die ursprüngliche Versatzarithmetik; stretchOffset erhält die feste Nachbargrenze1e-9 m. DirectEdit verwendet sie für vorhandene Streckaufrufe.72 unabhängige Altformelfälle plus Grenz-/Ungültigfälle und1154 Tests bestanden. Kein neuer Browserablauf oder Performancegewinn behauptet. Details docs/shared-stretch-offset.md; nächste Aufgabe: vorbereitete2D-Punktstreckadapter mit direkter Offsetübergabe anbinden.
+24.10.2026: PR428 grün in main73023e5 integriert. Geometry stretchOffset und directionOffset teilen die ursprüngliche Versatzarithmetik; stretchOffset erhält die feste Nachbargrenze1e-9 m. DirectEdit verwendet sie für vorhandene Streckaufrufe.72 unabhängige Altformelfälle plus Grenz-/Ungültigfälle und1154 Tests bestanden. Kein neuer Browserablauf oder Performancegewinn behauptet. Details docs/archiv/messungen/shared-stretch-offset.md; nächste Aufgabe: vorbereitete2D-Punktstreckadapter mit direkter Offsetübergabe anbinden.
 
 
 ### AUD14-04 – Vorbereitete Punktstreckadapter, 24.10.2026
 
-24.10.2026: PR429 nach grüner CI in main13a5906 integriert. Vorbereitete Linien-/Schraffuradapter akzeptieren stretch und verwenden die gemeinsame stretchOffset-Rechnung direkt auf den ursprünglichen Griff. Nachbargrenze, Konturprüfung, gepinnter Kontext und vollständiger Commit bleiben erhalten. 1155 Tests, Typen, Architektur, Lint und Build bestanden; 216 Maus-/Numeric-Vergleiche ohne Abweichung, 24 Commit-/UndoRedo-/Abbruchfälle, 72 Schutzchecks. Browser: schräge Linie +0,5 m, Undo/Redo, Nachbarüberquerung gesperrt und Escape; gedrehte Schraffur -0,2 m, Platzieren und Undo/Redo. Patch lokal; Materialisierung/2D-Planableitung enthalten weiterhin globale Arbeit. Nachweis docs/prepared-drawing-stretch.md.
+24.10.2026: PR429 nach grüner CI in main13a5906 integriert. Vorbereitete Linien-/Schraffuradapter akzeptieren stretch und verwenden die gemeinsame stretchOffset-Rechnung direkt auf den ursprünglichen Griff. Nachbargrenze, Konturprüfung, gepinnter Kontext und vollständiger Commit bleiben erhalten. 1155 Tests, Typen, Architektur, Lint und Build bestanden; 216 Maus-/Numeric-Vergleiche ohne Abweichung, 24 Commit-/UndoRedo-/Abbruchfälle, 72 Schutzchecks. Browser: schräge Linie +0,5 m, Undo/Redo, Nachbarüberquerung gesperrt und Escape; gedrehte Schraffur -0,2 m, Platzieren und Undo/Redo. Patch lokal; Materialisierung/2D-Planableitung enthalten weiterhin globale Arbeit. Nachweis docs/archiv/messungen/prepared-drawing-stretch.md.
 
 
 ### AUD14-04 – Getrennte 2D-Phasen, 24.10.2026
 
-24.10.2026: PR430 nach grüner CI40033192207 in mainad0261d integriert. Diagnose trennt Adaptervorbereitung, lokalen Patch, Materialisierung, Sichtbarkeit, Planableitung, Runs und Fangquellen. 108 Vollpfadvergleiche exakt. Warme Planableitung bei1000 unbeteiligten100-Punkt-Konturen0,15–0,40ms, lokale Quellenabfrage etwa0,09ms; kalter Fangindex1017–1162ms, warm identisches Indexobjekt. Keine Produktänderung. React/SVG/Frames nicht gemessen; Nachweis docs/plan-stretch-phases.md. Nächster Einzelauftrag: kalten Fangindex aufschlüsseln.
+24.10.2026: PR430 nach grüner CI40033192207 in mainad0261d integriert. Diagnose trennt Adaptervorbereitung, lokalen Patch, Materialisierung, Sichtbarkeit, Planableitung, Runs und Fangquellen. 108 Vollpfadvergleiche exakt. Warme Planableitung bei1000 unbeteiligten100-Punkt-Konturen0,15–0,40ms, lokale Quellenabfrage etwa0,09ms; kalter Fangindex1017–1162ms, warm identisches Indexobjekt. Keine Produktänderung. React/SVG/Frames nicht gemessen; Nachweis docs/archiv/messungen/plan-stretch-phases.md. Nächster Einzelauftrag: kalten Fangindex aufschlüsseln.
 
 
 ### AUD14-04 – Kalter Fangindex, 24.10.2026
 
-24.10.2026: PR431 nach grüner CI in mainda58c83 übernommen. Optionaler synchroner Messwrapper trennt Primitive, Referenz-/Segment-Freeze, Lookup und Punkt-/Segmentindex. Drei frische Fixtures je10/100/1000 Konturen; 72 Abfragen exakt, Segmentdaten und Cacheidentität erhalten. Bei1000: Freeze gesamt302–513ms, räumlicher Aufbau374–594ms. Kein Produktgewinn behauptet. Nachweis docs/snap-index-build.md; nächster begrenzter Kandidat: mehrfaches Traversieren gemeinsam verwendeter Objekte beim Einfrieren vermeiden.
+24.10.2026: PR431 nach grüner CI in mainda58c83 übernommen. Optionaler synchroner Messwrapper trennt Primitive, Referenz-/Segment-Freeze, Lookup und Punkt-/Segmentindex. Drei frische Fixtures je10/100/1000 Konturen; 72 Abfragen exakt, Segmentdaten und Cacheidentität erhalten. Bei1000: Freeze gesamt302–513ms, räumlicher Aufbau374–594ms. Kein Produktgewinn behauptet. Nachweis docs/archiv/messungen/snap-index-build.md; nächster begrenzter Kandidat: mehrfaches Traversieren gemeinsam verwendeter Objekte beim Einfrieren vermeiden.
 
 
 ### AUD14-04 – Freeze-Kandidaten abgelehnt, 24.10.2026
 
-24.10.2026: PR432 nach grüner CI in maine2be47e übernommen. Allgemeine WeakSet-Besuchsmenge langsamer und allokationsintensiver; engere Referenzmenge bei1000 Konturen in3/4 Paaren langsamer. Je48 Abfragen exakt, tiefer Mutationsschutz erhalten. Keine Produktübernahme; Diagnosekandidaten und Messwerte erhalten. Details docs/snap-freeze-once.md. Nächster Einzelauftrag: räumlichen Indexaufbau aufschlüsseln.
+24.10.2026: PR432 nach grüner CI in maine2be47e übernommen. Allgemeine WeakSet-Besuchsmenge langsamer und allokationsintensiver; engere Referenzmenge bei1000 Konturen in3/4 Paaren langsamer. Je48 Abfragen exakt, tiefer Mutationsschutz erhalten. Keine Produktübernahme; Diagnosekandidaten und Messwerte erhalten. Details docs/archiv/messungen/snap-freeze-once.md. Nächster Einzelauftrag: räumlichen Indexaufbau aufschlüsseln.
 
 
 ### AUD14-04 – Räumliche Indexphasen, 24.10.2026
 
-24.10.2026: PR433 nach grüner CI in mainbc17460 übernommen. Builder aus aktuellem Quelltext mit geprüften Instrumentierungsankern in Memory gemessen. 90 Abfragen exakt; Benchmark-Typen/Lint bestanden. Bei200000 Punkten normaler Aufbau218–231ms, instrumentierte Sortierung139–146ms; bei100000 Segmenten normal97–104ms. Instrumentierungs-/Allokationseinfluss ausdrücklich begrenzt; keine Frameaussage. Details docs/spatial-index-phases.md. Nächster Kandidat: gleiche Sortiermittelpunkte einmal je Eintrag berechnen.
+24.10.2026: PR433 nach grüner CI in mainbc17460 übernommen. Builder aus aktuellem Quelltext mit geprüften Instrumentierungsankern in Memory gemessen. 90 Abfragen exakt; Benchmark-Typen/Lint bestanden. Bei200000 Punkten normaler Aufbau218–231ms, instrumentierte Sortierung139–146ms; bei100000 Segmenten normal97–104ms. Instrumentierungs-/Allokationseinfluss ausdrücklich begrenzt; keine Frameaussage. Details docs/archiv/messungen/spatial-index-phases.md. Nächster Kandidat: gleiche Sortiermittelpunkte einmal je Eintrag berechnen.
 
 
 ### AUD14-04 – Sortiermittelpunkte nicht übernommen, 24.10.2026
 
-24.10.2026: PR434 nach grüner CI in mainea69b0c integriert. Mittelpunkt-Kandidat erhält geordnete Ergebnisse, bringt aber gemischte Gesamtzeiten und höheren Speicherbedarf. 64 Vergleiche plus720 bestehende Query-Fälle und Grenzchecks bestanden; Benchmark-Typen/Lint grün. Produktion unverändert. Nachweis docs/spatial-sort-centres.md. Nächster Einzelauftrag: Indexinvalidierung bei kleinen Modelländerungen messen statt weiterer unbelegter Mikrooptimierung.
+24.10.2026: PR434 nach grüner CI in mainea69b0c integriert. Mittelpunkt-Kandidat erhält geordnete Ergebnisse, bringt aber gemischte Gesamtzeiten und höheren Speicherbedarf. 64 Vergleiche plus720 bestehende Query-Fälle und Grenzchecks bestanden; Benchmark-Typen/Lint grün. Produktion unverändert. Nachweis docs/archiv/messungen/spatial-sort-centres.md. Nächster Einzelauftrag: Indexinvalidierung bei kleinen Modelländerungen messen statt weiterer unbelegter Mikrooptimierung.
 
 
 ### AUD14-04 – Fangindex nach kleinen Modelländerungen, 24.10.2026
 
-24.10.2026: PR435 grün in main aab56c7 übernommen. Sechs echte Streck-Commits zeigen neuen vollständigen Fangindex; bei 1.000 unveränderten Schraffuren je 100 Punkten rund 1,1 s Neuaufbau und nur fünf geänderte/neue Referenzen. Vorschau-/Filterkontrollen und Undo/Redo behalten ihren Index; alte Vorschau wird abgewiesen. Unveränderte Elementobjekte werden beim Commit kopiert. Benchmark-Typen/Lint und Diagnoseassertionen bestanden. Produktion unverändert, Einzelmessungen ohne Frame-/Browsergarantie. Nachweis docs/snap-index-invalidation.md; Folgeauftrag ausschließlich §9.
+24.10.2026: PR435 grün in main aab56c7 übernommen. Sechs echte Streck-Commits zeigen neuen vollständigen Fangindex; bei 1.000 unveränderten Schraffuren je 100 Punkten rund 1,1 s Neuaufbau und nur fünf geänderte/neue Referenzen. Vorschau-/Filterkontrollen und Undo/Redo behalten ihren Index; alte Vorschau wird abgewiesen. Unveränderte Elementobjekte werden beim Commit kopiert. Benchmark-Typen/Lint und Diagnoseassertionen bestanden. Produktion unverändert, Einzelmessungen ohne Frame-/Browsergarantie. Nachweis docs/archiv/messungen/snap-index-invalidation.md; Folgeauftrag ausschließlich §9.
 
 
 ### AUD14-04 – Begrenzter Primitive-Reuse-Kandidat, 24.10.2026
 
-24.10.2026: PR436 grün in main19a6ddc integriert. Begrenzter Linien-/Schraffur-Primitive-Kandidat mit exaktem Punktvergleich statt Objektidentität geprüft: 400 geordnete Queries sowie vollständige Daten/Lookup-Vergleiche exakt, neun zusätzliche Sicherheitsvergleiche bestanden. Änderungen 10–32 % schneller, Kaltaufbau 2–28 % langsamer; zusätzlicher Cacheheap offen ausgewiesen. Daher keine Produktübernahme. Benchmark-Typen/Lint bestanden, keine Browser-/Framefreigabe. Nachweis docs/drawing-primitive-reuse.md; nächste Kaltbefüllungsvariante ausschließlich §9.
+24.10.2026: PR436 grün in main19a6ddc integriert. Begrenzter Linien-/Schraffur-Primitive-Kandidat mit exaktem Punktvergleich statt Objektidentität geprüft: 400 geordnete Queries sowie vollständige Daten/Lookup-Vergleiche exakt, neun zusätzliche Sicherheitsvergleiche bestanden. Änderungen 10–32 % schneller, Kaltaufbau 2–28 % langsamer; zusätzlicher Cacheheap offen ausgewiesen. Daher keine Produktübernahme. Benchmark-Typen/Lint bestanden, keine Browser-/Framefreigabe. Nachweis docs/archiv/messungen/drawing-primitive-reuse.md; nächste Kaltbefüllungsvariante ausschließlich §9.
 
 
 ### AUD14-04 – Sichere einmalige Cache-Kaltbefüllung, 24.10.2026
 
-24.10.2026: PR437 grün in main831a8a5 integriert. Einmalige gemeinsame Cache-Kaltbefüllung nach erfolgreichem vollständigem Indexaufbau geprüft;464 geordnete Queries und zusätzliche Sicherheitsvergleiche exakt. Kleine Änderungen in16/16 Vergleichen22–34 % schneller, Kaltaufbau in13/16 und Vollinvalidierung in13/16 langsamer. Produktion unverändert; Typen/Lint bestanden. Heapdeltas sind keine Gesamt-/Peakmessung. Nachweis docs/primitive-cold-seeding.md. Nächster Einzelauftrag §9: isolierter Browservergleich des unveränderten Kandidaten.
+24.10.2026: PR437 grün in main831a8a5 integriert. Einmalige gemeinsame Cache-Kaltbefüllung nach erfolgreichem vollständigem Indexaufbau geprüft;464 geordnete Queries und zusätzliche Sicherheitsvergleiche exakt. Kleine Änderungen in16/16 Vergleichen22–34 % schneller, Kaltaufbau in13/16 und Vollinvalidierung in13/16 langsamer. Produktion unverändert; Typen/Lint bestanden. Heapdeltas sind keine Gesamt-/Peakmessung. Nachweis docs/archiv/messungen/primitive-cold-seeding.md. Nächster Einzelauftrag §9: isolierter Browservergleich des unveränderten Kandidaten.
 
 
 ### AUD14-04/05 – Isolierter Primitive-Browservergleich, 24.10.2026
 
-24.10.2026: PR438 grün in main658d390 integriert. Isolierter statischer Browservergleich:96 vollständige Phasenvergleiche und1536 geordnete Queries exakt, keine Browserfehler. Einzeländerungen median16–23 % schneller, Vollinvalidierung3–25 % langsamer; Kalt uneinheitlich. Kandidat geparkt, keine Produktübernahme. Typen/Lint/Diagnosebuild bestanden; kein Gesamtframe-/Native-/Peak-Speichernachweis. Nachweis docs/primitive-browser.md. Nächster Einzelauftrag §9: verbleibende Wand-x/y/axis-Pfade abgleichen und messen.
+24.10.2026: PR438 grün in main658d390 integriert. Isolierter statischer Browservergleich:96 vollständige Phasenvergleiche und1536 geordnete Queries exakt, keine Browserfehler. Einzeländerungen median16–23 % schneller, Vollinvalidierung3–25 % langsamer; Kalt uneinheitlich. Kandidat geparkt, keine Produktübernahme. Typen/Lint/Diagnosebuild bestanden; kein Gesamtframe-/Native-/Peak-Speichernachweis. Nachweis docs/archiv/messungen/primitive-browser.md. Nächster Einzelauftrag §9: verbleibende Wand-x/y/axis-Pfade abgleichen und messen.

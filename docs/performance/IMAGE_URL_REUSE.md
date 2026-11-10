@@ -26,7 +26,7 @@ not a new user-facing project or image format limit.
 ## Same movement comparison
 
 Same Chromium 154 / Windows, Vite development instrumentation and 1280 x 720
-viewport as [PR169 baseline](ACTIVE_MOVEMENT_PROFILE.md). Identical seeded fixture
+viewport as [PR169 baseline](../archiv/messungen/ACTIVE_MOVEMENT_PROFILE.md). Identical seeded fixture
 byte sizes, exact viewBoxes and all 21 CSS pointer coordinates were checked against
 the baseline in all six cases. One warmup precedes 21 recorded events; the fixture
 image is already rendered/checked before timing, so these are warm movement costs,

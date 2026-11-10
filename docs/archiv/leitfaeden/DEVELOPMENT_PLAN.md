@@ -190,7 +190,7 @@ der Navigator wurde noch nicht geändert.
 ## MS-04a: Vertrag für gespeicherte Ausschnitte — 10.10.2026
 
 PR234 nach erfolgreicher GitHub-CI regulär zusammengeführt. Reiner Planungsauftrag:
-[Codeabgleich und Ausschnittvertrag](docs/planning/SAVED_DRAWING_VIEWS.md).
+[Codeabgleich und Ausschnittvertrag](docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md).
 Schema 16 hat noch keine gespeicherten ModelViews/DrawingDocuments. Gemeinsame
 Größenauflösung und Sichtbarkeit existieren; ihre Verbindung ist derzeit über
 Workspace, Viewport und Plan verteilt. Keine zweite Modell- oder Rendererstruktur
@@ -408,7 +408,7 @@ PR229 vor der freigegebenen Übernahme geprüft.
 
 PR228 nach ausdrücklicher Freigabe und erfolgreicher GitHub-CI normal in main
 zusammengeführt (0407ad5). Dokumentationsauftrag auf docs/hatch-paper-scale-contract:
-[Bestand, Umrechnung und Pilot](docs/planning/HATCH_PAPER_SCALE.md).
+[Bestand, Umrechnung und Pilot](docs/archiv/planung/planning-HATCH_PAPER_SCALE.md).
 Modellmeter, Ausgabe 1:S und Kamera-Zoom getrennt; Papier-Zellbreite wird über
 einen gemeinsamen gleichförmigen Faktor abgeleitet. Ursprung, Drehung und Kontur
 bleiben erhalten. Fehlender Maßstab bekommt keinen Zoom-/1:1-Fallback.
@@ -704,7 +704,7 @@ Vertrag dokumentiert: portable Definitionstabelle, stabile Referenzen/Anker,
 Modell-/Papiermaß, künftige monotone Revisionen und automatische zentrale Auflösung,
 keine Downgrades oder stille Konfliktersetzung. Bibliotheks-Undo als neue Revision;
 Projekt-Undo darf globale Aktualisierung nicht durch alte Snapshots zurückdrehen.
-Details und Nachweise in docs/planning/HATCH_PATTERN_LIBRARY.md (V07e).
+Details und Nachweise in docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md (V07e).
 Dokumentations-Diff geprüft; 741 Tests/Build und CI stammen vom PR221-Commit,
 nicht erneut ausgeführt. Praktische V07d-Abnahme bleibt im Browser offen.
 
@@ -908,7 +908,7 @@ vor Implementierung klären; Creator praktisch abnehmen.
 Nutzer bestaetigt praktische 2D-Abnahme; V06 abgeschlossen fuer heutige Typen.
 Neue Anforderung: Tools > Schraffurenverwaltung, Liste/Vorschauen, Linien-Creator
 mit Wiederholung und Musterupload. Uploadformat offen, Nutzer recherchiert.
-[Architektur, offene Entscheidungen und Abnahme](docs/planning/HATCH_PATTERN_LIBRARY.md).
+[Architektur, offene Entscheidungen und Abnahme](docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md).
 
 **Genau ein naechster Auftrag: V07b Linien-Creator als transienten Entwurf mit
 rechteckiger Zelle und 3x3-Wiederholung bauen.** Gemeinsame Fang-/Geometriegrenze,
@@ -979,7 +979,7 @@ Neue Nutzerpraezisierung ersetzt V06a: ausschliesslich Doppelt-Rechtsklick,
 Darstellung UND Ebene uebernehmen. Gemeinsame Gesture/Application-Grenze,
 sitzungsbezogene Vorgaben, alle vier Schraffurmodi. Kein Modell-Undo bei Uebernahme.
 715 Tests bestanden; Build/Typecheck/Lint und Browser-Abnahme dokumentiert im
-[Vertrag](docs/planning/HATCH_PRESET_PICKUP.md).
+[Vertrag](docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md).
 
 **Genau ein naechster Auftrag: V06c Fenster-Vorgaben an dieselbe Uebernahmegrenze
 anbinden.** Breite, Hoehe, Bruestung und Ebene als Werkzeugvorgaben, keine Host-ID
@@ -996,7 +996,7 @@ uebernehmen, Ebene beibehalten. Fill, Hintergrund und Kontur werden freigegeben;
 Quell-ID, Punkte, Ebene und Beziehungen bleiben ausgeschlossen. Codepfade abgeglichen:
 Zeichnen reicht bislang nur Fill durch; Hintergrund/Kontur brauchen einen gemeinsamen
 Vorgabenpfad. Keine Produktionsaenderung in diesem Vorbereitungsauftrag.
-[Vertrag und Abnahme](docs/planning/HATCH_PRESET_PICKUP.md).
+[Vertrag und Abnahme](docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md).
 
 **Genau ein naechster Auftrag: V06b Schraffur-Darstellungsuebernahme umsetzen.**
 Application-Adapter mit stabilem sichtbarem Ziel, gemeinsamer Vorgabenhook und
@@ -1012,7 +1012,7 @@ PR208 nach gruener CI zusammengefuehrt. Messen umfasst Strecke/Flaeche/Winkel im
 selben transienten Lebenszyklus und Fangpfad. Drei Punkte ergeben den kleineren
 Winkel 0 bis 180 Grad. Nullschenkel werden abgewiesen. 712 Tests, Typecheck/Lint/Build
 bestanden; Browser 90,00 Grad, Zoom, Neubeginn, Fehler und Escape geprueft.
-[Nachweis](docs/validation/LIVE_ANGLE_MEASUREMENT.md).
+[Nachweis](docs/archiv/planung/validation-LIVE_ANGLE_MEASUREMENT.md).
 
 **Genau ein naechster Auftrag: V06a Werkzeugvorgabenuebernahme fuer Schraffuren
 vorbereiten.** Vorhandene Defaults/Erstellungsaktion abgleichen; Eigenschaftenumfang
@@ -1028,7 +1028,7 @@ PR207 nach gruener CI zusammengefuehrt. Gemeinsame tuerkise Darstellung, duenner
 Messkonturen und statischer Lichtsaum fuer Achsen/Fenstermarkierung. Schraffuren:
 Polygon, Diagonale, Seite/Hoehe, sichtbare geschlossene Kontur uebernehmen.
 709 Tests, Typecheck/Lint/Build bestanden; Browser-Erstellung und Undo geprueft.
-[Nachweis und klare Erkennungsgrenzen](docs/validation/HATCH_CONSTRUCTION_MODES.md).
+[Nachweis und klare Erkennungsgrenzen](docs/archiv/planung/validation-HATCH_CONSTRUCTION_MODES.md).
 
 **Genau ein naechster Auftrag bleibt V01c: temporaere 2D-Winkelmessung mit drei
 Punkten** (Schenkelpunkt, Scheitel, Schenkelpunkt), auf dem gemeinsamen Messpfad.
@@ -1042,7 +1042,7 @@ PR206 nach gruener CI zusammengefuehrt. Messart Flaeche nutzt gemeinsamen Messho
 ToolInteraction und Fangpfad. Doppelklick schliesst, gemeinsame Polygonvalidierung
 prueft den Ring. Kein Modell-/Undo-Eintrag. 707 Tests, Typecheck/Lint/Build bestanden.
 Browser: 1,080 m² fuer 3,00 x 0,36 m, Zoom und Selbstueberschneidung geprueft.
-[Nachweis und Grenzen](docs/validation/LIVE_AREA_MEASUREMENT.md).
+[Nachweis und Grenzen](docs/archiv/planung/validation-LIVE_AREA_MEASUREMENT.md).
 
 **Genau ein naechster Auftrag: V01c temporaere 2D-Winkelmessung.** Drei Punkte
 (Schenkelpunkt, Scheitel, Schenkelpunkt) ueber bestehenden Messlebenszyklus erfassen,
@@ -1058,7 +1058,7 @@ vorhandenen ToolInteraction-/Fangpfad. Zwei Klicks halten die Distanz fest; Zoom
 bewahrt sie, Escape/Ansichtswechsel beenden den Vorgang. Keine Modell-/Undo-Aktion.
 703 Tests, Typecheck, gezielter Lint und Build bestanden; Browsermessung 3,000 m
 inklusive Zoom, Escape und Moduswechsel geprueft.
-[Nachweis](docs/validation/LIVE_DISTANCE_MEASUREMENT.md).
+[Nachweis](docs/archiv/planung/validation-LIVE_DISTANCE_MEASUREMENT.md).
 
 **Genau ein naechster Auftrag: V01b temporaere Flaechenmessung in 2D.**
 Punktfolge mit gemeinsamem Fang-/Interaktionspfad erfassen, per Doppelklick schliessen,
@@ -1074,7 +1074,7 @@ bei Kamerawechsel weiterverwendet und bei Geometriewechsel verworfen.
 700 Tests, 180 Browservergleiche, Typecheck/Lint/Build bestanden; direkte Canvas-
 Auswahl von Wand und Fenster geprueft. 500 Waende: groesster gemessener Schritt
 4,3 ms, Bereitschaft nach ca. 1 s; bis dahin Vollscan. Keine Gesamt-FPS-Zusage.
-[Nachweis und Grenzen](docs/performance/SHARED_SOLID_PICKING.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SHARED_SOLID_PICKING.md).
 
 **Genau ein naechster Auftrag: V01a temporaeres Punkt-zu-Punkt-Messen in 2D.**
 Vorhandene gemeinsame Fang-/Interaktionsinfrastruktur verwenden, Distanz in Metern
@@ -1089,7 +1089,7 @@ jetzt sinnvoll; offene K-/V-Ziele und Leistungsgrenzen bleiben erhalten.
 PR203 nach gruener CI zusammengefuehrt. Ein Modellindex uebersteht Kamerawechsel:
 500 Waende Abfragen inkl. erster nach Wechsel ca. 0,1 statt 18,5-19 ms, Aufbau
 jedoch einmalig 153 ms. 699 Tests, 180 Browservergleiche, Typecheck/Lint/Build bestanden.
-[Nachweis und Grenzen](docs/performance/WORLD_PICKING_PILOT.md).
+[Nachweis und Grenzen](docs/archiv/messungen/WORLD_PICKING_PILOT.md).
 
 **Genau ein naechster Auftrag: K07g gemeinsamer Trefferdienst fuer stabile 3D-
 Display-Geometrie.** Lebenszeit an Geometrie binden, Kamera wiederverwenden,
@@ -1102,7 +1102,7 @@ PR202 nach gruener CI zusammengefuehrt. Projizierter Kandidatenindex: 180
 Browservergleiche und 697 Tests bestanden; Typecheck/Lint/Build erfolgreich.
 500 Waende: Abfrage ca. 0,1 statt 19,5-20,5 ms, aber Vorbereitung 42-57 ms je
 Projektion. Daher noch keine Produktintegration.
-[Nachweis und Entscheidung](docs/performance/PROJECTED_PICKING_PILOT.md).
+[Nachweis und Entscheidung](docs/archiv/messungen/PROJECTED_PICKING_PILOT.md).
 
 **Genau ein naechster Auftrag: K07f modellgebundener raeumlicher Gegenpilot.**
 Index ueber Kamerawechsel wiederverwenden; Aufbau/erste Abfrage/Folgen getrennt
@@ -1115,7 +1115,7 @@ PR201 nach gruener CI zusammengefuehrt. BimSolidView verwendet persistente
 Geometriepuffer und gemeinsame Kameramatrix; Canvas besitzt Kontextereignisse.
 695 Tests, Typecheck/Lint/Build und 180 Bildvergleiche bestanden. Echter Workspace:
 Kamera, Modell/Undo, Ebenensichtbarkeit, Fensterauswahl und Context-Restoration.
-[Nachweis und Grenzen](docs/performance/SOLID_RENDERER_INTEGRATION.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SOLID_RENDERER_INTEGRATION.md).
 
 **Genau ein naechster Auftrag: K07e isolierter Picking-Pilot.** Trefferkandidaten
 pro angezeigter Projektion vorbereiten; Wand/Fenster-ID, Tiefe, Verdeckung und
@@ -1127,7 +1127,7 @@ Andere K-/V-Ziele bleiben erhalten.
 PR200 nach gruener CI zusammengefuehrt. Auswahl/Konturen, Geometrie/Sichtbarkeit,
 Zoom/DPR und echte Context-Restoration in neun Bildvergleichen bestanden.
 695 Tests, Typecheck inkl. src, Lint und Build bestanden. Noch isolierter Pilot.
-[Nachweis und Grenzen](docs/performance/SOLID_LIFECYCLE_PILOT.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SOLID_LIFECYCLE_PILOT.md).
 
 **Genau ein naechster Auftrag: K07d begrenzte Produktanbindung in BimSolidView.**
 Eine Ressourcenverantwortung; Projektion, CPU-Picking und Konturen bewahren.
@@ -1141,7 +1141,7 @@ Geometriepuffer, gemeinsamer Projektionsmatrix. 180 Bildvergleiche bestanden,
 maximal zwei abweichende Pixel. 695 Tests, Typecheck, Lint und Build bestanden.
 500 Waende / eine Ansicht: CPU-Draw 72,3 ms versus nahe Timeraufloesung 0,1 ms.
 Kein GPU-/Framezeitnachweis, noch keine Produktumstellung.
-[Nachweis und Grenzen](docs/performance/SOLID_MATRIX_PILOT.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SOLID_MATRIX_PILOT.md).
 
 **Genau ein naechster Auftrag: K07c Pilot-Lebenszyklus absichern.** Geometrie/
 Sichtbarkeit, Auswahlmarkierung, Resize und Context-Verlust/Wiederherstellung
@@ -1154,7 +1154,7 @@ PR198 nach gruener CI zusammengefuehrt. Diagnose des bestehenden Renderers:
 25/100/500 Waende, 1/2/4 Ansichten, zwei Laeufe und je 21 Kontrollvergleiche.
 500 Waende / eine Ansicht: Draw-CPU 49-59 ms, davon 47-57 ms Projektion/Packen.
 694 Tests, Diagnose-Typecheck inkl. src, Lint und Build bestanden.
-[Messgrenzen und Rohdaten](docs/performance/SOLID_CAMERA_PROFILE.md).
+[Messgrenzen und Rohdaten](docs/archiv/messungen/SOLID_CAMERA_PROFILE.md).
 
 **Genau ein naechster Auftrag: K07b isolierter Kameramatrix-/Geometriepuffer-Pilot.**
 Bestehenden WebGL-Pfad verwenden; unveraenderte Weltgeometrie wiederverwenden,
@@ -1167,7 +1167,7 @@ PR197 nach gruener CI zusammengefuehrt. Element frei bewegen einer einzelnen
 2D-Wand nutzt den bestehenden Auswahladapter mit gewaehltem Ursprung.
 694 Tests, beide Typechecks, Lint und Build erfolgreich. Browser: Shift,
 Abbruch, Platzierung, Undo/Redo und Ansichtswechsel bestanden. 3D unveraendert.
-[Nachweis und Grenzen](docs/performance/SINGLE_WALL_SHARED_MOVE.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SINGLE_WALL_SHARED_MOVE.md).
 
 **Genau ein naechster Auftrag: K07a 3D-Kamera/Picking/mehrere Ansichten profilieren.**
 Ableitung, Projektion, Puffer und Picking getrennt messen; gleiche Geometrie/IDs
@@ -1181,7 +1181,7 @@ Solidableitung integriert; bestehender Ausgabe-/Renderervertrag erhalten.
 693 Tests, Typechecks, Lint und Build bestanden. Auswahlbewegung mit Wand/Fenster,
 Shift, Abbruch, Undo/Redo und Ansichtswechsel im DOM bestanden. 100-Wand-Kette:
 Vorbereitung 54,5 ms, laufend ca. 0,1 ms; keine Framezeitmessung.
-[Nachweis und Bediengrenze](docs/performance/SHARED_CHAIN_MOVE.md).
+[Nachweis und Bediengrenze](docs/archiv/messungen/SHARED_CHAIN_MOVE.md).
 
 **Genau ein naechster Auftrag: K06d Einzelwand-Freibewegung an vorhandenen
 Auswahlbewegungsadapter anbinden.** Ursprung, Fang/Eingabe, Kontext und Undo
@@ -1195,7 +1195,7 @@ PR195 nach gruener CI zusammengefuehrt. Nach einmalig vorbereitetem geloesten
 Anschluss kann dieselbe prepareTranslation eine statt aller Waende berechnen.
 692 Tests und 60 Browservergleiche bestanden. Bei 100 Waenden Median 4,30 ms
 auf unter Timeraufloesung 0,1 ms; Pilotvorbereitung 68,6 ms. Nicht produktiv.
-[Nachweis und Grenzen](docs/performance/PREPARED_CHAIN_MOVE.md).
+[Nachweis und Grenzen](docs/archiv/messungen/PREPARED_CHAIN_MOVE.md).
 
 **Genau ein naechster Auftrag: K06c in bestehende Bewegungsvorbereitung
 integrieren.** Gemeinsame Basispruefung statt doppelter Pilotvorbereitung,
@@ -1210,7 +1210,7 @@ PR194 nach gruener CI zusammengefuehrt. Eckketten/T-Gruppen mit 25/100 Waenden
 und Fenstern: 40 Koerper- und 40 Bewegungsvergleiche bestanden. Ein ausgewaehltes
 Element betrifft die ganze Komponente. Fensterfilter unter 0,1 ms; vorbereitete
 Bewegung der ersten Wand einer 100er-Eckkette ca. 4,15 ms. Kein Frame-Nachweis.
-[Details und Grenzen](docs/performance/CONNECTED_WALLS_PROFILE.md).
+[Details und Grenzen](docs/archiv/messungen/CONNECTED_WALLS_PROFILE.md).
 
 **Genau ein naechster Auftrag: K06b isolierter Pilot fuer Bewegung der ersten
 Wand einer freien Eckkette.** Stationaere Ableitungen wiederverwenden, fachliche
@@ -1224,7 +1224,7 @@ PR193 nach gruener CI zusammengefuehrt. Gemeinsamer Vorschaucache nutzt den
 geprueften zweiten rechtwinkligen Abschnitt; Platzierung und Folgeabschnitte
 behalten volle Pruefung. 688 Tests, beide Typechecks, Lint und Build bestanden.
 Canvas-Diagnose mit drei Abschnitten, Undo/Redo, Escape/Werkzeugwechsel bestanden.
-[Nachweis und Grenzen](docs/performance/SHARED_CHAIN_CORNER.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SHARED_CHAIN_CORNER.md).
 
 **Genau ein naechster Auftrag: K06a verbundene Wandzuege und dichte T-Anschluesse
 profilieren.** Betroffene Komponente, Konturableitung und Fensterzuordnung getrennt
@@ -1238,7 +1238,7 @@ PR192 nach gruener CI zusammengefuehrt. Isolierter Pilot verwendet bestehende
 Eck-/Wandkettenaktion in kleinem Umfang, sonst Vollpfad. 687 Tests und 60
 Browservergleiche bestanden; Typecheck und Lint bestanden. Bei 1.000 Elementen
 Median 10,10 -> 0,30 ms, Vorbereitung 24,3 ms. Keine produktive Anbindung.
-[Nachweis und Grenzen](docs/performance/PREPARED_CHAIN_CORNER.md).
+[Nachweis und Grenzen](docs/archiv/messungen/PREPARED_CHAIN_CORNER.md).
 
 **Genau ein naechster Auftrag: K04h zweiten rechtwinkligen Abschnitt zentral
 anbinden.** Kontext-/Abbruch-/Folgepunktbindung, Vollpfad fuer weitere Abschnitte
@@ -1252,7 +1252,7 @@ PR191 nach gruener CI zusammengefuehrt. Erster freier Abschnitt zentral an
 Wandkettenzustand gebunden; Folgeabschnitte und Anschlusskandidaten bleiben
 Vollpfad. 682 Tests, Typechecks, Lint und Build bestanden. Synthetischer Canvas-
 Ablauf mit Shift, zwei Abschnitten, einem Undo/Redo, Escape und Werkzeugwechsel
-bestanden. [Nachweis und Grenzen](docs/performance/SHARED_WALL_DRAWING.md).
+bestanden. [Nachweis und Grenzen](docs/archiv/messungen/SHARED_WALL_DRAWING.md).
 
 **Genau ein naechster Auftrag: K04g isolierter Pilot fuer den zweiten
 rechtwinkligen Abschnitt einer freien Wandkette.** Bestehende Eckregeln,
@@ -1266,7 +1266,7 @@ PR190 nach gruener CI zusammengefuehrt. Vorbereiteter erster freier Abschnitt
 verwendet bestehende Fachaktion, bei Kandidaten/Kontakten/ID-Kollision Vollpfad.
 681 Tests und 60 Browservergleiche bestanden. Bei 1.000 Elementen Median
 9,50 auf 0,10 ms; Vorbereitung 30,6 ms. Keine produktive Anbindung.
-[Nachweise und Grenzen](docs/performance/PREPARED_WALL_DRAWING.md).
+[Nachweise und Grenzen](docs/archiv/messungen/PREPARED_WALL_DRAWING.md).
 
 **Genau ein naechster Auftrag: K04f gemeinsame Zeichensitzung anbinden.**
 Nur erster freier Abschnitt; Basis/Ursprung, Abbruch, Werkzeugwechsel und
@@ -1280,7 +1280,7 @@ PR189 nach gruener CI zusammengefuehrt. Acht Browser-API-Faelle mit je 20 Zielen
 100/1.000 Elemente, erster/zweiter Abschnitt, ohne/mit Shift. Alle Vorschauen,
 Abschluesse und jeweils ein Ketten-Undo/Redo stimmen ueberein.
 Vorschau bei 1.000 Elementen Median rund 8 ms, Fang rund 0,1 ms. Kein separater
-Shift-Engpass belegt; keine Framezeitmessung. [Nachweis](docs/performance/WALL_DRAWING_PROFILE.md).
+Shift-Engpass belegt; keine Framezeitmessung. [Nachweis](docs/archiv/messungen/WALL_DRAWING_PROFILE.md).
 
 **Genau ein naechster Auftrag: K04e isolierter vorbereiteter Pilot fuer den ersten
 freien Wandabschnitt.** Bestehende Fachregeln, Vergleich gegen Vollpfad,
@@ -1296,7 +1296,7 @@ jetzt in Application und wird zentral von previewEdit genutzt. Vollstaendige
 Bestaetigung und ein Undo-Schritt bleiben erhalten. 677 Tests bestanden;
 DOM-Ablauf mit freier und T-Wand einschliesslich Shift, Abbruch, Platzierung,
 Undo/Redo und Ansichtswechsel bestanden. Kein Hardware-Latenznachweis.
-[Nachweis und Grenzen](docs/performance/SHARED_ENDPOINT_PREVIEW.md).
+[Nachweis und Grenzen](docs/archiv/messungen/SHARED_ENDPOINT_PREVIEW.md).
 
 **Genau ein naechster Auftrag: K04d Wandzeichnen-/Wandketten-Vorschau vermessen.**
 Vorbereitung, Pointer-Vorschau und Bestaetigung bei 100/1.000 Elementen getrennt
@@ -1313,7 +1313,7 @@ axiale Verlaengerung des T-Hauptwand-Endes ohne Ecken; bestehendes updateWall au
 vorbereiteter Gruppe, sonst Vollpfad. Keine produktive UI-Anbindung.
 674 Tests, Typechecks, Build und Lint bestanden (sechs bekannte Warnungen).
 60 Browservergleiche identisch; bei 1.000 Elementen Median 9,45 auf 0,40 ms,
-Vorbereitung 14,2 ms. [Nachweis und Grenzen](docs/performance/PREPARED_ENDPOINT_PILOT.md).
+Vorbereitung 14,2 ms. [Nachweis und Grenzen](docs/archiv/messungen/PREPARED_ENDPOINT_PILOT.md).
 
 **Genau ein naechster Auftrag: K04c gemeinsame Endpunkt-Interaktion anbinden.**
 Application-Vorbereitung, Sitzungs-/Basis-/Auswahlbindung, Abbruch und Fallback
@@ -1325,7 +1325,7 @@ Ablauf pruefen. Geltungsbereich nicht gleichzeitig erweitern. K-/V-Ziele bleiben
 
 PR186 nach gruener CI zusammengefuehrt (main 335546a). Acht Browser-API-Faelle,
 je 20 Ziele: 100/1.000 Elemente, ohne/mit T-Gruppen, ohne/mit Shift. Vorschau,
-Bestaetigung und Undo/Redo stimmen ueberein. [Befund und Grenzen](docs/performance/WALL_ENDPOINT_PROFILE.md).
+Bestaetigung und Undo/Redo stimmen ueberein. [Befund und Grenzen](docs/archiv/messungen/WALL_ENDPOINT_PROFILE.md).
 Bei 1.000 Elementen Vorschau ca. 3 ms ohne Anschluesse und 8-9 ms mit T-Gruppen;
 Fang/Shift ca. 0,1 ms. Kein DOM-/Renderer-Latenznachweis, Shift-Ruckeln bleibt offen.
 670 Tests, Typechecks, Build und Lint bestanden (sechs bekannte Warnungen).
@@ -1344,7 +1344,7 @@ Serialisierungen durch gemeinsamen strukturierten Modellvergleich ersetzt;
 Vollpruefungen, erste Serialisierungen, Groessenlimit und History erhalten.
 670 Tests, beide Typechecks, Build und Lint bestanden (sechs bekannte Warnungen).
 Alle 60 Browserfaelle stimmen mit JSON-Baseline ueberein; Modell-Commit Median
-54,75 auf 45,55 ms, No-op unveraendert. [Nachweis](docs/performance/MODEL_COMPARISON.md).
+54,75 auf 45,55 ms, No-op unveraendert. [Nachweis](docs/archiv/messungen/MODEL_COMPARISON.md).
 
 **Genau ein naechster Auftrag: K04a Wandendpunkt-Vorschau vermessen.** Freie und
 T-verbundene Wand mit Fenstern bei 100/1.000 Elementen; Vorbereitung, Pointer und
@@ -1357,7 +1357,7 @@ Renderer/Werkzeugumbau. Andere K-/V-Ziele bleiben; alte Folgeauftraege sind Hist
 
 PR184 mit grüner CI zusammengeführt (main bf244dd). Isolierte Diagnose mit je
 20 Modell-/No-op-/Sichtbarkeitsfällen; sämtliche Ergebnisse mit echtem Commit
-verglichen. [Messung und Grenzen](docs/performance/COMMIT_PHASE_PROFILE.md).
+verglichen. [Messung und Grenzen](docs/archiv/messungen/COMMIT_PHASE_PROFILE.md).
 Echter Commit Median 68,95 / 57,85 / 67,15 ms. Restarbeit verteilt sich auf
 Prüfung, Serialisierung und UTF-8-Größe; History-Verwaltung selbst kaum messbar.
 667 Tests, Typechecks, Build und Lint erfolgreich; sechs bekannte Warnungen.
@@ -1376,7 +1376,7 @@ Schema-9-Projektladen erzeugen geprüfte unveränderliche Asset-Handles. Bestehe
 Aktionen profitieren gemeinsam; Format, Limits und Modellprüfungen bleiben.
 667 Tests, beide Typechecks, Build und Lint erfolgreich (sechs bekannte Warnungen).
 Browserworkflow Import → Linien-/Wandänderung → Undo/Redo → Speichern/Laden und
-Bilddarstellung bestanden. [Details und Abnahme](docs/performance/ASSET_INGRESS.md).
+Bilddarstellung bestanden. [Details und Abnahme](docs/archiv/messungen/ASSET_INGRESS.md).
 
 **Genau ein nächster Auftrag: K05a Commit-Arbeit getrennt profilieren.** Mit
 Dreibild-Fixture Validierung, Serialisierung, Größe und Vergleich für normale
@@ -1390,7 +1390,7 @@ und die kleine Shift-Diagnose bleiben erhalten; ältere Folgeaufträge sind Hist
 PR182 mit grüner CI zusammengeführt (main ac129fc). Opt-in für vollständig
 geprüfte, eigene unveränderliche Assetobjekte im gemeinsamen Schema; produktive
 Import-/Ladegrenzen noch unverändert. Bestehende Linienaktion und History genutzt,
-keine duplizierte Modelllogik. [Nachweis](docs/performance/VALIDATED_ASSET_HANDLES.md).
+keine duplizierte Modelllogik. [Nachweis](docs/archiv/messungen/VALIDATED_ASSET_HANDLES.md).
 665 Tests, beide Typechecks, Build und Lint bestanden (sechs bestehende Warnungen).
 Gleiche K03-Fixture: Aktion Median 125,9 → 10,1 ms, Commit 287,9 → 62,1 ms;
 einmalige Vorbereitung 111,8 ms. Ein lokaler Lauf, keine Großprojektfreigabe.
@@ -1407,7 +1407,7 @@ Keine Cachelogik je Werkzeug. Ältere Folgeaufträge sind Historie; K-/V-Ziele b
 PR181 nach grüner CI unverändert zusammengeführt (main 629c7c8). Isolierter
 Vertragsprototyp: stabile Asset-IDs, gemeinsame unveränderliche Payloads,
 Version/Hash/Budgets, portable Speicherung und Altdatei-Roundtrip. Keine Änderung
-am produktiven Modell-/Dateiformat. [Messung und Grenzen](docs/performance/MODEL_ASSET_CONTRACT.md).
+am produktiven Modell-/Dateiformat. [Messung und Grenzen](docs/archiv/messungen/MODEL_ASSET_CONTRACT.md).
 Mit K03-Fixture 156 KB Manifest statt 3,75 MB Projekt; vier logische Assets nutzen
 drei Payloads. Kaltes Split/Unpack ist teuer. Serialisierungsgewinn ist noch kein
 Action-/Commit- oder physischer Speichergewinn.
@@ -1428,7 +1428,7 @@ für 100/1.000/5.000 Elemente, 200.000 Punkte, 100 verbundene Wände und drei PN
 Referenzen ergänzt. 1/10/50/100 History-Stände, Import/Platzierung/Commit,
 Speichern/Laden, IFC und 2D/3D-Aufbau erfasst. Nur Diagnose und Dokumentation geändert.
 656 Tests, Types/Build/Lint bestanden.
-[Befunde, Rohdaten und Messgrenzen](docs/performance/CAPACITY_BASELINE.md).
+[Befunde, Rohdaten und Messgrenzen](docs/archiv/messungen/CAPACITY_BASELINE.md).
 
 JPEG→PNG/Base64 wächst im Test stark; Referenzserie scheitert an Gesamtdateigrenze.
 Mit drei Bildern kosten kleine Änderungen inklusive History mehrere hundert ms.
@@ -1453,7 +1453,7 @@ Validierte 200.000-Punkt-Fixture reproduzierte vorher den RangeError; Tests,
 Datei-Roundtrip und Browser-Zoom/Einpassen bestehen jetzt. 656 Tests, beide
 Typprüfungen, Build/Lint bestanden. Sehr große räumliche Ausdehnung bleibt durch
 Mindestzoom begrenzt; kein allgemeiner Interaktivitätsnachweis großer Dateien.
-[Nachweise und Grenzen](docs/performance/LARGE_PLAN_BOUNDS.md).
+[Nachweise und Grenzen](docs/archiv/messungen/LARGE_PLAN_BOUNDS.md).
 
 **Genau ein nächster ausführbarer Auftrag: K03 Kapazitäts-Baselinebericht.**
 Bestehende Fixtures, verbundene Wände und mehrere PNG/JPEG-Referenzen verwenden;
@@ -1465,10 +1465,10 @@ bewahren. Die frühere React-Diagnose und neue Fachfunktionen bleiben eingeordne
 
 ## Nutzerabstimmung: Skalierbarkeit und erweiterte Produktvision — 08.10.2026
 
-Die [Entwicklungsabstimmung](docs/planning/DEVELOPMENT_ALIGNMENT_2026-10-08.md)
+Die [Entwicklungsabstimmung](docs/archiv/planung/planning-DEVELOPMENT_ALIGNMENT_2026-10-08.md)
 ordnet die erneute Architekturprüfung und den aktualisierten Funktionsupload ein.
 Sie ergänzt N01–N60 und AI01–AI35 um V01–V09; die vollständige Textquelle liegt
-in [docs/requirements](docs/requirements/FUNKTIONEN_2026-10-08_SOURCE.md).
+in [docs/requirements](docs/archiv/planung/requirements-FUNKTIONEN_2026-10-08_SOURCE.md).
 AGENTS.md und ARCHITECTURE.md verweisen auf diese Ergänzung.
 
 PR179 hat den vorgesehenen A/B-Vergleich bereits vorgelegt. Diesen laufenden
@@ -1509,7 +1509,7 @@ Vollpfad, Bedienung und ein Undo/Redo. Große Auswahl profitiert auch insgesamt;
 beim T-Paar dominiert andere React-Arbeit gegenüber der lokalen Wandberechnung.
 Fenstergrößen zwischen den T-Paar-Paaren verschieden, innerhalb der Paare identisch;
 keine gepoolte Auswertung. 654 Tests, Types/Build/Lint bestanden.
-[Messungen, Reproduktion und Grenzen](docs/performance/SELECTION_EXTRUSION_AB.md).
+[Messungen, Reproduktion und Grenzen](docs/archiv/messungen/SELECTION_EXTRUSION_AB.md).
 
 **Genau ein nächster ausführbarer Auftrag:** React-Anteil des T-Paars im
 Diagnoseharness nach Canvas/BimPlan, Hilfseingabe und Shell/Navigator aufschlüsseln.
@@ -1525,7 +1525,7 @@ Konturen, Anschlüsse und vollständige Commit-/History-Prüfung bleiben erhalte
 654 Tests, Types/Build/Lint und drei Browser-Vollpfadvergleiche bestanden.
 Lokale Geometrie im Drucktest 1,7/8,5/8,8 ms statt 3,4/16,1/16,3 ms;
 kein konsistenter Gewinn der gesamten Bildschirmvorschau nachgewiesen.
-[Änderungen, Messungen, Grenzen und Abnahme](docs/performance/SESSION_WALL_EXTRUSION.md).
+[Änderungen, Messungen, Grenzen und Abnahme](docs/archiv/messungen/SESSION_WALL_EXTRUSION.md).
 
 **Genau ein nächster ausführbarer Auftrag:** Kontrollierter alternierender
 A/B-Browservergleich mit identischer Instrumentierung: ursprüngliches T-Paar mit
@@ -1542,7 +1542,7 @@ PR176 mit grüner CI zusammengeführt (main bd8a31a). Diagnoseharness erlaubt
 Abbruch, Platzierung und ein Undo/Redo bestanden. Vorschau-Mediane 24,3/44,9/53,7 ms;
 lokale Geometrie im Drucktest durchschnittlich 3,4/16,1/16,3 ms je Ziel.
 Keine neue Produktänderung. 651 Tests, Types/Build/Lint bestanden.
-[Messdefinitionen, Rohberichte und Grenzen](docs/performance/SELECTION_SCALE_PROFILE.md).
+[Messdefinitionen, Rohberichte und Grenzen](docs/archiv/messungen/SELECTION_SCALE_PROFILE.md).
 
 **Genau ein nächster ausführbarer Auftrag:** Wiederholte Wandkörper-/Konturableitung
 in der vorbereiteten Auswahltranslation begrenzt optimieren, mit nachgewiesener
@@ -1556,7 +1556,7 @@ Volle Commit-/History-Validierung bleibt. Keine Migration weiterer Werkzeuge.
 PR175 zusammengeführt, Basis main db17289. Der gemeinsame Bestätigungsweg
 materialisiert Auswahlbewegungen jetzt einmal statt zweimal. Modell-/Kontext-
 und History-Prüfungen bleiben vollständig. Andere Werkzeuge behalten ihren Ablauf.
-[Messung, Tests und Abnahme](docs/performance/ATOMIC_SELECTION_CONFIRMATION.md).
+[Messung, Tests und Abnahme](docs/archiv/messungen/ATOMIC_SELECTION_CONFIRMATION.md).
 651 Tests, beide Typprüfungen, Build und Lint (6 bekannte Warnungen) bestanden.
 T-Paar-Browserparcours: Geometrie, Shift/Tab, Abbruch und ein Undo/Redo bestanden.
 Einzelmessung der Bestätigung: 2 → 1 Materialisierungen; kein allgemeines
@@ -1577,7 +1577,7 @@ Produktgeometrie und Modellvalidierung bleiben unverändert. Vier Regressionstes
 verhindern, dass echte Abweichungen, falsche Topologie oder fehlende Geometrie
 übersehen werden. 648 Tests, beide Typprüfungen, Build/Lint erfolgreich;
 der Browserparcours mit Shift-Auto-Repeat und Vollpfadvergleich besteht.
-[Nachweis und Einschränkungen](docs/performance/SHIFT_REPEAT_INPUT.md).
+[Nachweis und Einschränkungen](docs/archiv/messungen/SHIFT_REPEAT_INPUT.md).
 Das praktische sporadische Ruckeln ist noch nicht vollständig abgenommen.
 
 **Genau ein nächster ausführbarer Auftrag:** Vorbereitung und Bestätigung der
@@ -1593,7 +1593,7 @@ häufigere lange RAF-Abstände mit Shift. Der kontrollierte Vergleich belegt
 zusätzliche React-Commits durch Auto-Repeat: 481 statt 241 bei 240 Mausupdates.
 Der gemeinsame Tastatureingang verwirft jetzt unveränderte Wiederholungen:
 240 Commits, reine Wiederholungen ohne Mausbewegung verursachen keine Berechnung.
-[Messung, Rohberichte und Einschränkungen](docs/performance/SHIFT_REPEAT_INPUT.md).
+[Messung, Rohberichte und Einschränkungen](docs/archiv/messungen/SHIFT_REPEAT_INPUT.md).
 644 Tests, beide Typprüfungen, Build und Lint (6 bekannte Warnungen) bestanden.
 Zwei Shift-Läufe und ein freier Lauf bestehen Vollpfadvergleich und Bedienprüfung.
 Ein erster Konturvergleich schlug einmal fehl; seine Ursache bleibt offen.
@@ -1611,7 +1611,7 @@ Die separate Diagnoseseite kann jetzt echte Pointer-/Shift-Ereignisse, vorhanden
 Berechnungsphasen, React-Commits, RAF-Abstände und lange Hauptthread-Aufgaben
 aufzeichnen. Start/Stopp, 30-Sekunden-Grenze, maximal 10.000 Einträge und JSON-Export;
 kein neuer Modellpfad und keine Änderung der Produktionsoberfläche.
-[Anleitung, Nachweise und Grenzen](docs/performance/MANUAL_MOVEMENT_TRACE.md).
+[Anleitung, Nachweise und Grenzen](docs/archiv/messungen/MANUAL_MOVEMENT_TRACE.md).
 644 Tests bestanden, Typprüfungen/Lint/Build erfolgreich. Der Shift-Aussetzer
 ist weiterhin offen; die Bedienprüfung bestätigt den Recorder, keinen Bugfix.
 
@@ -1626,7 +1626,7 @@ Werkzeug-Sonderfälle. Die atomare Bestätigung bleibt anschließend vorgesehen.
 PR172 nach Nutzerfreigabe zusammengeführt (`main` 0bc64aa). Praktische
 Auswahlbewegung bestätigt, jedoch sporadisches Stehenbleiben mit Nachspringen
 bei Shift gemeldet: zwei T-verbundene Wände mit zwei Fenstern.
-[Diagnose und Rohmessungen](docs/performance/SHIFT_SELECTION_DIAGNOSIS.md).
+[Diagnose und Rohmessungen](docs/archiv/messungen/SHIFT_SELECTION_DIAGNOSIS.md).
 Der separate Browser-Harness prüft jetzt gehaltenes Shift, diese Konstellation,
 explizite Vierfachauswahl und kontinuierliche Eingaben. Geometrievergleich,
 Shift/Tab, Abbruch, Platzierung und ein Undo/Redo bestanden. Ein langer
@@ -1780,7 +1780,7 @@ und Invalidierung testen, dann denselben Sechs-Faelle-Parcours erneut messen.
 
 PR168 freigegeben und zusammengefuehrt. Der begrenzte Messauftrag A-01/A-04
 ist abgeschlossen; keine neue Produktfunktion oder Vorschauoptimierung in diesem Schritt.
-[Messbericht](docs/performance/ACTIVE_MOVEMENT_PROFILE.md) und sechs Einzelberichte
+[Messbericht](docs/archiv/messungen/ACTIVE_MOVEMENT_PROFILE.md) und sechs Einzelberichte
 mit je 21 Stichproben dokumentieren den realen gemeinsamen Handler-/Renderpfad
 mit synthetischen DOM-Ereignissen (keine Messung von Hardware- oder GPU-Latenz).
 
@@ -1811,7 +1811,7 @@ Der gerade vollstaendig validierte neue Snapshot wird fuer den Vergleich direkt
 serialisiert; seine UTF-8-Groessenpruefung bleibt explizit erhalten. Keine Caches
 fuer ungesicherte Eingaben, keine Lockerung der Datei- oder Geometrievalidierung.
 
-[Messbericht](docs/performance/A03_COMMIT_VALIDATION.md): 5000 Elemente mit PNG,
+[Messbericht](docs/archiv/messungen/A03_COMMIT_VALIDATION.md): 5000 Elemente mit PNG,
 9,33 MiB, je 21 Messungen im selben Browserlauf. Alter/neuer Commit Median
 1390,3/948,7 ms (-31,8 %); P95 1455,3/980,8 ms. Vollvalidierung 438,9 ms,
 kalte Wandableitung darin separat 200,9 ms. JSON-Vergleich/Groessencheck 54,5 ms.
@@ -1832,7 +1832,7 @@ Raeume bleiben zurueckgestellt.
 ## P0-Messreihe und A-02-Korrektur - 07.10.2026
 
 PR166 freigegeben und mit erhaltener Architektur-Aufgabenliste zusammengefuehrt.
-Browser-Parcours und Rohdaten: [P0_BROWSER_BASELINE](docs/performance/P0_BROWSER_BASELINE.md).
+Browser-Parcours und Rohdaten: [P0_BROWSER_BASELINE](docs/archiv/messungen/P0_BROWSER_BASELINE.md).
 Sechs Szenarien: 100/1000/5000 Elemente ohne/mit PNG, bis 9,33 MiB. Kernaktionen
 je 21 Stichproben, Auswahl je 22 Klicks, Median/P95 und JS-Heap-Snapshot dokumentiert.
 A-02 ersetzt beide vollstaendigen JSON-Formschluessel durch schwache Snapshot-
@@ -2092,7 +2092,7 @@ Speichern/Wiederöffnen. Kalibrierbedienung und PDF bleiben anschließend separa
 ## Bildreferenz-Planung - 07.10.2026
 
 PR160 freigegeben und in main d18990d integriert. Bestand und Daten-/Aktionsvertrag
-in docs/references/IMAGE_REFERENCE_PLAN.md dokumentiert. Schema 8 besitzt noch
+in docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md dokumentiert. Schema 8 besitzt noch
 keine Referenzen/Assets; Auswahl, Ebenen und Snapshot-History sind wiederverwendbar.
 Vorschlag: PNG/JPEG, eingebettete Asset-Daten, expliziter Geschossbezug und eine
 Transformation; Dateigröße muss das bestehende 10-MiB-Leselimit einhalten.
@@ -2130,7 +2130,7 @@ kleinen Implementierungsauftrag festlegen; kein PDF-Zerlegen oder Layouteditor.
 
 PR158 freigegeben und in main d2d3af9 integriert. Reproduzierbarer Generator
 scripts/generate-two-corner-t-fixtures.mjs und Abnahmeprotokoll
- docs/walls/TWO_CORNER_T_ACCEPTANCE.md ergänzt. Browser: automatisches Zeichnen
+ docs/archiv/planung/walls-TWO_CORNER_T_ACCEPTANCE.md ergänzt. Browser: automatisches Zeichnen
 auf Hauptwand mit zwei Ecken, Fenster entlang Host über T bewegen, Undo/Redo und
 3D geprüft. IFC unabhängig mit IfcOpenShell: Schema fehlerfrei, fünf Wände,
 ein Fenster, Soll-/Ist-Wandvolumen 21,41136 m³. Archicad-Abnahme ausstehend.
@@ -2592,7 +2592,7 @@ werkzeugunabhaengiger Auswahlbaustein fuer ALLE Elementtypen, bereits im ersten
 Verbindlich: Klick, Strg-Klick und aufgezogener Auswahlrahmen; nur sichtbare und
 aktive Ebenen. Auswahlbarkeit ist unabhaengig von Bewegungsfaehigkeiten.
 
-[Ueberarbeiteter Plan](docs/walls/SELECTION_MOVE_PLAN.md) trennt zentrale Auswahl-
+[Ueberarbeiteter Plan](docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md) trennt zentrale Auswahl-
 und Ebenenregeln von typbezogener Treffergeometrie. Nutzerklaerung: "aktive Ebenen"
 bedeutet alle eingeblendeten Ebenen; kein zusaetzlicher Sperrstatus.
 Rahmen-Randfaelle, Toggle und konkurrierende Zeichen-/Auswahlgesten bleiben als
@@ -2613,7 +2613,7 @@ keine Auswahlmenge. Ein Modellversuch zeigt: sequenzielles Verschieben von H/E/N
 erhaelt die Ecke, verliert aber den internen T-Anschluss. Gruppenbewegung braucht
 also eine gemeinsame Snapshot-Aktion statt wiederholter Einzelbewegungen.
 
-[Plan und Akzeptanzfaelle](docs/walls/SELECTION_MOVE_PLAN.md) dokumentieren die
+[Plan und Akzeptanzfaelle](docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md) dokumentieren die
 betroffenen Module, Wiederverwendung von ToolInteraction/Raster/Hilfseingabe,
 Fensterzuordnung, interne/externe Verbindungen und vorgeschlagene additive Auswahl.
 Bediengesten und Details sind als Vorschlag gekennzeichnet. Keine Laufzeit- oder
@@ -2678,7 +2678,7 @@ Diese Korrektur aendert nur die Planung, nicht die Laufzeitlogik von PR145.
 ## Ecke und T: begrenzter Umsetzungsplan — 06.10.2026
 
 PR143 ist freigegeben und in main. Der Plan in
-[docs/walls/CORNER_T_COMBINATION_PLAN.md](docs/walls/CORNER_T_COMBINATION_PLAN.md)
+[docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md](docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md)
 ordnet den aktuellen Code, einen Drei-Wand-Pruefaufbau und Akzeptanzfaelle zu.
 Ein lesender Modellversuch bestaetigt die atomare Ablehnung der Kombination.
 Wichtigster Befund: Das T-Hostrechteck wuerde eine vorhandene Eckkontur ersetzen;
@@ -3004,7 +3004,7 @@ und Nettovolumen geprüft. Browser: Schema-8-Datei geladen, 3D sichtbar, Save un
 normaler IFC-Button melden erfolgreiche Erstellung/Downloadanforderung. Der
 Browser-Automation lieferte keinen Downloadpfad; ein tatsächlicher Download-
 Dateirundlauf ist damit nicht nachgewiesen. JSON-Rundlauf automatisiert geprüft.
-Praktischer Test und Grenzen: docs/PERSISTENT_T_RELATIONS.md.
+Praktischer Test und Grenzen: docs/archiv/planung/PERSISTENT_T_RELATIONS.md.
 
 **Genau ein ausführbarer Folgeauftrag:** Den gemeinsamen 2D-Endpunktbewegungs-
 Pfad an die gespeicherte T-Aktion anbinden: Ein ausdrücklich gefangener,
@@ -3049,7 +3049,7 @@ verlängern/verkürzen lässt den T-Anker an seiner bisherigen Weltposition;
 bei Wegfall aus der Hauptwand löst sich die Verbindung. Einzelwandbewegung
 löst weiterhin ohne Mitnahme. Entscheidung im Architekturvertrag festgehalten.
 
-[Dauerhafte T-Verbindungen](docs/PERSISTENT_T_RELATIONS.md) ordnet Schema-8-
+[Dauerhafte T-Verbindungen](docs/archiv/planung/PERSISTENT_T_RELATIONS.md) ordnet Schema-8-
 Migration, stabile Bezüge ohne redundanten Anker, gemeinsame Konturverbraucher,
 Fenster, Bearbeitungsabsicht und Undo/Redo zu. Wichtigster Codebefund:
 inspectTOpenings -> validateProject -> connectedWallSolids würde bei direkter
@@ -3130,7 +3130,7 @@ unabhängig mit IfcOpenShell prüfen und eine Archicad-Testdatei bereitstellen.
 ## Aktueller Stand: T-Fensterprüfung konkretisiert — 06.10.2026
 
 PR128 freigegeben und übernommen (860abc1). Der Folgeauftrag ist als
-[Prüfentwurf](docs/T_WINDOW_VALIDATION.md) ausgearbeitet: Nebenfenster gegen
+[Prüfentwurf](docs/archiv/planung/T_WINDOW_VALIDATION.md) ausgearbeitet: Nebenfenster gegen
 gekürzte Kontur, Hauptfenster gegen die vollständige Kontaktbreite prüfen.
 Gemeinsame Modell-Toleranzen, Konturen und Extrusion weiterverwenden. Explizite
 Randindizes unterscheiden sich von der normalisierten Eckgehrung.
@@ -3146,7 +3146,7 @@ Keine neuen Tests/Builds für die reine Dokumentation; letzter Code-Nachweis aus
 PR128 bleibt 481 bestandene Tests, TypeScript/Build und Browserprüfung.
 
 **Genau ein ausführbarer Folgeauftrag:** Nach dokumentierter Antwort die
-Domain-Fensterprüfung gemäß docs/T_WINDOW_VALIDATION.md implementieren und an
+Domain-Fensterprüfung gemäß docs/archiv/planung/T_WINDOW_VALIDATION.md implementieren und an
 die temporäre T-Vorschau anbinden. Freie/berührende/überlappende Fenster beider
 Wände, Achslagen, Modellstandbindung und Nettovolumen prüfen. Keine Persistenz
 oder automatische T-Verknüpfung. Bis zur Antwort keine Berührungsregel umsetzen.
@@ -3222,7 +3222,7 @@ PR125 nach Nutzerfreigabe unverändert zusammengeführt (41f17ba). Der geprüfte
 Stand umfasst 475 bestandene Tests und fünf unabhängig validierte IFC-Beispiele.
 Dieser Folgeauftrag ändert ausschließlich Dokumentation, keine Modellfunktionen.
 
-Siehe [T-Anschluss-Arbeitsentwurf](docs/T_WALL_CONNECTION_PLAN.md): aktuelles
+Siehe [T-Anschluss-Arbeitsentwurf](docs/archiv/planung/T_WALL_CONNECTION_PLAN.md): aktuelles
 Endpunktpaar-Schema, unveränderte Hauptwand, gekürzter Nebenkörper, Öffnungen,
 Migration, Fangkontext, Undo sowie gemeinsame 2D/3D/IFC-Abnahmekriterien geprüft.
 T-spezifischer Achsanker und Folgen einer Hauptwandänderung bleiben offen;
@@ -3423,7 +3423,7 @@ IfcOpenShell 0.8.5 bestaetigt zwei regulaere Exporte (Ecke und geschlossener
 Grundriss): IFC4/EXPRESS, Beziehungen, Platzierung und Nettovolumina bestanden.
 Neue Archicad-Abnahme bleibt vom bereits bestaetigten expliziten Test getrennt.
 Reproduktion: scripts/generate-automatic-corner-fixtures.mjs und
-scripts/validate-ifc.py; siehe docs/AUTOMATIC_WALL_CONNECTIONS.md.
+scripts/validate-ifc.py; siehe docs/archiv/planung/AUTOMATIC_WALL_CONNECTIONS.md.
 
 **Genau ein ausfuehrbarer Folgeauftrag:** Fortlaufendes Zeichnen einer Wandkette
 ueber dieselbe Application-Erstellung und Fang-/Hilfseingabe integrieren. Nach
@@ -3557,7 +3557,7 @@ Vergleich exakt wie vor der Aenderung. 500-Punkte-Cap nun etwa 3,7-8,9 ms nach
 Vorbereitung; gemessene Application-Vorschau 28-36 ms. Vorher bis zu 6,3 Sekunden
 allein fuer den Cap. Kein Browser-FPS-Nachweis; grosse Projekte und Renderkosten
 bleiben separat. Details, reproduzierbarer Benchmark und Abnahmeablauf:
-docs/CONTOUR_EDGE_PERFORMANCE.md. Praktische Browserabnahme steht noch aus.
+docs/archiv/planung/CONTOUR_EDGE_PERFORMANCE.md. Praktische Browserabnahme steht noch aus.
 
 Der Nutzer bestaetigt am 05.10.2026 den erfolgreichen Archicad-Import des neuen
 IFC-Eckmodells einschliesslich Fenster und rechtwinkligem Wandanschluss.
@@ -3735,7 +3735,7 @@ Dieser Abschnitt ersetzt alle folgenden historischen Folgeauftraege.
 PR #111 nach Nutzerfreigabe normal gemergt (39b5b81). Dokumentationszweig:
 docs/wall-corner-offset-review, Basis fix/reference-selection-lifecycle.
 
-[Wand-Eckanschlussentwurf](docs/WALL_CORNER_PLAN.md) mit Schema 5, gemeinsamer
+[Wand-Eckanschlussentwurf](docs/archiv/planung/WALL_CORNER_PLAN.md) mit Schema 5, gemeinsamer
 Koerperableitung und korrigierten Einzelwand-Eckgriffen abgeglichen. Neun Beispiele
 fuer Versatz 0 und +/-0,18 bei Staerke 0,36 beschreiben konkrete Gehrungskoordinaten
 und Sollmengen. Rechenbeispiele mit bestehender Polygonvalidierung, Flaechenformeln
@@ -3787,7 +3787,7 @@ Gestrichelte Achse bleibt an der Zeichenposition. Zoom/Drehen und Ebene aus/ein
 pruefen. Bei zentrierter Wand bleibt die Bezugsachse trotz Koerper sichtbar.
 
 **Historischer, inzwischen abgeschlossener Folgeauftrag:** Den begrenzten Wand-Eckanschlussentwurf
-in docs/WALL_CORNER_PLAN.md gegen den jetzt implementierten Koerperversatz pruefen.
+in docs/archiv/planung/WALL_CORNER_PLAN.md gegen den jetzt implementierten Koerperversatz pruefen.
 Fuer zwei rechtwinklige gerade Waende gleicher Staerke konkrete Anschlussbeispiele
 mit Versatz 0 und +/- halber Staerke beschreiben; offene Nutzerentscheidungen zu
 expliziter/automatischer Verbindung und gemeinsamem Bearbeiten klar vorlegen.
@@ -3836,7 +3836,7 @@ ableiten; keine zweite Geometriequelle, Modellmutation oder neue Fangquelle.
 Auswahlwechsel, ausgeblendete Ebene, Versatz, Kamera/Zoom, Vorschau/Abbruch und
 Undo/Redo pruefen. Achse darf weder Picking noch Eckgriffe blockieren. Damit ist
 die feste Bezugsachse auch bei versetztem Koerper im Raum nachvollziehbar.
-Anschlussregeln bleiben separat offen (docs/WALL_CORNER_PLAN.md).
+Anschlussregeln bleiben separat offen (docs/archiv/planung/WALL_CORNER_PLAN.md).
 
 ## Bedienkorrektur: Referenzen beim Zoomen erhalten — 03.10.2026
 
@@ -4401,7 +4401,7 @@ Reproduzierbare Testprojekte mit 100, 1000 und 5000 geraden Elementen erzeugen. 
 
 ### Abschluss: Fang-Baseline — 03.10.2026
 
-Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/performance/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
+Reproduzierbarer Messlauf mit 100/1000/5000 Elementen abgeschlossen. Skript scripts/benchmark-snapping.mjs; Verfahren, Hardware, Ergebnisse und Einschränkungen unter docs/archiv/messungen/SNAP_BASELINE.md, Rohwerte in der benachbarten JSON-Datei. Referenzzahlen und Modellwechsel geprüft; ESLint für das Messskript und git diff --check erfolgreich. Anwendungscode unverändert, daher bestehende 225 Tests und Build-Nachweise nicht erneut ausgeführt. PR #51 bleibt zur Dokumentationsprüfung offen; dieser Schritt baut darauf auf.
 
 Bei 5000 Elementen: Aufbau Median 3403 ms, Neuaufbau nach Modellwechsel 4094 ms; Zeichnen/Direct Edit mit vier Referenzen 35,67/39,79 ms pro Abfrage. Keine Browser-Framerate-Aussage. Vollständige Segmentpaarprüfung als klar begrenzter erster Engpass identifiziert; keine Optimierung in diesem Messauftrag.
 
@@ -4427,7 +4427,7 @@ Nun Schritt 2 umsetzen: konservative räumliche Vorauswahl in segmentIntersectio
 
 ### Planung: lokale Fangabfrage statt globaler Schnittpunktaufbereitung — 04.10.2026
 
-Nutzerpräzisierung gegen project-references, candidates, ToolSnapPolicy, Hover und Konstruktion abgeglichen. docs/LOCAL_SNAP_QUERY_PLAN.md beschreibt Zuständigkeiten, Vertrag, Index-Lebenszyklus, getrennte entfernte Referenzen, Migration und Testmatrix. Kein Anwendungscode in diesem Planungsschritt geändert. Die globale Paar-Vorauswahl aus älteren Abschnitten und dem Baseline-Bericht ist als nächster Auftrag ersetzt, nicht zusätzlich auszuführen.
+Nutzerpräzisierung gegen project-references, candidates, ToolSnapPolicy, Hover und Konstruktion abgeglichen. docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md beschreibt Zuständigkeiten, Vertrag, Index-Lebenszyklus, getrennte entfernte Referenzen, Migration und Testmatrix. Kein Anwendungscode in diesem Planungsschritt geändert. Die globale Paar-Vorauswahl aus älteren Abschnitten und dem Baseline-Bericht ist als nächster Auftrag ersetzt, nicht zusätzlich auszuführen.
 
 Wichtige Abhängigkeiten: activeSources/withConstructionReferences dürfen entfernte Blätter nicht anhand lokaler Treffer invalidieren; sameHoverSession darf nicht an der wechselnden lokalen Ergebnisliste hängen; Hover-Segmenttracking muss denselben Suchdienst verwenden. Index in Modellkoordinaten, CSS-Radius pro Abfrage; ursprüngliche Segmente bleiben unbeschnitten. Sofortiger Fang und 600-ms-Erwerb bleiben getrennt.
 
@@ -4435,14 +4435,14 @@ Verbindliche Zielregeln in ARCHITECTURE.md ergänzt; AABB-Baum, API-Namen und an
 
 ### Abgeschlossener Folgeauftrag: lokalen Quellensuchdienst nachweisen
 
-Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/LOCAL_SNAP_QUERY_PLAN.md.
+Primitive Modellquellen ohne globale Kreuzungen ableiten; räumlichen Index mit vollständigem Quellen-Lookup und lokaler Punkt-/Segmentabfrage in CSS-Radius aufbauen. Lokale Schnittreferenzen mit bisheriger Geometrie, Identität und Blattabhängigkeiten berechnen. Differentialtests zum Vollaufbau innerhalb des Suchradius, einschließlich langer Segmente und numerischer Grenzen; reproduzierbare Messung mit 100/1000/5000 Elementen. Noch keine UI-/Hover-Umschaltung, keine neue Fangart und keine leeren Klassen. Der funktionierende Suchdienst liefert den Nachweis für die anschließende gemeinsame Integration gemäß docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md.
 
 
 ### Abschluss: lokaler Quellensuchdienst — 04.10.2026
 
 projectSnapPrimitives trennt die vorhandene primitive Ableitung von der globalen Schnittpunktliste. Alter Produktionspfad unverändert. Neuer Dienst application/snapping/local-sources.ts verwendet einen statischen AABB-Baum in geometry/spatial/box-index.ts mit opaken Quellenschlüsseln, unveränderlichen Quellen und vollständigem Lookup. Separate Punkt-/Segmentabfragen, konservative Toleranzpolsterung und lokale Schnittberechnung über den bestehenden Dienst. Lange Segmente bleiben vollständig; Ausgabe in alter Quellenreihenfolge. Quellenausschluss wirkt vor Paarbildung. Cache je unveränderlichem Project; kein globales Schnittpunktverzeichnis.
 
-232 Tests bestanden; TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bekannte Warnungen. Differentialtests zu Vollaufbereitung: deterministische Zufallsgeometrie, lange Kreuzungen, Berührung/Überlappung, schräge/fast parallele/kurze Segmente, große Koordinaten, mehrere Maßstäbe, Nullradius und numerische Boxgrenzen. Quellenidentität, Ausschlüsse, gefrorene Daten, Undo/Redo/Laden und entfernte Lookups geprüft. Benchmark mit 100/1000/5000 Elementen erfolgreich; Methodik/Rohwerte in docs/performance/LOCAL_SOURCES.md. 5000 Elemente: Indexaufbau Median 121,75 ms, lokale Suche 0,0143 ms mit einem lokalen Paar. Keine Aussage zur vollständigen Fangabfrage oder Browser-Framerate; UI nicht umgeschaltet.
+232 Tests bestanden; TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bekannte Warnungen. Differentialtests zu Vollaufbereitung: deterministische Zufallsgeometrie, lange Kreuzungen, Berührung/Überlappung, schräge/fast parallele/kurze Segmente, große Koordinaten, mehrere Maßstäbe, Nullradius und numerische Boxgrenzen. Quellenidentität, Ausschlüsse, gefrorene Daten, Undo/Redo/Laden und entfernte Lookups geprüft. Benchmark mit 100/1000/5000 Elementen erfolgreich; Methodik/Rohwerte in docs/archiv/messungen/LOCAL_SOURCES.md. 5000 Elemente: Indexaufbau Median 121,75 ms, lokale Suche 0,0143 ms mit einem lokalen Paar. Keine Aussage zur vollständigen Fangabfrage oder Browser-Framerate; UI nicht umgeschaltet.
 
 ### Abgeschlossener Folgeauftrag: lokalen Dienst gemeinsam an Fang und Hover anbinden
 
@@ -4453,7 +4453,7 @@ ToolSnapPolicy/SnapContext, Kandidaten- und Hoverpfad gemeinsam auf lokalen Such
 
 PR #55 nach Freigabe normal in seinen Zielzweig docs/local-snap-query-plan übernommen (d3aa81e); main und ältere offene PRs unverändert. Neuer Branch feat/local-snap-integration. BimPlan bindet einen modell- und werkzeuggebundenen Suchadapter ein. Zeichnen, Idle-Hover und Direct Edit verwenden denselben Einstieg; die Produktionsansicht erzeugt keine globale Schnittpunktliste mehr. Kandidatenrangfolge und exakte Geometrie bleiben bestehen. Entfernte aktive Referenzen und konstruierte Schnittpunkte werden anhand ihrer vollständigen Modellquellen validiert. Die stabile Adapteridentität trennt Hover-Sitzungen von wechselnden lokalen Trefferlisten; Zoom erhält Referenzen.
 
-235 Tests bestanden; TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bekannte React-Refresh-Warnungen. Neue Vergleiche prüfen den lokalen gegen den vollständigen Resolver mit Bearbeitungsachsen, Zeichnen, Shift/Ortho/Snap aus, entfernten Führungen und veralteten Quellen. Ein echter Segmentschnittpunkt wird sofort gefangen und erst nach 600 ms zur Referenz. Vollständige Abfragemessung mit 100/1000/5000 Elementen in docs/performance/LOCAL_INTEGRATION.md, getrennt vom Indexaufbau.
+235 Tests bestanden; TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bekannte React-Refresh-Warnungen. Neue Vergleiche prüfen den lokalen gegen den vollständigen Resolver mit Bearbeitungsachsen, Zeichnen, Shift/Ortho/Snap aus, entfernten Führungen und veralteten Quellen. Ein echter Segmentschnittpunkt wird sofort gefangen und erst nach 600 ms zur Referenz. Vollständige Abfragemessung mit 100/1000/5000 Elementen in docs/archiv/messungen/LOCAL_INTEGRATION.md, getrennt vom Indexaufbau.
 
 Browserabnahme im separaten Tab: Idle-Hover aktiviert Referenz; freie Wandaußenecke besitzt sofort Ursprung. Zwei Linienenden erfassen erzeugt drei Ringe; ihr Hilfslinienschnitt (5;2) wird vierte Referenz. Alle vier bleiben beim Zoom erhalten. Bestätigte Ecke (5;2), Undo (3;0,18), Abbruch eines neuen Entwurfs unverändert, Redo (5;2), jeweils Rundung < 1e-14 m. Nutzerprojekt im ursprünglichen Tab unverändert.
 
@@ -4472,7 +4472,7 @@ PR #56 nach ausdrücklicher Freigabe normal in docs/local-snap-query-plan übern
 
 238 Tests bestanden, TypeScript und Build erfolgreich, ESLint 0 Fehler/6 bekannte Warnungen. Dichte schräge Quellen und lokale Kreuzungen bei mehreren Zoomstufen stimmen mit dem vollständigen Resolver überein. Bewegte Fenster schließen eigene und Hostquellen vor Schnittbildung sowie bei aktiven Führungen aus. Konstruierte Referenzen werden nach Änderung einer Blattquelle verworfen; nur der passende Undo-Snapshot ist wieder gültig. Dies reaktiviert keine UI-Sitzung nach Undo.
 
-Messung: docs/performance/DENSE_SNAPPING.md und zugehörige Rohwerte. 500 schräge parallele Linien ohne lokalen Treffer: 124750 Paarprüfungen, Median 32,01 ms. 500 Linien mit sehr vielen echten lokalen Kreuzungen: Median 1001,86 ms. Synthetische Stressfälle, keine typische Projekt- oder Browser-Framerate-Aussage. Produktionscode identisch mit PR #56, daher dessen praktische Abnahme weiter gültig; keine neue Browserprüfung behauptet.
+Messung: docs/archiv/messungen/DENSE_SNAPPING.md und zugehörige Rohwerte. 500 schräge parallele Linien ohne lokalen Treffer: 124750 Paarprüfungen, Median 32,01 ms. 500 Linien mit sehr vielen echten lokalen Kreuzungen: Median 1001,86 ms. Synthetische Stressfälle, keine typische Projekt- oder Browser-Framerate-Aussage. Produktionscode identisch mit PR #56, daher dessen praktische Abnahme weiter gültig; keine neue Browserprüfung behauptet.
 
 Praktischer Abnahmetest: Fenster auf seiner Wand bewegen; die eigene Wand darf kein externes Fangziel werden. Zwei externe Punkte als Referenzen aktivieren, deren Hilfslinienschnitt erfassen, eine zugrunde liegende Linie ändern und eine neue Bewegung beginnen: alte Hilfspunkte dürfen nicht weiterwirken.
 
@@ -4485,7 +4485,7 @@ Zwischen AABB-Abfrage und lokaler Schnittberechnung einen konservativen geometri
 
 Konservativer Segment-/Suchquadrat-Test in geometry/intersections/segment-box.ts; local-sources wendet ihn nach Boxsuche und Werkzeugfilter vor Paarbildung an. Originalsegmente und vollständiger Quellenlookup bleiben erhalten. Sechs neue Tests sowie 41 vorhandene reine Engine-Testfälle isoliert bestanden. Die vollständige Projekttestsuite, TypeScript, Build, Lint und Browserabnahme sind in dieser Umgebung mangels installierter Abhängigkeiten offen; kein produktionsreifer Abschluss behauptet. Draft auf Basis von PR #57, kein Merge.
 
-Isolierter Vergleich gleicher Messgeometrie ohne Fixture-Validator: 500 falsche Boxüberlappungen ergeben 0 statt 124750 Paare, Median 0,30 statt 20,38 ms. Echte dichte Kreuzungen behalten 124750 Paare und kosten 911,68 ms; dieser Engpass bleibt bestehen. Verfahren, Grenzen und Rohwerte: docs/performance/LOCAL_PROXIMITY.md.
+Isolierter Vergleich gleicher Messgeometrie ohne Fixture-Validator: 500 falsche Boxüberlappungen ergeben 0 statt 124750 Paare, Median 0,30 statt 20,38 ms. Echte dichte Kreuzungen behalten 124750 Paare und kosten 911,68 ms; dieser Engpass bleibt bestehen. Verfahren, Grenzen und Rohwerte: docs/archiv/messungen/LOCAL_PROXIMITY.md.
 
 ### Abgeschlossener Folgeauftrag: Segmentvorauswahl vollständig abnehmen
 
@@ -4501,7 +4501,7 @@ Browser im separaten Tab: Segmentinneres als Referenz erfasst, freie Wandecke mi
 
 Repository-Benchmark einschließlich Projektvalidator erneut ausgeführt; LOCAL_PROXIMITY.validated.json. 500 entfernte Diagonalen: 0 Paare, Median 0,337 ms; echte dichte Kreuzungen: 124750 Paare, Median 1242,13 ms, weiterhin ungelöst. Keine direkte Beschleunigungsbehauptung gegenüber isolierter Fremdmessung.
 
-Nutzerwunsch zur optionalen Referenzauswahl aufgenommen: docs/REFERENCE_SELECTION_PLAN.md. Frühere Profilierung zurückgestellt; keine Auslöseschwelle oder Bedienänderung implementiert.
+Nutzerwunsch zur optionalen Referenzauswahl aufgenommen: docs/archiv/planung/REFERENCE_SELECTION_PLAN.md. Frühere Profilierung zurückgestellt; keine Auslöseschwelle oder Bedienänderung implementiert.
 
 ### Abgeschlossener Folgeauftrag: Vertrag für optionale Referenzauswahl festlegen
 
@@ -4510,7 +4510,7 @@ Entwurf gegen gemeinsame ToolSnapPolicy, Hover und Picking abgleichen. Zustands-
 
 ### Abschluss: Referenzauswahl-Vertrag — 04.10.2026
 
-docs/REFERENCE_SELECTION_PLAN.md gegen lokale Quellen, ToolInteraction, Hover und Pointer-/Keyboardpfad abgeglichen. Vorgeschlagene Einstiegsschwelle >32 Segmente, Rückkehr <=24 für 250 ms; vorläufig und im Umsetzungsschritt zu messen. 600 ms Hover bleibt unabhängig. Auswahl filtert ausschließlich Segmentpaare, erhält normale Punktziele und aktive Führungen. Arbeitskopie/Abbruch, Mehrdeutigkeit, Polyline-Vorgangsidentität und Idle-Sitzung beschrieben. Keine Nutzerentscheidung über konkrete Zahlen behauptet.
+docs/archiv/planung/REFERENCE_SELECTION_PLAN.md gegen lokale Quellen, ToolInteraction, Hover und Pointer-/Keyboardpfad abgeglichen. Vorgeschlagene Einstiegsschwelle >32 Segmente, Rückkehr <=24 für 250 ms; vorläufig und im Umsetzungsschritt zu messen. 600 ms Hover bleibt unabhängig. Auswahl filtert ausschließlich Segmentpaare, erhält normale Punktziele und aktive Führungen. Arbeitskopie/Abbruch, Mehrdeutigkeit, Polyline-Vorgangsidentität und Idle-Sitzung beschrieben. Keine Nutzerentscheidung über konkrete Zahlen behauptet.
 
 Nur Dokumentation verändert; kein neuer Test-/Build-/Browserlauf nötig. Bestehende 244 Tests und Abnahme aus PR #58 beziehen sich auf unveränderten Anwendungscode. PR #58 und #57 weiterhin offen; kein Merge in diesem Planungsauftrag.
 
@@ -4523,7 +4523,7 @@ Primitive lokale Kandidatensuche und Paarbildung trennen. Gemeinsamen reinen Dic
 
 Primitive Suche von Paarbildung getrennt. createToolSourceQuery bewacht standardmäßig alle Produktionsabfragen (>32 Segmente); reiner Application-Controller steuert Rückkehr bei <=24 für 250 ms, React liefert Zeit/Ereignisse. Gemeinsamer Pausenparameter für Hover und Pointerresolver. End-/Mittelpunkte, Raster und aktive entfernte Referenzen bleiben verfügbar. Lesbarer Viewportstatus ohne Popup oder funktionslosen Auswahlbutton.
 
-247 Tests, TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bestehende Warnungen. Grenz-, Ausschluss-, Referenz- und Vergleichstests bestanden. Browser mit 48 Kreuzungen: Idle-Hover, Zeichnen, freie Wandbewegung, erhaltener Mittelpunktfang, Referenz nach Zoom, Wiederaufnahme außerhalb und Linienabschluss erfolgreich. Messung: docs/performance/SNAP_DENSITY.md. 32 Segmente Median 2,373 ms, 33 Segmente pausiert 0,261 ms; keine Framerate-Zusage.
+247 Tests, TypeScript und Build erfolgreich; ESLint 0 Fehler/6 bestehende Warnungen. Grenz-, Ausschluss-, Referenz- und Vergleichstests bestanden. Browser mit 48 Kreuzungen: Idle-Hover, Zeichnen, freie Wandbewegung, erhaltener Mittelpunktfang, Referenz nach Zoom, Wiederaufnahme außerhalb und Linienabschluss erfolgreich. Messung: docs/archiv/messungen/SNAP_DENSITY.md. 32 Segmente Median 2,373 ms, 33 Segmente pausiert 0,261 ms; keine Framerate-Zusage.
 
 Praktischer Test: viele Linien kreuzen lassen, Maus darüber bewegen. Hinweis erscheint ohne Dialog; Mittelpunkt bleibt fangbar. Auf weniger dichte Stelle fahren, kurze Wiederaufnahme abwarten. Beim Zeichnen und Bearbeiten wiederholen; Zoom erhält Referenzen.
 
@@ -4531,7 +4531,7 @@ Grenzen: dichte automatische lokale Schnittpunkte bewusst pausiert, manuelle Ref
 
 ### Abgeschlossener Folgeauftrag: temporäre Segmentauswahl gemeinsam integrieren
 
-Optionale Auswahl gerader Segmentquellen für einen laufenden Vorgang implementieren: gemeinsamer Application-Zustand mit Arbeitskopie/Übernehmen/Abbruch, Vorgangsidentität über Polylinienpunkte hinweg und Auswahlfilter vor Paarbildung. Canvas-Auswahl suspendiert Modellbestätigungen, bietet Mehrdeutigkeitsliste und dezente Abblendung. Aufheben, Idle-Lebenszyklus, Zoom, Modellwechsel und aktive Referenzen gemäß docs/REFERENCE_SELECTION_PLAN.md testen. Zunächst Segmentauswahl; explizite Punktübernahme folgt separat. Keine per-Werkzeug-Fangkopien.
+Optionale Auswahl gerader Segmentquellen für einen laufenden Vorgang implementieren: gemeinsamer Application-Zustand mit Arbeitskopie/Übernehmen/Abbruch, Vorgangsidentität über Polylinienpunkte hinweg und Auswahlfilter vor Paarbildung. Canvas-Auswahl suspendiert Modellbestätigungen, bietet Mehrdeutigkeitsliste und dezente Abblendung. Aufheben, Idle-Lebenszyklus, Zoom, Modellwechsel und aktive Referenzen gemäß docs/archiv/planung/REFERENCE_SELECTION_PLAN.md testen. Zunächst Segmentauswahl; explizite Punktübernahme folgt separat. Keine per-Werkzeug-Fangkopien.
 
 
 ### Abschluss: temporäre Segmentauswahl — 04.10.2026
@@ -4589,7 +4589,7 @@ Vorhandene 3D-Kamera, Picking und gemeinsame ToolInteraction gegen den 2D-Fangpf
 
 ### Abschluss: Vertrag für horizontale 3D-Arbeitsebene — 04.10.2026
 
-Dokumentationsauftrag auf acc5c44 (PR #63 weiterhin offen, kein Merge). Vorhandene orthographische Kamera, Solid-/Wand-Picking, gemeinsame ToolInteraction, skalare Fangmetrik und Moduswechsel im Workspace untersucht. docs/3D_WORKPLANE_PLAN.md trennt Codebefund, verbindliche bestehende Grenzen und Vorschläge. Startvorschlag z=0 passt zum aktuellen XY-Modell; keine erfundene Geschosshöhe oder freie Z-Bewegung. Eine Wand-ID aus pickWall ist noch kein geometrischer Bewegungsursprung.
+Dokumentationsauftrag auf acc5c44 (PR #63 weiterhin offen, kein Merge). Vorhandene orthographische Kamera, Solid-/Wand-Picking, gemeinsame ToolInteraction, skalare Fangmetrik und Moduswechsel im Workspace untersucht. docs/archiv/planung/3D_WORKPLANE_PLAN.md trennt Codebefund, verbindliche bestehende Grenzen und Vorschläge. Startvorschlag z=0 passt zum aktuellen XY-Modell; keine erfundene Geschosshöhe oder freie Z-Bewegung. Eine Wand-ID aus pickWall ist noch kein geometrischer Bewegungsursprung.
 
 Wichtiger Befund: schräge Ebenenansicht hat richtungsabhängige Pixelmaßstäbe. Exakte CSS-Metrik, konservative lokale Vorauswahl und gleiche Projektionsparameter für Renderer/Inverse sind nötig. Bei pitch=0 kollabiert die horizontale Ebene; ungültige Inverse darf keinen Zielpunkt bestätigen. Vorschau darf ihren eigenen Projektionsrahmen nicht verschieben. Lesende Rechnung mit vorhandener projectPoint und Testgrundriss bestätigt unterschiedliche Einheitsachsen (112,61/63,13 CSS-Pixel bei pitch=0,3; 800x600) und Singularität bei pitch=0.
 
@@ -4597,7 +4597,7 @@ Nur drei Markdown-Dateien geändert. Keine neuen Laufzeitfunktionen; keine neue 
 
 ### Abgeschlossener Folgeauftrag: gemeinsame orthographische Projektion und Ebeneninverse
 
-Vorhandene Vorwärtsprojektion in einen numerischen Baustein unter geometry/projections überführen und projectPoint kompatibel darauf delegieren. Rendering-Adapter für horizontale Ebene mit gemeinsamem Rahmen/Aspect/CSS-Rechteck, Inverse und strukturiertem Ungültigkeitsstatus ergänzen. Numerische Fehlerschranke begründen. Vorwärts-/Roundtrip-/Suchgrenzen-/Singularitätsfälle gemäß Abschnitt 8 von docs/3D_WORKPLANE_PLAN.md sowie bestehende Geometrie/Picking, gesamte Tests, TypeScript, Build und Lint prüfen; unveränderte 3D-Darstellung/Auswahl praktisch abnehmen. Kein Fang-Overlay, keine neue 3D-Modellaktion und keine separate Fangengine.
+Vorhandene Vorwärtsprojektion in einen numerischen Baustein unter geometry/projections überführen und projectPoint kompatibel darauf delegieren. Rendering-Adapter für horizontale Ebene mit gemeinsamem Rahmen/Aspect/CSS-Rechteck, Inverse und strukturiertem Ungültigkeitsstatus ergänzen. Numerische Fehlerschranke begründen. Vorwärts-/Roundtrip-/Suchgrenzen-/Singularitätsfälle gemäß Abschnitt 8 von docs/archiv/planung/3D_WORKPLANE_PLAN.md sowie bestehende Geometrie/Picking, gesamte Tests, TypeScript, Build und Lint prüfen; unveränderte 3D-Darstellung/Auswahl praktisch abnehmen. Kein Fang-Overlay, keine neue 3D-Modellaktion und keine separate Fangengine.
 
 ### Abschluss: gemeinsame orthographische Projektion — 04.10.2026
 
@@ -4687,7 +4687,7 @@ Die abgeschlossenen Metrikanschlüsse gegen den tatsächlichen 3D-Viewport prüf
 
 PR #70 nach Freigabe normal nach fix/reference-selection-lifecycle übernommen (509d133), main unverändert. Neuer Dokumentationszweig docs/3d-interaction-contract. BimSolidView, CadViewport, CadWorkspace, pickWall und bisheriger Arbeitsebenenplan geprüft. Renderer verwendet gerundeten Backbuffer-Aspect, Auswahl CSS-Aspect; dies ist eine nachgewiesene Codeabweichung, noch kein reproduzierter Fehlklick. Wand-ID und Client-Menüanker sind kein geometrischer Ursprung. Vorschau kann heute Solid-Grenzen und damit den Rahmen verändern.
 
-docs/3D_INTERACTION_CONTRACT.md enthält Bedienalternativen für sichtbare Anker, verdeckte Quellen, Orbit versus Werkzeugklick und ungültige Inverse. Empfehlungen sind ausdrücklich keine bereits getroffenen Nutzerentscheidungen. Gemeinsame Modellaktionen, metrische Koordinaten, expliziter Ursprung und gleiche Projektionsparameter bleiben verbindlich. Historischen Arbeitsebenenplan als solchen gekennzeichnet; keine Metrikfunktion erneut geplant.
+docs/archiv/planung/3D_INTERACTION_CONTRACT.md enthält Bedienalternativen für sichtbare Anker, verdeckte Quellen, Orbit versus Werkzeugklick und ungültige Inverse. Empfehlungen sind ausdrücklich keine bereits getroffenen Nutzerentscheidungen. Gemeinsame Modellaktionen, metrische Koordinaten, expliziter Ursprung und gleiche Projektionsparameter bleiben verbindlich. Historischen Arbeitsebenenplan als solchen gekennzeichnet; keine Metrikfunktion erneut geplant.
 
 Nur vier Dokumente geändert; Pfade und Whitespace geprüft. Keine Laufzeitänderung, kein neuer Build oder Browsertest. Die zuletzt bestandenen 282 Tests/Build-/TypeScript-Prüfungen gehören zum unveränderten Anwendungsstand aus PR #70.
 
@@ -4731,7 +4731,7 @@ Praktisch ist noch kein neuer 3D-Fang sichtbar; die neue Abfrage wird automatisi
 
 ### Genau ein Folgeauftrag: 3D-Vorschau-Bedienregeln konkret freigeben
 
-Vor dem Anschluss an Mausereignisse die offenen Regeln aus docs/3D_INTERACTION_CONTRACT.md als kurze konkrete Entscheidungsvorlage fuer eine rein lesende 3D-Fangvorschau vorlegen: Umgang mit verdeckten Zielen, Aktivierung der Vorschau und Vorrang von Orbit gegenueber Hover/Referenzerwerb. Bestehende 600-ms-Regel, silbergraue Ringe und gemeinsame Engine bewahren. Nutzerentscheidung einholen, ohne aus PR-Freigaben eine neue Gesten- oder X-Ray-Regel abzuleiten. Erst danach die begrenzte Vorschau integrieren; noch keine Modellbewegung.
+Vor dem Anschluss an Mausereignisse die offenen Regeln aus docs/archiv/planung/3D_INTERACTION_CONTRACT.md als kurze konkrete Entscheidungsvorlage fuer eine rein lesende 3D-Fangvorschau vorlegen: Umgang mit verdeckten Zielen, Aktivierung der Vorschau und Vorrang von Orbit gegenueber Hover/Referenzerwerb. Bestehende 600-ms-Regel, silbergraue Ringe und gemeinsame Engine bewahren. Nutzerentscheidung einholen, ohne aus PR-Freigaben eine neue Gesten- oder X-Ray-Regel abzuleiten. Erst danach die begrenzte Vorschau integrieren; noch keine Modellbewegung.
 
 ### Abschluss: sichtbare 3D-Fangvorschau - 04.10.2026
 
@@ -4883,13 +4883,13 @@ Gemaess Entwicklungsleitfaden Etappe 4 die Ebenengrundlage vor weiteren Bauteile
 
 ### Ergebnis: Ebenenvertrag — 04.10.2026
 
-PR #83 nach Nutzerfreigabe direkt per Merge-Commit 26987d1 in fix/reference-selection-lifecycle uebernommen; keine erneute Testausfuehrung des bereits geprueften Commits. main unveraendert. Auf docs/layer-migration-contract Modell-/Dateigrenze, History, lokale Fangquellen und Guide-Etappe 4 mit den relevanten N-Anforderungen abgeglichen. Schema 1 hat noch keine Ebenen. [docs/LAYER_CONTRACT.md](docs/LAYER_CONTRACT.md) dokumentiert Bestand, technische Grenzen, Schema-2-Vorschlag, kollisionssichere deterministische Migration, Verantwortlichkeiten und Abnahmekriterien. ARCHITECTURE.md erhaelt die verbindlichen Grenzen; keine Produktionsdateien oder Daten geaendert.
+PR #83 nach Nutzerfreigabe direkt per Merge-Commit 26987d1 in fix/reference-selection-lifecycle uebernommen; keine erneute Testausfuehrung des bereits geprueften Commits. main unveraendert. Auf docs/layer-migration-contract Modell-/Dateigrenze, History, lokale Fangquellen und Guide-Etappe 4 mit den relevanten N-Anforderungen abgeglichen. Schema 1 hat noch keine Ebenen. [docs/archiv/planung/LAYER_CONTRACT.md](docs/archiv/planung/LAYER_CONTRACT.md) dokumentiert Bestand, technische Grenzen, Schema-2-Vorschlag, kollisionssichere deterministische Migration, Verantwortlichkeiten und Abnahmekriterien. ARCHITECTURE.md erhaelt die verbindlichen Grenzen; keine Produktionsdateien oder Daten geaendert.
 
 Globale versus ansichtsbezogene Sichtbarkeit, Host-/Fensterdarstellung, Auswahl bei Ausblenden und Ebenenloeschregeln bleiben offen. Fenster auf Ebene Fenster ist ein ausdruecklicher technischer Vorschlag, keine erfundene Nutzerentscheidung. Die zwoelf Guide-Standardebenen bleiben erhalten; Raum/Textelemente ergaenzen sie. Keine Umbenennung von 2D-Zeichnungen zu 2D-Ergaenzungen. Historische N01–N60-Matrix bleibt erhalten. Dokumentationspruefung: Quellpfade und Versionsannahmen abgeglichen, Diff auf Leerraumfehler geprueft; bestehender Nachweis 327 Tests aus PR #83, keine neue Test-/Browserabnahme behauptet. Offene manuelle Dateidialog-Abnahme bleibt bestehen.
 
 ### Abgeschlossener Folgeauftrag: Ebenendaten und Version-1-Migration
 
-Den begrenzten Auftrag und seine Abnahmekriterien in [docs/LAYER_CONTRACT.md](docs/LAYER_CONTRACT.md) umsetzen: Schema 2, zentrale Standardebenen, layerId fuer vorhandene Wand/Fenster/Linie, validierte deterministische Migration an der Ladegrenze sowie gemeinsame atomare Zuordnungsaktion mit stabilem Ziel-/Projektkontext. Erzeugungspfade zentral versorgen. Kein Sichtbarkeitsfeld, keine Ebenen-UI, kein Loeschen und keine neuen Bauteile. Alte und neue Dateien, ID-Kollisionen, invalide/stale Ziele, History, Geometrie-/IFC-Erhalt pruefen; Suite, TypeScript, Build und Lint ausfuehren. Sichtbarkeitsentscheidungen werden erst vor dem nachfolgenden Sichtbarkeitsauftrag geklaert.
+Den begrenzten Auftrag und seine Abnahmekriterien in [docs/archiv/planung/LAYER_CONTRACT.md](docs/archiv/planung/LAYER_CONTRACT.md) umsetzen: Schema 2, zentrale Standardebenen, layerId fuer vorhandene Wand/Fenster/Linie, validierte deterministische Migration an der Ladegrenze sowie gemeinsame atomare Zuordnungsaktion mit stabilem Ziel-/Projektkontext. Erzeugungspfade zentral versorgen. Kein Sichtbarkeitsfeld, keine Ebenen-UI, kein Loeschen und keine neuen Bauteile. Alte und neue Dateien, ID-Kollisionen, invalide/stale Ziele, History, Geometrie-/IFC-Erhalt pruefen; Suite, TypeScript, Build und Lint ausfuehren. Sichtbarkeitsentscheidungen werden erst vor dem nachfolgenden Sichtbarkeitsauftrag geklaert.
 
 ### Ergebnis: Ebenendaten und Migration — 04.10.2026
 
@@ -4947,9 +4947,9 @@ Vor der Implementierung den gemeinsamen Filtervertrag fuer Darstellung, Picking 
 
 ### Planungsstand nach PR #89 — 05.10.2026
 
-PR #89 nach Nutzerfreigabe normal zusammengefuehrt (48a896f), main unveraendert. docs/LAYER_VISIBILITY_PLAN.md dokumentiert Codeabgleich und vorhandenen allowed-Filter vor lokalen Paarvergleichen. Nutzerentscheidung: BIM-Projekt samt Arbeitsansichten teilt einen Filter; Ausschnitte/Abbilder haben unabhaengige Filter, die auch im Layoutbuch gelten. Kein vorgeschalteter BIM-Filter fuer Ausschnitte. Speicherung, Ausschluss vom Picking/Fang, Abbruch verborgener Bearbeitungsziele, Host-/Fensterregel und vollstaendiger IFC-Export bestaetigt. ARCHITECTURE.md aktualisiert. Startfilter neuer Ausschnitte und Undo-Semantik bleiben offen. Produktionscode unveraendert, Dokumentationsdiff geprueft.
+PR #89 nach Nutzerfreigabe normal zusammengefuehrt (48a896f), main unveraendert. docs/archiv/planung/LAYER_VISIBILITY_PLAN.md dokumentiert Codeabgleich und vorhandenen allowed-Filter vor lokalen Paarvergleichen. Nutzerentscheidung: BIM-Projekt samt Arbeitsansichten teilt einen Filter; Ausschnitte/Abbilder haben unabhaengige Filter, die auch im Layoutbuch gelten. Kein vorgeschalteter BIM-Filter fuer Ausschnitte. Speicherung, Ausschluss vom Picking/Fang, Abbruch verborgener Bearbeitungsziele, Host-/Fensterregel und vollstaendiger IFC-Export bestaetigt. ARCHITECTURE.md aktualisiert. Startfilter neuer Ausschnitte und Undo-Semantik bleiben offen. Produktionscode unveraendert, Dokumentationsdiff geprueft.
 
-Genau ein Folgeauftrag: die reine gemeinsame Eligibility-Policy fuer Wand/Fenster/Linie mit explizitem BIM-/DrawingDocument-Kontext implementieren und gemaess docs/LAYER_VISIBILITY_PLAN.md testen. Insbesondere dieselbe Ebene im BIM-Kontext verborgen und im Ausschnitt sichtbar pruefen. Noch keine UI-/Dateiformat-/Layout-Erweiterung in diesem ersten Auftrag.
+Genau ein Folgeauftrag: die reine gemeinsame Eligibility-Policy fuer Wand/Fenster/Linie mit explizitem BIM-/DrawingDocument-Kontext implementieren und gemaess docs/archiv/planung/LAYER_VISIBILITY_PLAN.md testen. Insbesondere dieselbe Ebene im BIM-Kontext verborgen und im Ausschnitt sichtbar pruefen. Noch keine UI-/Dateiformat-/Layout-Erweiterung in diesem ersten Auftrag.
 
 ### Ergebnis: gemeinsame Sichtbarkeitspruefung — 05.10.2026
 
@@ -5203,13 +5203,13 @@ Genau ein naechster Auftrag: den ersten Eckanschluss zweier gerader Waende anhan
 
 ### Wand-Eckanschluss: Bestandsaufnahme und Arbeitsentwurf — 05.10.2026
 
-PR #106 nach Freigabe normal gemergt (e65105a). Reiner Planungsauftrag auf docs/wall-corner-plan, keine Produktlogik geaendert. docs/WALL_CORNER_PLAN.md ordnet Schema/Modellaktionen, Grundriss, 3D-Zellen, IFC-Rechteckprofile, Fangquellen und History zu. Heutige Waende haben keine Anschlussrelation; getrennte Ableitungen duerfen keine widerspruechlichen Anschlusskoerper erhalten.
+PR #106 nach Freigabe normal gemergt (e65105a). Reiner Planungsauftrag auf docs/wall-corner-plan, keine Produktlogik geaendert. docs/archiv/planung/WALL_CORNER_PLAN.md ordnet Schema/Modellaktionen, Grundriss, 3D-Zellen, IFC-Rechteckprofile, Fangquellen und History zu. Heutige Waende haben keine Anschlussrelation; getrennte Ableitungen duerfen keine widerspruechlichen Anschlusskoerper erhalten.
 
 Vorschlag fuer spaeter: rechtwinklige Zwei-Wand-Ecke mit gleicher Staerke/Hoehe und ohne Oeffnung in der Endzone, gemeinsame Gehrungsgrenze, stabile Wand-IDs. Vorschlag ausdruecklich getrennt von verbindlichen Architekturregeln. Achswechsel, Anschlussabsicht/Persistenz, Mitbewegen von Nachbarn, ungleiche Staerken, Griffversatz bei Drehung und Oeffnungs-Endzone bleiben offen. Keine Nutzerentscheidung erfunden. Akzeptanzfaelle fuer 2D/3D/IFC, Reihenfolge/Richtung, History/Datei und Sichtbarkeit dokumentiert.
 
 Pruefung: referenzierte Quelldateien und lokale Markdown-Links vorhanden, git diff --check sauber. Keine neuen Laufzeittests oder Buildwiederholung fuer reine Dokumentation; unveraenderte Codebasis zuletzt 402 bestandene Tests und erfolgreicher Build. Keine Anschlussfunktion als implementiert bezeichnet.
 
-Genau ein naechster Auftrag: die bestehende zentrierte Achse der ausgewaehlten Wand im 2D-Grundriss als dezente pointer-transparente gestrichelte Linie darstellen, mit Vorschau-, Zoom- und Sichtbarkeitspruefung. Keine Achsverschiebung oder Anschluesse. Dies setzt die explizite N45-Voraussetzung vor Wandanschluessen um; Details und Abnahme in docs/WALL_CORNER_PLAN.md.
+Genau ein naechster Auftrag: die bestehende zentrierte Achse der ausgewaehlten Wand im 2D-Grundriss als dezente pointer-transparente gestrichelte Linie darstellen, mit Vorschau-, Zoom- und Sichtbarkeitspruefung. Keine Achsverschiebung oder Anschluesse. Dies setzt die explizite N45-Voraussetzung vor Wandanschluessen um; Details und Abnahme in docs/archiv/planung/WALL_CORNER_PLAN.md.
 
 ### Sichtbare Wandachse im Grundriss — 05.10.2026
 

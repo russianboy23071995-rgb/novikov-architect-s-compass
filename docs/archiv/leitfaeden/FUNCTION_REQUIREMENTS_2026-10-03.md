@@ -5,9 +5,9 @@
 ## Fortschreibung vom 08.10.2026
 
 Die erneut hochgeladene DOCX wurde vollständig als
-[Textquelle](docs/requirements/FUNKTIONEN_2026-10-08_SOURCE.md) erfasst.
+[Textquelle](docs/archiv/planung/requirements-FUNKTIONEN_2026-10-08_SOURCE.md) erfasst.
 Die Schlussabsätze sind in der
-[Entwicklungsabstimmung V01–V09](docs/planning/DEVELOPMENT_ALIGNMENT_2026-10-08.md)
+[Entwicklungsabstimmung V01–V09](docs/archiv/planung/planning-DEVELOPMENT_ALIGNMENT_2026-10-08.md)
 zugeordnet. N01–N60 bleiben erhalten; ihre historischen Statusangaben unten
 sind kein aktueller Implementierungsnachweis. Aktueller Code, Entwicklungsplan
 und verifizierte PR-Nachweise bestimmen den Fortschritt. Die neue Reihenfolge
@@ -151,7 +151,7 @@ Die derzeit zentrierte Wandachse soll bei ausgewählter Wand sichtbar und späte
 
 Bewusst „Ecke verbinden“; Einzelwandbewegung löst die Verbindung automatisch.
 Keine Anschlussimplementierung vorhanden. Neun Offsetbeispiele, atomare History
-und offene Endkappen-/Eckgriff-/Öffnungsfragen: [Wand-Eckanschlussentwurf](docs/WALL_CORNER_PLAN.md).
+und offene Endkappen-/Eckgriff-/Öffnungsfragen: [Wand-Eckanschlussentwurf](docs/archiv/planung/WALL_CORNER_PLAN.md).
 
 N44-Geometriegrundlage umgesetzt: domain/elements/wall/corner.ts mit 11 neuen Tests.
 Bruttokonturen ohne Öffnungen, UI, persistente Relation oder IFC-Anbindung;
@@ -210,7 +210,7 @@ Hoehe/Staerke sind im normalen Modell integriert, mit Speichern/Undo/IFC.
 Nutzer bestaetigt: Fenster duerfen den Anschlussabschluss nicht beruehren;
 Einzelwand wegbewegen loest und erzeugt wieder gerade Enden. Noch keine T-Knoten
 oder beliebigen Winkel. Wandketten folgen; Undo soll ausdruecklich die gesamte
-Kette rueckgaengig machen. Siehe docs/AUTOMATIC_WALL_CONNECTIONS.md.
+Kette rueckgaengig machen. Siehe docs/archiv/planung/AUTOMATIC_WALL_CONNECTIONS.md.
 
 ### Umsetzung 06.10.2026: Wandkette
 

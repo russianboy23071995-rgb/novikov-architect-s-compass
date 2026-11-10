@@ -432,7 +432,7 @@ CadWorkspace (Port 8080, Beispielprojekt, Fenster sichtbar):
 # Stufe 4: Fangindex nach Commit (24.10.2026)
 
 Basis: main `7f0cc91` (PR444), Branch `audit/snap-index-reuse`. Freigabe: Nutzer 24.10.2026
-(„freigabe und go“). Bezug: docs/snap-index-invalidation.md (PR435: vollständiger Neuaufbau,
+(„freigabe und go“). Bezug: docs/archiv/messungen/snap-index-invalidation.md (PR435: vollständiger Neuaufbau,
 weil damals keine unveränderte Schraffur ihre Identität behielt). Seit Stufe 1 bleiben
 unveränderte Elemente dieselben eingefrorenen Objekte; darauf baut dieser Schritt auf.
 

@@ -1,6 +1,6 @@
 # Bildunterlage (L23, Teil 1)
 
-Stand: 07.11.2026. Ein Bestandsplan, ein Scan oder ein Foto (PNG oder JPEG) liegt als Unterlage im Grundriss, wird über eine bekannte Strecke kalibriert und nachgezeichnet. Grundlage seit PR160: Import, Platzieren, Zweipunkt-Kalibrierung (docs/references/IMAGE_REFERENCE_PLAN.md). L23 Teil 1 macht daraus ein Werkzeug für den Alltag.
+Stand: 07.11.2026. Ein Bestandsplan, ein Scan oder ein Foto (PNG oder JPEG) liegt als Unterlage im Grundriss, wird über eine bekannte Strecke kalibriert und nachgezeichnet. Grundlage seit PR160: Import, Platzieren, Zweipunkt-Kalibrierung (docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md). L23 Teil 1 macht daraus ein Werkzeug für den Alltag.
 
 PDF als Unterlage ist nicht enthalten: Es bräuchte das npm-Paket pdf.js, und das ist nur mit Zustimmung erlaubt. DXF und DWG sind ein eigener Block.
 
