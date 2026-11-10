@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR728 · 1829 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR729 ·  automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md). Erledigt: PR-D1 Grundgerüst (PR727) und PR-D2 echte Dateien (PR728): Speichern schreibt in die Datei (alter Stand als .bak), Speichern unter, Öffnen über den System-Dialog, Zuletzt geöffnet, Speichern aus der Schließen-Frage. Als Nächstes PR-D3 Installer und Mac-Bau.
+- Nichts aktiv – Desktop-Programm ist erledigt (docs/DESKTOP.md): PR727 Grundgerüst, PR728 echte Dateien (Speichern in die Datei mit .bak, Speichern unter, Öffnen, Zuletzt geöffnet), PR729 Installer für Windows (.exe) und Mac (.dmg), bei jedem PR auf Windows- und Mac-Rechnern gebaut und gestartet. Noch nicht signiert. Empfohlen als Nächstes: Phase 3 Befehlsschicht.
 
 ## Was das Programm heute kann (Kurzfassung)
 

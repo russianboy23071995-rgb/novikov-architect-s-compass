@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** D – Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md): PR-D1 Grundgerüst (PR727) und PR-D2 echte Dateien (PR728) erledigt; Phase 3 Befehlsschicht danach.
-- **Letzter Meilenstein:** Desktop PR-D2 Echte Dateien
-- **Aktiver Einzelauftrag:** Desktop PR-D3 Installer (.exe, .dmg) und Mac-Bau mit Starttest auf GitHub.
-- **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht; offen: Gespräch zur Spracheingabe, Signieren/Beglaubigen.
+- **Phase:** D – Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md) erledigt: PR727 Grundgerüst, PR728 echte Dateien, PR729 Installer und Mac-Bau; als Nächstes Phase 3 Gemeinsame Befehlsschicht.
+- **Letzter Meilenstein:** Desktop PR-D3 Installer
+- **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte (§9).
+- **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht (§6); offen daneben: Gespräch zur Spracheingabe, Signieren/Beglaubigen, eigenes Programmsymbol.
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR728. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR729. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Desktop PR-D3 Installer und Mac-Bau (docs/DESKTOP.md). Erledigt: PR-D1 Grundgerüst (PR727), PR-D2 echte Dateien (PR728: Speichern in die Datei mit .bak, Speichern unter, Öffnen, Zuletzt geöffnet, Speichern beim Schließen).
+**Genau ein aktiver Einzelauftrag:** keiner – Desktop-Programm (Phase D) ist erledigt (PR727 Grundgerüst, PR728 echte Dateien, PR729 Installer .exe/.dmg mit Bau und Starttest auf Windows und Mac bei GitHub; docs/DESKTOP.md). Empfohlen als Nächstes: Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
