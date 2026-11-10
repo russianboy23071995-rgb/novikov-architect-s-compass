@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR722 · 1811 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR723 · 1814 automatische Tests grün
 
 ## Gerade aktiv
 
-- Dateisicherheit (Phase 1): Teil A erledigt (PR722) – „nicht gespeichert“ in der Kopfleiste mit Rückfrage beim Schließen, Dateiname mit Projektname und Uhrzeit, nur ein sichernder Tab je Projekt, automatischer Neuversuch, Meldung bei vollem Speicher. Teil B in Arbeit: ältere Sicherungsstände und Schutz beim Öffnen.
+- Nichts aktiv – Dateisicherheit (Phase 1) ist erledigt: „nicht gespeichert“ mit Rückfrage beim Schließen, Dateiname mit Projektname und Uhrzeit, ein sichernder Tab je Projekt, automatischer Neuversuch, Meldung bei vollem Speicher (PR722); bis zu zehn ältere Sicherungsstände und Schutz beim Öffnen einer Datei (PR723). Offen: echtes Speichern in die Datei mit dem Desktop-Programm. Empfohlen als Nächstes: Phase 2 Leistung.
 
 ## Was das Programm heute kann (Kurzfassung)
 

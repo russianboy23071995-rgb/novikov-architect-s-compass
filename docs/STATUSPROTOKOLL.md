@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | PR723 | `ba3efd8` | Dateisicherheit Teil B: ältere Sicherungsstände, Schutz beim Öffnen; 1814 Tests |
 | 2026-11-10 | PR722 | `ff122bc` | Dateisicherheit Teil A: nicht gespeichert, Dateiname, Tab-Sperre, Neuversuch; 1811 Tests |
 | 2026-11-10 | PR721 | `895a9fe` | Doku-Aufräumen Teil 2: Masterplan und Register verschlankt, Statusprotokoll, Leseroute; 1805 Tests       |
 | 2026-11-10 | PR720 | `f5e3c2f` | Doku-Aufräumen Teil 1: Verzeichnis, Ist-Stand aller Anforderungen, Archiv (D1, D2, D5)                   |

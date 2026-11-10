@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 1 – Dateisicherheit (Gesamtkarte §6): Teil A erledigt (PR722), Teil B in Arbeit.
-- **Letzter Meilenstein:** PR722 Dateisicherheit Teil A (nicht gespeichert, Dateiname, Tab-Sperre, Neuversuch); davor PR721 Doku-Aufräumen Teil 2, PR720 Doku-Aufräumen Teil 1.
-- **Aktiver Einzelauftrag:** Phase 1 Teil B – gestaffelte Sicherungsstände und Schutz beim Öffnen (S4/S3, docs/DATEISICHERHEIT.md).
+- **Phase:** 1 – Dateisicherheit erledigt (PR722–723), offen nur der Desktop-Datei-Port; als Nächstes Phase 2 Leistung (Gesamtkarte §6).
+- **Letzter Meilenstein:** PR723 Dateisicherheit Teil B (ältere Sicherungsstände, Schutz beim Öffnen); davor PR722 Dateisicherheit Teil A, PR721 Doku-Aufräumen Teil 2.
+- **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 2 Leistung (§9).
 - **Nächster Auftrag:** Phase 2 Leistung, zuerst Änderungskarte (§6).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR722. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR723. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Phase 1 Dateisicherheit, Teil B (S4 gestaffelte Sicherungsstände, S3 Schutz beim Öffnen). Teil A ist erledigt (PR722).
+**Genau ein aktiver Einzelauftrag:** keiner – Phase 1 Dateisicherheit ist erledigt (PR722–723, docs/DATEISICHERHEIT.md); offen bleibt der Desktop-Datei-Port, sobald das Rahmenwerk gewählt ist. Empfohlen als Nächstes: Phase 2 Leistung, zuerst Änderungskarte.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
