@@ -422,7 +422,7 @@ const StableNavigator = memo(NavigatorContent);
 /** Pointer-driven parent renders never rebuild the unchanged project tree. */
 /** Navigator tabs as a pill (M6): the open one is a white chip. */
 const TAB =
-  "h-[26px] min-w-0 flex-1 truncate rounded-lg px-0.5 text-[10.5px] font-normal text-muted-foreground/80";
+  "h-[26px] min-w-0 flex-1 truncate rounded-[7px] px-0.5 text-[10.5px] font-normal text-muted-foreground/80";
 const TAB_ON =
   "bg-white font-medium text-foreground shadow-[0_1px_2px_rgb(14_40_60/14%)] hover:bg-white";
 

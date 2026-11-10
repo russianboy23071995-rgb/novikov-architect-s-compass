@@ -76,6 +76,8 @@ export function Pictogram({
         // Line pictogram of the Milchglas design (P1); the package one stays for its style.
         <svg
           className="pikto-linie block size-full"
+          // Buttons size every svg inside them (16 px); the pictogram keeps its own size (P5).
+          style={{ width: "100%", height: "100%" }}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
