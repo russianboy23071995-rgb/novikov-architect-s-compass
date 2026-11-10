@@ -160,6 +160,26 @@ Beim erneuten Abgleich mit dem Entwurf hat der Nutzer auf drei Abweichungen hing
 - **Rahmen um das ganze Fenster:** Die aktive Ansicht ist nur noch in der geteilten Ansicht markiert. Allein ist sie das ganze Blatt, ohne dunklen Rand.
 - **Einheiten:** Die Einheit hinter dem Feld greift jetzt auch nach einem vollen Neuladen. Die Leiste entsteht nach dem ersten Rendern, die Beobachtung hängt sich nun an das jeweils aktuelle Element.
 
+## OD1 On-Demand-Menü nur mit Symbolen (10.11.2026)
+
+Das On-Demand-Menü (`DemandMenu.tsx`, „Elementmenü“) öffnet sich beim Anklicken eines Elements. Es ist nicht das Rechtsklickmenü der Zeichenfläche (`CanvasContextMenu.tsx`).
+
+- **Vorlage:** Die Symbole stammen aus dem Design-Canvas „On-Demand-Menü Milchglas“. Der Nutzer wollte nur die Symbole übernehmen, ohne Gruppenüberschriften und Fußzeile, damit das Menü so klein wie möglich bleibt.
+- **Befehle:**
+  - 30-px-Knöpfe mit 18-px-Liniensymbolen in einem Raster aus fünf Spalten
+  - Hover und Fokus in Petrol-weich, Löschen in Rot
+  - Pfade in `demand-icons.ts`
+  - Reihenfolge und Bedingungen sind unverändert: welcher Befehl bei welchem Element, Punkt oder welcher Seite erscheint.
+- **Name:**
+  - Der Befehlsname bleibt als Tooltip (`title`) und als Name für Screenreader (`aria-label`) erhalten.
+  - Die Browser-Benchmarks finden die Befehle über diesen Namen. `school-acceptance` sucht jetzt Text oder Namen.
+- **Griff:**
+  - Er ist nur noch ein schmaler Punktstreifen.
+  - Der Titel („Wand · Punkt 2“) steht im Tooltip und für Screenreader.
+  - Verschieben per Ziehen und Pfeiltasten sowie zurücksetzen per Doppelklick funktionieren wie bisher.
+- **Größe:** 164 × 86 px bei einer Wand mit 7 Befehlen. Vorher waren es 144 px Breite mit einer Zeile pro Befehl.
+- **Kalibrierung:** Die Knöpfe der Referenz-Kalibrierung (`calibrationControls`) bleiben Text und stehen über den Symbolen.
+
 ## M1 Look
 
 - **Eine Glasstufe:** `.glass-panel`, `.glass-panel-strong` und `.command-glass` sind kühles Weiß (`rgb(248 251 253)`) mit 72, 84 bzw. 88 % Deckung und 20 px Unschärfe. Dazu kommen ein weißer Rand und eine feine Haarlinie (`rgb(14 40 60 / 7 %)`). Der weiche Schatten fällt nach unten.

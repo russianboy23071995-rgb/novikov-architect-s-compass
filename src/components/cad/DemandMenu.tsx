@@ -4,6 +4,53 @@ import type { Point, Project } from "../../domain/project/schema.ts";
 import type { Selection } from "./bim-view.ts";
 import { clampMenuPosition, selectionSummary } from "./demand-menu.ts";
 import type { EditAction } from "@/application/direct-edit/session";
+import { GripHorizontal } from "lucide-react";
+import { DEMAND_ICONS } from "./demand-icons";
+
+/** One command of the on-demand menu: its symbol only; name as tooltip and accessible name. */
+function Cmd({
+  command,
+  label,
+  icon,
+  onClick,
+  danger = false,
+}: {
+  command: string;
+  label: string;
+  icon: string;
+  onClick: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      data-command={command}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={
+        "flex size-[30px] items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--akzent)] " +
+        (danger
+          ? "text-destructive hover:bg-destructive/10"
+          : "text-foreground/80 hover:bg-[var(--akzent-weich)] hover:text-[color:var(--akzent)]")
+      }
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={icon} />
+      </svg>
+    </button>
+  );
+}
 
 export function DemandMenu({
   calibrationControls,
@@ -82,6 +129,10 @@ export function DemandMenu({
   const summary = selectionSummary(project, selection);
   // Wall-hosted openings only move along their wall.
   const opening = selection?.kind === "window" || selection?.kind === "door";
+  const heading =
+    (selectionCount > 1 ? `${selectionCount} Elemente` : (summary?.title ?? "Fanghilfen")) +
+    (summary && edgeIndex != null ? ` · Seite ${edgeIndex + 1}` : "") +
+    (summary && pointIndex !== null ? ` · Punkt ${pointIndex + 1}` : "");
   if (!summary && !onReferences && !onMoveSelection && !onDeleteSelection && !calibrationControls)
     return null;
   return (
@@ -91,15 +142,15 @@ export function DemandMenu({
       role="region"
       aria-label="Elementmenü"
       data-testid="demand-menu"
-      className="glass-panel-strong fixed z-50 w-36 max-w-[calc(100vw-16px)] overflow-auto rounded-lg border p-1 text-[11px] leading-tight shadow-lg"
+      className="glass-panel-strong fixed z-50 w-max max-w-[calc(100vw-16px)] overflow-auto rounded-xl p-1 text-[11px] leading-tight"
       style={{ left: visible.x, top: visible.y, maxHeight: "calc(100vh - 16px)" }}
     >
       <button
         type="button"
         aria-label="Menü verschieben"
-        title="Ziehen oder Pfeiltasten: Position merken · Doppelklick: wieder am Mauszeiger"
+        title={`${heading} · Ziehen oder Pfeiltasten: Position merken · Doppelklick: wieder am Mauszeiger`}
         onDoubleClick={() => onResetPosition?.()}
-        className="mb-1 w-full touch-none cursor-move truncate rounded bg-muted px-1.5 py-0.5 text-left text-[10px] font-semibold"
+        className="mb-0.5 flex h-3.5 w-full touch-none cursor-move items-center justify-center rounded-md text-muted-foreground/60 hover:bg-[var(--akzent-weich)] hover:text-foreground"
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -146,69 +197,63 @@ export function DemandMenu({
           );
         }}
       >
-        ⠿ {selectionCount > 1 ? `${selectionCount} Elemente` : (summary?.title ?? "Fanghilfen")}
-        {summary && edgeIndex != null ? ` · Seite ${edgeIndex + 1}` : ""}
-        {summary && pointIndex !== null ? ` · Punkt ${pointIndex + 1}` : ""}
+        <GripHorizontal className="size-3.5" aria-hidden="true" />
+        <span className="sr-only">{heading}</span>
       </button>
 
-      <div className="grid gap-px">
-        {calibrationControls}
+      {calibrationControls && <div className="mb-1 grid gap-px">{calibrationControls}</div>}
+      {/* Symbols only, as small as possible (OD1); the name stays as tooltip and accessible
+          name. Order and conditions as before. */}
+      <div className="grid grid-cols-5 gap-px">
         {onMoveSelection && (
-          <button
-            type="button"
-            className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-            data-command="move-selection"
+          <Cmd
+            command="move-selection"
+            label={selectionCount === 1 ? "Element frei bewegen" : "Auswahl frei bewegen"}
+            icon={DEMAND_ICONS.move}
             onClick={onMoveSelection}
-          >
-            {selectionCount === 1 ? "Element frei bewegen" : "Auswahl frei bewegen"}
-          </button>
+          />
         )}
         {/* A drawing placed on a layout is read only: no reference points in it (LAYOUTBUCH.md). */}
         {onReferences && selection?.kind !== "dimension" && selection?.kind !== "drawing" && (
-          <button
-            type="button"
-            className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-            data-command="references"
+          <Cmd
+            command="references"
+            label="Referenzen auswählen"
+            icon={DEMAND_ICONS.references}
             onClick={onReferences}
-          >
-            Referenzen auswählen
-          </button>
+          />
         )}
         {selection?.kind === "dimension" && summary && onChainAction && (
           <>
-            {(
-              [
-                ["add", "chain-add", "Punkt hinzufügen"],
-                ["remove", "chain-remove", "Punkt entfernen"],
-                ["line", "chain-line", "Maßlinie verschieben"],
-              ] as const
-            ).map(([action, command, label]) => (
-              <button
-                key={action}
-                type="button"
-                className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                data-command={command}
-                onClick={() => onChainAction(action)}
-              >
-                {label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-              data-command="move"
+            <Cmd
+              command="chain-add"
+              label="Punkt hinzufügen"
+              icon={DEMAND_ICONS.chainAdd}
+              onClick={() => onChainAction("add")}
+            />
+            <Cmd
+              command="chain-remove"
+              label="Punkt entfernen"
+              icon={DEMAND_ICONS.chainRemove}
+              onClick={() => onChainAction("remove")}
+            />
+            <Cmd
+              command="chain-line"
+              label="Maßlinie verschieben"
+              icon={DEMAND_ICONS.chainLine}
+              onClick={() => onChainAction("line")}
+            />
+            <Cmd
+              command="move"
+              label="Ganze Kette verschieben"
+              icon={DEMAND_ICONS.chainMove}
               onClick={() => onAction("move")}
-            >
-              Ganze Kette verschieben
-            </button>
-            <button
-              type="button"
-              data-command="tool-settings"
+            />
+            <Cmd
+              command="tool-settings"
+              label="Werkzeugeigenschaften"
+              icon={DEMAND_ICONS.settings}
               onClick={onInfo}
-              className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-            >
-              Werkzeugeigenschaften
-            </button>
+            />
           </>
         )}
         {selection &&
@@ -224,66 +269,54 @@ export function DemandMenu({
                 !solid) && (
                 <>
                   {closedContour(project, selection) && (
-                    <button
-                      type="button"
-                      className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                      data-command="offset"
+                    <Cmd
+                      command="offset"
+                      label="Kontur versetzen (Offset)"
+                      icon={DEMAND_ICONS.offset}
                       onClick={() => onAction("offset")}
-                    >
-                      Kontur versetzen (Offset)
-                    </button>
+                    />
                   )}
                   {edgeIndex != null && (
                     <>
-                      <button
-                        type="button"
-                        className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                        data-command="insert"
+                      <Cmd
+                        command="insert"
+                        label="Knicken"
+                        icon={DEMAND_ICONS.kink}
                         onClick={() => onAction("insert")}
-                      >
-                        Knicken
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                        data-command="edge"
+                      />
+                      <Cmd
+                        command="edge"
+                        label="Seite strecken"
+                        icon={DEMAND_ICONS.edge}
                         onClick={() => onAction("edge")}
-                      >
-                        Seite strecken
-                      </button>
+                      />
                     </>
                   )}
                   {!opening && pointIndex !== null && (
                     <>
-                      <button
-                        type="button"
-                        className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                        data-command="point"
+                      <Cmd
+                        command="point"
+                        label="Punkt frei bewegen"
+                        icon={DEMAND_ICONS.point}
                         onClick={() => onAction("point")}
-                      >
-                        Punkt frei bewegen
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                        data-command="stretch"
+                      />
+                      <Cmd
+                        command="stretch"
+                        label="Punkt in Flucht strecken"
+                        icon={DEMAND_ICONS.stretch}
                         onClick={() => onAction("stretch")}
-                      >
-                        Punkt in Flucht strecken
-                      </button>
+                      />
                     </>
                   )}
                 </>
               )}
               {!opening && selection.kind !== "terrain" && (
-                <button
-                  type="button"
-                  className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                  data-command="move"
+                <Cmd
+                  command="move"
+                  label="Element frei bewegen"
+                  icon={DEMAND_ICONS.move}
                   onClick={() => onAction("move")}
-                >
-                  Element frei bewegen
-                </button>
+                />
               )}
               {edgeIndex == null &&
                 selection.kind !== "slab" &&
@@ -297,58 +330,51 @@ export function DemandMenu({
                 selection.kind !== "terrain" &&
                 selection.kind !== "stair" &&
                 selection.kind !== "text" && (
-                  <button
-                    type="button"
-                    className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                    data-command="axis"
+                  <Cmd
+                    command="axis"
+                    label={
+                      selection.kind === "window"
+                        ? "Fenster entlang Wand"
+                        : selection.kind === "door"
+                          ? "Tür entlang Wand"
+                          : "Element entlang Achse"
+                    }
+                    icon={opening ? DEMAND_ICONS.wallAxis : DEMAND_ICONS.axis}
                     onClick={() => onAction("axis")}
-                  >
-                    {selection.kind === "window"
-                      ? "Fenster entlang Wand"
-                      : selection.kind === "door"
-                        ? "Tür entlang Wand"
-                        : "Element entlang Achse"}
-                  </button>
+                  />
                 )}
               {!opening && selection.kind !== "terrain" && (
                 <>
-                  <button
-                    type="button"
-                    className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                    data-command="x"
+                  <Cmd
+                    command="x"
+                    label="Element auf X-Achse"
+                    icon={DEMAND_ICONS.x}
                     onClick={() => onAction("x")}
-                  >
-                    Element auf X-Achse
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-                    data-command="y"
+                  />
+                  <Cmd
+                    command="y"
+                    label="Element auf Y-Achse"
+                    icon={DEMAND_ICONS.y}
                     onClick={() => onAction("y")}
-                  >
-                    Element auf Y-Achse
-                  </button>
+                  />
                 </>
               )}
-              <button
-                type="button"
-                data-command="tool-settings"
+              <Cmd
+                command="tool-settings"
+                label="Werkzeugeigenschaften"
+                icon={DEMAND_ICONS.settings}
                 onClick={onInfo}
-                className="rounded px-1.5 py-0.5 text-left hover:bg-muted"
-              >
-                Werkzeugeigenschaften
-              </button>
+              />
             </>
           )}
         {onDeleteSelection && (
-          <button
-            type="button"
-            data-command="delete"
-            className="rounded px-1.5 py-0.5 text-left text-destructive hover:bg-muted"
+          <Cmd
+            command="delete"
+            label={`${selectionCount > 1 ? "Auswahl löschen" : "Löschen"} (Entf)`}
+            icon={DEMAND_ICONS.delete}
             onClick={onDeleteSelection}
-          >
-            {selectionCount > 1 ? "Auswahl löschen" : "Löschen"} (Entf)
-          </button>
+            danger
+          />
         )}
       </div>
     </div>
