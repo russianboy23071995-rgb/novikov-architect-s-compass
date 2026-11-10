@@ -100,6 +100,7 @@
     "vite": "8.1.5"
   },
   "testFiles": [
+    "src/application/commands/run.test.ts",
     "desktop/files.test.ts",
     "desktop/protocol.test.ts",
     "src/interop/project-file/desktop-file.test.ts",

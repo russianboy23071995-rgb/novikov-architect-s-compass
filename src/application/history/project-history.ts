@@ -23,6 +23,26 @@ export type ProjectHistory = {
   trimmed?: boolean;
 };
 export const HISTORY_LIMIT = 100;
+/**
+ * Model revision (docs/BEFEHLSSCHICHT.md): a unique number per model state of this session.
+ * Every new model state gets a higher number than all before; Undo and Redo return to the
+ * number of the state they restore, and view settings keep it. A command prepared for another
+ * number is rejected. Kept beside the snapshots, not in the file and not in the history object.
+ */
+let lastRevision = 0;
+const revisions = new WeakMap<Project, number>();
+function revisionOf(project: Project): number {
+  let revision = revisions.get(project);
+  if (revision === undefined) {
+    revision = ++lastRevision;
+    revisions.set(project, revision);
+  }
+  return revision;
+}
+/** Revision of the present model state of a history. */
+export function modelRevision(history: ProjectHistory): number {
+  return revisionOf(history.present);
+}
 /** Model data (storeys and images, each counted once) the undo history may hold. */
 export const HISTORY_BYTE_BUDGET = 256 * 1024 * 1024;
 // Size is fixed for an owned immutable snapshot, so its budget check is needed only once.
@@ -55,7 +75,11 @@ export function commitProject(
   assertSnapshotSize(previous);
   if (!options.legacyFileOpen) assertRasterBudgetChange(previous, next);
   if (sameProjectContent(next, previous)) return history;
-  if (sameProjectModel(history.present, next)) return { ...history, present: next };
+  if (sameProjectModel(history.present, next)) {
+    // Only view settings changed: the same model state keeps its revision.
+    revisions.set(next, revisionOf(history.present));
+    return { ...history, present: next };
+  }
   return withinBudget(
     {
       past: [...history.past, history.present].slice(-HISTORY_LIMIT),
@@ -178,5 +202,7 @@ function retainViewSettings(snapshot: Project, current: Project): Project {
     bimVisibility: { hiddenLayerIds },
   };
   if (isOwnedProjectSnapshot(snapshot)) viewSource.set(result, snapshot);
+  // Current view settings on a restored state: still that state's revision.
+  revisions.set(result, revisionOf(snapshot));
   return result;
 }
