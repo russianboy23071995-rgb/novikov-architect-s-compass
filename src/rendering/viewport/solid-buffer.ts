@@ -26,6 +26,8 @@ export const GLASS_OPACITY = 0.35;
  * so the shared surfaces never flicker. Later a material priority (0–100) decides cutting.
  */
 export const SLAB_DISPLAY_PRIORITY = 1;
+/** Standard material of walls, slabs and roofs (docs/DARSTELLUNG_3D.md, K1). */
+export const STANDARD_WHITE: [number, number, number] = [0.97, 0.97, 0.97];
 export function packSolidFaces(faces: readonly Face[], origin: Vector3, selected: boolean) {
   // Convex fan: n-2 triangles, three vertices, XYZ + RGB + priority + opacity. Round to Float32
   // only at the final write, exactly as the previous array conversion did.
@@ -35,10 +37,12 @@ export function packSolidFaces(faces: readonly Face[], origin: Vector3, selected
   const data = new Float32Array(length);
   let offset = 0;
   for (const face of faces) {
+    // White standard material with a black contour (docs/DARSTELLUNG_3D.md, K1): walls, slabs
+    // and roofs without their own colour are white; the light keeps faces turned away a light
+    // grey, so the contour, not the shading, carries the form.
     const light =
-      0.5 + 0.5 * Math.max(0, face.normal[0] * 0.3 - face.normal[1] * 0.4 + face.normal[2] * 0.866);
-    // Ceiling slabs a little lighter than walls (user decision 28.10.2026).
-    // Roofs a warm grey, so they read apart from walls and slabs (docs/ROOF_ELEMENT.md, D2).
+      0.74 +
+      0.26 * Math.max(0, face.normal[0] * 0.3 - face.normal[1] * 0.4 + face.normal[2] * 0.866);
     // Window and door elements (FT2): white frames, a bluish pane, a light wooden door leaf.
     const [r, g, b] = (
       selected
@@ -51,11 +55,7 @@ export function packSolidFaces(faces: readonly Face[], origin: Vector3, selected
               ? [0.95, 0.95, 0.95]
               : face.opening === "door"
                 ? [0.88, 0.82, 0.72]
-                : face.slab
-                  ? [0.84, 0.85, 0.87]
-                  : face.roof
-                    ? [0.8, 0.72, 0.68]
-                    : [0.72, 0.75, 0.79]
+                : STANDARD_WHITE
     ).map((c) => c * light) as [number, number, number];
     const priority = face.slab || face.roof ? SLAB_DISPLAY_PRIORITY : 0;
     const opacity = face.glass && !selected ? GLASS_OPACITY : 1;

@@ -35,8 +35,9 @@ function previousPack(
   const data: number[] = [];
   for (const face of faces) {
     const light =
-      0.5 + 0.5 * Math.max(0, face.normal[0] * 0.3 - face.normal[1] * 0.4 + face.normal[2] * 0.866);
-    const tint = selected ? [0.38, 0.65, 0.78] : [0.72, 0.75, 0.79];
+      0.74 +
+      0.26 * Math.max(0, face.normal[0] * 0.3 - face.normal[1] * 0.4 + face.normal[2] * 0.866);
+    const tint = selected ? [0.38, 0.65, 0.78] : [0.97, 0.97, 0.97];
     for (let i = 1; i + 1 < face.vertices.length; i++)
       for (const index of [0, i, i + 1])
         data.push(
