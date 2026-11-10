@@ -6,6 +6,8 @@ import { createSolidBufferCache, SOLID_VERTEX_FLOATS } from "./solid-buffer.ts";
 import type { Vector3 } from "../../geometry/projections/orthographic.ts";
 import type { ProjectionState } from "./projection-state.ts";
 import type { DisplaySurfaces } from "./layer-display.ts";
+import { createSolidEdges } from "./solid-edges.ts";
+import type { EdgeGeometry } from "./solid-edges.ts";
 export function createMatrixResources(
   canvas: HTMLCanvasElement,
   solid: DisplaySurfaces,
@@ -70,6 +72,8 @@ export function createMatrixResources(
   const stride = SOLID_VERTEX_FLOATS * 4;
   const cameraUniform = gl.getUniformLocation(program, "camera");
   const cache = createSolidBufferCache();
+  // Contour over the model (docs/DARSTELLUNG_3D.md, K2); null where the browser lacks it.
+  const edges = createSolidEdges(gl, shader);
   let localOrigin: Vector3 = [...origin],
     vertexCount = 0;
   const update = (
@@ -109,6 +113,22 @@ export function createMatrixResources(
     gl.drawArrays(gl.TRIANGLES, 0, referenceCount);
   };
 
+  /** Opaque model and references again, for the contour's normal pass. */
+  const edgeGeometry = (locations: EdgeGeometry) => {
+    const draw = (target: WebGLBuffer | null, count: number) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, target);
+      gl.enableVertexAttribArray(locations.position);
+      gl.vertexAttribPointer(locations.position, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(locations.priority);
+      gl.vertexAttribPointer(locations.priority, 1, gl.FLOAT, false, stride, 24);
+      gl.enableVertexAttribArray(locations.opacity);
+      gl.vertexAttribPointer(locations.opacity, 1, gl.FLOAT, false, stride, 28);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+    };
+    draw(buffer, vertexCount);
+    if (referenceCount) draw(referenceBuffer, referenceCount);
+  };
+
   return {
     update,
     updateReferences,
@@ -123,11 +143,13 @@ export function createMatrixResources(
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(program);
-      gl.uniformMatrix4fv(
-        cameraUniform,
-        false,
-        cameraMatrix(projection.frame, projection.camera, projection.aspect, localOrigin),
+      const matrix = cameraMatrix(
+        projection.frame,
+        projection.camera,
+        projection.aspect,
+        localOrigin,
       );
+      gl.uniformMatrix4fv(cameraUniform, false, matrix);
       gl.uniform1f(glassPass, 0);
       triangles();
       // Glass over the opaque model: blended, no depth writes, so panes behind panes show too.
@@ -139,6 +161,12 @@ export function createMatrixResources(
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.uniform1f(glassPass, 0);
+      if (edges && vertexCount) {
+        // Depth buffer units per metre: the projection maps 4 depth radii onto 0–1.
+        const depthRadius = projection.frame.depthRadius ?? projection.frame.radius;
+        edges.draw(width, height, matrix, 1 / (4 * depthRadius), edgeGeometry);
+        gl.useProgram(program);
+      }
       const border = [
         ...outlineTriangles(outline, projection),
         ...outlineTriangles(windowOutline, projection, 3, [0.72, 0.93, 0.94]),
@@ -169,6 +197,7 @@ export function createMatrixResources(
     dispose() {
       gl.deleteBuffer(buffer);
       gl.deleteBuffer(borderBuffer);
+      edges?.dispose();
       if (referenceBuffer) gl.deleteBuffer(referenceBuffer);
       gl.deleteProgram(program);
     },

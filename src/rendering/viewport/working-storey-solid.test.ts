@@ -301,12 +301,13 @@ test("a roof is a closed inclined body in its storey; volume and heights match t
     buildBuildingSolid(ogHigher).faces.filter((f) => f.roof),
     roofFaces,
   );
-  // Roof faces are drawn with the slab display priority and a colour of their own.
+  // Roof faces are drawn with the slab display priority, in the white standard material of
+  // walls (docs/DARSTELLUNG_3D.md, K1; the contour sets them apart).
   const packed = packSolidFaces(roofFaces.slice(0, 1), [0, 0, 0], false);
   assert.equal(packed[6], SLAB_DISPLAY_PRIORITY);
   const { roof: _roof, ...asWall } = roofFaces[0]!;
   const wallPacked = packSolidFaces([asWall], [0, 0, 0], false);
-  assert.notDeepEqual([...packed.slice(3, 6)], [...wallPacked.slice(3, 6)]);
+  assert.deepEqual([...packed.slice(3, 6)], [...wallPacked.slice(3, 6)]);
   // Picking from above at the roof centre selects the roof itself, not a wall.
   const topDown = (p: readonly number[]) =>
     [p[0]! / 10, p[1]! / 10, -p[2]! / 100] as [number, number, number];

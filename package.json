@@ -93,6 +93,7 @@
     "vite": "8.1.5"
   },
   "testFiles": [
+    "src/rendering/viewport/solid-edges.test.ts",
     "benchmarks/bound-height-workflow.test.ts",
     "src/interop/images/resource-pool.test.ts",
     "src/interop/pdf/pdf-writer.test.ts",
