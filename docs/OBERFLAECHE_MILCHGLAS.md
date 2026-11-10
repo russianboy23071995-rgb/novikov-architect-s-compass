@@ -323,6 +323,17 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
 
+## Nachweis PL
+
+- **school-acceptance (Schulmodell s, frisch):** 50 von 50 Schritten bestanden, keine Fehler in der Konsole.
+  - Geschosswechsel, Wand, Fenster und Tür ändern, Tür in 3D ziehen, Z-Bewegung mit Undo/Redo, Speichern, IFC-Export (alle Wände, Fenster und Türen), Neu öffnen, Wiederherstellung.
+  - Projektdatei und IFC sind nach der Wiederherstellung gleich.
+  - Die Zeiten sind nicht verwertbar: Der Browserbereich war verdeckt und lief gebremst.
+- **Elementmenü:** Komponente gerendert für Wand, Wand mit Punkt, Fenster, Tür, Decke mit Seite und mit Punkt, Maßkette und drei Elemente. Bei drei Elementen stehen nur noch „Auswahl frei bewegen“, „Werkzeugeigenschaften“ und „Auswahl löschen“ darin.
+- **Browser (768 × 1024):** ≡ öffnet Datei, Bearbeiten, Ansicht, Einfügen, Ändern, Werkzeuge; Datei zeigt speichern, öffnen, IFC exportieren, Importieren, Wiederherstellung. Die Eigenschaftenleiste scrollt mit dem Mausrad (2521 px Inhalt in 506 px).
+- **Tests:** 1803 bestanden.
+- **Nicht geprüft:** Bedienung mit dem Finger auf dem Tablet.
+
 ## Nachweis P5
 
 - **Browser (1440 × 900), per DOM gemessen:**
