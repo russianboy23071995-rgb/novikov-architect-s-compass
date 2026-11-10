@@ -282,6 +282,7 @@
     "src/rendering/viewport/plan-camera.test.ts",
     "src/rendering/viewport/horizontal-workplane.test.ts",
     "src/rendering/viewport/anchor-visibility.test.ts",
+    "src/rendering/viewport/world-depth.test.ts",
     "src/rendering/viewport/wall-point-candidates.test.ts",
     "src/rendering/viewport/wall-preview-context.test.ts",
     "src/rendering/viewport/floor-and-intersections.test.ts",
