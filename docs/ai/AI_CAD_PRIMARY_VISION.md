@@ -139,7 +139,7 @@ nachvollziehbare aktuelle Quellen und fachliche Prüfung.
 **Planungsregel:** Diese Vision hat Produktvorrang und beeinflusst
 Architekturentscheidungen schon heute. Sie ersetzt nicht rückwirkend
 den genau einen aktiven Implementierungsauftrag im
-[DEVELOPMENT_PLAN.md](../../DEVELOPMENT_PLAN.md).
+[DEVELOPMENT_PLAN.md](../archiv/leitfaeden/DEVELOPMENT_PLAN.md).
 Codex soll bei jedem neuen Bauteil/Werkzeug die AI-Anschlussfähigkeit
 prüfen und dafür eine kleine überprüfbare Action-/Query-Erweiterung
 einplanen. Eine neue Gesamtreihenfolge wird anhand des jeweils

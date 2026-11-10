@@ -34,8 +34,8 @@ remain undecided. Definitions and repeat lines are not copied into model entitie
 The next MS-01 pilot establishes the shared context/resolver and session-local
 selector without changing production schema 14 or enabling paper hatch properties.
 V07k follows as its hatch consumer within MS-02, not a separate scale implementation.
-See [general contract](docs/planning/VIEW_SCALE_CONTRACT.md) and
-[hatch-specific acceptance](docs/planning/HATCH_PAPER_SCALE.md).
+See [general contract](docs/archiv/planung/planning-VIEW_SCALE_CONTRACT.md) and
+[hatch-specific acceptance](docs/archiv/planung/planning-HATCH_PAPER_SCALE.md).
 
 
 ## Shared session view scale — MS-01, 2026-10-09 (superseded by MS-03 below)
@@ -100,7 +100,7 @@ cross-project synchronization use platform adapters and validated Application
 actions; React does not own the library. Embedded project definitions, revisions,
 offline resolution and update/undo policy remain technical proposals, not yet
 implemented decisions. Paper-space rendering needs an explicit view scale.
-See [requirements, proposals and next task](docs/planning/HATCH_PATTERN_LIBRARY.md).
+See [requirements, proposals and next task](docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md).
 
 
 ## Shared tool-default pickup - 2026-10-08
@@ -123,7 +123,7 @@ are owned and pinned when a chain begins, feeding both prepared and full preview
 paths and final creation; source joins/windows/endpoints are excluded.
 Other element adapters remain future work. The user explicitly excluded 3D
 pickup on 2026-10-08: tool-default pickup is a 2D-only workflow.
-[Contract and evidence](docs/planning/HATCH_PRESET_PICKUP.md).
+[Contract and evidence](docs/archiv/planung/planning-HATCH_PRESET_PICKUP.md).
 
 ## Shared stable 3D picking service - 2026-10-08
 
@@ -133,7 +133,7 @@ React adapter owns cancellation and lifetime only. Cooperative preparation must
 retain the existing full scan until ready; previews and identity mismatches use
 that same fallback. Displayed-projection validity and footpoint priority remain
 with BimSolidView. No second editable model or per-tool picking implementation.
-See [evidence and limits](docs/performance/SHARED_SOLID_PICKING.md).
+See [evidence and limits](docs/archiv/messungen/SHARED_SOLID_PICKING.md).
 
 
 ## Persistent 3D display buffers - 2026-10-08
@@ -144,7 +144,7 @@ local origin and selection changes invalidate buffers; camera changes retain the
 Canvas alone owns context-loss/restoration and displayed-projection validity.
 CPU picking, stable model IDs and validated model actions remain unchanged.
 The old renderer is retained only as a diagnostic oracle under benchmarks.
-See [integration evidence](docs/performance/SOLID_RENDERER_INTEGRATION.md).
+See [integration evidence](docs/archiv/messungen/SOLID_RENDERER_INTEGRATION.md).
 
 ## Opt-in immutable asset validation — 2026-10-08
 
@@ -154,7 +154,7 @@ Caller IDs, hashes, frozen flags and deserialized/cloned objects confer no trust
 All project geometry/reference checks and file-size/undo rules remain mandatory.
 PNG/JPEG import and schema-9 project loading now issue fresh handles (K02c).
 File storage validation is not a claim of full image decoding at project load.
-See [pilot evidence and limits](docs/performance/VALIDATED_ASSET_HANDLES.md).
+See [pilot evidence and limits](docs/archiv/messungen/VALIDATED_ASSET_HANDLES.md).
 
 
 ## Model/asset boundary — K02 experiment, 2026-10-08
@@ -165,7 +165,7 @@ boundary. Commit validation and atomic undo remain mandatory. Reusing payload
 verification requires an immutable, trusted handle; it must never trust arbitrary
 caller-supplied hashes or skip geometry/reference validation.
 
-The [K02 contract and measurements](docs/performance/MODEL_ASSET_CONTRACT.md)
+The [K02 contract and measurements](docs/archiv/messungen/MODEL_ASSET_CONTRACT.md)
 define an isolated versioned experiment. Pool layout, portable container,
 retention/GC and budgets are proposals, not a production schema migration.
 Schema 9, current limits, history and rendering remain unchanged.
@@ -173,8 +173,8 @@ Schema 9, current limits, history and rendering remain unchanged.
 
 ## User goals and development alignment — 2026-10-08
 
-The [updated coordination](docs/planning/DEVELOPMENT_ALIGNMENT_2026-10-08.md)
-and [source transcript](docs/requirements/FUNKTIONEN_2026-10-08_SOURCE.md)
+The [updated coordination](docs/archiv/planung/planning-DEVELOPMENT_ALIGNMENT_2026-10-08.md)
+and [source transcript](docs/archiv/planung/requirements-FUNKTIONEN_2026-10-08_SOURCE.md)
 extend the requirements with V01–V09: live measurement, multimodal sketch input,
 live 3D section, first-person navigation, context actions, tool-property pickup,
 hatch management, shared property capabilities and semantic 3D trimming.
@@ -200,7 +200,7 @@ Every target still derives/checks connection contours and world coordinates, che
 foreign endpoints and window rules. Stationary neighbours remain in the closure.
 The cache is private to the prepared session and exposes fresh world-space output;
 public derivation and full confirmation/history validation remain independent.
-See [evidence and limits](docs/performance/SESSION_WALL_EXTRUSION.md).
+See [evidence and limits](docs/archiv/messungen/SESSION_WALL_EXTRUSION.md).
 
 ## Atomic selection confirmation — 2026-10-08
 
@@ -360,7 +360,7 @@ the returned preview. Exclude moving entities and hosted windows from snap sourc
 pin the chosen origin immediately. Context changes and cancellation discard the
 preview; commit creates one model history entry. First delivery is 2D. Text/Voice
 must consume this same validated action with pinned whole-selection context, never
-fall back to a single target. See the [selection plan](docs/walls/SELECTION_MOVE_PLAN.md).
+fall back to a single target. See the [selection plan](docs/archiv/planung/walls-SELECTION_MOVE_PLAN.md).
 
 
 ### Local selection-command adapter - 2026-10-06
@@ -405,7 +405,7 @@ whole elements together. Do not implicitly move an unselected neighbour.
 Selection-set translation must reuse the shared interaction pipeline and atomic
 history; its implementation and connection handling still require verification.
 Individual whole-wall translation retains its existing automatic-detachment rule.
-See [combination plan](docs/walls/CORNER_T_COMBINATION_PLAN.md).
+See [combination plan](docs/archiv/planung/walls-CORNER_T_COMBINATION_PLAN.md).
 
 
 ## Derived wall drawing preview — 2026-10-06
@@ -564,7 +564,7 @@ Schema remains 7; persistence/automatic T relations are not implemented here.
 User confirmed: changing one host endpoint keeps the incoming endpoint at its
 world position; when that point leaves the host interior, detach without moving
 the incoming wall. Individual element movement detaches, without propagation.
-[Persistent T contract](docs/PERSISTENT_T_RELATIONS.md) defines the bounded
+[Persistent T contract](docs/archiv/planung/PERSISTENT_T_RELATIONS.md) defines the bounded
 implementation plan: IDs/end index identify the anchor; do not store redundant
 coordinates or a proportional anchor. Schema 8 is planned, not implemented.
 Separate validated public entry points from pure internal derivation before
@@ -633,7 +633,7 @@ The planned anchor/host-movement policies remain open.
 
 ## T-wall connection planning boundary — 2026-10-06
 
-[The bounded T-connection draft](docs/T_WALL_CONNECTION_PLAN.md) records the
+[The bounded T-connection draft](docs/archiv/planung/T_WALL_CONNECTION_PLAN.md) records the
 current endpoint-pair limitation and proposes an unbroken host wall with a
 trimmed incoming wall. It is not an implemented connection or a settled anchor
 policy. Preserve common contours, IDs and validated Application actions. Host
@@ -785,7 +785,7 @@ silently drops vertices after the fourth. This is not a general triangulator
 for concave polygons. Renderer meshes never become model or export authority.
 Currently unsupported corner-opening contacts remain a limitation, not a new
 product policy. Persistent connections await the outstanding end-contact and
-detachment decisions documented in docs/WALL_CORNER_PLAN.md.
+detachment decisions documented in docs/archiv/planung/WALL_CORNER_PLAN.md.
 
 ## Implemented BIM visibility and independent palette history — 2026-10-05
 
@@ -874,7 +874,7 @@ and tools. This resolves the earlier open scope, persistence and host questions.
 Initial filters for newly created DrawingDocuments remain open. Update 2026-10-10:
 BIM visibility is implemented with separate palette Undo/Redo, outside model history.
 Document lifecycle/history is not decided by that working-view rule. See
-docs/planning/SAVED_DRAWING_VIEWS.md for the current code/contract distinction.
+docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md for the current code/contract distinction.
 
 ## Implemented: layer data and schema-1 migration — 2026-10-04
 
@@ -902,7 +902,7 @@ membership inheritance is introduced. Visibility decisions below remain open.
 
 ## Layer persistence boundary — decision 2026-10-04
 
-The bounded [layer contract](docs/LAYER_CONTRACT.md) records the inspected schema-1
+The bounded [layer contract](docs/archiv/planung/LAYER_CONTRACT.md) records the inspected schema-1
 baseline, retained requirements and the next migration task. No layer code exists
 at this decision point. Organisation layers have stable project-wide IDs; element
 membership must resolve to those IDs and must not be inferred from mutable names.
@@ -1839,7 +1839,7 @@ uses one floor-plan source per storey and named full-plan documents with indepen
 scale and hidden-layer IDs. Older files migrate without invented documents; strict
 referential validation rejects foreign source/storey/layer IDs. Existing storey
 annotations retain scope. Crop and layout composition are not implemented.
-See [saved-view contract and single pilot](docs/planning/SAVED_DRAWING_VIEWS.md).
+See [saved-view contract and single pilot](docs/archiv/planung/planning-SAVED_DRAWING_VIEWS.md).
 
 # 30. Editing, Layers, Heights and Input Contracts — decision 2026-10-03
 
@@ -1934,12 +1934,12 @@ Decision: replace production-wide intersection precomputation with local point/s
 
 Immediate point/intersection snapping is independent of the 600 ms reference acquisition/removal delay. Active and pinned references are processed separately from local geometry; validate their original source dependencies against the complete snapshot lookup, never only the local result list. Local result-array changes must not reset hover sessions. Model changes/load/history must resolve the matching snapshot and preserve existing session invalidation rules. One shared query path serves drawing, Direct Edit and hover acquisition; no per-tool spatial engines.
 
-Module responsibilities, integration hazards and acceptance cases: docs/LOCAL_SNAP_QUERY_PLAN.md. A static AABB tree, concrete API names and a full primitive-index rebuild on a new snapshot are proposals for the first implementation; incremental updates and index tuning remain evidence-driven choices. The former plan to accelerate a global all-pairs intersection build is superseded. Implementation status and measured limits are recorded below and in docs/performance/LOCAL_INTEGRATION.md and DENSE_SNAPPING.md.
+Module responsibilities, integration hazards and acceptance cases: docs/archiv/planung/LOCAL_SNAP_QUERY_PLAN.md. A static AABB tree, concrete API names and a full primitive-index rebuild on a new snapshot are proposals for the first implementation; incremental updates and index tuning remain evidence-driven choices. The former plan to accelerate a global all-pairs intersection build is superseded. Implementation status and measured limits are recorded below and in docs/archiv/messungen/LOCAL_INTEGRATION.md and DENSE_SNAPPING.md.
 
 
 ## Local source query service — implementation boundary (2026-10-04)
 
-The pure service now exists in application/snapping/local-sources.ts: primitive model adapter, immutable full source lookup, model-snapshot cache and local point/segment query. geometry/spatial/box-index.ts supplies a static median-split AABB tree using opaque values, no BIM types. Local intersections reuse existing exact geometry and canonical source identities; conservative search padding does not widen the final pixel radius. Since PR #56, BimPlan, shared tool resolution and hover use the local service. The global builder remains only a differential/benchmark oracle. createToolSourceQuery validates remote active sources and flattened construction dependencies through the complete snapshot lookup. Its model/policy-bound identity keeps changing local results out of hover-session identity; zoom preserves active references. See docs/performance/LOCAL_SOURCES.md for measured scope and limitations.
+The pure service now exists in application/snapping/local-sources.ts: primitive model adapter, immutable full source lookup, model-snapshot cache and local point/segment query. geometry/spatial/box-index.ts supplies a static median-split AABB tree using opaque values, no BIM types. Local intersections reuse existing exact geometry and canonical source identities; conservative search padding does not widen the final pixel radius. Since PR #56, BimPlan, shared tool resolution and hover use the local service. The global builder remains only a differential/benchmark oracle. createToolSourceQuery validates remote active sources and flattened construction dependencies through the complete snapshot lookup. Its model/policy-bound identity keeps changing local results out of hover-session identity; zoom preserves active references. See docs/archiv/messungen/LOCAL_SOURCES.md for measured scope and limitations.
 
 
 ## Explicit point-reference acquisition (2026-10-04)
@@ -1956,7 +1956,7 @@ The viewport supplies the shared operation scope to hover inference. Its identit
 
 Existing binding rules remain: one authoritative model, one shared snapping/inference pipeline, stable selected-entity context and the same validated application actions for mouse, numeric input and AI/Text/Voice. Work-plane coordinates and overlays are derived interaction data; no renderer mesh or second model becomes authoritative.
 
-The working proposal in [docs/3D_WORKPLANE_PLAN.md](docs/3D_WORKPLANE_PLAN.md) starts with the XY plane at z=0, matching the current model. It requires a shared orthographic forward/inverse projection and later a shared CSS-screen metric for foreshortened views; a single pixels-per-metre factor is insufficient. A plane/model operation scope is distinct from camera navigation. Gesture allocation, occlusion policy and numerical conditioning thresholds are explicitly proposals/open issues, not implemented or user-approved product decisions. The next package is only projection extraction and tested inversion, preserving current rendering and picking; no new 3D editing UI or model mutation is authorized by this planning document.
+The working proposal in [docs/archiv/planung/3D_WORKPLANE_PLAN.md](docs/archiv/planung/3D_WORKPLANE_PLAN.md) starts with the XY plane at z=0, matching the current model. It requires a shared orthographic forward/inverse projection and later a shared CSS-screen metric for foreshortened views; a single pixels-per-metre factor is insufficient. A plane/model operation scope is distinct from camera navigation. Gesture allocation, occlusion policy and numerical conditioning thresholds are explicitly proposals/open issues, not implemented or user-approved product decisions. The next package is only projection extraction and tested inversion, preserving current rendering and picking; no new 3D editing UI or model mutation is authorized by this planning document.
 
 ## Implemented orthographic projection boundary (2026-10-04)
 
@@ -1998,7 +1998,7 @@ The existing rendering/viewport reference pickers accept ScreenMetric or the com
 
 ## 3D interaction integration plan (2026-10-04)
 
-[docs/3D_INTERACTION_CONTRACT.md](docs/3D_INTERACTION_CONTRACT.md) records the current viewport audit and separates binding technical requirements from proposed product behavior. Element ID, client-space menu anchor and geometric movement origin are distinct. The next implementation binds rendering, wall picking and plane inversion to one immutable projection state; it does not authorize a gesture change or hidden-target acquisition. Current CSS versus rounded-backbuffer aspect usage differs at the call sites and must be unified. Proposed plane presentation, visibility and gesture policies require explicit resolution before their UI implementation.
+[docs/archiv/planung/3D_INTERACTION_CONTRACT.md](docs/archiv/planung/3D_INTERACTION_CONTRACT.md) records the current viewport audit and separates binding technical requirements from proposed product behavior. Element ID, client-space menu anchor and geometric movement origin are distinct. The next implementation binds rendering, wall picking and plane inversion to one immutable projection state; it does not authorize a gesture change or hidden-target acquisition. Current CSS versus rounded-backbuffer aspect usage differs at the call sites and must be unified. Proposed plane presentation, visibility and gesture policies require explicit resolution before their UI implementation.
 
 ## Shared displayed projection state (2026-10-04)
 
@@ -2184,7 +2184,7 @@ No per-tool rounding, new model actions or alternative snapping engine is added.
 
 The implementation remains independent centred wall bodies without join relations.
 The inspected paths, limited equal-thickness right-angle miter proposal and open
-product decisions are recorded in [docs/WALL_CORNER_PLAN.md](docs/WALL_CORNER_PLAN.md).
+product decisions are recorded in [docs/archiv/planung/WALL_CORNER_PLAN.md](docs/archiv/planung/WALL_CORNER_PLAN.md).
 That proposal is not an implemented or approved automatic join policy. Existing
 single-model, shared-action, derived-geometry and visibility boundaries apply.
 Do not correct only the renderer while retaining independent rectangular IFC bodies.
@@ -2273,7 +2273,7 @@ automatically detaches its joins, without requiring a preceding manual detach.
 Application preview/commit must treat detachment and movement atomically, with
 one undo step and no mutation on cancellation or invalid input. No join is
 implemented yet. Shared-corner editing, endpoint/property edits and cap geometry
-after detachment remain separate unresolved behaviours. See docs/WALL_CORNER_PLAN.md
+after detachment remain separate unresolved behaviours. See docs/archiv/planung/WALL_CORNER_PLAN.md
 for offset examples and the bounded pure contour-derivation proposal. Persisted
 join relations are a technical proposal, not an existing schema capability.
 
@@ -2362,7 +2362,7 @@ numeric preview and contour preview share this resolver. No tool-specific copy.
 A cancelled or replaced session is not reused by subsequent operations.
 Full contour/project validation still runs through the existing preview/commit
 adapters. No trusted-preview bypass, schema change or relaxed commit validation.
-See docs/CONTOUR_EDGE_PERFORMANCE.md for timings and remaining limits.
+See docs/archiv/planung/CONTOUR_EDGE_PERFORMANCE.md for timings and remaining limits.
 
 ## Direct contour grip input — 2026-10-05
 
@@ -2400,7 +2400,7 @@ sind damit überholt; andere Topologiegrenzen bleiben bestehen. Kein Schemawechs
 
 ## Image-reference planning boundary — 2026-10-07
 
-See [image-reference plan](docs/references/IMAGE_REFERENCE_PLAN.md) for the verified
+See [image-reference plan](docs/archiv/planung/references-IMAGE_REFERENCE_PLAN.md) for the verified
 schema-8 integration points and proposed embedded-asset/transform/action contract.
 No reference schema or calibration action is implemented by this documentation.
 Binding user decision: imported PNG/JPEG images may be calibrated using two
@@ -2594,7 +2594,7 @@ restored content under a new revision. Project snapshot restoration must use the
 same resolution rather than rewinding global content. Multi-tab transaction safety
 is not implied by localStorage. These mechanisms remain future implementation.
 
-See docs/planning/HATCH_PATTERN_LIBRARY.md, V07e, for the bounded V07f assignment
+See docs/archiv/planung/planning-HATCH_PATTERN_LIBRARY.md, V07e, for the bounded V07f assignment
 pilot, module evidence, tests and separation from paper-scale/global-history work.
 Production project schema stays 10 in this documentation-only change.
 
