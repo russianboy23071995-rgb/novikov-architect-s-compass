@@ -20,6 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -56,6 +57,11 @@ type TopToolbarProps = {
   onExportIfc: () => void;
   exportingIfc: boolean;
   onSave: () => void;
+  /** Desktop only (docs/DESKTOP.md): save to a new file through the system dialog. */
+  onSaveAs?: (() => void) | undefined;
+  /** Desktop only: the last opened or saved project files, newest first. */
+  recentFiles?: readonly { path: string; name: string }[] | undefined;
+  onOpenRecent?: (path: string) => void;
   onOpen: () => void;
   onRecovery: () => void;
   /** File → Importieren (docs/IFC_IMPORT.md, F0): the imported content becomes own model. */
@@ -134,15 +140,46 @@ function IconControl({
   );
 }
 
+/** Ctrl+S / Cmd+S (docs/DESKTOP.md); menus render only when opened, so navigator is present. */
+const isMacLike = () =>
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
 /** The application menus (M2), shared by the menu bar and the folded menu below 1280 px (P2). */
 function applicationMenus(props: TopToolbarProps) {
+  const saveShortcut = isMacLike() ? "⌘S" : "Strg+S";
   return [
     {
       label: "Datei",
       items: (
         <>
-          <DropdownMenuItem onSelect={props.onSave}>Projektdatei speichern</DropdownMenuItem>
+          <DropdownMenuItem onSelect={props.onSave}>
+            Projektdatei speichern
+            <DropdownMenuShortcut>{saveShortcut}</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          {props.onSaveAs && (
+            <DropdownMenuItem onSelect={props.onSaveAs}>
+              Speichern unter…
+              <DropdownMenuShortcut>{isMacLike() ? "⇧⌘S" : "Strg+⇧+S"}</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={props.onOpen}>Projektdatei öffnen</DropdownMenuItem>
+          {!!props.recentFiles?.length && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Zuletzt geöffnet</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {props.recentFiles.map((file) => (
+                  <DropdownMenuItem
+                    key={file.path}
+                    title={file.path}
+                    onSelect={() => props.onOpenRecent?.(file.path)}
+                  >
+                    {file.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuItem disabled={props.exportingIfc} onSelect={props.onExportIfc}>
             {props.exportingIfc ? "IFC wird exportiert…" : "IFC exportieren"}
           </DropdownMenuItem>

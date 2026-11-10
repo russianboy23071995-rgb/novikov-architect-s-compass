@@ -1,20 +1,22 @@
 # Desktop-Programm (Electron, Windows und macOS)
 
-Stand: PR-D1 Grundgerüst. Entscheidung des Nutzers vom 10.11.2026: Novikov wird ein
+Stand: PR-D2 Echte Dateien (PR-D1 Grundgerüst: PR727). Entscheidung des Nutzers vom 10.11.2026: Novikov wird ein
 Desktop-Programm für **Windows und macOS**. Rahmenwerk: **Electron**, weil es auf beiden Systemen
 denselben Chromium-Kern mitbringt, in dem alle bisherigen Prüfungen liefen (Tauri nutzt auf dem
 Mac den Safari-Kern).
 
 ## Aufbau
 
-| Teil                     | Ort                       | Aufgabe                                                                                                  |
-| ------------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------- |
-| App                      | `src/` (unverändert)      | Wird für den Desktop als eigenständige Seite gebaut (TanStack Start SPA-Modus, `NOVIKOV_DESKTOP=1`).     |
-| Hülle                    | `desktop/main.ts`         | Ein Fenster, eigene Adresse `novikov://app/`, Sicherheitsregeln, Fensterlage, Schließen-Schutz.          |
-| Brücke                   | `desktop/preload.ts`      | Einzige Verbindung App ↔ Programm; heute nur Lese-Angaben (`window.novikovDesktop.platform`, Versionen). |
-| Auslieferung der Dateien | `desktop/protocol.ts`     | Ordnet Adressen Dateien im Programmordner zu, Inhaltstypen, Sicherheitsrichtlinie (CSP).                 |
-| Fensterlage              | `desktop/window-state.ts` | Größe und Position zwischen Starts; Fenster auf einem fehlenden Bildschirm kommt mittig zurück.          |
-| Bauen und Starten        | `scripts/desktop.mjs`     | `build`, `start`, `dev`.                                                                                 |
+| Teil                     | Ort                                                                                                                        | Aufgabe                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| App                      | `src/` (unverändert)                                                                                                       | Wird für den Desktop als eigenständige Seite gebaut (TanStack Start SPA-Modus, `NOVIKOV_DESKTOP=1`).                          |
+| Hülle                    | `desktop/main.ts`                                                                                                          | Ein Fenster, eigene Adresse `novikov://app/`, Sicherheitsregeln, Fensterlage, Schließen-Schutz.                               |
+| Brücke                   | `desktop/preload.ts`                                                                                                       | Einzige Verbindung App ↔ Programm (`window.novikovDesktop`): Angaben, Datei-Anfragen, Fenstertitel, Speichern beim Schließen. |
+| Projektdateien           | `desktop/files.ts`, `desktop/file-service.ts`                                                                              | Sicheres Schreiben mit `.bak`, Lesen, Liste „Zuletzt geöffnet“; Dialoge und Freigabe der Pfade.                               |
+| App-Seite                | `src/interop/desktop/bridge.ts`, `src/interop/project-file/desktop-file.ts`, `src/components/cad/useDesktopProjectFile.ts` | Typen der Brücke, Schreib-Port, Hook für Arbeitsbereich und Datei-Menü.                                                       |
+| Auslieferung der Dateien | `desktop/protocol.ts`                                                                                                      | Ordnet Adressen Dateien im Programmordner zu, Inhaltstypen, Sicherheitsrichtlinie (CSP).                                      |
+| Fensterlage              | `desktop/window-state.ts`                                                                                                  | Größe und Position zwischen Starts; Fenster auf einem fehlenden Bildschirm kommt mittig zurück.                               |
+| Bauen und Starten        | `scripts/desktop.mjs`                                                                                                      | `build`, `start`, `dev`.                                                                                                      |
 
 Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dist/` übersetzt
 (CommonJS, weil das Brücken-Skript in der Sandbox kein ESM laden kann). Die gebaute App liegt in
@@ -45,11 +47,30 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 
 ## Verhalten gegenüber der Browserfassung
 
-- **Schließen mit ungespeicherten Änderungen:** Der bisherige Browser-Schutz (`beforeunload`)
-  würde in Electron das Schließen stumm verhindern. Die Hülle fragt stattdessen „Verwerfen und
-  schließen / Abbrechen“. Speichern im Dialog folgt mit PR-D2.
-- **Speichern** ist bis PR-D2 noch der Download-Weg; Electron zeigt dafür den Speichern-Dialog
-  des Systems.
+- **Speichern (PR-D2):** „Projektdatei speichern“ (Strg+S / ⌘S) schreibt in die geöffnete
+  oder zuletzt gespeicherte Datei, ohne Dialog. Ohne Datei (neues Projekt, Wiederherstellung)
+  fragt der System-Dialog. „Speichern unter…“ (Strg+⇧+S / ⇧⌘S) fragt immer. Vorschlag für den
+  Namen: `Projektname_Datum_Uhrzeit.json` im zuletzt benutzten Ordner, sonst „Dokumente“.
+- **Sicheres Schreiben:** Text in eine Zwischendatei im selben Ordner, auf den Datenträger
+  geschrieben (`fsync`), alter Stand als `<Name>.json.bak`, dann Austausch. Ein Abbruch mitten
+  im Schreiben lässt die bisherige Datei unverändert; nur ein geschriebener Stand gilt als
+  gespeichert („nicht gespeichert“ verschwindet erst dann).
+- **Freigabe:** Die App kann nur in Dateien schreiben, die im Programm per Dialog gewählt, geöffnet
+  oder gespeichert wurden (oder in „Zuletzt geöffnet“ stehen); jeder andere Pfad wird abgewiesen.
+  Anfragen zählen nur aus der eigenen Seite.
+- **Öffnen:** „Projektdatei öffnen“ nutzt den System-Dialog; „Zuletzt geöffnet“ (bis 10 Dateien)
+  steht im Datei-Menü. Eine verschwundene Datei fällt aus der Liste. Danach dieselbe Prüfung und
+  derselbe Ladedialog wie im Browser (128-MiB-Grenze auch im Programm).
+- **Fenstertitel:** Dateiname, „•“ bei ungespeicherten Änderungen; macOS zeigt zusätzlich den
+  Bearbeitet-Punkt und das Dateisymbol.
+- **Schließen mit ungespeicherten Änderungen:** Der Browser-Schutz (`beforeunload`) würde in
+  Electron stumm blockieren. Die Hülle fragt „Speichern / Nicht speichern / Abbrechen“.
+  „Speichern“ speichert wie Strg+S und schließt erst nach geschriebener Datei; bricht man einen
+  nötigen „Speichern unter“-Dialog ab, bleibt das Fenster offen.
+- **Andere Dateien** (IFC, DXF, Bilder/PDF öffnen; IFC- und Listen-Ausgabe) nutzen weiter die
+  Datei-Felder und Downloads der App; Electron zeigt dafür die System-Dialoge.
+- **Im Browser** fordert Strg+S jetzt den Download an (statt „Seite speichern“ des Browsers);
+  „Speichern unter…“ und „Zuletzt geöffnet“ gibt es dort nicht.
 - **Spracheingabe:** Die Browser-Spracherkennung ist im Programm nicht verfügbar (Mikrofon
   abgelehnt); eine lokale Lösung ist offen (Gespräch zur Spracheingabe).
 - Windows zeigt keine zweite Menüleiste; macOS bekommt das übliche Programm-, Bearbeiten- und
@@ -84,10 +105,29 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 - Nicht geprüft: macOS (folgt mit dem Mac-Bau auf GitHub in PR-D3), Klick auf die Knöpfe des
   System-Dialogs (Programm danach beendet), Speichern über den System-Dialog.
 
+## Nachweis PR-D2
+
+- Tests: `desktop/files.test.ts` (neue Datei, `.bak` mit altem Stand, keine Reste, Fehler lässt
+  die alte Datei unverändert, gleiche Größengrenze wie die App, Liste, Meldungen, Kanalnamen der
+  Brücke), `src/interop/project-file/desktop-file.test.ts` (Speichern, Speichern unter,
+  Abbruch, Fehlertext).
+- Programm unter Windows 11, echte System-Dialoge per Tastatur bedient:
+  - Neues Projekt, IFC übernommen, Strg+S → „Speichern unter“-Dialog → `Abnahme.json`
+    geschrieben, Meldung „Gespeichert“, Titel „Abnahme.json – NOVIKOV CAD“, kein `.bak`.
+  - Rückgängig → Titel mit „•“ → Strg+S ohne Dialog, `.bak` enthält genau den vorigen Stand,
+    keine Zwischendateien übrig.
+  - Datei-Menü zeigt „Speichern unter…“ und „Zuletzt geöffnet › Abnahme.json“.
+  - Wiederholen, Fenster schließen → Frage → „Speichern“ → Datei geschrieben, Fenster zu.
+  - Neustart, „Projektdatei öffnen“ → Dialog im zuletzt benutzten Ordner → Ladedialog
+    (81 Wände) → geladen, nicht „nicht gespeichert“, Titel mit Dateiname; Strg+S schreibt ohne
+    Dialog in dieselbe Datei.
+- Browserfassung: Strg+S fordert den Download an, Datei-Menü ohne Desktop-Einträge, keine
+  Konsolenfehler.
+- Nicht geprüft: macOS (PR-D3); „Nicht speichern“ und „Abbrechen“ im Schließen-Dialog per Klick
+  (Logik einfach, D1 prüfte das Offenbleiben); voller Datenträger und fehlende Rechte nur im Test.
+
 ## Offen
 
-- PR-D2: echte Dateien (Speichern, Speichern unter, sicheres Schreiben mit `.bak`, Öffnen und
-  Ausgabe über System-Dialoge, zuletzt geöffnet, Speichern im Schließen-Dialog).
 - PR-D3: Installer (`.exe`, `.dmg` für Apple-Chip und Intel) mit electron-builder, Bau und
   Starttest auf Windows- und Mac-Rechnern bei GitHub.
 - Später: Signieren und Beglaubigen (Apple-Entwicklerkonto 99 $/Jahr, Windows-Zertifikat),

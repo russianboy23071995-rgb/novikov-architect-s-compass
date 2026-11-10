@@ -18,6 +18,11 @@ export type DownloadPort = (text: string, filename: string) => void;
  */
 export type SaveOutcome = { status: "download-requested" } | { status: "written"; path: string };
 export type SavePort = (text: string, filename: string) => SaveOutcome;
+/** Desktop port (docs/DESKTOP.md, PR-D2): writes asynchronously; the user may cancel the dialog. */
+export type FileWritePort = (
+  text: string,
+  filename: string,
+) => Promise<{ status: "written"; path: string } | { status: "cancelled" }>;
 
 /** Preparation never publishes a model or changes history. Cancellation discards this result. */
 export async function prepareProjectOpen(file: ProjectFileSource) {
@@ -49,4 +54,14 @@ export function saveProjectFile(project: Project, port: SavePort, now = new Date
   const text = serializeProject(project);
   const filename = projectFileName(project, now);
   return { ...port(text, filename), filename };
+}
+
+/**
+ * Save to a real file (desktop). Serialised once, before the dialog, so the file holds exactly the
+ * model that was current when saving was requested; only "written" may mark it saved.
+ */
+export async function writeProjectFile(project: Project, port: FileWritePort, now = new Date()) {
+  const text = serializeProject(project);
+  const filename = projectFileName(project, now);
+  return { ...(await port(text, filename)), filename };
 }

@@ -78,6 +78,7 @@ import { DocumentLayerNotice } from "./DocumentLayerNotice";
 import { RecoveryPanel } from "./RecoveryPanel";
 import { ExistingRecoveryNotice } from "./ExistingRecoveryNotice";
 import { useUnsavedChanges } from "./useUnsavedChanges";
+import { useDesktopProjectFile } from "./useDesktopProjectFile";
 import { RecoveryStartupNotice } from "./RecoveryStartupNotice";
 import { ensureDocumentFolder } from "@/application/views/documents";
 import type { DocumentFraming } from "@/domain/views/documents";
@@ -885,6 +886,8 @@ export function CadWorkspace({
     project: Project;
     name: string;
     source?: "file" | "recovery";
+    /** Desktop: the file it came from, so "Speichern" writes back to it. */
+    path?: string;
   } | null>(null);
   const [readingFile, setReadingFile] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
@@ -1074,6 +1077,14 @@ export function CadWorkspace({
   const [modelError, setModelError] = useState("");
   const [exportingIfc, setExportingIfc] = useState(false);
   const [exportMessage, setExportMessage] = useState("");
+  // Desktop program: real project files (docs/DESKTOP.md, PR-D2); inactive in the browser.
+  const desktopFile = useDesktopProjectFile({
+    project: realProject,
+    unsaved: fileState.unsaved,
+    markSaved: fileState.markSaved,
+    onMessage: setExportMessage,
+    onError: setModelError,
+  });
 
   const [notice, setNotice] = useState("Ready");
   // Text being typed at its insertion point (docs/TEXT.md); session state only.
@@ -2507,6 +2518,10 @@ export function CadWorkspace({
 
   const saveProject = () => {
     setExportMessage("");
+    if (desktopFile.available) {
+      void desktopFile.save();
+      return;
+    }
     try {
       const { filename } = requestProjectDownload(realProject, browserProjectDownload);
       fileState.markSaved(realProject);
@@ -2516,6 +2531,62 @@ export function CadWorkspace({
       setModelError("");
     } catch {
       setModelError("Projekt konnte nicht exportiert werden. Das Modell bleibt erhalten.");
+    }
+  };
+
+  // Ctrl+S / Cmd+S saves, with Shift "Speichern unter" on the desktop (docs/DESKTOP.md). In the
+  // browser it requests the download instead of the browser saving the page.
+  const saveKeys = useRef({ save: saveProject, saveAs: desktopFile.saveAs, desktop: false });
+  useEffect(() => {
+    saveKeys.current = {
+      save: saveProject,
+      saveAs: desktopFile.saveAs,
+      desktop: desktopFile.available,
+    };
+  });
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "s")
+        return;
+      event.preventDefault();
+      if (event.repeat) return;
+      const keys = saveKeys.current;
+      if (event.shiftKey && keys.desktop) void keys.saveAs();
+      else keys.save();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  /** Desktop: open through the system dialog or the recent list; then the same preparation. */
+  const openDesktopProject = async (
+    request: () => Promise<{
+      path: string;
+      name: string;
+      size: number;
+      text: string;
+    } | null>,
+  ) => {
+    if (readingFile) return;
+    setReadingFile(true);
+    setExportMessage("");
+    setModelError("");
+    try {
+      const opened = await request();
+      if (!opened) return;
+      setPendingFile(null);
+      const prepared = await prepareProjectOpen({
+        name: opened.name,
+        size: opened.size,
+        text: async () => opened.text,
+      });
+      setPendingFile({ ...prepared, path: opened.path });
+    } catch (error) {
+      setModelError(
+        error instanceof Error ? error.message : "Projektdatei konnte nicht gelesen werden.",
+      );
+    } finally {
+      setReadingFile(false);
     }
   };
 
@@ -4290,6 +4361,9 @@ export function CadWorkspace({
                 onClick={() => {
                   if (pendingFile) {
                     setLoadSource(pendingFile.source ?? "file");
+                    desktopFile.setPath(
+                      pendingFile.source === "recovery" ? null : (pendingFile.path ?? null),
+                    );
                     dispatchEditing({
                       type: "load-project",
                       project: pendingFile.project,
@@ -4387,9 +4461,13 @@ export function CadWorkspace({
             onExportIfc={downloadIfc}
             exportingIfc={exportingIfc}
             onSave={saveProject}
+            onSaveAs={desktopFile.available ? () => void desktopFile.saveAs() : undefined}
+            recentFiles={desktopFile.available ? desktopFile.recent : undefined}
+            onOpenRecent={(file) => void openDesktopProject(() => desktopFile.openRecent(file))}
             onRecovery={() => setRecoveryOpen(true)}
             onOpen={() => {
-              if (!readingFile) fileInput.current?.click();
+              if (desktopFile.available) void openDesktopProject(desktopFile.open);
+              else if (!readingFile) fileInput.current?.click();
             }}
             onImportDxf={() => {
               pendingDxf.current = true;

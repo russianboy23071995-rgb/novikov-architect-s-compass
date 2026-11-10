@@ -61,8 +61,10 @@ den Namen.
 
 `SavePort` und `saveProjectFile` in `application/project-files/operations.ts`: Der Browser-Adapter
 meldet nur „Download angefordert“ (der Browser bestätigt keinen Schreibvorgang); ein späterer
-Desktop-Adapter meldet „geschrieben“ mit Pfad. Mit der Wahl des Desktop-Rahmenwerks kommen dort
-Zurückschreiben in die geöffnete Datei, Temporärdatei und atomares Ersetzen hinzu.
+Desktop-Adapter meldet „geschrieben“ mit Pfad. Umgesetzt im Desktop-Programm (PR-D2,
+docs/DESKTOP.md): `writeProjectFile` mit `FileWritePort`, Zurückschreiben in die geöffnete Datei,
+Zwischendatei mit fsync, alter Stand als `.bak`, dann Austausch; nur „geschrieben“ setzt
+„gespeichert“.
 
 ## S4 – Gestaffelte Sicherungsstände
 
