@@ -203,3 +203,31 @@ export async function prepareCatalogV2Writer(catalog: RecoveryCatalog, id: strin
   }
   return prepareRecoveryV2Writer(port, id, catalog.v2.codec);
 }
+
+/** Older kept states of a project, newest first (docs/DATEISICHERHEIT.md, S4). Read only. */
+export async function listRecoveryCheckpoints(catalog: RecoveryCatalog, id: string) {
+  if (!catalog.v2) return [];
+  const source = await catalog.v2.project(id).read();
+  if (source.record === null) return [];
+  const record = parseRecoveryV2(source.record);
+  return (record.checkpoints ?? [])
+    .map((c) => ({ savedAt: c.savedAt, reason: c.reason }))
+    .reverse();
+}
+
+/** One kept state, restored and checked in full like the current state. */
+export async function readRecoveryCheckpoint(
+  catalog: RecoveryCatalog,
+  id: string,
+  savedAt: string,
+) {
+  if (!catalog.v2) throw new Error("Kein älterer Stand vorhanden.");
+  const source = await catalog.v2.project(id).read();
+  if (source.record === null) throw new Error("Kein älterer Stand vorhanden.");
+  const record = parseRecoveryV2(source.record);
+  const checkpoint = record.checkpoints?.find((c) => c.savedAt === savedAt);
+  if (!checkpoint) throw new Error("Dieser Stand ist nicht mehr vorhanden.");
+  const { checkpoints: _all, previous: _previous, ...rest } = record;
+  const result = await restoreRecoveryV2({ ...rest, current: checkpoint }, id, catalog.v2.codec);
+  return { project: result.project, savedAt: result.savedAt };
+}

@@ -13,12 +13,18 @@ export type RecoveryDocument = {
   blobs: Readonly<Record<string, Readonly<RecoveryPayload>>>;
 };
 export type RecoverySnapshotV2 = { savedAt: string; document: RecoveryDocument };
+/** An older state kept on purpose (docs/DATEISICHERHEIT.md, S4); see checkpoints.ts. */
+export type RecoveryCheckpointV2 = RecoverySnapshotV2 & {
+  reason: "interval" | "before-replace" | "before-delete";
+};
 export type RecoveryRecordV2 = {
   version: 2;
   projectId: string;
   revision: string;
   current: RecoverySnapshotV2;
   previous?: RecoverySnapshotV2;
+  /** Oldest first, at most ten. Records written before 10.11.2026 have none. */
+  checkpoints?: RecoveryCheckpointV2[];
 };
 /** Storage returns an owned consistent snapshot, never live mutable store objects. */
 export interface RecoveryV2Storage {
@@ -101,6 +107,8 @@ export function parseRecoveryV2(raw: unknown): RecoveryRecordV2 {
     !r["revision"]
   )
     throw new Error("Invalid recovery context");
+  if (r["checkpoints"] !== undefined && !Array.isArray(r["checkpoints"]))
+    throw new Error("Invalid recovery checkpoints");
   // Snapshot contents deliberately checked separately to permit a valid predecessor.
   return r as unknown as RecoveryRecordV2;
 }

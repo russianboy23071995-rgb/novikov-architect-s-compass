@@ -4,15 +4,15 @@ Ziel: Kein Arbeitsstand geht still verloren – nicht durch Schließen, Öffnen 
 zweiten Tab oder vollen Speicher – und ältere Stände lassen sich zurückholen. Grundlage:
 Architekturanalyse vom 10.11.2026 (Masterplan §5.1), Nutzerfreigabe „Go mit Empfehlungen“.
 
-| Teil | Inhalt                                                            | Stand           |
-| ---- | ----------------------------------------------------------------- | --------------- |
-| S1   | „Nicht gespeichert“ erkennen, Rückfrage beim Schließen            | erledigt (PR A) |
-| S2   | Dateiname mit Projektname, Datum und Uhrzeit                      | erledigt (PR A) |
-| S5   | Ein schreibender Tab je Projekt                                   | erledigt (PR A) |
-| S6   | Dauerhafter Speicher, Meldung bei vollem Speicher, Neuversuch     | erledigt (PR A) |
-| S7   | Speichern über austauschbare Schnittstelle (Desktop-Vorbereitung) | erledigt (PR A) |
-| S4   | Zeitlich gestaffelte Sicherungsstände                             | geplant (PR B)  |
-| S3   | Öffnen schützt einen vorhandenen Sicherungsstand gleicher ID      | geplant (PR B)  |
+| Teil | Inhalt                                                            | Stand            |
+| ---- | ----------------------------------------------------------------- | ---------------- |
+| S1   | „Nicht gespeichert“ erkennen, Rückfrage beim Schließen            | erledigt (PR722) |
+| S2   | Dateiname mit Projektname, Datum und Uhrzeit                      | erledigt (PR722) |
+| S5   | Ein schreibender Tab je Projekt                                   | erledigt (PR722) |
+| S6   | Dauerhafter Speicher, Meldung bei vollem Speicher, Neuversuch     | erledigt (PR722) |
+| S7   | Speichern über austauschbare Schnittstelle (Desktop-Vorbereitung) | erledigt (PR722) |
+| S4   | Zeitlich gestaffelte Sicherungsstände                             | erledigt (PR B)  |
+| S3   | Öffnen schützt einen vorhandenen Sicherungsstand gleicher ID      | erledigt (PR B)  |
 
 ## S1 – „Nicht gespeichert“
 
@@ -64,6 +64,34 @@ meldet nur „Download angefordert“ (der Browser bestätigt keinen Schreibvorg
 Desktop-Adapter meldet „geschrieben“ mit Pfad. Mit der Wahl des Desktop-Rahmenwerks kommen dort
 Zurückschreiben in die geöffnete Datei, Temporärdatei und atomares Ersetzen hinzu.
 
+## S4 – Gestaffelte Sicherungsstände
+
+- Neben dem aktuellen Stand und seinem Vorgänger behält ein Projekt bis zu zehn ältere Stände
+  (`checkpoints` im Wiederherstellungsdatensatz, Regel in `application/project-files/checkpoints.ts`):
+  - **Zwischenstand:** der erste gesicherte Stand und danach einer, sobald der neueste ältere Stand
+    15 Minuten alt ist.
+  - **Vor Öffnen oder Wiederherstellen:** Die erste Sicherung nach dem Öffnen einer Datei, nach dem
+    Wiederherstellen und in einer neuen Sitzung behält den Stand, den sie ersetzt.
+  - **Vor dem Löschen vieler Elemente:** Fällt die Elementzahl um mindestens 10 und um mindestens
+    ein Fünftel, bleibt der Stand davor erhalten.
+  - Ein Stand wird nie doppelt aufbewahrt; über zehn fallen die ältesten weg.
+- Bilder werden wie bisher nur einmal gespeichert (Prüfsumme); die Wartung „Speicher warten“ zählt
+  die Bilder der älteren Stände als benötigt.
+- Ein älterer Stand ohne vollständige Bilddaten wird beim nächsten Sichern verworfen statt
+  unvollständig weitergeschrieben. Ältere Stände werden beim Wiederherstellen vollständig geprüft,
+  nicht bei jedem Sichern.
+- Im Fenster „Wiederherstellung“ zeigt „Stand prüfen“ unter dem letzten Stand die Liste „Ältere
+  Stände“ mit Uhrzeit und Anlass; jeder lässt sich prüfen und wie der letzte Stand übernehmen.
+  Datensätze von vor dem 10.11.2026 haben keine älteren Stände und bleiben lesbar.
+
+## S3 – Öffnen schützt einen vorhandenen Sicherungsstand
+
+- Hat die zu öffnende Datei dieselbe Projekt-ID wie ein lokaler Sicherungsstand, nennt der Dialog
+  „Projektdatei laden?“ dessen Zeitpunkt und sagt, dass er erhalten bleibt
+  (`ExistingRecoveryNotice`).
+- Nach dem Laden bewahrt die erste Sicherung den bisherigen Stand als älteren Stand auf (S4,
+  „vor Öffnen oder Wiederherstellen“), statt ihn nach zwei Sicherungen zu verlieren.
+
 ## Grenzen
 
 - Speichern bleibt im Browser ein Download (keine Bestätigung des Datenträgers).
@@ -71,6 +99,9 @@ Zurückschreiben in die geöffnete Datei, Temporärdatei und atomares Ersetzen h
 - Echter voller Speicher ist nur simuliert (Unit-Test); im Browser nicht erzwungen.
 - Ältere Programmversionen in einem anderen Tab kennen die Sperre nicht; dort schützt weiter der
   Revisionsvergleich.
+- Ältere Programmversionen kennen die älteren Stände nicht: Speichert ein solcher Tab, entfallen sie.
+- Die Aufbewahrung der Bilder älterer Stände in der Wartung ist im Browser nur ohne Bilder geprüft
+  (Beispielprojekt); die Speicherlogik dafür hat keinen Unit-Test, weil die Tests kein IndexedDB haben.
 
 ## Nachweis PR A
 
@@ -89,3 +120,20 @@ Zurückschreiben in die geöffnete Datei, Temporärdatei und atomares Ersetzen h
     aktuell“ mit neuer Uhrzeit (13:10:24).
   - Browser verweigert dauerhaften Speicher auf localhost: Hinweis im Fenster „Wiederherstellung“.
   - Keine Konsolenfehler.
+
+## Nachweis PR B
+
+- **Tests:** 1814 (3 neu in `checkpoints.test.ts`: Regel für Zwischenstand, Ersetzen, Massenlöschen,
+  Höchstzahl und keine Doppelten; Schreiber über zwei Leases mit Liste und vollständiger
+  Wiederherstellung des ältesten Stands).
+- **Browser (Dev-Server, echter Browserspeicher):**
+  - Datei mit derselben Projekt-ID geöffnet: Hinweis „Für dieses Projekt gibt es einen lokalen
+    Sicherungsstand vom 10.11.2026, 13:10:24 …“. Nach dem Laden gilt das Modell als gespeichert.
+  - Im Datensatz danach die älteren Stände 13:10:24 und 13:24:13, beide „vor Öffnen oder
+    Wiederherstellen“.
+  - Fenster „Wiederherstellung“: „Ältere Stände“ mit beiden Einträgen; der Stand von 13:10:24 öffnet
+    sich vollständig (Kopf „Älterer Stand · …“).
+  - Übernommen: Das Modell gilt als „nicht gespeichert“, der ersetzte Stand kommt als dritter
+    älterer Stand hinzu.
+  - „Speicher warten“ läuft mit den neuen Datensätzen erfolgreich durch.
+  - Nach dem Neuladen keine Konsolenfehler.

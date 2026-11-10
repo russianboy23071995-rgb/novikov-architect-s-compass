@@ -7,6 +7,7 @@ import {
   type RecoveryV2Storage,
   type RecoveryV2Codec,
   type RecoveryRecordV2,
+  type RecoveryCheckpointV2,
   type RecoverySnapshotV2,
   type RecoveryPayload,
 } from "../../application/project-files/recovery-v2.ts";
@@ -14,9 +15,10 @@ import {
 type StoredSnapshot = Omit<RecoverySnapshotV2, "document"> & {
   model: RecoverySnapshotV2["document"]["model"];
 };
-type StoredHead = Omit<RecoveryRecordV2, "current" | "previous"> & {
+type StoredHead = Omit<RecoveryRecordV2, "current" | "previous" | "checkpoints"> & {
   current: StoredSnapshot;
   previous?: StoredSnapshot;
+  checkpoints?: (StoredSnapshot & { reason: RecoveryCheckpointV2["reason"] })[];
 };
 const stores = ["legacy", "heads", "assets"];
 /** Explicitly isolated until production catalog/upgrade integration is approved. */
@@ -108,6 +110,14 @@ export function createRecoveryV2Storage(
               ...raw,
               current: hydrate(raw.current),
               ...(raw.previous ? { previous: hydrate(raw.previous) } : {}),
+              ...(Array.isArray(raw.checkpoints)
+                ? {
+                    checkpoints: raw.checkpoints.map((c) => ({
+                      ...hydrate(c),
+                      reason: c?.reason,
+                    })),
+                  }
+                : {}),
             };
           } catch (error) {
             fail(error);
@@ -121,11 +131,21 @@ export function createRecoveryV2Storage(
       // Own the candidate before any async validation; caller mutation cannot alter the commit.
       // Snapshots are sealed: frozen copies that share frozen image payloads instead of copying
       // every image on each save (docs/performance/AUTOSAVE_IMAGE_CHECKS.md).
-      const { current, previous, ...record } = input;
+      const { current, previous, checkpoints, ...record } = input;
+      // S4 (docs/DATEISICHERHEIT.md): an older state is only kept with all its images; one whose
+      // payloads went missing is dropped instead of being written incomplete. Checkpoints are
+      // carried over unchanged and checked in full when restored, not on every save.
+      const complete = (s: RecoverySnapshotV2) =>
+        Array.isArray(s?.document?.model?.assets) &&
+        s.document.model.assets.every((link) => s.document.blobs[link.key] !== undefined);
+      const kept = (checkpoints ?? [])
+        .filter(complete)
+        .map((c) => sealRecoverySnapshot(c) as RecoveryCheckpointV2);
       const next: RecoveryRecordV2 = {
         ...structuredClone(record),
         current: sealRecoverySnapshot(current),
         ...(previous ? { previous: sealRecoverySnapshot(previous) } : {}),
+        ...(kept.length ? { checkpoints: kept } : {}),
       };
       const tokens = { ...expected };
       if (next.projectId !== projectId || next.revision === tokens.revision)
@@ -164,6 +184,9 @@ export function createRecoveryV2Storage(
         revision: next.revision,
         current: strip(next.current),
         ...(next.previous ? { previous: strip(next.previous) } : {}),
+        ...(next.checkpoints
+          ? { checkpoints: next.checkpoints.map((c) => ({ ...strip(c), reason: c.reason })) }
+          : {}),
       };
       await new Promise<void>((resolve, reject) => {
         const tx = db.transaction(stores, "readwrite");
