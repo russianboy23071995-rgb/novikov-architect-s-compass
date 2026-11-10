@@ -15,6 +15,8 @@
     "desktop": "node scripts/desktop.mjs start",
     "desktop:build": "node scripts/desktop.mjs build",
     "desktop:dev": "node scripts/desktop.mjs dev",
+    "desktop:dist": "node scripts/desktop.mjs dist",
+    "desktop:smoke": "node scripts/desktop-smoke.mjs",
     "check:architecture": "node --test scripts/architecture-graph.test.mjs && node scripts/check-architecture.mjs"
   },
   "overrides": {
@@ -84,6 +86,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
     "electron": "44.9.3",
+    "electron-builder": "26.18.0",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",

@@ -1,0 +1,49 @@
+# Desktop PR-D3 (docs/DESKTOP.md): builds the installers on Windows and macOS for every pull
+# request and main, starts the packaged program once (scripts/desktop-smoke.mjs) and keeps the
+# installers as downloadable artifacts for 14 days.
+name: Desktop
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            program: release/win-unpacked/NOVIKOV CAD.exe
+          - os: macos-latest
+            target: --mac
+            program: release/mac-arm64/NOVIKOV CAD.app/Contents/MacOS/NOVIKOV CAD
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # bun does not run Electron's own download step.
+      - run: node node_modules/electron/install.js
+      - run: node scripts/desktop.mjs dist ${{ matrix.target }}
+      - run: node scripts/desktop-smoke.mjs "${{ matrix.program }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novikov-cad-${{ runner.os }}
+          path: |
+            release/*.exe
+            release/*.dmg
+          if-no-files-found: error
+          retention-days: 14
