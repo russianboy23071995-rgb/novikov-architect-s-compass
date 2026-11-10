@@ -25,7 +25,15 @@ Reihenfolge wie im Masterplan §6; je Phase Änderungskarte vor der Umsetzung.
 | L52 | Phase 3: Gemeinsame Befehlsschicht mit Katalog, Fehlercodes, Modellversion; modellweite Änderungen atomar; Wand/Raum per Befehl                                                               | hoch   | offen                              | Masterplan §5.8         |
 | L53 | Phase 4: Struktur (Werkzeuglogik aus CadWorkspace, Gate Oberfläche → Domain, 8 ungenutzte Pakete, CI um Prettier/Prüfsumme)                                                                   | mittel | offen                              | Masterplan §5.9/5.10    |
 | L54 | Phase 5: Grundriss nur sichtbarer Ausschnitt, Autosicherung/Öffnen im Hintergrund, restliche Vorschauen vorbereitet                                                                           | später | offen                              | Masterplan §5.3/5.6/5.7 |
-| L55 | Spracheingabe: Browser-Erkennung (Cloud) oder lokal – Gespräch                                                                                                                                |        | Entscheidung offen                 | Masterplan §8           |
+| L55 | Spracheingabe: Browser-Erkennung (Cloud) oder lokal – Gespräch. Im Desktop-Programm geht die Browser-Erkennung nicht (Mikrofon gesperrt) |  | Entscheidung offen | Masterplan §8, docs/DESKTOP.md |
+| L56 | Phase D: Desktop-Programm (Electron, Windows und macOS): Grundgerüst, echte Dateien, Installer mit Bau und Starttest auf GitHub | hoch | erledigt (PR727–729) | docs/DESKTOP.md |
+| L57 | Desktop offen: Mac-DMG auf einem echten Mac installieren und starten (Hand-Test, Apple-Chip und Intel); bisher nur automatisch auf GitHub gestartet | hoch | offen – braucht einen Mac | docs/DESKTOP.md |
+| L58 | Desktop offen: Mac-Ad-hoc-Signatur mit strenger Laufzeit (hardenedRuntime) – Warnung von electron-builder; Entitlement ergänzen oder bis zur Beglaubigung abschalten, falls L57 hakt | mittel | offen | docs/DESKTOP.md |
+| L59 | Desktop offen: Signieren und Beglaubigen (Apple-Entwicklerkonto 99 $/Jahr, Windows-Zertifikat), damit keine Startwarnungen kommen |  | Entscheidung offen | docs/DESKTOP.md |
+| L60 | Desktop offen: eigenes Programmsymbol (Windows .ico, Mac .icns) statt Electron-Standardsymbol | mittel | offen | docs/DESKTOP.md |
+| L61 | Desktop offen: Schriften mitliefern (heute Google Fonts; ohne Netz Systemschriften), danach Ausnahme in der CSP entfernen | mittel | offen | docs/DESKTOP.md |
+| L62 | Desktop offen: Schließen-Dialog „Nicht speichern“/„Abbrechen“ per Klick prüfen; voller Datenträger und fehlende Rechte am echten Rechner prüfen | mittel | offen | docs/DESKTOP.md |
+| L63 | Desktop später: automatische Updates, Projektdatei per Doppelklick öffnen (Dateizuordnung) | später | offen | docs/DESKTOP.md |
 
 ## Deine Wünsche
 

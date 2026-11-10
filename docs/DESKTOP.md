@@ -168,6 +168,16 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 
 ## Offen
 
-- Eigenes Programmsymbol (Windows `.ico`, macOS `.icns`).
-- Später: Signieren und Beglaubigen (Apple-Entwicklerkonto 99 $/Jahr, Windows-Zertifikat),
-  automatische Updates, Öffnen per Doppelklick, Schriften mitliefern, lokale Spracheingabe.
+Abgelegt in `AUFGABENLISTE.md` (L57–L63, L55):
+
+- **L57** Mac-DMG auf einem echten Mac installieren und starten (Apple-Chip und Intel).
+- **L58** Mac: Warnung zur Ad-hoc-Signatur mit strenger Laufzeit (hardenedRuntime) – Entitlement
+  `com.apple.security.cs.disable-library-validation` ergänzen oder bis zur Beglaubigung
+  abschalten, falls L57 hakt.
+- **L59** Signieren und Beglaubigen (Apple-Entwicklerkonto 99 $/Jahr, Windows-Zertifikat).
+- **L60** Eigenes Programmsymbol (Windows `.ico`, macOS `.icns`).
+- **L61** Schriften mitliefern, danach Google Fonts aus der CSP entfernen.
+- **L62** Schließen-Dialog „Nicht speichern“/„Abbrechen“ per Klick; voller Datenträger und
+  fehlende Rechte am echten Rechner.
+- **L63** Automatische Updates, Öffnen per Doppelklick (Dateizuordnung).
+- **L55** Lokale Spracheingabe (die Browser-Erkennung geht im Programm nicht).
