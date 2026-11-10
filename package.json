@@ -245,6 +245,7 @@
     "src/application/direct-edit/contour.test.ts",
     "src/interop/ifc/corner.test.ts",
     "src/domain/elements/wall/corner-solid.test.ts",
+    "src/domain/elements/wall/wall-openings.test.ts",
     "src/domain/elements/wall/corner-openings.test.ts",
     "src/domain/elements/wall/corner.test.ts",
     "src/rendering/viewport/wall-axis.test.ts",

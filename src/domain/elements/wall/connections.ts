@@ -1,4 +1,4 @@
-import { openingNoun, storeyOpenings } from "./openings.ts";
+import { openingNoun, wallOpenings } from "./openings.ts";
 import { wallBase, cornerHeightRule } from "./heights.ts";
 import { storeyOf, replaceStorey } from "../../storeys/access.ts";
 import type { WallGeometry } from "../../project/geometry-scope.ts";
@@ -130,7 +130,7 @@ function deriveConnectedWallContours(project: WallGeometry) {
       throw new Error("Wand zwischen Anschlüssen zu kurz.");
     const wall = walls.get(id)!;
     const length = Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y);
-    for (const opening of storeyOpenings(storeyOf(project)).filter((w) => w.wallId === id)) {
+    for (const opening of wallOpenings(storeyOf(project), id)) {
       const at = (d: number) => ({
         x: wall.start.x + ((wall.end.x - wall.start.x) * d) / length,
         y: wall.start.y + ((wall.end.y - wall.start.y) * d) / length,
@@ -164,18 +164,13 @@ function deriveConnectedWallSolids(project: WallGeometry, deriveSolid: typeof wa
   const cached = solidCache.get(project);
   if (cached) return cached;
   const contours = connectedWallContours(project);
-  const result = storeyOf(project)
-    .walls.filter((w) => contours.has(w.id))
-    .map((w) =>
-      deriveSolid(
-        w,
-        contours.get(w.id)!,
-        storeyOpenings(storeyOf(project)),
-        storeyOf(project).wallTJunctions.some(
-          (t) => t.hostWallId === w.id || t.incoming.wallId === w.id,
-        ),
-      ),
-    );
+  const storey = storeyOf(project);
+  // Walls in a T junction, looked up once instead of scanning all junctions per wall (L1).
+  const inT = new Set<string>();
+  for (const t of storey.wallTJunctions) inT.add(t.hostWallId).add(t.incoming.wallId);
+  const result = storey.walls
+    .filter((w) => contours.has(w.id))
+    .map((w) => deriveSolid(w, contours.get(w.id)!, wallOpenings(storey, w.id), inT.has(w.id)));
   solidCache.set(project, result);
   return result;
 }
