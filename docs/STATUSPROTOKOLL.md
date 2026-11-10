@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | PR731 | `7c2668f` | Phase 3 PR-B1 Befehlskatalog, Fehlercodes, Modell-Stand, Ausführer; 1840 Tests |
 | 2026-11-10 | PR730 | `4cd6078` | Aufgabenliste: offene Desktop-Punkte abgelegt; 1829 Tests |
 | 2026-11-10 | PR729 | `4672e5b` | Desktop PR-D3: Installer für Windows und macOS, Bau und Starttest auf GitHub; 1829 Tests |
 | 2026-11-10 | PR728 | `7db8374` | Desktop PR-D2: echte Projektdateien (Speichern, Speichern unter, Öffnen, .bak); 1829 Tests |

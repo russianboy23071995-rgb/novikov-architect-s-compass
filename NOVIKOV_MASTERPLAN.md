@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** D – Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md) erledigt: PR727 Grundgerüst, PR728 echte Dateien, PR729 Installer und Mac-Bau; als Nächstes Phase 3 Gemeinsame Befehlsschicht.
-- **Letzter Meilenstein:** Offene Desktop-Punkte abgelegt (L56–L63)
-- **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte (§9).
-- **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht (§6); offen daneben: Gespräch zur Spracheingabe, Signieren/Beglaubigen, eigenes Programmsymbol.
+- **Phase:** 3 – Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md): PR731 Katalog, Fehlercodes, Modell-Stand, Ausführer (B1); offen B2 modellweit ganz oder gar nicht mit Knopf, B3 Text/Sprache, B4 Eigenschaften/Maus.
+- **Letzter Meilenstein:** Phase 3 B1
+- **Aktiver Einzelauftrag:** Phase 3 Befehlsschicht, als Nächstes PR-B2 (modellweite Änderungen ganz oder gar nicht, Knopf „Nur die passenden übernehmen“; Nutzerentscheidung 10.11.2026).
+- **Nächster Auftrag:** Phase 3 PR-B2 bis PR-B4, danach Phase 4 Struktur; offen daneben: Gespräch zur Spracheingabe, Signieren/Beglaubigen, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR730. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR731. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** keiner – Desktop-Programm (Phase D) ist erledigt (PR727 Grundgerüst, PR728 echte Dateien, PR729 Installer .exe/.dmg mit Bau und Starttest auf Windows und Mac bei GitHub; docs/DESKTOP.md). Empfohlen als Nächstes: Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte.
+**Genau ein aktiver Einzelauftrag:** Phase 3 Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md). PR731 (B1): Katalog mit neun Befehlen, Fehlercodes, Modell-Stand je Modellzustand, Ausführer mit Vorschau und Übernehmen; noch nicht an Text, Sprache, Eigenschaften und Maus angeschlossen. Als Nächstes PR-B2.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

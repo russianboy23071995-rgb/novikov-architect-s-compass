@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR730 · 1829 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR731 · 1840 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – Desktop-Programm ist erledigt (docs/DESKTOP.md): PR727 Grundgerüst, PR728 echte Dateien (Speichern in die Datei mit .bak, Speichern unter, Öffnen, Zuletzt geöffnet), PR729 Installer für Windows (.exe) und Mac (.dmg), bei jedem PR auf Windows- und Mac-Rechnern gebaut und gestartet. Noch nicht signiert. Empfohlen als Nächstes: Phase 3 Befehlsschicht.
+- Aktiv: Phase 3 Befehlsschicht (docs/BEFEHLSSCHICHT.md). PR731 Katalog, Fehlercodes, Modell-Stand und Ausführer gebaut und getestet, noch nicht in der Oberfläche angeschlossen. Als Nächstes PR-B2: modellweite Änderungen ganz oder gar nicht, mit Knopf „Nur die passenden übernehmen“.
 
 ## Was das Programm heute kann (Kurzfassung)
 
