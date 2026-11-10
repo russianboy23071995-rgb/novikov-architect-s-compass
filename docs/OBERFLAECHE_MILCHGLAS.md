@@ -195,6 +195,32 @@ Wunsch des Nutzers: Bewegungen zuerst, dann Änderungen der Form, zuletzt Werkze
 - **„Referenzen auswählen“ wird vorerst nicht angeboten.** Der Nutzer hat die Funktion nicht verstanden, sie hat nie verlässlich gewirkt, und an erster Stelle war sie im Weg. Der Code dahinter (`onReferences`, `ReferenceSelectionPanel`) bleibt bestehen. Die Prop wird weiter übergeben, nur nicht mehr angezeigt.
 - Ohne Auswahl (früher „Fanghilfen“ mit nur diesem Befehl) erscheint das Menü nicht mehr.
 
+## PL Prüflücken geschlossen (10.11.2026)
+
+Nachgeprüft wurde, was nach PR708–PR717 offen war. Gefunden und behoben:
+
+### PL1 Elementmenü bei Mehrfachauswahl
+
+- Vorher standen zwei gleiche Bewegen-Symbole nebeneinander („Auswahl frei bewegen“ und „Element frei bewegen“). Dazu kamen Achse, X und Y, die nur auf das erste Element wirkten.
+- Jetzt zeigt das Menü bei mehreren Elementen nur „Auswahl frei bewegen“, „Werkzeugeigenschaften“ und „Auswahl löschen“.
+- Ist ein Punkt gewählt, steht „Punkt frei bewegen“ an erster Stelle (Wunsch aus OD2: zuerst die Punktbewegung).
+
+### PL2 Menü unter 1280 px Breite
+
+- Unter 1280 px blendet die Kopfleiste die Menüs aus. Das ≡-Symbol hatte keine Funktion, Öffnen, IFC-Export und DXF-Import waren dann nicht erreichbar.
+- Jetzt öffnet ≡ dieselben Menüs als Untermenüs. Beide Wege nutzen eine gemeinsame Liste (`applicationMenus` in `TopToolbar.tsx`), damit sie nicht auseinanderlaufen.
+
+### PL3 Abnahmeskript
+
+- `benchmarks/school-acceptance.tsx` suchte die Geschosse noch über den alten Knopftext und den alten Kopftext „BIM Project · …“.
+- Es wartete nicht, bis das Datei-Menü offen war. Deshalb scheiterten der IFC-Export und der IFC-Abgleich.
+- Jetzt findet es die Geschosszeile über ihren Namen, prüft „BIM-Projekt · …“ und wartet auf den Menüpunkt.
+
+### Kein Befund
+
+- Die Eigenschaftenleiste schneidet nichts ab. Sie lässt sich seitlich scrollen (Mausrad, Ziehen, Verlauf am Rand), auch bei 768 px.
+- Ein dunkles Design gibt es in der Oberfläche nicht, daher war nichts zu prüfen.
+
 ## M1 Look
 
 - **Eine Glasstufe:** `.glass-panel`, `.glass-panel-strong` und `.command-glass` sind kühles Weiß (`rgb(248 251 253)`) mit 72, 84 bzw. 88 % Deckung und 20 px Unschärfe. Dazu kommen ein weißer Rand und eine feine Haarlinie (`rgb(14 40 60 / 7 %)`). Der weiche Schatten fällt nach unten.
@@ -296,6 +322,17 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis PL
+
+- **school-acceptance (Schulmodell s, frisch):** 50 von 50 Schritten bestanden, keine Fehler in der Konsole.
+  - Geschosswechsel, Wand, Fenster und Tür ändern, Tür in 3D ziehen, Z-Bewegung mit Undo/Redo, Speichern, IFC-Export (alle Wände, Fenster und Türen), Neu öffnen, Wiederherstellung.
+  - Projektdatei und IFC sind nach der Wiederherstellung gleich.
+  - Die Zeiten sind nicht verwertbar: Der Browserbereich war verdeckt und lief gebremst.
+- **Elementmenü:** Komponente gerendert für Wand, Wand mit Punkt, Fenster, Tür, Decke mit Seite und mit Punkt, Maßkette und drei Elemente. Bei drei Elementen stehen nur noch „Auswahl frei bewegen“, „Werkzeugeigenschaften“ und „Auswahl löschen“ darin.
+- **Browser (768 × 1024):** ≡ öffnet Datei, Bearbeiten, Ansicht, Einfügen, Ändern, Werkzeuge; Datei zeigt speichern, öffnen, IFC exportieren, Importieren, Wiederherstellung. Die Eigenschaftenleiste scrollt mit dem Mausrad (2521 px Inhalt in 506 px).
+- **Tests:** 1803 bestanden.
+- **Nicht geprüft:** Bedienung mit dem Finger auf dem Tablet.
 
 ## Nachweis P5
 

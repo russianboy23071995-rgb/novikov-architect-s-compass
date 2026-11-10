@@ -132,6 +132,82 @@ function IconControl({
   );
 }
 
+/** The application menus (M2), shared by the menu bar and the folded menu below 1280 px (P2). */
+function applicationMenus(props: TopToolbarProps) {
+  return [
+    {
+      label: "Datei",
+      items: (
+        <>
+          <DropdownMenuItem onSelect={props.onSave}>Projektdatei speichern</DropdownMenuItem>
+          <DropdownMenuItem onSelect={props.onOpen}>Projektdatei öffnen</DropdownMenuItem>
+          <DropdownMenuItem disabled={props.exportingIfc} onSelect={props.onExportIfc}>
+            {props.exportingIfc ? "IFC wird exportiert…" : "IFC exportieren"}
+          </DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Importieren</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onSelect={props.onImportDxf}>DXF…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={props.onImportIfc}>IFC…</DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={props.onRecovery}>Lokale Wiederherstellung…</DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      label: "Bearbeiten",
+      items: <DropdownMenuItem onSelect={props.onHotkeys}>Tastenkürzel…</DropdownMenuItem>,
+    },
+    {
+      label: "Ansicht",
+      items: <DropdownMenuItem onSelect={props.onCanvasDisplay}>Darstellung…</DropdownMenuItem>,
+    },
+    {
+      label: "Einfügen",
+      items: (
+        <DropdownMenuItem onSelect={props.onImportImage}>
+          Bildreferenz importieren…
+        </DropdownMenuItem>
+      ),
+    },
+    {
+      label: "Ändern",
+      items: (
+        <>
+          <DropdownMenuItem disabled={!props.canPipette} onSelect={props.onPipette}>
+            Parameter übernehmen (Pipette)
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            disabled={!props.canTrim}
+            title={props.canTrim ? undefined : "Wände und genau ein Dach auswählen."}
+            onSelect={props.onTrim}
+          >
+            Trimmen…
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled={!props.canUntrim} onSelect={props.onUntrim}>
+            Trimmung aufheben
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+    {
+      label: "Werkzeuge",
+      items: (
+        <>
+          <DropdownMenuItem onSelect={props.onPenSets}>Stifteset…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={props.onLineCreator}>Linien Creator…</DropdownMenuItem>
+          <DropdownMenuItem onSelect={props.onHatchLibrary}>
+            Schraffurenverwaltung…
+          </DropdownMenuItem>
+        </>
+      ),
+    },
+  ];
+}
+
 /** Memoised with stable callbacks: workspace renders (tab switches, hover) skip it (docs/TABS.md). */
 export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolbarProps) {
   return (
@@ -148,123 +224,16 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
           </span>
         </div>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Application menu">
-          {["File", "Edit", "View", "Insert", "Modify", "Tools"].map((item) =>
-            item === "File" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Datei
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={props.onSave}>
-                    Projektdatei speichern
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={props.onOpen}>Projektdatei öffnen</DropdownMenuItem>
-                  <DropdownMenuItem disabled={props.exportingIfc} onSelect={props.onExportIfc}>
-                    {props.exportingIfc ? "IFC wird exportiert…" : "IFC exportieren"}
-                  </DropdownMenuItem>
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>Importieren</DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuItem onSelect={props.onImportDxf}>DXF…</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={props.onImportIfc}>IFC…</DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={props.onRecovery}>
-                    Lokale Wiederherstellung…
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : item === "Edit" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Bearbeiten
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={props.onHotkeys}>Tastenkürzel…</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : item === "Tools" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Werkzeuge
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={props.onPenSets}>Stifteset…</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={props.onLineCreator}>
-                    Linien Creator…
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={props.onHatchLibrary}>
-                    Schraffurenverwaltung…
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : item === "Modify" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Ändern
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem disabled={!props.canPipette} onSelect={props.onPipette}>
-                    Parameter übernehmen (Pipette)
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={!props.canTrim}
-                    title={props.canTrim ? undefined : "Wände und genau ein Dach auswählen."}
-                    onSelect={props.onTrim}
-                  >
-                    Trimmen…
-                  </DropdownMenuItem>
-                  <DropdownMenuItem disabled={!props.canUntrim} onSelect={props.onUntrim}>
-                    Trimmung aufheben
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : item === "Insert" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Einfügen
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={props.onImportImage}>
-                    Bildreferenz importieren…
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : item === "View" ? (
-              <DropdownMenu key={item}>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className={MENU}>
-                    Ansicht
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem onSelect={props.onCanvasDisplay}>Darstellung…</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button
-                key={item}
-                variant="ghost"
-                size="sm"
-                className={MENU}
-                onClick={() => props.onAction(`${item} menu`)}
-              >
-                {item}
-              </Button>
-            ),
-          )}
+          {applicationMenus(props).map((menu) => (
+            <DropdownMenu key={menu.label}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className={MENU}>
+                  {menu.label}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>{menu.items}</DropdownMenuContent>
+            </DropdownMenu>
+          ))}
         </nav>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -297,9 +266,22 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
               CN
             </span>
           </Button>
-          <Button variant="ghost" size="icon" className="size-8 xl:hidden" aria-label="Menu">
-            <Menu />
-          </Button>
+          {/* Below 1280 px the menu bar folds into this button: the same menus as submenus (P2). */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-8 xl:hidden" aria-label="Menu">
+                <Menu />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {applicationMenus(props).map((menu) => (
+                <DropdownMenuSub key={menu.label}>
+                  <DropdownMenuSubTrigger>{menu.label}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>{menu.items}</DropdownMenuSubContent>
+                </DropdownMenuSub>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       <div

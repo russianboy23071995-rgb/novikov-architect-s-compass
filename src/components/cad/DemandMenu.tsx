@@ -151,7 +151,10 @@ export function DemandMenu({
       icon: DEMAND_ICONS.move,
       onClick: onMoveSelection,
     });
-  if (selection?.kind === "dimension" && summary && onChainAction) {
+  // Several elements: only the commands for the whole selection (P1); the element commands
+  // would act on the first element only.
+  const single = selectionCount <= 1;
+  if (single && selection?.kind === "dimension" && summary && onChainAction) {
     move.push({
       command: "move",
       label: "Ganze Kette verschieben",
@@ -185,7 +188,13 @@ export function DemandMenu({
       onClick: onInfo,
     });
   }
-  if (selection && selection.kind !== "reference" && selection.kind !== "dimension" && summary) {
+  if (
+    single &&
+    selection &&
+    selection.kind !== "reference" &&
+    selection.kind !== "dimension" &&
+    summary
+  ) {
     // Slab and roof outlines are edited in the plan only (docs/SLAB_ELEMENT.md, E1;
     // docs/ROOF_ELEMENT.md, D3).
     const outline =
@@ -244,7 +253,8 @@ export function DemandMenu({
         },
       );
     if (outline && !opening && pointIndex !== null) {
-      move.push({
+      // A picked point is what the user is after: its movement comes first (P1).
+      move.unshift({
         command: "point",
         label: "Punkt frei bewegen",
         icon: DEMAND_ICONS.point,
@@ -286,6 +296,14 @@ export function DemandMenu({
       onClick: onInfo,
     });
   }
+  // The properties bar edits a multiple selection too.
+  if (!single && summary)
+    last.push({
+      command: "tool-settings",
+      label: "Werkzeugeigenschaften",
+      icon: DEMAND_ICONS.settings,
+      onClick: onInfo,
+    });
   if (onDeleteSelection)
     last.push({
       command: "delete",

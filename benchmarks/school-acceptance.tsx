@@ -136,14 +136,23 @@ function click(target: Element, at = centre(target)) {
   );
 }
 /** Entry of the Datei menu (Öffnen and IFC moved there with Variante 2, V2). */
-function fileMenuItem(text: string) {
+async function fileMenuItem(text: string) {
   click(button("Datei")!);
-  const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((e) =>
-    e.textContent?.trim().startsWith(text),
-  );
-  if (!item) throw new Error(`Menüpunkt ${text} fehlt`);
-  click(item);
+  // The menu opens on the next render; wait for its entry instead of looking at once.
+  const find = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((e) =>
+      e.textContent?.trim().startsWith(text),
+    );
+  await until(() => !!find(), 5000).catch(() => {
+    throw new Error(`Menüpunkt ${text} fehlt`);
+  });
+  click(find()!);
 }
+/** Storey row of the navigator: its name, followed by the level (V8). */
+const storeyRow = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+    (b) => b.querySelector(".truncate")?.textContent?.trim() === name,
+  );
 function key(k: string, ctrl = false) {
   dispatchEvent(new KeyboardEvent("keydown", { key: k, ctrlKey: ctrl, bubbles: true }));
 }
@@ -523,11 +532,8 @@ async function phaseOne() {
   for (const name of targets.storeys)
     await step(
       `Geschoss ${name}`,
-      () =>
-        click(
-          [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === name)!,
-        ),
-      () => bodyText().includes(`BIM Project · ${name}`),
+      () => click(storeyRow(name)!),
+      () => bodyText().includes(`BIM-Projekt · ${name}`),
     );
 
   if (size === "g") await viewSteps();
