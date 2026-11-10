@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 10.11.2026 · main nach PR715
+**Stand:** 10.11.2026 · main nach PR716
 
 ## Deine Wünsche
 
@@ -88,7 +88,7 @@ Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus d
 | L29 | Wandbewegung x/y/Achse abgleichen                                        |      | zurückgestellt seit 24.10.    | §9           |
 | L45 | Funktion „Filter“ (kein Werkzeug): alles auswählen nach Eigenschaft, z. B. Farbe blau, Ebene Innenwand oder Linienart |      | Stufe 1 erledigt (PR604), docs/FILTER.md; Farbe für Wände/Bauteile über Material offen | |
 | L47 | Eigenschaftenleiste nach Häufigkeit sortieren (gemeinsame Einstellungen vorn) | | erledigt (PR707, docs/EIGENSCHAFTENLEISTE.md) | EIGENSCHAFTENLEISTE.md |
-| L48 | Oberfläche Milchglas (Variante B): Look, Tabs, Kontextmenü; Menüleiste, Dock, Navigator folgen | | erledigt (PR708–PR715; docs/OBERFLAECHE_MILCHGLAS.md) | OBERFLAECHE_MILCHGLAS.md |
+| L48 | Oberfläche Milchglas (Variante B): Look, Tabs, Kontextmenü; Menüleiste, Dock, Navigator folgen | | erledigt (PR708–PR716; docs/OBERFLAECHE_MILCHGLAS.md) | OBERFLAECHE_MILCHGLAS.md |
 
 ## Leistung
 
