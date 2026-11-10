@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | PR721 | `895a9fe` | Doku-Aufräumen Teil 2: Masterplan und Register verschlankt, Statusprotokoll, Leseroute; 1805 Tests       |
 | 2026-11-10 | PR720 | `f5e3c2f` | Doku-Aufräumen Teil 1: Verzeichnis, Ist-Stand aller Anforderungen, Archiv (D1, D2, D5)                   |
 | 2026-11-10 | PR719 | `8369ea8` | 3D: weißes Standardmaterial, Kontur die sich an Anschlüssen auflöst (K1–K3)                              |
 | 2026-11-10 | PR718 | `115eb96` | Prüflücken: Elementmenü Mehrfachauswahl, ≡-Menü, Abnahmeskript (PL1–PL3)                                 |
