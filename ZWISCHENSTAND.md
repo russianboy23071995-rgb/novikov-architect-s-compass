@@ -9,7 +9,7 @@ die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.
 
 ## Gerade aktiv
 
-- Doku aufräumen, Teil 2 (Phase 0): Masterplan von 588 KB auf 42 KB, Register von 975 KB auf 268 KB, dieser Zwischenstand, Aufgabenliste und Leseroute in AGENTS.md. Teil 1 ist erledigt (PR720): Ist-Stand aller 194 Anforderungen, Doku-Verzeichnis, 114 alte Dateien im Archiv.
+- Nichts aktiv – Doku-Aufräumen (Phase 0) ist erledigt: Ist-Stand aller 194 Anforderungen, Doku-Verzeichnis, 118 alte Dateien im Archiv (PR720), Masterplan von 588 KB auf 42 KB und Register von 975 KB auf 268 KB, kurzer Zwischenstand, Statusprotokoll, Leseroute (PR721). Empfohlen als Nächstes: Phase 1 Dateisicherheit.
 
 ## Was das Programm heute kann (Kurzfassung)
 

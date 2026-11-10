@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 0 – Doku aufräumen (Gesamtkarte §6); danach Phase 1 Dateisicherheit.
-- **Letzter Meilenstein:** PR720 Doku-Aufräumen Teil 1 (Ist-Stand aller Anforderungen, Verzeichnis, Archiv); davor PR719 3D weiß mit Kontur, PR718 Prüflücken.
-- **Aktiver Einzelauftrag:** Phase 0 Teil 2 – Masterplan und Register verschlanken, Zwischenstand/Aufgabenliste bereinigen, AGENTS.md-Leseroute (§9).
+- **Phase:** 0 – Doku aufräumen erledigt (PR720–721); als Nächstes Phase 1 Dateisicherheit (Gesamtkarte §6).
+- **Letzter Meilenstein:** PR721 Doku-Aufräumen Teil 2 (Masterplan 42 KB, Register 268 KB, Statusprotokoll, Leseroute); davor PR720 Doku-Aufräumen Teil 1 (Ist-Stand aller Anforderungen, Verzeichnis, Archiv), PR719 3D weiß mit Kontur.
+- **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 1 Dateisicherheit Teil 1 (§9).
 - **Nächster Auftrag:** Phase 1 Dateisicherheit Teil 1, zuerst Änderungskarte (§6).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR720. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR721. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Phase 0 Teil 2 (Doku): Masterplan und Register verschlanken, Zwischenstand und Aufgabenliste bereinigen, Leseroute in AGENTS.md. **Danach:** Phase 1 Dateisicherheit Teil 1, zuerst Änderungskarte.
+**Genau ein aktiver Einzelauftrag:** keiner – Phase 0 ist erledigt (PR720–721). Empfohlen als Nächstes: Phase 1 Dateisicherheit Teil 1, zuerst Änderungskarte und Freigabe.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
