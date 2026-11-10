@@ -53,7 +53,7 @@ Befund beim Nachweis: Der Migrationsschritt 30 → 31 musste die abgeleiteten H�
 
 - `src/rendering/viewport/roof-solid.ts` (`roofBody`): geschlossener Körper aus den Ringen von D1. Ober- und Unterseite liegen auf ihren geneigten Ebenen (Ohrenschneiden für nicht konvexe Umrisse), je Umrisskante eine ebene Viereckfläche (Ortgang senkrecht, Traufe und obere Kante nach Abschluss). Volumen über den Gaußschen Satz aus der geschlossenen Hülle.
 - Im Geschossteil nach den Decken (`storey-solid.ts`); Höhen nur aus Geschosskote und eigenen Dachwerten, also gilt jeder bisherige Geschoss-Zwischenspeicher weiter (A08). Geschosse nur mit Dach erhalten einen Körper.
-- Dachflächen tragen `roof`: eigene warmgraue Farbe, Darstellungsvorrang wie die Decke (C3 Variante A), nicht im Wandfuß-Fang; Auswahl per Klick in 3D wählt das Dach, Hervorhebung wie bei Wand und Decke. Dachecken sind wie Deckenecken 3D-Bewegungsecken.
+- Dachflächen tragen `roof`: eigene warmgraue Farbe (seit 10.11.2026 weiß wie Wände und Decken, siehe DARSTELLUNG_3D.md, K1), Darstellungsvorrang wie die Decke (C3 Variante A), nicht im Wandfuß-Fang; Auswahl per Klick in 3D wählt das Dach, Hervorhebung wie bei Wand und Decke. Dachecken sind wie Deckenecken 3D-Bewegungsecken.
 - Bis D3: Kontextmenü zeigt beim Dach nur „Löschen“ (Löschen läuft generisch über die Registry, Undo inklusive). Verschieben einer Auswahl mit Dach meldet „Dächer lassen sich noch nicht verschieben …“ statt das Dach still zu übergehen; Z-Bewegung nimmt ohnehin nur Wände/Fenster.
 - Grundriss-Fangpunkte an Dachecken kommen mit D4, wenn der Grundriss das Dach zeichnet.
 
