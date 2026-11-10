@@ -12,6 +12,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "benchmark:browser": "vite --config benchmarks/vite.config.ts",
+    "desktop": "node scripts/desktop.mjs start",
+    "desktop:build": "node scripts/desktop.mjs build",
+    "desktop:dev": "node scripts/desktop.mjs dev",
     "check:architecture": "node --test scripts/architecture-graph.test.mjs && node scripts/check-architecture.mjs"
   },
   "overrides": {
@@ -80,6 +83,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "electron": "44.9.3",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
@@ -93,6 +97,8 @@
     "vite": "8.1.5"
   },
   "testFiles": [
+    "desktop/protocol.test.ts",
+    "desktop/window-state.test.ts",
     "src/rendering/viewport/solid-edges.test.ts",
     "benchmarks/bound-height-workflow.test.ts",
     "src/interop/images/resource-pool.test.ts",

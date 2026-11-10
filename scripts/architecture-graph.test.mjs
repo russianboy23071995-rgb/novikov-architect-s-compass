@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { audit, buildGraph, cyclicEdges, forbidden } from "./architecture-graph.mjs";
+import { audit, buildGraph, cyclicEdges, desktopIssues, forbidden } from "./architecture-graph.mjs";
 
 const none = { boundaries: [], cycles: [] };
 
@@ -209,4 +209,39 @@ test("replacement characters in production texts fail closed, also when encoded 
         ],
       ),
   );
+});
+
+test("desktop shell and app stay apart (docs/DESKTOP.md)", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "novikov-desktop-"));
+  try {
+    fs.writeFileSync(
+      path.join(root, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: { module: "ESNext", moduleResolution: "Bundler" } }),
+    );
+    const write = (name, text) => {
+      fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+      fs.writeFileSync(path.join(root, name), text);
+    };
+    write("src/domain/a.ts", 'import { x } from "../../desktop/protocol.ts"; export const a = x;');
+    write("desktop/protocol.ts", 'import path from "node:path"; export const x = path.sep;');
+    write(
+      "desktop/main.ts",
+      'import { app } from "electron"; import { x } from "./protocol.ts"; export { app, x };',
+    );
+    write(
+      "desktop/bad.ts",
+      'import { a } from "../src/domain/a.ts"; import React from "react"; export { a, React };',
+    );
+    write("desktop/bad.test.ts", 'import { a } from "../src/domain/a.ts"; export { a };');
+    assert.deepEqual(
+      buildGraph(root).issues.filter((i) => i.includes("outside src")),
+      ["src/domain/a.ts: production imports outside src desktop/protocol.ts"],
+    );
+    assert.deepEqual(desktopIssues(root), [
+      "desktop/bad.ts: desktop shell may not import ../src/domain/a.ts",
+      "desktop/bad.ts: desktop shell may not import react",
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
