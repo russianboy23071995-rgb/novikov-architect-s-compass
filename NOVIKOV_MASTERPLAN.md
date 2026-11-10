@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** D – Desktop-Programm (Electron, Windows und macOS; docs/DESKTOP.md) erledigt: PR727 Grundgerüst, PR728 echte Dateien, PR729 Installer und Mac-Bau; als Nächstes Phase 3 Gemeinsame Befehlsschicht.
-- **Letzter Meilenstein:** Desktop PR-D3 Installer
+- **Letzter Meilenstein:** Offene Desktop-Punkte abgelegt (L56–L63)
 - **Aktiver Einzelauftrag:** keiner – Nutzerwahl; empfohlen Phase 3 Gemeinsame Befehlsschicht, zuerst Änderungskarte (§9).
 - **Nächster Auftrag:** Phase 3 Gemeinsame Befehlsschicht (§6); offen daneben: Gespräch zur Spracheingabe, Signieren/Beglaubigen, eigenes Programmsymbol.
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 10.11.2026, main nach PR729. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 10.11.2026, main nach PR730. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 

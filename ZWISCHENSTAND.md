@@ -5,7 +5,7 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR729 ·  automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR730 · 1829 automatische Tests grün
 
 ## Gerade aktiv
 
