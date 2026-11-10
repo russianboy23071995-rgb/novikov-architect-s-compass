@@ -102,9 +102,10 @@ const label = (text: string) =>
   [...document.querySelectorAll<HTMLElement>(`[aria-label="${text}"]`)].find(
     (e) => !e.closest("[data-hidden-tab]"),
   ) ?? null;
+// Text or accessible name: the on-demand menu shows symbols only (OD1).
 const button = (text: string) =>
   [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-    (b) => b.textContent?.trim() === text && !b.disabled,
+    (b) => (b.textContent?.trim() === text || b.getAttribute("aria-label") === text) && !b.disabled,
   );
 const element = (kind: string, id: string) => label(`Select ${kind} ${id}`);
 const bodyText = () => document.body.innerText;
