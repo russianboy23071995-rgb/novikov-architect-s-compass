@@ -1,11 +1,12 @@
 import { storeyOf, replaceStorey } from "../../domain/storeys/access.ts";
 import type { WallDefaults } from "../tools/pickup.ts";
 /** Owned prepared scope for the first free wall segment only. */
-import { validateProject, type Project, type Point } from "../../domain/project/schema.ts";
+import type { Project, Point } from "../../domain/project/schema.ts";
 import { createDrawing, defaultDrawingWall } from "./actions.ts";
 import { automaticTHost, connectWallAtTAxis } from "../walls/t-axis-snap.ts";
 import type { SnapCandidate } from "../../constraints/snapping/engine.ts";
 import { pointsCompatible } from "../../geometry/tolerances/model.ts";
+import { createProjectSnapshot } from "../../domain/project/owned-snapshot.ts";
 function freeze<T>(v: T): T {
   if (v && typeof v === "object" && !Object.isFrozen(v)) {
     for (const x of Object.values(v)) freeze(x);
@@ -20,7 +21,10 @@ export function prepareWallDrawing(
   defaults?: WallDefaults,
 ) {
   const settings = freeze({ ...(defaults ?? defaultDrawingWall) });
-  const base = freeze(validateProject(source));
+  // Owned snapshots (Phase 2, L2, docs/performance/PHASE2_LEISTUNG.md): each pointer move then
+  // validates only the changed working storey and reuses the other, already checked storeys,
+  // instead of checking the whole building again.
+  const base = createProjectSnapshot(source);
   const start = freeze({ ...origin });
   const s = storeyOf(base);
   const ids = new Set(
@@ -38,7 +42,7 @@ export function prepareWallDrawing(
     ].map((e) => e.id),
   );
   const endpoints = s.walls.flatMap((w) => [w.start, w.end]);
-  const empty = freeze({
+  const empty = createProjectSnapshot({
     ...replaceStorey(base, {
       ...s,
       walls: [],

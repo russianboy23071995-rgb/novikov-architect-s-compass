@@ -1,6 +1,8 @@
 import { PrecisionInput } from "./PrecisionInput";
 import type { useToolInteraction } from "./useToolInteraction";
 import type { Point2 } from "@/geometry/primitives/point";
+import { evaluateInteraction } from "@/application/tools/interaction";
+import { useAim } from "./usePrecisionDraft";
 export function InteractionInput({
   interaction,
   position,
@@ -12,7 +14,12 @@ export function InteractionInput({
   onPosition: (point: Point2) => void;
   onResetPosition?: (() => void) | undefined;
 }) {
-  const { adapter, draft, preview } = interaction;
+  const { adapter, draft } = interaction;
+  // Only this window follows the mouse aim (Phase 2, L2); typed input is evaluated by its owner.
+  const aim = useAim(draft.aims);
+  const preview = draft.hasInput
+    ? interaction.preview
+    : evaluateInteraction(adapter, draft.angle, draft.length, aim);
   if (!adapter || interaction.suspended) return null;
   if (!adapter.input)
     return (
