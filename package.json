@@ -146,6 +146,7 @@
     "src/application/project-files/recovery-offer.test.ts",
     "src/application/project-files/recovery.test.ts",
     "src/application/project-files/operations.test.ts",
+    "src/application/project-files/save-state.test.ts",
     "src/application/views/documents.test.ts",
     "src/application/views/layouts.test.ts",
     "src/application/area-rules/woflv.test.ts",

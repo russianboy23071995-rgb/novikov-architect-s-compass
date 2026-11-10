@@ -76,6 +76,7 @@ import { useLocalAutosave } from "./useLocalAutosave";
 import { LocalRecoveryStatus } from "./LocalRecoveryStatus";
 import { DocumentLayerNotice } from "./DocumentLayerNotice";
 import { RecoveryPanel } from "./RecoveryPanel";
+import { useUnsavedChanges } from "./useUnsavedChanges";
 import { RecoveryStartupNotice } from "./RecoveryStartupNotice";
 import { ensureDocumentFolder } from "@/application/views/documents";
 import type { DocumentFraming } from "@/domain/views/documents";
@@ -812,6 +813,13 @@ export function CadWorkspace({
     return value;
   })();
   const autosave = useLocalAutosave(realProject, editing.projectLoad ?? realProject.id);
+  // S1 (docs/DATEISICHERHEIT.md): changes since the last saved or opened file.
+  // Where the model being loaded comes from: an opened file counts as saved, a recovery state not.
+  const [loadSource, setLoadSource] = useState<"file" | "recovery">("file");
+  const fileState = useUnsavedChanges(realProject, {
+    key: editing.projectLoad?.accepted ? editing.projectLoad : null,
+    fromFile: loadSource === "file",
+  });
   const activeDocument = project.drawingDocuments?.find((d) => d.id === activeDocumentId);
   // The last view contexts by what they are derived from: a tab that comes back (the plan after
   // the layout book) gets the same object, so its drawing area need not derive anew (docs/TABS.md).
@@ -872,7 +880,11 @@ export function CadWorkspace({
   // and whether a selection waits for the second press. Set every render.
   const escapeState = useRef({ running: false, selected: false });
   const fileInput = useRef<HTMLInputElement>(null);
-  const [pendingFile, setPendingFile] = useState<{ project: Project; name: string } | null>(null);
+  const [pendingFile, setPendingFile] = useState<{
+    project: Project;
+    name: string;
+    source?: "file" | "recovery";
+  } | null>(null);
   const [readingFile, setReadingFile] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const {
@@ -2495,9 +2507,10 @@ export function CadWorkspace({
   const saveProject = () => {
     setExportMessage("");
     try {
-      requestProjectDownload(realProject, browserProjectDownload);
+      const { filename } = requestProjectDownload(realProject, browserProjectDownload);
+      fileState.markSaved(realProject);
       setExportMessage(
-        "Download angefordert · Speicherung auf dem Datenträger nicht bestätigt. Noch nicht übernommene Eingaben sind nicht enthalten.",
+        `Download angefordert: ${filename} · Speicherung auf dem Datenträger nicht bestätigt. Noch nicht übernommene Eingaben sind nicht enthalten.`,
       );
       setModelError("");
     } catch {
@@ -4237,7 +4250,7 @@ export function CadWorkspace({
             autosave={autosave}
             onClose={() => setRecoveryOpen(false)}
             onPrepare={(candidate) => {
-              setPendingFile(candidate);
+              setPendingFile({ ...candidate, source: "recovery" });
               setModelError("");
               setExportMessage("");
             }}
@@ -4272,6 +4285,7 @@ export function CadWorkspace({
               <Button
                 onClick={() => {
                   if (pendingFile) {
+                    setLoadSource(pendingFile.source ?? "file");
                     dispatchEditing({
                       type: "load-project",
                       project: pendingFile.project,
@@ -4297,6 +4311,7 @@ export function CadWorkspace({
         <div className="absolute inset-x-4 top-3 z-40">
           <TopToolbar
             storeyName={storeyOf(project).name}
+            unsaved={fileState.unsaved}
             layerCount={project.layers.length}
             hiddenLayerCount={visibility.context.hiddenLayerIds.length}
             onPenSets={() => setPenSetsOpen(true)}

@@ -31,6 +31,8 @@ import { ACTIVE_CONTROL } from "./active-control";
 
 type TopToolbarProps = {
   storeyName: string;
+  /** Model differs from the last saved or opened file (docs/DATEISICHERHEIT.md, S1). */
+  unsaved?: boolean;
   /** Layers of the project and how many of them are hidden now (V2, right end of row 2). */
   layerCount: number;
   hiddenLayerCount: number;
@@ -222,6 +224,15 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
           <span className="truncate text-[11px] text-muted-foreground/75">
             BIM-Projekt · {props.storeyName}
           </span>
+          {props.unsaved && (
+            <span
+              className="flex shrink-0 items-center gap-1 text-[11px] text-amber-700"
+              title="Seit dem letzten Speichern geändert. Die lokale Autosicherung ersetzt keine Projektdatei."
+            >
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
+              nicht gespeichert
+            </span>
+          )}
         </div>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Application menu">
           {applicationMenus(props).map((menu) => (

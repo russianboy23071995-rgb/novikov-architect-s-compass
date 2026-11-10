@@ -142,8 +142,15 @@ export function RecoveryPanel({
         {autosave.state.error && (
           <p role="alert">
             {autosave.state.enabled ? "Autosicherung pausiert. " : ""}
-            {autosave.state.error} Zum erneuten Versuch ausschalten und wieder einschalten oder
-            manuell sichern.
+            {autosave.state.error} Sie versucht es von selbst erneut (nach 5 s, 30 s, dann alle 2
+            Minuten); „Snapshot erstellen“ versucht es sofort.
+          </p>
+        )}
+        {/* S6 (docs/DATEISICHERHEIT.md): without it the browser may delete the store when space runs short. */}
+        {autosave.persistent === false && (
+          <p>
+            Der Browser hat dauerhaften Speicher nicht zugesagt: Bei Platzmangel darf er die lokale
+            Sicherung löschen. Speichere das Projekt deshalb regelmäßig als Datei.
           </p>
         )}
         <div className="flex gap-2">

@@ -188,7 +188,7 @@ test("quota pauses automatic retries; later model edits do not retry indefinitel
   f.controller.setEnabled(true);
   f.controller.update(changed(3), 0);
   await f.timer.fire();
-  assert.match(f.last().error!, /Quota/);
+  assert.match(f.last().error!, /Speicher voll/);
   assert.equal(f.last().enabled, true);
   assert.equal(f.records.get(project.id), raw);
   f.controller.update(changed(4), 0);
