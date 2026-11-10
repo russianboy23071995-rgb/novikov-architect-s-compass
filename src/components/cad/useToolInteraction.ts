@@ -9,9 +9,15 @@ export function useToolInteraction(adapter: ToolInteraction | null, suspended = 
   const draft = usePrecisionDraft(adapter?.identity ?? null, adapter?.initialAngle);
   const [failure, setFailure] = useState<{ identity: object; message: string } | null>(null);
   const preview = evaluateInteraction(adapter, draft.angle, draft.length, draft.aim);
+  // The aim may have moved since this render (it no longer re-renders the workspace, L2):
+  // confirming and capturing read the live aim.
+  const livePreview = () =>
+    draft.hasInput
+      ? preview
+      : evaluateInteraction(adapter, draft.angle, draft.length, draft.aims.get());
   const confirm = (point?: Point2, candidate?: SnapCandidate | null) => {
     if (!adapter || suspended) return;
-    const target = point ?? preview.value?.point;
+    const target = point ?? livePreview().value?.point;
     if (!target) return;
     try {
       confirmInteraction(adapter, target, candidate);
@@ -48,7 +54,8 @@ export function useToolInteraction(adapter: ToolInteraction | null, suspended = 
     confirm,
     pick,
     captureDirection: () => {
-      if (preview.value) draft.change(String(preview.value.degrees), draft.length);
+      const live = livePreview();
+      if (live.value) draft.change(String(live.value.degrees), draft.length);
     },
     cancel: () => {
       setFailure(null);

@@ -1,6 +1,7 @@
 import { storeyOf, replaceStorey } from "../../domain/storeys/access.ts";
 /** Owned prepared scope for the second free right-angle segment. */
-import { validateProject, type Point } from "../../domain/project/schema.ts";
+import type { Point } from "../../domain/project/schema.ts";
+import { createProjectSnapshot } from "../../domain/project/owned-snapshot.ts";
 import { appendWallChain, type WallChain } from "./wall-chain-actions.ts";
 import { automaticTHost } from "../walls/t-axis-snap.ts";
 import type { SnapCandidate } from "../../constraints/snapping/engine.ts";
@@ -15,8 +16,9 @@ function freeze<T>(v: T): T {
 export function prepareChainCorner(source: WallChain, id: string) {
   const chain = freeze({
     ...source,
-    base: validateProject(source.base),
-    preview: validateProject(source.preview),
+    // Owned snapshots (Phase 2, L2): a pointer move re-validates only the changed storey.
+    base: createProjectSnapshot(source.base),
+    preview: createProjectSnapshot(source.preview),
     points: source.points.map((p) => ({ ...p })),
     wallIds: [...source.wallIds],
     startCandidate: source.startCandidate ? structuredClone(source.startCandidate) : null,
@@ -50,7 +52,7 @@ export function prepareChainCorner(source: WallChain, id: string) {
       ...s.references,
     ].map((e) => e.id),
   );
-  const local = freeze({
+  const local = createProjectSnapshot({
     ...replaceStorey(p, {
       ...s,
       walls: first ? [first] : [],
