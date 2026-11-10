@@ -78,6 +78,9 @@ export function buildGraph(root) {
         issues.add(`${file}: unresolved local import ${specifier}`);
       if (internal?.startsWith("src/") && !fileSet.has(internal))
         issues.add(`${file}: production imports excluded source ${internal}`);
+      // The app never reaches into the desktop shell, scripts or benchmarks (docs/DESKTOP.md).
+      if (internal && local && !internal.startsWith("src/"))
+        issues.add(`${file}: production imports outside src ${internal}`);
       const to = internal && fileSet.has(internal) ? internal : specifier;
       const key = `${file} -> ${to}`;
       edges.set(key, {
@@ -93,6 +96,29 @@ export function buildGraph(root) {
     edges: [...edges.values()].sort((a, b) => edgeKey(a).localeCompare(edgeKey(b))),
     issues: [...issues].sort(),
   };
+}
+
+/**
+ * Desktop shell (docs/DESKTOP.md): desktop/*.ts may use only Electron, Node built-ins and its own
+ * files, never the app's source; the app is loaded as built files.
+ */
+export function desktopIssues(root) {
+  const dir = path.join(path.resolve(root), "desktop");
+  if (!fs.existsSync(dir)) return [];
+  const issues = new Set();
+  for (const name of fs.readdirSync(dir).filter(production).sort()) {
+    const file = `desktop/${name}`;
+    for (const specifier of specifiers(
+      fs.readFileSync(path.join(dir, name), "utf8"),
+      file,
+      issues,
+    )) {
+      if (specifier === "electron" || specifier.startsWith("node:")) continue;
+      const own = /^\.\/[\w.-]+\.ts$/.test(specifier) && fs.existsSync(path.join(dir, specifier));
+      if (!own) issues.add(`${file}: desktop shell may not import ${specifier}`);
+    }
+  }
+  return [...issues].sort();
 }
 
 export const edgeKey = ({ from, to }) => `${from} -> ${to}`;

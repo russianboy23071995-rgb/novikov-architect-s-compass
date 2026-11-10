@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { audit, buildGraph, cyclicEdges } from "./architecture-graph.mjs";
+import { audit, buildGraph, cyclicEdges, desktopIssues } from "./architecture-graph.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const graph = buildGraph(root);
 const exceptions = JSON.parse(
   fs.readFileSync(new URL("./architecture-exceptions.json", import.meta.url), "utf8"),
 );
-const problems = audit(graph, exceptions);
+const problems = [...audit(graph, exceptions), ...desktopIssues(root)];
 console.log(
   `Architecture: ${graph.files.length} production files, ${graph.edges.filter((e) => e.internal).length} internal edges, ${cyclicEdges(graph).length} known cyclic edges.`,
 );

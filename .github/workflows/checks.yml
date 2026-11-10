@@ -26,5 +26,6 @@ jobs:
       - run: npm test
       - run: npx tsc --noEmit
       - run: npx tsc --noEmit -p benchmarks/tsconfig.json
+      - run: npx tsc --noEmit -p desktop/tsconfig.json
       - run: npm run lint
       - run: npm run build
