@@ -334,7 +334,9 @@ export function CadViewport({
     <section
       className={cn(
         "cad-viewport group relative min-h-0 overflow-hidden border border-transparent transition-[border-color,box-shadow] duration-200",
+        // The active field is marked only in a split; alone it is the whole sheet (Variante 2, P5).
         active &&
+          !safe &&
           "border-primary/40 shadow-[inset_0_0_36px_color-mix(in_oklab,var(--primary)_5%,transparent)]",
       )}
       onClickCapture={(event) => {

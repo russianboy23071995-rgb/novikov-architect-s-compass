@@ -102,10 +102,10 @@ Die Transparenzpause ist eine eigene Glaskarte mit 16 px Radius unter dem Naviga
 
 Der Nutzer verglich die App am Abend des 09.11.2026 mit dem Entwurf und wollte die Piktogramme des Entwurfs, dazu den Dock-Look und eine aufgeräumte Eigenschaftenleiste („Go“, mit Umschalter zurück aufs Paket).
 
-| PR  | Teile                                                           | Stand     |
-| --- | --------------------------------------------------------------- | --------- |
-| F   | P1 Werkzeug-Piktogramme, P2 Navigator-Piktogramme, P3 Dock-Look | PR713     |
-| G   | P4 Eigenschaftenleiste aufräumen                                | dieser PR |
+| PR  | Teile                                                           | Stand |
+| --- | --------------------------------------------------------------- | ----- |
+| F   | P1 Werkzeug-Piktogramme, P2 Navigator-Piktogramme, P3 Dock-Look | PR713 |
+| G   | P4 Eigenschaftenleiste aufräumen                                | PR714 |
 
 ### P1 Werkzeug-Piktogramme
 
@@ -144,6 +144,21 @@ Der Nutzer verglich die App am Abend des 09.11.2026 mit dem Entwurf und wollte d
   - Kürzere Wörter („Höhe“ statt „Wandhöhe“): die Beschriftungen stammen aus rund 20 Feldsätzen und gelten auch in Fenstern.
   - Komma statt Punkt: Das ändert die Zahleneingabe in allen Feldern.
   - Länge als reine Anzeige rechts: In der App ist die Länge ein änderbares Feld, im Entwurf eine Anzeige. Sie bleibt ein Feld.
+
+### P5 Feinschliff nach erneutem Abgleich (10.11.2026)
+
+Beim erneuten Abgleich mit dem Entwurf hat der Nutzer auf drei Abweichungen hingewiesen. Die Ursachen:
+
+- **Rahmen um die Werkzeugknöpfe:**
+  - Ursache war die globale Regel `* { border-color }` in `styles.css`. Sie stand außerhalb der Ebenen und schlug deshalb `border-transparent`, um jeden Knopf erschien ein grauer 1-px-Rahmen.
+  - Die Regel steht jetzt in `@layer base`, damit Utilities wieder gewinnen. Das wirkt in der ganzen App, auch bei Schaltern und Listen.
+  - Die Dock-Knöpfe haben zusätzlich `border-0`.
+- **Symbol nicht mittig:**
+  - Ursache: Der Button gibt jedem SVG darin 16 px vor (`[&_svg]:size-4`). Das Liniensymbol schrumpfte dadurch auf 15 px und saß links oben in seinem 21-px-Feld.
+  - Das Symbol hält seine Größe jetzt per Inline-Stil. Das Abzeichen in der Eigenschaftenleiste zentriert per Flex.
+- **Radien der Navigator-Reiter:** Die Reiter sind jetzt 7 px rund (Pille 10 px minus 3 px Rand), die Ansichts-Tabs 8 px (11 minus 3). Die Formen sind dadurch gleichlaufend.
+- **Rahmen um das ganze Fenster:** Die aktive Ansicht ist nur noch in der geteilten Ansicht markiert. Allein ist sie das ganze Blatt, ohne dunklen Rand.
+- **Einheiten:** Die Einheit hinter dem Feld greift jetzt auch nach einem vollen Neuladen. Die Leiste entsteht nach dem ersten Rendern, die Beobachtung hängt sich nun an das jeweils aktuelle Element.
 
 ## M1 Look
 
@@ -246,6 +261,15 @@ Die Tab-Leiste oben mittig ist eine Glas-Pille mit 11 px Radius. Der offene Tab 
   Einträge ohne Symbol halten die Spalte frei, damit die Texte bündig bleiben.
 
 - Hover und Fokus sind in `--akzent-weich` hinterlegt, Menü und Untermenü haben 12 px Radius.
+
+## Nachweis P5
+
+- **Browser (1440 × 900), per DOM gemessen:**
+  - Dock-Knopf: Rand 0 px, Symbol 21 px, mittig (9,5 px Abstand in 40 px).
+  - Abzeichen: Symbol 18 px, mittig (4,1 px in 26,3 px).
+  - Navigator-Reiter: Radius 7 px.
+  - Einheiten nach dem Neuladen: 4 Felder mit „m“ dahinter.
+- **Tests:** 1803.
 
 ## Nachweis PR-G
 

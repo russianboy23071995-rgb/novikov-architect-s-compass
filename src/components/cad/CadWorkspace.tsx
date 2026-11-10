@@ -1099,10 +1099,17 @@ export function CadWorkspace({
   // The one-row properties bar (UI2): which side has more to scroll to, and a drag in progress.
   const propertiesRow = useRef<HTMLDivElement>(null);
   // Units behind the fields of the properties bar (P4), for every tool and element alike.
+  // The bar may mount after the first render (P5): attach to whichever row element is current.
+  const unitWatch = useRef<{ row: HTMLElement | null; stop?: (() => void) | undefined }>({
+    row: null,
+  });
   useEffect(() => {
     const row = propertiesRow.current;
-    return row ? watchPropertyUnits(row) : undefined;
-  }, []);
+    if (row === unitWatch.current.row) return;
+    unitWatch.current.stop?.();
+    unitWatch.current = { row, stop: row ? watchPropertyUnits(row) : undefined };
+  });
+  useEffect(() => () => unitWatch.current.stop?.(), []);
   const rowDrag = useRef<{ id: number; x: number; left: number } | null>(null);
   const [propertiesMore, setPropertiesMore] = useState<"none" | "left" | "right" | "both">("none");
   const measurePropertiesRow = (row: HTMLElement) => {
@@ -5526,7 +5533,7 @@ export function CadWorkspace({
                     const label = kindName(kind);
                     return name ? (
                       <span className="flex shrink-0 items-center gap-2 border-r border-[rgb(14_40_60/8%)] pr-3.5">
-                        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--akzent-weich)]">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[var(--akzent-weich)]">
                           <Pictogram group="werkzeuge" name={name} active size={18} />
                         </span>
                         {label && (

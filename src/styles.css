@@ -107,8 +107,11 @@
   fill-opacity: var(--pikto-duoton, 0.2);
 }
 
-* {
-  border-color: var(--color-border);
+/* In the base layer, so utilities like border-transparent win (P5: it framed every tool button). */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 html,
 body,

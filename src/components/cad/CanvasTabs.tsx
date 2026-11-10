@@ -74,7 +74,7 @@ export function CanvasTabs({
           <div
             key={view}
             className={cn(
-              "flex h-[26px] shrink-0 items-center rounded-lg text-muted-foreground/75",
+              "flex h-[26px] shrink-0 items-center rounded-[8px] text-muted-foreground/75",
               view === active &&
                 "bg-white font-medium text-foreground shadow-[0_1px_2px_rgb(14_40_60/14%)]",
             )}

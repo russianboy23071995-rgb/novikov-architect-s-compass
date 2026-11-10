@@ -57,7 +57,7 @@ export const ToolRail = withStableHandlers(function ToolRail({
             onClick={() => !planned && onSelect(tool.id)}
             onDoubleClick={() => !planned && onSettings?.(tool.id)}
             className={cn(
-              "relative h-[40px] w-[40px] shrink-0 rounded-[11px] border border-transparent text-muted-foreground transition-colors duration-150 hover:bg-[rgb(14_40_60/6%)] hover:text-foreground",
+              "relative h-[40px] w-[40px] shrink-0 rounded-[11px] border-0 text-muted-foreground transition-colors duration-150 hover:bg-[rgb(14_40_60/6%)] hover:text-foreground",
               planned &&
                 "cursor-not-allowed opacity-40 hover:border-transparent hover:bg-transparent",
               active &&
