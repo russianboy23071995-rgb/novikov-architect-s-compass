@@ -108,6 +108,13 @@ export function historyModelBytes(history: ProjectHistory): number {
     for (const storey of step.storeys) {
       if (storeys.has(storey)) continue;
       storeys.add(storey);
+      // Free elements' meshes too, beside the storey text that holds them (docs/FREIES_BAUTEIL.md);
+      // a storey already counted for an earlier step holds the same meshes (Phase 2, L6).
+      for (const element of storey.freeElements ?? [])
+        if (!assets.has(element.mesh)) {
+          assets.add(element.mesh);
+          bytes += ifcMeshStorageLength(element.mesh);
+        }
       let size = ownedStoreyBytes.get(storey);
       if (size === undefined) {
         size = new TextEncoder().encode(JSON.stringify(storeyFrame(storey))).byteLength;
@@ -120,13 +127,6 @@ export function historyModelBytes(history: ProjectHistory): number {
         assets.add(asset);
         bytes += asset.data.length;
       }
-    // Free elements' meshes too, beside the storey text that holds them (docs/FREIES_BAUTEIL.md).
-    for (const storey of step.storeys)
-      for (const element of storey.freeElements ?? [])
-        if (!assets.has(element.mesh)) {
-          assets.add(element.mesh);
-          bytes += ifcMeshStorageLength(element.mesh);
-        }
     // IFC meshes are shared handles: each counts once however many steps hold it.
     for (const reference of step.ifcReferences ?? [])
       if (!assets.has(reference.mesh)) {
