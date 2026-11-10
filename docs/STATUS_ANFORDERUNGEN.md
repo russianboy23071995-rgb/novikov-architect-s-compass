@@ -305,9 +305,9 @@ Querbefund: Alle 18 Einträge „Teilweise, noch nicht gemergt“ unter R26-01�
 | -------- | ---------------------------------------- | --------- | ------------------------------------- | --------------------------------------------------------------------- | ------------------------ |
 | AUD14-01 | Projektzulässigkeit, Recovery-Budget     | erledigt  | PR319 (`1fc8db9`), `raster-budget.ts` | Echte Quota (unter AUD14-06 geführt)                                  | nein (27.10. stimmt)     |
 | AUD14-02 | Vergleich ohne Bildserialisierung        | erledigt  | PR320 (`a585b68`), PR440–445          | –                                                                     | nein                     |
-| AUD14-03 | 3D-Ressourcen lokal                      | teilweise | PR385/386, PR404–411; PR705–706       | Native-/GPU-/Frame-Gate, Kaltaufbau, Kontextverlust nicht in CI       | nein                     |
-| AUD14-04 | Validierung, Ansichtskontext, Vorschauen | teilweise | PR440–445, PR463/464, PR472           | Wand x/y/Achse (L29 zurückgestellt), Fangindex-Rest (L31)             | nein                     |
-| AUD14-05 | Lokaler Fang, Abhängigkeitsmenge         | teilweise | PR344–346, PR474, PR391–400           | Große Gruppen messen (L31), Kamerawechsel, Randfälle einzeln          | nein                     |
+| AUD14-03 | 3D-Ressourcen lokal                      | teilweise | PR385/386, PR404–411; PR705–706; Phase 2 PR724–726 (docs/performance/PHASE2_LEISTUNG.md) | Native-/GPU-/Frame-Gate, Kaltaufbau, Kontextverlust nicht in CI       | nein                     |
+| AUD14-04 | Validierung, Ansichtskontext, Vorschauen | teilweise | PR440–445, PR463/464, PR472; Phase 2 PR724–726 (docs/performance/PHASE2_LEISTUNG.md) | Wand x/y/Achse (L29 zurückgestellt), Fangindex-Rest (L31)             | nein                     |
+| AUD14-05 | Lokaler Fang, Abhängigkeitsmenge         | teilweise | PR344–346, PR474, PR391–400; Phase 2 PR724–726 (docs/performance/PHASE2_LEISTUNG.md) | Große Gruppen messen (L31), Kamerawechsel, Randfälle einzeln          | nein                     |
 | AUD14-06 | Langzeit-Speicher, Aufbewahrung          | teilweise | PR347–361, PR384, PR461, PR475/476; Dateisicherheit PR722–723 (docs/DATEISICHERHEIT.md) | Echte Quota, Mehr-Tab, ≥ 2 h, Prozess-/GPU-Spitzen (L34)              | nein                     |
 | AUD14-07 | Codequalität, Gesamtabnahme              | teilweise | Schulläufe, PR479/480, PR692          | Peak-Speicher, Browser-Neustart, weitere Hardware; CadWorkspace (L37) | nein                     |
 

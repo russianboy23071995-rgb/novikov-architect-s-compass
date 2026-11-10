@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-10 | PR726 | `047f27b` | Phase 2 Leistung PR3: 3D-Verdeckung für den Fang ohne Neuaufbau je Kamera; 1816 Tests |
 | 2026-11-10 | PR725 | `03581ae` | Phase 2 Leistung PR2: Wandzeichnen prüft nur das geänderte Geschoss, Zeigerziel außerhalb von CadWorkspace; 1815 Tests |
 | 2026-11-10 | PR724 | `a690ba6` | Phase 2 Leistung PR1: Öffnungen je Geschoss, Wandkonturen linear, Historienzählung; 1815 Tests |
 | 2026-11-10 | PR723 | `ba3efd8` | Dateisicherheit Teil B: ältere Sicherungsstände, Schutz beim Öffnen; 1814 Tests |
