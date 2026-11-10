@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 10.11.2026 · main nach PR721 · 1805 automatische Tests grün
+**Stand:** 10.11.2026 · main nach PR722 · 1811 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – Doku-Aufräumen (Phase 0) ist erledigt: Ist-Stand aller 194 Anforderungen, Doku-Verzeichnis, 118 alte Dateien im Archiv (PR720), Masterplan von 588 KB auf 42 KB und Register von 975 KB auf 268 KB, kurzer Zwischenstand, Statusprotokoll, Leseroute (PR721). Empfohlen als Nächstes: Phase 1 Dateisicherheit.
+- Dateisicherheit (Phase 1): Teil A erledigt (PR722) – „nicht gespeichert“ in der Kopfleiste mit Rückfrage beim Schließen, Dateiname mit Projektname und Uhrzeit, nur ein sichernder Tab je Projekt, automatischer Neuversuch, Meldung bei vollem Speicher. Teil B in Arbeit: ältere Sicherungsstände und Schutz beim Öffnen.
 
 ## Was das Programm heute kann (Kurzfassung)
 

@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 10.11.2026 · main nach PR721
+**Stand:** 10.11.2026 · main nach PR722
 
 ## Gesamtkarte aus der Architekturanalyse (10.11.2026)
 
@@ -20,7 +20,7 @@ Reihenfolge wie im Masterplan §6; je Phase Änderungskarte vor der Umsetzung.
 | ID  | Aufgabe                                                                                                                                                                                       | Prio   | Status                             | Bezug                   |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------- | ----------------------- |
 | L49 | Phase 0: Doku aufräumen (Ist-Stand aller Anforderungen, Verzeichnis, Archiv, schlanker Masterplan/Register, Leseroute)                                                                        | hoch   | erledigt (PR720–721) | docs/DOKU_INDEX.md      |
-| L50 | Phase 1: Dateisicherheit (Warnung beim Schließen, Dateiname, Rückfrage bei Wiederherstellung gleicher ID, gestaffelte Sicherungen, Tab-Sperre, dauerhafter Speicher; dann Desktop-Datei-Port) | hoch   | offen                              | Masterplan §5.1         |
+| L50 | Phase 1: Dateisicherheit (Warnung beim Schließen, Dateiname, Rückfrage bei Wiederherstellung gleicher ID, gestaffelte Sicherungen, Tab-Sperre, dauerhafter Speicher; dann Desktop-Datei-Port) | hoch   | in Arbeit: Teil A erledigt (PR722) | Masterplan §5.1         |
 | L51 | Phase 2: Leistung (Zeigerbewegung ohne Gesamt-Neuaufbau, Öffnungsliste linear, 3D-Verdeckung über BVH, Historienzählung)                                                                      | hoch   | offen                              | Masterplan §5.2–5.6     |
 | L52 | Phase 3: Gemeinsame Befehlsschicht mit Katalog, Fehlercodes, Modellversion; modellweite Änderungen atomar; Wand/Raum per Befehl                                                               | hoch   | offen                              | Masterplan §5.8         |
 | L53 | Phase 4: Struktur (Werkzeuglogik aus CadWorkspace, Gate Oberfläche → Domain, 8 ungenutzte Pakete, CI um Prettier/Prüfsumme)                                                                   | mittel | offen                              | Masterplan §5.9/5.10    |
