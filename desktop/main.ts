@@ -1,6 +1,16 @@
 // Desktop shell (docs/DESKTOP.md): one window with the unchanged app. No app logic lives here;
 // the app never gets Node access, only the sandboxed bridge in preload.ts.
-import { app, BrowserWindow, dialog, Menu, protocol, screen, session, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  protocol,
+  screen,
+  session,
+  shell,
+} from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -12,12 +22,15 @@ import {
   isInsideApp,
   rendererFile,
 } from "./protocol.ts";
+import { CHANNELS } from "./bridge-types.ts";
+import { registerFileService } from "./file-service.ts";
 import { initialWindow, MIN_HEIGHT, MIN_WIDTH, parseWindowState } from "./window-state.ts";
 
 const devUrl = process.env["NOVIKOV_DEV_URL"] || null;
 const devOrigin = devUrl ? new URL(devUrl).origin : null;
 const rendererRoot = path.join(__dirname, "renderer");
 const isMac = process.platform === "darwin";
+let closingAfterSave = false;
 
 /** Permissions the app may use; everything else (camera, location, notifications …) is denied. */
 const ALLOWED_PERMISSIONS = new Set(["clipboard-sanitized-write", "fullscreen"]);
@@ -91,7 +104,7 @@ function createWindow() {
     minWidth: MIN_WIDTH,
     minHeight: MIN_HEIGHT,
     show: false,
-    title: "NOVIKOV CAD",
+    title: "Unbenannt – NOVIKOV CAD",
     backgroundColor: "#ffffff",
     icon: path.join(rendererRoot, "favicon.png"),
     webPreferences: {
@@ -107,6 +120,8 @@ function createWindow() {
   if (!isMac) window.setMenu(null);
   if (state.maximized) window.maximize();
   window.once("ready-to-show", () => window.show());
+  // The title follows the project file (file-service.ts), not the page title.
+  window.on("page-title-updated", (event) => event.preventDefault());
   // Stored on every change (debounced), so a crash or a close from the page keeps it too.
   let pending: ReturnType<typeof setTimeout> | undefined;
   const remember = () => {
@@ -131,18 +146,25 @@ function createWindow() {
     return { action: "deny" };
   });
   // The app's unsaved-changes guard (beforeunload) would otherwise silently block closing.
+  // "Speichern" keeps the window open and asks the app to save; after a written file the app
+  // answers with closeAfterSave and the window closes (PR-D2).
   contents.on("will-prevent-unload", (event) => {
+    if (closingAfterSave) {
+      event.preventDefault();
+      return;
+    }
     const choice = dialog.showMessageBoxSync(window, {
       type: "question",
       title: "Ungespeicherte Änderungen",
       message: "Das Projekt hat ungespeicherte Änderungen.",
-      detail: "Beim Schließen gehen sie verloren, sofern sie nicht gespeichert sind.",
-      buttons: ["Verwerfen und schließen", "Abbrechen"],
-      defaultId: 1,
-      cancelId: 1,
+      detail: "Ohne Speichern gehen sie beim Schließen verloren.",
+      buttons: ["Speichern", "Nicht speichern", "Abbrechen"],
+      defaultId: 0,
+      cancelId: 2,
       noLink: true,
     });
-    if (choice === 0) event.preventDefault();
+    if (choice === 1) event.preventDefault();
+    else if (choice === 0) contents.send(CHANNELS.saveRequest);
   });
   if (!app.isPackaged)
     contents.on("before-input-event", (_event, input) => {
@@ -183,6 +205,12 @@ else {
     );
     installMenu();
     serveApp();
+    registerFileService({ window: () => main, devOrigin });
+    ipcMain.on(CHANNELS.closeAfterSave, (event) => {
+      if (!main || event.sender !== main.webContents) return;
+      closingAfterSave = true;
+      main.close();
+    });
     main = createWindow();
     main.on("closed", () => (main = null));
   });

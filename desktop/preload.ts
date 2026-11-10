@@ -1,6 +1,13 @@
 // Desktop shell (docs/DESKTOP.md): the only bridge between the app and the program. It runs
-// sandboxed and exposes read-only facts; file access follows in PR-D2 through named requests.
-import { contextBridge } from "electron";
+// sandboxed: no file access of its own, only named requests that the program checks (PR-D2).
+// A sandboxed preload cannot load other files, so the channel names are written out here; a test
+// keeps them equal to CHANNELS in bridge-types.ts.
+import { contextBridge, ipcRenderer } from "electron";
+import type { FileResult, OpenedFile } from "./bridge-types.ts";
+import type { RecentFile } from "./files.ts";
+
+const invoke = <T>(channel: string, ...args: unknown[]) =>
+  ipcRenderer.invoke(channel, ...args) as Promise<FileResult<T>>;
 
 contextBridge.exposeInMainWorld(
   "novikovDesktop",
@@ -10,5 +17,29 @@ contextBridge.exposeInMainWorld(
       electron: process.versions["electron"] ?? "",
       chrome: process.versions["chrome"] ?? "",
     }),
+    files: Object.freeze({
+      openProject: () => invoke<OpenedFile | null>("novikov:open-project"),
+      openRecent: (file: string) => invoke<OpenedFile>("novikov:open-recent", String(file)),
+      save: (text: string, file: string) =>
+        invoke<{ path: string }>("novikov:save", String(text), String(file)),
+      saveAs: (text: string, suggestedName: string) =>
+        invoke<{ path: string } | null>("novikov:save-as", String(text), String(suggestedName)),
+      recent: () => invoke<RecentFile[]>("novikov:recent"),
+    }),
+    /** Window title and (macOS) the edited dot follow the open project file. */
+    setDocument: (document: { path: string | null; edited: boolean }) =>
+      ipcRenderer.send("novikov:document", {
+        path: typeof document?.path === "string" ? document.path : null,
+        edited: document?.edited === true,
+      }),
+    /** The close question asks the app to save; the app answers with closeAfterSave. */
+    onSaveRequest: (listener: () => void) => {
+      const handler = () => listener();
+      ipcRenderer.on("novikov:save-request", handler);
+      return () => {
+        ipcRenderer.removeListener("novikov:save-request", handler);
+      };
+    },
+    closeAfterSave: () => ipcRenderer.send("novikov:close-after-save"),
   }),
 );
