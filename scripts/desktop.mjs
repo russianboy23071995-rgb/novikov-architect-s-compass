@@ -1,6 +1,8 @@
 // Desktop program (docs/DESKTOP.md).
 //   node scripts/desktop.mjs build   static app (SPA shell) + compiled shell into desktop-dist/
 //   node scripts/desktop.mjs start   build, then open the program
+//   node scripts/desktop.mjs dist    build, then the installer for this system (electron-builder,
+//                                    electron-builder.yml) into release/
 //   node scripts/desktop.mjs dev     compile the shell only and open it on the running dev server
 //                                    (NOVIKOV_DEV_URL, default http://localhost:8080)
 // Extra arguments after the command are passed to Electron (e.g. --remote-debugging-port=9333).
@@ -14,6 +16,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const out = path.join(root, "desktop-dist");
 const require = createRequire(import.meta.url);
 const [command = "start", ...electronArgs] = process.argv.slice(2);
+/** Version of the desktop program (installer name, About). */
+const DESKTOP_VERSION = "0.1.0";
 
 function run(file, args, env = {}) {
   const result = spawnSync(process.execPath, [file, ...args], {
@@ -30,7 +34,15 @@ function compileShell() {
   fs.writeFileSync(
     path.join(out, "package.json"),
     JSON.stringify(
-      { name: "novikov-cad", productName: "NOVIKOV CAD", type: "commonjs", main: "main.js" },
+      {
+        name: "novikov-cad",
+        productName: "NOVIKOV CAD",
+        version: DESKTOP_VERSION,
+        description: "NOVIKOV CAD – BIM-Arbeitsplatz",
+        author: "NOVIKOV",
+        type: "commonjs",
+        main: "main.js",
+      },
       null,
       2,
     ),
@@ -55,10 +67,20 @@ function launch(env = {}) {
   process.exit(result.status ?? 0);
 }
 
-if (command === "build" || command === "start") {
+if (command === "build" || command === "start" || command === "dist") {
   compileShell();
   buildRenderer();
   if (command === "start") launch();
+  if (command === "dist")
+    run(path.join(root, "node_modules/electron-builder/cli.js"), [
+      "--projectDir",
+      out,
+      "--config",
+      path.join(root, "electron-builder.yml"),
+      "--publish",
+      "never",
+      ...electronArgs,
+    ]);
 } else if (command === "dev") {
   compileShell();
   launch({ NOVIKOV_DEV_URL: process.env.NOVIKOV_DEV_URL || "http://localhost:8080" });

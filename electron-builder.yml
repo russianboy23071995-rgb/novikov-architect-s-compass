@@ -1,0 +1,42 @@
+# Desktop PR-D3 (docs/DESKTOP.md): installers for Windows and macOS. Built from desktop-dist/
+# (scripts/desktop.mjs build); not signed yet (signing and notarisation are a later step).
+appId: com.novikov.cad
+productName: NOVIKOV CAD
+electronVersion: 44.9.3
+# Built with --projectDir desktop-dist (scripts/desktop.mjs): the shell has no dependencies of
+# its own, and from the repository root electron-builder would pack the app's node_modules.
+directories:
+  output: ../release
+asar: true
+# Hardening of the program itself: it cannot be started as plain Node, takes no Node options or
+# debugger flags, and loads its code only from the checked app archive.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+publish: null
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: NOVIKOV-CAD-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: NOVIKOV CAD
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.graphics-design
+  # No Apple certificate yet: ad-hoc signature only (Apple chips need one to start); not
+  # notarised, so the first start needs right click → „Öffnen“.
+  identity: "-"
+  artifactName: NOVIKOV-CAD-${version}-${arch}.${ext}
+dmg:
+  title: NOVIKOV CAD ${version}

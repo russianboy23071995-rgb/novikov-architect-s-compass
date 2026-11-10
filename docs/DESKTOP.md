@@ -1,6 +1,6 @@
 # Desktop-Programm (Electron, Windows und macOS)
 
-Stand: PR-D2 Echte Dateien (PR-D1 Grundgerüst: PR727). Entscheidung des Nutzers vom 10.11.2026: Novikov wird ein
+Stand: PR-D3 Installer (PR-D1 Grundgerüst: PR727, PR-D2 Echte Dateien: PR728). Entscheidung des Nutzers vom 10.11.2026: Novikov wird ein
 Desktop-Programm für **Windows und macOS**. Rahmenwerk: **Electron**, weil es auf beiden Systemen
 denselben Chromium-Kern mitbringt, in dem alle bisherigen Prüfungen liefen (Tauri nutzt auf dem
 Mac den Safari-Kern).
@@ -29,6 +29,33 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 - `npm run desktop:dev` – nur die Hülle übersetzen und das Programm auf dem laufenden
   Dev-Server öffnen (`NOVIKOV_DEV_URL`, Standard `http://localhost:8080`). F12 öffnet die
   Entwicklerwerkzeuge, nur in nicht verpackten Fassungen.
+- `npm run desktop:dist` – bauen und den Installer für dieses System nach `release/`
+  (`-- --win` oder `-- --mac` wählt ausdrücklich). macOS-Installer entstehen nur auf einem Mac
+  (GitHub, siehe unten).
+- `npm run desktop:smoke -- "<Programm>"` – Starttest des gepackten Programms.
+
+## Installer (PR-D3)
+
+| System  | Datei                                                           | Hinweis                                                                       |
+| ------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Windows | `NOVIKOV-CAD-Setup-0.1.0.exe` (x64)                             | Installation pro Benutzer, Ordner wählbar, Startmenü und Desktop-Verknüpfung. |
+| macOS   | `NOVIKOV-CAD-0.1.0-arm64.dmg` (Apple-Chip), `…-x64.dmg` (Intel) | Programm in „Programme“ ziehen.                                               |
+
+- Gebaut mit electron-builder (`electron-builder.yml`) aus `desktop-dist/` (`--projectDir`):
+  Die Hülle hat keine eigenen Abhängigkeiten; aus dem Projektordner heraus würde electron-builder
+  die `node_modules` der App einpacken (198 MB statt 10 MB App-Archiv).
+- **Noch nicht signiert/beglaubigt:** Windows warnt beim ersten Start („Windows hat den PC
+  geschützt“ → „Weitere Informationen“ → „Trotzdem ausführen“). Der Mac-Bau ist nur ad-hoc
+  signiert (Apple-Chips brauchen eine Signatur); erster Start mit Rechtsklick → „Öffnen“.
+- **Absicherung (Electron-Fuses):** kein Start als reines Node (`ELECTRON_RUN_AS_NODE`), keine
+  `NODE_OPTIONS`- oder Debugger-Argumente, Code nur aus dem App-Archiv, dessen Prüfsumme beim
+  Start geprüft wird.
+- **GitHub** (`.github/workflows/desktop.yml`): Bei jedem PR und auf main bauen ein Windows- und
+  ein Mac-Rechner die Installer, starten das gepackte Programm einmal
+  (`scripts/desktop-smoke.mjs`: lädt unter `novikov://app/`, Brücke antwortet, kein Node im
+  Fenster, keine Konsolenfehler) und legen die Installer 14 Tage als Artefakt ab (Seite des
+  Laufs → „Artifacts“).
+- Programmsymbol: noch das Electron-Standardsymbol (eigenes Symbol offen).
 
 ## Sicherheitsregeln
 
@@ -126,9 +153,21 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 - Nicht geprüft: macOS (PR-D3); „Nicht speichern“ und „Abbrechen“ im Schließen-Dialog per Klick
   (Logik einfach, D1 prüfte das Offenbleiben); voller Datenträger und fehlende Rechte nur im Test.
 
+## Nachweis PR-D3
+
+- Lokal (Windows 11): Installer gebaut (117 MB, App-Archiv 10 MB); Starttest am entpackten
+  Programm bestanden; `ELECTRON_RUN_AS_NODE=1` führt keinen Node-Code aus; Installer still in
+  einen Testordner installiert, Starttest am installierten Programm bestanden, still deinstalliert
+  (Ordner und Verknüpfung entfernt).
+- GitHub (PR729): Windows-Installer 116 MB und beide Mac-DMGs gebaut; Starttest auf Windows und
+  auf dem Mac (Apple-Chip, darwin, Electron 44.9.3, WebGL vorhanden, keine Fehler) bestanden.
+  Bei PR-Läufen überspringt electron-builder die Signatur; das arm64-Programm startete trotzdem.
+  Auf main signiert es ad-hoc.
+- Nicht geprüft: Start der Intel-Mac-Fassung (wird nur gebaut), Installation aus dem DMG per Hand,
+  Gatekeeper-Ablauf auf einem fremden Mac.
+
 ## Offen
 
-- PR-D3: Installer (`.exe`, `.dmg` für Apple-Chip und Intel) mit electron-builder, Bau und
-  Starttest auf Windows- und Mac-Rechnern bei GitHub.
+- Eigenes Programmsymbol (Windows `.ico`, macOS `.icns`).
 - Später: Signieren und Beglaubigen (Apple-Entwicklerkonto 99 $/Jahr, Windows-Zertifikat),
   automatische Updates, Öffnen per Doppelklick, Schriften mitliefern, lokale Spracheingabe.
