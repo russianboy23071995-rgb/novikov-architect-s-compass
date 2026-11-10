@@ -39,6 +39,9 @@ function stored(record: RecoveryRecordV2) {
     revision: record.revision,
     current: strip(record.current),
     ...(record.previous ? { previous: strip(record.previous) } : {}),
+    ...(record.checkpoints
+      ? { checkpoints: record.checkpoints.map((c) => ({ ...strip(c), reason: c.reason })) }
+      : {}),
   };
 }
 /** Shared collector. Validation may yield; deletion never
@@ -104,7 +107,8 @@ export async function collectRecoveryPayloads(
         );
       if (JSON.stringify(stored(record)) !== JSON.stringify(entry.value))
         throw new Error("Unrecognized or changed root");
-      for (const snapshot of [record.current, record.previous])
+      // Payloads of kept older states (S4) stay as long as their state is kept.
+      for (const snapshot of [record.current, record.previous, ...(record.checkpoints ?? [])])
         for (const link of snapshot?.document.model.assets ?? []) validatedKeys.add(link.key);
     }
   } catch {

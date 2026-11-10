@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Project } from "@/domain/project/schema";
 import {
   readProjectRecovery,
+  listRecoveryCheckpoints,
+  readRecoveryCheckpoint,
   listRecoveryProjects,
   queryRecoveryProjects,
   recoveryContentSummary,
@@ -15,6 +17,7 @@ import {
   subscribeRecoveryChanges,
 } from "@/interop/project-file/recovery-storage";
 import { FloatingPanel } from "./FloatingPanel";
+import { CHECKPOINT_REASON_TEXT } from "@/application/project-files/checkpoints";
 import { Button } from "@/components/ui/button";
 
 export function RecoveryPanel({
@@ -35,6 +38,12 @@ export function RecoveryPanel({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [candidate, setCandidate] = useState<Awaited<ReturnType<typeof readProjectRecovery>>>(null);
+  // S4 (docs/DATEISICHERHEIT.md): older kept states of the checked project, newest first.
+  const [older, setOlder] = useState<{
+    projectId: string;
+    entries: Awaited<ReturnType<typeof listRecoveryCheckpoints>>;
+  } | null>(null);
+  const [olderLabel, setOlderLabel] = useState("");
   const content = useMemo(
     () => (candidate ? recoveryContentSummary(candidate.project) : null),
     [candidate],
@@ -89,6 +98,7 @@ export function RecoveryPanel({
     setError("");
     setMessage("");
     setCandidate(null);
+    setOlderLabel("");
     try {
       if (id === undefined) {
         const result = await autosave.saveNow();
@@ -103,6 +113,8 @@ export function RecoveryPanel({
         if (generation.current.value !== current) return;
         setCandidate(result);
         if (!result) setMessage("Kein lokaler Wiederherstellungsstand vorhanden.");
+        const entries = await listRecoveryCheckpoints(browserRecoveryCatalog, id).catch(() => []);
+        if (generation.current.value === current) setOlder({ projectId: id, entries });
       }
     } catch (e) {
       if (generation.current.value === current)
@@ -111,14 +123,32 @@ export function RecoveryPanel({
       if (generation.current.value === current) setBusy(false);
     }
   };
+  const openOlder = async (projectId: string, savedAt: string) => {
+    const current = ++generation.current.value;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await readRecoveryCheckpoint(browserRecoveryCatalog, projectId, savedAt);
+      if (generation.current.value !== current) return;
+      setCandidate({ ...result, fallback: false, name: "Älterer Sicherungsstand" });
+      setOlderLabel(`Älterer Stand · ${new Date(savedAt).toLocaleString()}`);
+    } catch (e) {
+      if (generation.current.value === current)
+        setError(e instanceof Error ? e.message : "Älterer Stand nicht lesbar.");
+    } finally {
+      if (generation.current.value === current) setBusy(false);
+    }
+  };
   return (
     <FloatingPanel open title="Lokale Wiederherstellung" onClose={onClose} width={600} height={560}>
       <div className="space-y-4 overflow-auto p-4 text-xs">
         <p>
-          Je Projekt-ID ein gesicherter Stand und sein gültiger Vorgänger, nur in diesem Browser
-          unter dieser Adresse. Andere Projekte bleiben erhalten; Dateien mit gleicher Projekt-ID
-          teilen einen Stand. Dies ist kein externes Backup. Beim Löschen der Browserdaten gehen
-          diese Stände verloren.
+          Je Projekt-ID ein gesicherter Stand, sein gültiger Vorgänger und bis zu zehn ältere Stände
+          (alle 15 Minuten Arbeit sowie vor dem Öffnen einer Datei, dem Wiederherstellen und dem
+          Löschen vieler Elemente), nur in diesem Browser unter dieser Adresse. Andere Projekte
+          bleiben erhalten; Dateien mit gleicher Projekt-ID teilen einen Stand. Dies ist kein
+          externes Backup. Beim Löschen der Browserdaten gehen diese Stände verloren.
         </p>
         <p>
           Gespeichert werden die übernommenen Projektänderungen einschließlich Abbildern.
@@ -205,10 +235,12 @@ export function RecoveryPanel({
         {candidate && content && (
           <div className="space-y-3 rounded border p-3">
             <p>
-              {candidate.fallback
-                ? "Gültiger Vorgänger (letzter Stand beschädigt)"
-                : "Letzter gültiger Stand"}{" "}
-              · {new Date(candidate.savedAt).toLocaleString()}
+              {olderLabel ||
+                `${
+                  candidate.fallback
+                    ? "Gültiger Vorgänger (letzter Stand beschädigt)"
+                    : "Letzter gültiger Stand"
+                } · ${new Date(candidate.savedAt).toLocaleString()}`}
             </p>
             <p>
               Projekt: {candidate.project.id} · {content.storeys} Geschosse · {content.walls} Wände
@@ -225,6 +257,29 @@ export function RecoveryPanel({
               Wiederaufnahme vorbereiten
             </Button>
           </div>
+        )}
+        {older && older.entries.length > 0 && (
+          <table className="w-full text-left">
+            <caption className="text-left">Ältere Stände von {older.projectId}</caption>
+            <tbody>
+              {older.entries.map((entry) => (
+                <tr key={entry.savedAt}>
+                  <td>{new Date(entry.savedAt).toLocaleString()}</td>
+                  <td>{CHECKPOINT_REASON_TEXT[entry.reason] ?? entry.reason}</td>
+                  <td>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void openOlder(older.projectId, entry.savedAt)}
+                    >
+                      Stand prüfen
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </FloatingPanel>

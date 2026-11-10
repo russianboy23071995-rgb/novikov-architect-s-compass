@@ -22,7 +22,7 @@ export function RecoveryMaintenanceControls({
     >
       <p>
         Entfernt ungenutzte Bilddaten aus dem lokalen Wiederherstellungsspeicher. Gesicherte
-        Projekte und ihre Vorgänger bleiben erhalten.
+        Projekte, ihre Vorgänger und ihre älteren Stände bleiben erhalten.
       </p>
       <div className="flex gap-2">
         <Button

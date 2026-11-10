@@ -10,6 +10,8 @@ import {
 } from "./recovery-v2.ts";
 import { ownRecoveryCommit, plainCopy, rememberOwnRecoveryCommit } from "./own-commits.ts";
 import { isOwnedProjectSnapshot } from "../../domain/project/owned-snapshot.ts";
+import { isMassDelete, nextCheckpoints, projectElementCount } from "./checkpoints.ts";
+import type { RecoveryCheckpointV2 } from "./recovery-v2.ts";
 
 /** One session owns its expected revision. Only a completed commit advances it. */
 export async function prepareRecoveryV2Writer(
@@ -45,6 +47,12 @@ export async function prepareRecoveryV2Writer(
     revision = record.revision;
     rememberOwnRecoveryCommit(projectId, { ...result, current: previous });
   } else if (source.legacy !== null) throw new Error("Explicit V1 migration required");
+  // S4/S3 (docs/DATEISICHERHEIT.md): older states carried over from the stored record. The first
+  // save of this writer – after opening a file, restoring, or in a new session – keeps the state
+  // it replaces.
+  let checkpoints: readonly RecoveryCheckpointV2[] =
+    source.record !== null ? (parseRecoveryV2(source.record).checkpoints ?? []) : [];
+  let replacing = true;
   let busy = false;
   return {
     get project() {
@@ -66,19 +74,29 @@ export async function prepareRecoveryV2Writer(
         const savedAt = now.toISOString();
         const document = await codec.prepare(candidate);
         check();
+        // Sealed here, so the next save recognises it as its checked predecessor.
+        const current = sealRecoverySnapshot({ savedAt, document });
+        const kept = nextCheckpoints(checkpoints, current, previous, {
+          replacing,
+          massDelete:
+            project !== undefined &&
+            isMassDelete(projectElementCount(project), projectElementCount(candidate)),
+        });
         const next: RecoveryRecordV2 = {
           version: 2,
           projectId,
           revision: crypto.randomUUID(),
-          // Sealed here, so the next save recognises it as its checked predecessor.
-          current: sealRecoverySnapshot({ savedAt, document }),
+          current,
           ...(previous ? { previous } : {}),
+          ...(kept.length ? { checkpoints: kept } : {}),
         };
         await storage.publish({ legacy: source.legacy, revision }, next, abort, isCurrent);
         // Do not re-check cancellation after commit: the write already succeeded.
         revision = next.revision;
         previous = next.current;
         project = candidate;
+        checkpoints = kept;
+        replacing = false;
         // An owned input keeps its identity, so the status display compares without re-validating.
         rememberOwnRecoveryCommit(projectId, {
           revision: next.revision,

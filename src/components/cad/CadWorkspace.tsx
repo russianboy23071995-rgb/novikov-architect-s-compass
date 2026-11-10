@@ -76,6 +76,7 @@ import { useLocalAutosave } from "./useLocalAutosave";
 import { LocalRecoveryStatus } from "./LocalRecoveryStatus";
 import { DocumentLayerNotice } from "./DocumentLayerNotice";
 import { RecoveryPanel } from "./RecoveryPanel";
+import { ExistingRecoveryNotice } from "./ExistingRecoveryNotice";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 import { RecoveryStartupNotice } from "./RecoveryStartupNotice";
 import { ensureDocumentFolder } from "@/application/views/documents";
@@ -4278,6 +4279,9 @@ export function CadWorkspace({
               übernommene Formulareingaben werden verworfen.
             </p>
             <RasterBudgetNotice project={pendingFile?.project} />
+            {pendingFile && pendingFile.source !== "recovery" && (
+              <ExistingRecoveryNotice projectId={pendingFile.project.id} />
+            )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setPendingFile(null)}>
                 Abbrechen
