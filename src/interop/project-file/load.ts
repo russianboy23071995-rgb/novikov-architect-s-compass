@@ -72,6 +72,7 @@ import {
   projectV67Schema,
   projectV68Schema,
   projectV69Schema,
+  projectV70Schema,
 } from "../../domain/project/schema.ts";
 import { withOpeningMarks } from "../../domain/elements/wall/opening-marks.ts";
 import { withStoreyBindings } from "../../domain/elements/wall/height-binding.ts";
@@ -290,6 +291,14 @@ export function migrateProjectData(value: unknown): Project {
   if (value.schemaVersion === 36)
     return migrateProjectData(
       withColumnLayer(withoutBoundHeights({ ...projectV36Schema.parse(value), schemaVersion: 37 })),
+    );
+  // Schema 70 chains carry no automatic marker (docs/AUTO_BEMASSUNG.md).
+  if (value.schemaVersion === 70)
+    return validateProject(
+      withoutBoundHeights({
+        ...projectV70Schema.parse(value),
+        schemaVersion: PROJECT_SCHEMA_VERSION,
+      }),
     );
   // Schema 69 files hold no free elements (docs/FREIES_BAUTEIL.md).
   if (value.schemaVersion === 69)

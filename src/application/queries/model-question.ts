@@ -324,6 +324,12 @@ function askedStoreys(project: Project, text: string): Storey[] {
   return project.storeys.filter((s) => found.has(s));
 }
 
+/** The storeys a sentence names, by name or short form (EG, OG, UG, DG); none when it names
+ * none. Throws with the list of storeys for an unknown or ambiguous short form. */
+export function storeysNamed(project: Project, text: string): Storey[] {
+  return askedStoreys(project, normalized(text));
+}
+
 function readFilters(text: string): { filters: Filter[]; rest: string } {
   const filters: Filter[] = [];
   const rest = text.replace(FILTER_PATTERN, (_, word: string, number: string, unit?: string) => {

@@ -14,6 +14,7 @@ import { enclosedRoomOutline } from "../rooms/enclosure.ts";
 import { previewDeleteSelection } from "../elements/delete.ts";
 import { beginSelectionMove, previewSelectionMove } from "../selection/move.ts";
 import { defaultDrawingWall } from "../drawing/actions.ts";
+import { previewAutoDimensions } from "../dimensions/auto.ts";
 import { CommandError, type CommandErrorCode } from "./errors.ts";
 
 /**
@@ -65,6 +66,8 @@ export type CommandOutcome = {
   summary: string;
   /** Elements the command created, in order. */
   created: ElementTarget[];
+  /** What the user should know beside the result, e.g. what was left out. */
+  notes?: string[];
 };
 
 export type CommandSpec = {
@@ -469,6 +472,36 @@ const COMMANDS: readonly CommandSpec[] = [
         result,
         summary: `${targets.length} ${targets.length === 1 ? "Element" : "Elemente"} um ${format(dx)} in X und ${format(dy)} in Y verschieben.`,
         created: [],
+      };
+    },
+  },
+  {
+    id: "dimension.auto",
+    title: "Gebäude bemaßen",
+    description:
+      "Bemaßt das Gebäude oder ein Geschoss automatisch: je Seite von innen nach außen Vorsprünge, Öffnungen (Rohbaumaße), Wandstärken und Räume, Gesamtmaß. Ersetzt die früher automatisch erzeugten Maßketten; von Hand gezeichnete oder bearbeitete bleiben.",
+    target: "dimension",
+    effect: "create",
+    parameters: [
+      {
+        name: "storey",
+        label: "Geschoss (ohne Angabe alle Geschosse)",
+        type: "storey",
+        required: false,
+      },
+    ],
+    errors: ["ZIEL_FEHLT", "PASST_NICHT"],
+    example: {},
+    run(project, params, context) {
+      const storeyId = params["storey"] as string | undefined;
+      if (storeyId !== undefined && !project.storeys.some((s) => s.id === storeyId))
+        throw new CommandError("ZIEL_FEHLT", `Geschoss ${storeyId} gibt es nicht.`, "storey");
+      const auto = previewAutoDimensions(project, { storeyId }, context.newId);
+      return {
+        result: auto.result,
+        summary: auto.summary,
+        created: auto.created,
+        notes: auto.notes,
       };
     },
   },

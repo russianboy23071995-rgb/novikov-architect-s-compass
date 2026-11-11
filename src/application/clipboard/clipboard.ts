@@ -161,8 +161,13 @@ export function clipboardSummary(content: ClipboardContent, verb: string): strin
     : text;
 }
 
-/** A deep copy; a free element keeps its shared, frozen mesh (docs/FREIES_BAUTEIL.md). */
+/** A deep copy; a free element keeps its shared, frozen mesh (docs/FREIES_BAUTEIL.md). A copied
+ * dimension chain is the user's own, never an automatic one (docs/AUTO_BEMASSUNG.md). */
 function cloneElement<T extends object>(element: T): T {
+  if ("auto" in element && "orientation" in element) {
+    const { auto: _auto, ...own } = element as T & { auto: unknown };
+    return structuredClone(own) as T;
+  }
   if (!("mesh" in element)) return structuredClone(element);
   const { mesh, ...rest } = element as T & { mesh: unknown };
   return { ...structuredClone(rest), mesh } as T;

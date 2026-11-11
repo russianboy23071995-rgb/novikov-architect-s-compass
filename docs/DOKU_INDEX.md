@@ -27,7 +27,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/WIEDERAUFNAHME.md           | Wiederaufnahme nach Neuinstallation                                           |
 | README.md                        | Einstieg ins Repository                                                       |
 
-## Feature-Dokumente (Vertrag, Stand, Nachweis je Funktion) (74 Dateien, 683 KB)
+## Feature-Dokumente (Vertrag, Stand, Nachweis je Funktion) (77 Dateien, 715 KB)
 
 | Datei                                     | Titel                                                                  | KB  | zuletzt geändert |
 | ----------------------------------------- | ---------------------------------------------------------------------- | --- | ---------------- |
@@ -36,13 +36,16 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/ANSICHTEN.md                         | Ansichten                                                              | 4   | 2026-11-01       |
 | docs/AUD14_ABGLEICH.md                    | AUD14-Abgleich (27.10.2026)                                            | 13  | 2026-10-27       |
 | docs/AUSWAHL_ESCAPE.md                    | Escape hebt die Auswahl auf (03.11.2026)                               | 3   | 2026-11-03       |
+| docs/AUTO_BEMASSUNG.md                    | Automatische Bemaßung (PR-M1, 11.11.2026)                              | 7   | 2026-11-11       |
 | docs/BAUZUSTAND.md                        | Bauzustand der Wände: Bestand, Neubau, Abbruch (S2, 31.10.2026)        | 4   | 2026-10-31       |
+| docs/BEFEHLSSCHICHT.md                    | Gemeinsame Befehlsschicht (Phase 3, L52)                               | 11  | 2026-11-11       |
 | docs/BILDUNTERLAGE.md                     | Bildunterlage (L23, Teil 1)                                            | 8   | 2026-11-07       |
 | docs/CORNER_IFC_ACCEPTANCE.md             | IFC-Abnahme: rechtwinkliges Wandpaar                                   | 4   | 2026-10-05       |
 | docs/DACHFLAECHENFENSTER.md               | Dachflächenfenster (L41, ab 04.11.2026)                                | 13  | 2026-11-04       |
 | docs/DARSTELLUNG_3D.md                    | 3D-Darstellung: weiß mit Kontur (10.11.2026)                           | 5   | 2026-11-10       |
 | docs/DARSTELLUNGSREIHENFOLGE.md           | Darstellungsreihenfolge (K2)                                           | 4   | 2026-11-05       |
 | docs/DECKENDURCHBRUCH.md                  | Deckendurchbruch (L40, 03.11.2026)                                     | 13  | 2026-11-03       |
+| docs/DESKTOP.md                           | Desktop-Programm (Electron, Windows und macOS)                         | 14  | 2026-11-10       |
 | docs/DOOR_ELEMENT.md                      | Tür als erstes neues Bauteil, Teil A (24.10.2026)                      | 18  | 2026-10-25       |
 | docs/DXF_IMPORT.md                        | DXF-Import (L23 Teil 3)                                                | 9   | 2026-11-07       |
 | docs/ECKEN.md                             | Ecken anklicken (E1)                                                   | 2   | 2026-11-01       |
