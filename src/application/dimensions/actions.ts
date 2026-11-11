@@ -2,7 +2,7 @@ import { storeyOf, replaceStorey } from "../../domain/storeys/access.ts";
 import { standardLayerId } from "../../domain/layers/model.ts";
 import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
-import type { Dimension } from "../../domain/elements/dimension/model.ts";
+import type { AutoDimensionRule, Dimension } from "../../domain/elements/dimension/model.ts";
 
 /** The standard Bemaßung layer; chains use it unless a layer is chosen (docs/MASSKETTE.md). */
 export function defaultDimensionLayerId(project: Project): string {
@@ -49,4 +49,11 @@ export function updateDimension(
       }),
     }),
   });
+}
+
+/** The dimensioning rule of the project (docs/AUTO_BEMASSUNG.md, Bemaßungsvorlage): checked
+ * like every model change, one Undo step. Existing chains change with the next
+ * "neu bemaßen", not by themselves. */
+export function setDimensionRule(project: Project, rule: AutoDimensionRule): Project {
+  return validateLike(project, { ...project, dimensionRule: rule });
 }

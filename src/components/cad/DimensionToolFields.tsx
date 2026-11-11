@@ -2,6 +2,7 @@ import type { Layer } from "@/domain/layers/model";
 import type { DimensionOrientation } from "@/domain/elements/dimension/model";
 import { DimensionStyleFields, type DimensionStyle } from "./DimensionStyleFields";
 import type { HeightMarkKind } from "@/domain/views/height-mark";
+import { Button } from "@/components/ui/button";
 
 export type DimensionDefaults = {
   /** "height": height marks in a section or elevation drawing (docs/SCHNITT.md, BS2). */
@@ -18,15 +19,61 @@ export function DimensionToolFields({
   onChange,
   layers,
   step,
+  onAuto,
+  onRule,
 }: {
   value: DimensionDefaults;
   onChange: (value: DimensionDefaults) => void;
   layers: readonly Layer[];
   /** Current step of the running chain, shown as a hint. */
   step?: "line" | "points" | undefined;
+  /** Automatic dimensioning (docs/AUTO_BEMASSUNG.md): this storey or the whole building. */
+  onAuto?: ((scope: "storey" | "building") => void) | undefined;
+  /** Opens the dimensioning rule of the project (Bemaßungsvorlage). */
+  onRule?: (() => void) | undefined;
 }) {
   return (
     <section aria-label="Maßkettenwerkzeug" className="flex flex-wrap items-end gap-3">
+      {onAuto && (
+        // First in the bar, so it stays in view on narrow windows (docs/AUTO_BEMASSUNG.md).
+        <div className="text-xs" aria-label="Automatische Bemaßung">
+          Automatisch bemaßen
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7"
+              title="Dieses Geschoss automatisch bemaßen"
+              onClick={() => onAuto("storey")}
+            >
+              Geschoss
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7"
+              title="Alle Geschosse automatisch bemaßen"
+              onClick={() => onAuto("building")}
+            >
+              Gebäude
+            </Button>
+            {onRule && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7"
+                title="Bemaßungsvorlage des Projekts"
+                onClick={onRule}
+              >
+                Vorlage …
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       <label className="text-xs">
         Richtung
         <select

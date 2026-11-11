@@ -5,8 +5,8 @@ import { wallBody } from "../../domain/elements/wall/body.ts";
 import { maxOf, minOf } from "../../geometry/primitives/extent.ts";
 import { DEFAULT_OUTPUT_SCALE } from "../../domain/views/scale.ts";
 import {
-  AUTO_DIMENSION_CHAINS,
-  AUTO_DIMENSION_SIDES,
+  AUTO_DIMENSION_RULE,
+  type AutoDimensionRule,
   type AutoDimensionChain,
   type AutoDimensionSide,
   type Dimension,
@@ -24,22 +24,12 @@ import { defaultDimensionLayerId } from "./actions.ts";
 
 type Storey = Project["storeys"][number];
 
-export type AutoDimensionRule = {
-  /** The chains in their order from the building outwards. */
-  chains: readonly AutoDimensionChain[];
-  sides: readonly AutoDimensionSide[];
-  /** Distance of the first chain from the outermost wall face, in paper millimetres. */
-  firstOffsetMm: number;
-  /** Distance between chains, in paper millimetres. */
-  spacingMm: number;
-};
+export { AUTO_DIMENSION_RULE, type AutoDimensionRule };
 
-export const AUTO_DIMENSION_RULE: AutoDimensionRule = {
-  chains: AUTO_DIMENSION_CHAINS,
-  sides: AUTO_DIMENSION_SIDES,
-  firstOffsetMm: 15,
-  spacingMm: 8,
-};
+/** The dimensioning rule of the project: its own (Bemaßungsvorlage) or the standard rule. */
+export function projectDimensionRule(project: Pick<Project, "dimensionRule">): AutoDimensionRule {
+  return project.dimensionRule ?? AUTO_DIMENSION_RULE;
+}
 
 export const AUTO_SIDE_LABELS: Record<AutoDimensionSide, string> = {
   bottom: "unten",
@@ -257,6 +247,11 @@ export function autoStoreyDimensions(
           const p = frame.from(u, Number.isFinite(depth) ? depth : outermost);
           return { x: round(p.x), y: round(p.y) };
         }),
+        // The display of the rule; absent values are the chain defaults.
+        ...(rule.terminator ? { terminator: rule.terminator } : {}),
+        ...(rule.units ? { units: rule.units } : {}),
+        ...(rule.textSize ? { textSize: rule.textSize } : {}),
+        ...(rule.extension ? { extension: rule.extension } : {}),
         auto: { side, chain: chain.chain },
       });
     });
@@ -288,7 +283,7 @@ export function previewAutoDimensions(
   options: AutoDimensionOptions,
   newId: (kind: string) => string,
 ): AutoDimensionResult {
-  const rule = options.rule ?? AUTO_DIMENSION_RULE;
+  const rule = options.rule ?? projectDimensionRule(project);
   if (options.storeyId !== undefined && !project.storeys.some((s) => s.id === options.storeyId))
     throw new Error(`Unbekanntes Geschoss: ${options.storeyId}`);
   const layerId = defaultDimensionLayerId(project);
@@ -301,9 +296,8 @@ export function previewAutoDimensions(
       project.workingViews?.find((v) => v.storeyId === storey.id)?.denominator ??
       DEFAULT_OUTPUT_SCALE;
     const auto = autoStoreyDimensions(storey, denominator, rule);
-    const kept = (storey.dimensions ?? []).filter(
-      (d) => !d.auto || !rule.sides.includes(d.auto.side),
-    );
+    // Every automatic chain goes, also on a side the rule no longer dimensions.
+    const kept = (storey.dimensions ?? []).filter((d) => !d.auto);
     const replaced = (storey.dimensions ?? []).length - kept.length;
     if (auto.oblique)
       notes.push(

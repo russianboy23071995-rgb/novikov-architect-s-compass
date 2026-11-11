@@ -19,7 +19,11 @@ import {
 } from "../elements/slab/opening.ts";
 import { roofSchema } from "../elements/roof/model.ts";
 import { columnLevels, columnSchema } from "../elements/column/model.ts";
-import { dimensionSchema, dimensionV38Schema } from "../elements/dimension/model.ts";
+import {
+  autoDimensionRuleSchema,
+  dimensionSchema,
+  dimensionV38Schema,
+} from "../elements/dimension/model.ts";
 import { textSchema } from "../elements/text/model.ts";
 import { stairGeometry, stairSchema } from "../elements/stair/model.ts";
 import { railingSchema } from "../elements/railing/model.ts";
@@ -1015,6 +1019,20 @@ export const projectV70Schema = projectV45Schema.extend({
 const storeyV71Schema = storeyV70Schema.extend({
   dimensions: z.array(dimensionSchema).optional(),
 });
+export const projectV71Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(71),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV71Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+});
+/** Schema 72: the dimensioning rule travels with the project (docs/AUTO_BEMASSUNG.md,
+ * Bemaßungsvorlage); absent = the standard rule. */
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
@@ -1026,6 +1044,7 @@ const projectSchema = projectV45Schema.extend({
   layouts: z.array(layoutV49Schema).max(5000).optional(),
   projectInfo: projectInfoSchema.optional(),
   hotkeys: hotkeysSchema.optional(),
+  dimensionRule: autoDimensionRuleSchema.optional(),
 });
 type SingleProject = z.infer<typeof projectV23Schema>;
 export function validateProjectV18(value: unknown) {
