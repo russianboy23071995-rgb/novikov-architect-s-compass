@@ -1503,6 +1503,7 @@ export function PlanSceneContent({
               terminator={dimension.terminator}
               units={dimension.units}
               textSize={dimension.textSize}
+              extension={dimension.extension}
             />
           </g>
         );

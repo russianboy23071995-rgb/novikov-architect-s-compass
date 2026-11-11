@@ -1,7 +1,9 @@
 import {
   DIMENSION_STYLE_DEFAULTS,
+  dimensionExtensionStart,
   dimensionFigure,
   dimensionLayout,
+  type DimensionExtension,
   type DimensionOrientation,
   type DimensionTerminator,
   type DimensionUnits,
@@ -15,7 +17,8 @@ const OVERSHOOT_MM = 1.5;
 
 /**
  * One dimension chain in plan coordinates (y up, drawn into the y-flipped plan group): line,
- * extension lines with overshoot, the chosen terminator at every station and the figure of
+ * extension lines of a fixed paper length (or up to the measured point) with overshoot, the
+ * chosen terminator at every station in the stroke of the line and the figure of
  * every segment above the line (read from below or from the right), half centimetres as a
  * superscript 5. Paper sizes follow the output scale; lines stay thin on screen.
  */
@@ -29,6 +32,7 @@ export function DimensionGraphic({
   terminator = DIMENSION_STYLE_DEFAULTS.terminator,
   units = DIMENSION_STYLE_DEFAULTS.units,
   textSize = DIMENSION_STYLE_DEFAULTS.textSize,
+  extension = DIMENSION_STYLE_DEFAULTS.extension,
 }: {
   orientation: DimensionOrientation;
   offset: number;
@@ -39,6 +43,7 @@ export function DimensionGraphic({
   terminator?: DimensionTerminator | undefined;
   units?: DimensionUnits | undefined;
   textSize?: number | undefined;
+  extension?: DimensionExtension | undefined;
 }) {
   if (points.length < 2) return null;
   const layout = dimensionLayout({ orientation, offset, points });
@@ -49,6 +54,7 @@ export function DimensionGraphic({
   const text = paper(textSize);
   const gap = paper(TEXT_GAP_MM);
   const over = paper(OVERSHOOT_MM);
+  const extensionLength = extension === "point" ? null : paper(extension);
   const horizontal = orientation === "horizontal";
   // Unit vector along the chain and across it, in SVG coordinates (y down).
   const along = horizontal ? { x: 1, y: 0 } : { x: 0, y: -1 };
@@ -85,9 +91,10 @@ export function DimensionGraphic({
         </g>
       );
     }
-    // Oblique stroke at 45°, rising to the right like a comma direction.
+    // Oblique stroke at 45°, rising to the right like a comma direction; the same stroke as the
+    // dimension line (user decision 11.11.2026).
     return (
-      <line key={i} x1={p.x - h} y1={p.y + h} x2={p.x + h} y2={p.y - h} strokeWidth={stroke * 2} />
+      <line key={i} x1={p.x - h} y1={p.y + h} x2={p.x + h} y2={p.y - h} strokeWidth={stroke} />
     );
   };
   return (
@@ -103,11 +110,12 @@ export function DimensionGraphic({
         // Past the dimension line by the overshoot, away from the measured point.
         const dx = Math.sign(e.end.x - e.start.x),
           dy = Math.sign(e.end.y - e.start.y);
+        const from = dimensionExtensionStart(e, extensionLength);
         return (
           <line
             key={`e${i}`}
-            x1={e.start.x}
-            y1={-e.start.y}
+            x1={from.x}
+            y1={-from.y}
             x2={e.end.x + dx * over}
             y2={-(e.end.y + dy * over)}
             strokeWidth={stroke}
