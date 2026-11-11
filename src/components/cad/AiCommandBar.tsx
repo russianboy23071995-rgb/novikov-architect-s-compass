@@ -34,12 +34,15 @@ type Props = {
   project: Project;
   targets: SelectionSet;
   visibility: LayerVisibilityPolicy;
-  onExecute: (preview: SelectionCommandPreview) => void;
+  /** Model revision of the editing history (docs/BEFEHLSSCHICHT.md): a preview is applied only
+   * for the revision it was checked on. */
+  revision: number;
+  onExecute: (preview: SelectionCommandPreview, revision: number) => void;
   /** Selects the elements an answer counted (L17). */
   onSelectTargets?: (targets: SelectionSet) => void;
   /** Applies a checked change of named model elements as one Undo step (L18). */
   /** All or nothing; "fitting" only after the explicit choice (docs/BEFEHLSSCHICHT.md, PR-B2). */
-  onApplyChange?: (preview: ModelChangePreview, scope: ModelChangeScope) => void;
+  onApplyChange?: (preview: ModelChangePreview, scope: ModelChangeScope, revision: number) => void;
   onFocus?: () => void;
 };
 
@@ -54,7 +57,13 @@ export function AiCommandBar({
   onApplyChange,
   onFocus,
   calibration,
+  revision,
 }: Props) {
+  // The revision the shown preview was checked on; sent back on apply.
+  const [checkedRevision, setCheckedRevision] = useState(revision);
+  // Voice results arrive later; they take the revision current at that moment.
+  const latestRevision = useRef(revision);
+  latestRevision.current = revision;
   const selection = singleTarget(targets);
   const selectionCount = targets.length;
   const [command, setCommand] = useState("");
@@ -136,7 +145,10 @@ export function AiCommandBar({
           },
           error: setError,
           transcript: setCommand,
-          preview: setPreview,
+          preview: (next) => {
+            setPreview(next);
+            setCheckedRevision(latestRevision.current);
+          },
           question: ask,
           change: (text) => {
             if (!isModelChange(text) || !changeNamesSet(project, text)) return false;
@@ -168,6 +180,7 @@ export function AiCommandBar({
   const proposeChange = (text: string) => {
     try {
       setChange(previewModelChange(project, visibility, text));
+      setCheckedRevision(latestRevision.current);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Änderung nicht verstanden.");
     }
@@ -189,6 +202,7 @@ export function AiCommandBar({
     }
     try {
       setPreview(previewSelectionCommand(project, targets, visibility, command, calibration));
+      setCheckedRevision(latestRevision.current);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Befehl konnte nicht geprüft werden.");
     }
@@ -377,7 +391,7 @@ export function AiCommandBar({
               onClick={() => {
                 const scope: ModelChangeScope = activeChange.complete ? "all" : "fitting";
                 try {
-                  onApplyChange?.(activeChange, scope);
+                  onApplyChange?.(activeChange, scope, checkedRevision);
                   const done = activeChange.items.length;
                   setChange(null);
                   setCommand("");
@@ -424,7 +438,7 @@ export function AiCommandBar({
               size="sm"
               onClick={() => {
                 try {
-                  onExecute(activePreview);
+                  onExecute(activePreview, checkedRevision);
                   setPreview(null);
                   setCommand("");
                   setError("");

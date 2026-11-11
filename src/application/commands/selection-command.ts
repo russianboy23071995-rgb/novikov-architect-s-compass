@@ -8,14 +8,14 @@ import { previewDoorCommand } from "../doors/command.ts";
 import { previewSlabCommand } from "../slabs/command.ts";
 import { previewWindowCommand } from "../windows/command.ts";
 import { previewWallCommand } from "../walls/command.ts";
-import { previewDeleteSelection } from "../elements/delete.ts";
 import { previewOverlapHint } from "../openings/overlap-hint.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { isOwnedProjectSnapshot } from "../../domain/project/owned-snapshot.ts";
 import { eligibleSelection, singleTarget, type SelectionSet } from "../selection/state.ts";
-import { beginSelectionMove, previewSelectionMove, sameTargets } from "../selection/move.ts";
+import { sameTargets } from "../selection/move.ts";
 import { resolvePolarInput } from "../../constraints/input/polar.ts";
 import type { LayerVisibilityPolicy } from "../layers/visibility.ts";
+import { noIds, runCommand } from "./run.ts";
 
 export type SelectionCommandPreview = {
   calibration?: CalibrationContext | undefined;
@@ -74,8 +74,12 @@ export function previewSelectionCommand(
     // A pure translation needs a vector, not an inferred element origin.
     const origin = { x: 0, y: 0 };
     const value = resolvePolarInput(origin, null, angle, length);
-    const session = beginSelectionMove(project, targets, origin, visibility);
-    result = previewSelectionMove(session, project, targets, value.point, visibility);
+    // Through the command layer (docs/BEFEHLSSCHICHT.md, PR-B3): the same shared move.
+    result = runCommand(
+      { project, revision: 0 },
+      { command: "selection.move", params: { targets, dx: value.point.x, dy: value.point.y } },
+      { visibility, newId: noIds },
+    ).result;
     const detached =
       project.storeys.flatMap((s) => s.wallJoins).length +
       project.storeys.flatMap((s) => s.wallTJunctions).length -
@@ -87,7 +91,11 @@ export function previewSelectionCommand(
       .filter((w) => hosts.has(w.wallId)).length;
     summary = `${targets.length} Elemente um ${length.toLocaleString("de-DE", { maximumFractionDigits: 10 })} m bei ${value.degrees.toLocaleString("de-DE")}° verschieben (0° = +X, 90° = +Y). ${windows} Fenster ${windows === 1 ? "folgt seiner Wand" : "folgen ihren Wänden"}; ${detached} externe Wandanschlüsse werden gelöst.`;
   } else if (/^auswahl\s+(?:löschen|entfernen)$/iu.test(text.trim())) {
-    ({ result, summary } = previewDeleteSelection(project, targets, visibility));
+    ({ result, summary } = runCommand(
+      { project, revision: 0 },
+      { command: "selection.delete", params: { targets } },
+      { visibility, newId: noIds },
+    ));
   } else {
     if (/^auswahl\b/iu.test(text.trim()))
       throw new Error(

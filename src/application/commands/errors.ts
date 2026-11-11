@@ -31,9 +31,15 @@ export class CommandError extends Error {
 
 /** A thrown error of a checked action as a command error with code. The actions keep their own
  * German (or older English) messages; the code is read from them, the text stays the rule. */
-export function toCommandError(error: unknown): CommandError {
+export function toCommandError(error: unknown, kind?: string): CommandError {
   if (error instanceof CommandError) return error;
   const message = error instanceof Error ? error.message : "";
+  // The shared fit rule of openings names the window; a door gets its own wording.
+  if (kind === "door" && /must fit within its wall/.test(message))
+    return new CommandError(
+      "PASST_NICHT",
+      "Änderung nicht möglich: Die Tür muss vollständig in die Wand passen.",
+    );
   if (/^(?:Unknown|Unbekannte?r?) |Missing target|Bauteil muss vorhanden/u.test(message))
     return new CommandError("ZIEL_FEHLT", commandFailure(error).message);
   if (

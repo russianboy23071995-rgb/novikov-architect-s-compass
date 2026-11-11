@@ -64,6 +64,7 @@ Sie zeigt:
 
 - **Ganz oder gar nicht** (PR-B2, Nutzerentscheidung 10.11.2026, docs/BEFEHLSSCHICHT.md): Passen alle genannten Elemente, schreibt **Übernehmen** das Ergebnis als einen Schritt in den Verlauf; Strg+Z nimmt die ganze Änderung zurück.
 - **Passt ein Element nicht**, gibt es keinen Knopf „Übernehmen“. Stattdessen steht dort ausdrücklich **„Nur die passenden übernehmen (12 von 15)“**. Er übernimmt nur die passenden Elemente, ebenfalls als ein Schritt; die Meldung nennt danach auch die unveränderten („1 Element, 1 unverändert“). Er wird nie automatisch ausgelöst, auch nicht per Sprache.
+- **Über den Katalog** (PR-B3, docs/BEFEHLSSCHICHT.md): Jedes Element läuft über den Update-Befehl seiner Art (`wall.update`, `window.update` …). Jedes nicht passende Element trägt seinen Fehlercode (`PASST_NICHT`, `GESCHOSS_OFFEN` …).
 - `applyModelChange` lehnt eine unvollständige Vorschau ohne diese Wahl mit dem Fehlercode `PASST_NICHT` ab („Nichts geändert: 1 von 2 passen nicht. …“). Das gilt auch, wenn die Vorschau auf einem neuen Stand erneut geprüft wird.
 - **Gültigkeit:** Ändert sich das Modell oder die Sichtbarkeit der Ebenen zwischen Vorschau und Übernehmen, verfällt die Vorschau („Bitte Änderung erneut prüfen“). Das eigene, unveränderte Ergebnis wird direkt übernommen. Nach einem Wechsel des Arbeitsgeschosses wird derselbe Satz auf dem aktuellen Modell neu geprüft, damit das Arbeitsgeschoss bleibt.
 - **Grenze:** höchstens 500 Elemente je Änderung (`MODEL_CHANGE_LIMIT`), sonst die Meldung, nach Geschoss oder Vergleich einzuschränken.

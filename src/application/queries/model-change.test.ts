@@ -149,6 +149,7 @@ test("model change: all or nothing; what does not fit is listed with its reason"
     {
       label: "Erdgeschoss: Fenster 1",
       reason: "Das Fenster muss vollständig in die Wand passen.",
+      code: "PASST_NICHT",
     },
   ]);
   assert.match(

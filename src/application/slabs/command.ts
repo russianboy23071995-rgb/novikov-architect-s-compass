@@ -4,6 +4,7 @@ import type { Project } from "../../domain/project/schema.ts";
 import type { Slab } from "../../domain/elements/slab/model.ts";
 import type { ElementTarget } from "../selection/target.ts";
 import { updateSlab } from "./actions.ts";
+import { catalogResult } from "../commands/run.ts";
 import { addSlabOpening } from "./openings.ts";
 
 const units = { m: 1, cm: 100, mm: 1000 } as const;
@@ -46,7 +47,11 @@ export function previewSlabCommand(
   const format = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 6 });
   const changes: Partial<Omit<Slab, "id">> = { [field.key]: value };
   return {
-    result: updateSlab(project, slab.id, changes),
+    // The thickness runs through the command layer (PR-B3); the offset is no catalogue command yet.
+    result:
+      field.key === "thickness"
+        ? catalogResult(project, "slab.update", { id: slab.id, thickness: value })
+        : updateSlab(project, slab.id, changes),
     summary: `Decke · ${field.label}: ${format(slab[field.key])} → ${format(value)} m`,
   };
 }
