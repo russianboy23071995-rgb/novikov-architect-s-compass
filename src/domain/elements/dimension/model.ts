@@ -202,6 +202,20 @@ export function dimensionFigure(
   return { main: de(cm / 100, 2), sup: half };
 }
 
+/**
+ * Whether a figure has room over its segment (docs/AUTO_BEMASSUNG.md, PR-M3): a character is
+ * about 0,6 of the figure height wide, the small superscript less, plus a little air. A figure without room is written on the other side of the dimension line, so
+ * the figures of short measures (thin walls, narrow piers) do not run into their neighbours.
+ */
+export function dimensionFigureFits(
+  length: number,
+  figure: { main: string; sup: string },
+  textHeight: number,
+): boolean {
+  const characters = figure.main.length + figure.sup.length * 0.6 + 0.3;
+  return length >= characters * 0.6 * textHeight;
+}
+
 /** Plain text of a figure (menus, lists): superscript 5 as the character ⁵. */
 export function formatDimension(metres: number, units: DimensionUnits = "m-cm"): string {
   const { main, sup } = dimensionFigure(metres, units);

@@ -100,6 +100,7 @@
     "vite": "8.1.5"
   },
   "testFiles": [
+    "benchmarks/auto-dimension.test.ts",
     "src/application/dimensions/auto.test.ts",
     "src/application/commands/text-routing.test.ts",
     "src/application/commands/run.test.ts",

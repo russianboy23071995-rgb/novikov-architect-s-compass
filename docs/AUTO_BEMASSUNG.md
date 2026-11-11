@@ -13,8 +13,8 @@ aufrufbar. Gleiches Modell, gleiche Ketten.
 | PR    | Inhalt                                                             | Stand     |
 | ----- | ------------------------------------------------------------------ | --------- |
 | PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | PR734     |
-| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | dieser PR |
-| PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | offen     |
+| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | PR736     |
+| PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | dieser PR |
 
 ## Bedienung
 
@@ -155,11 +155,55 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
   - Seite neu geladen: Das neue Startprojekt zeigt im Vorlagenfenster den Bürostandard
     (Gesamtmaß zuerst, „oben“ aus).
 
+## Abnahme am großen Gebäude (PR-M3)
+
+**Testmodell** (`benchmarks/auto-dimension-fixture.ts`): eine Schule in E-Form, 60 × 36 m, fünf
+gleiche Geschosse. Hauptriegel mit Flur und acht Klassenräumen, drei Flügel mit je drei Räumen.
+130 Wände (Außenwände 36,5 cm, Flurwand 17,5 cm, Trennwände 11,5 cm), 375 Fenster, 40 Türen.
+
+| Messung                          | Ergebnis                        |
+| -------------------------------- | ------------------------------- |
+| ganzes Gebäude bemaßen           | rund 25 ms (5 Läufe: 24 bis 32) |
+| neu bemaßen (65 Ketten ersetzen) | rund 27 ms                      |
+| Ketten                           | 65, je Geschoss 13              |
+| kleinstes Maß                    | 11,5 cm (Trennwand)             |
+| ausgelassene Wände               | keine                           |
+
+Nachrechnen: `node --experimental-strip-types benchmarks/auto-dimension-run.ts [bild.svg]`. Mit
+Dateiname schreibt das Skript das Erdgeschoss mit seinen Ketten als einfaches Planbild.
+
+**Befund am Planbild:**
+
+- Von oben zeigt die Vorsprungskette die drei Flügel (12,36⁵ · 11,63⁵ · 12,36⁵ · 11,63⁵ ·
+  12,36⁵), darüber Öffnungen, Wandstärken und das Gesamtmaß 60,36⁵. Von unten, links und rechts
+  ist der Umriss glatt, dort gibt es keine Vorsprungskette.
+- Unten: 16 Fenster zu 2,01 m mit ihren Pfeilern; acht Klassenräume zwischen den 11,5-cm-Wänden.
+- Jede Kette summiert sich auf das Gesamtmaß ihrer Seite.
+
+**Feinschliff in diesem PR – Maßzahl ohne Platz:** Ist ein Abschnitt zu kurz für seine Maßzahl
+(11⁵, 36⁵ bei 1:100), steht die Zahl auf der anderen Seite der Maßlinie: unter einer
+waagerechten, rechts einer senkrechten Kette. So stoßen kurze Maße nicht mehr an ihre Nachbarn.
+Gilt für alle Maßketten (`dimensionFigureFits`, `DimensionGraphic.tsx`). Im Programm geprüft an
+der 3-m-Wand bei 1:200: „1,20“ steht unter der Linie, nichts überdeckt sich.
+
+**Bekannte Lücke, nächster Ausbauschritt:** Fenster in Wänden, die von keiner der vier Seiten
+aus die äußerste Fläche bilden, bekommen keine Kette. Bei der Schule sind das die Seitenwände
+der beiden Rücksprünge zwischen den Flügeln (24 von 75 Fenstern je Geschoss); dasselbe gilt für
+Innenhöfe. Dafür braucht es eigene Ketten im Rücksprung.
+
+**Nicht geprüft:** Die Schule lief durch denselben Rechenkern und wurde als einfaches Planbild
+angesehen, nicht im Programm selbst geladen (die Abnahme im Browser kann keine Datei hochladen).
+Ein echtes Projekt des Nutzers oder ein IFC-Import ist nicht bemaßt worden.
+
+Regressionstest: `benchmarks/auto-dimension.test.ts` (Ketten, Maße, Summen, alle Geschosse
+gleich, Zeit unter einer Sekunde).
+
 ## Grenzen
 
 - Nur waagerechte und senkrechte Wände. Schräge Wände werden ausgelassen und in der Vorschau
   gezählt („2 schräge Wände nicht bemaßt“).
-- Innenhöfe bekommen keine eigenen Ketten. Mehrere getrennte Baukörper werden je Seite gemeinsam
+- Innenhöfe und die Seitenwände von Rücksprüngen bekommen keine eigenen Ketten (siehe Abnahme
+  am großen Gebäude). Mehrere getrennte Baukörper werden je Seite gemeinsam
   bemaßt, mit der Lücke als Maß in der Vorsprungskette.
 - Nur Grundrisse der Geschosse; keine Schnitte, Ansichten, Zeichnungen und Layouts.
 - Keine Höhenangaben (Brüstung, Sturz) an den Öffnungsmaßen.
@@ -167,4 +211,3 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
 - Eine Vorlage je Projekt; keine eigenen Regeln je Geschoss, keine benannten Vorlagen.
 - Die Vorschau im Plan zeigt das Arbeitsgeschoss; die Ketten anderer Geschosse nennt nur der
   Text.
-- Am großen Gebäude (5 Geschosse, IFC-Import) noch nicht abgenommen (PR-M3).
