@@ -3,6 +3,8 @@ import { wallLength, type Project } from "../../domain/project/schema.ts";
 import type { ElementTarget } from "../selection/target.ts";
 import { updateWall } from "./actions.ts";
 import { commandFailure } from "../commands/failure.ts";
+import { catalogResult } from "../commands/run.ts";
+import { CommandError } from "../commands/errors.ts";
 
 const units = { m: 1, cm: 100, mm: 1000 } as const;
 const labels = { wandlänge: "Wandlänge", wandhöhe: "Wandhöhe", wandstärke: "Wandstärke" } as const;
@@ -38,19 +40,22 @@ export function previewWallCommand(
         : field === "wandhöhe"
           ? wall.height
           : wall.thickness;
-    const changes =
+    // Height and thickness run through the command layer (docs/BEFEHLSSCHICHT.md, PR-B3); the
+    // length is no catalogue command yet (Phase 4).
+    result =
       field === "wandlänge"
-        ? {
+        ? updateWall(project, wall.id, {
             end: {
               x: wall.start.x + ((wall.end.x - wall.start.x) * value) / previous,
               y: wall.start.y + ((wall.end.y - wall.start.y) * value) / previous,
             },
-          }
-        : field === "wandhöhe"
-          ? { height: value }
-          : { thickness: value };
-    result = updateWall(project, wall.id, changes);
+          })
+        : catalogResult(project, "wall.update", {
+            id: wall.id,
+            [field === "wandhöhe" ? "height" : "thickness"]: value,
+          });
   } catch (error) {
+    if (error instanceof CommandError) throw error;
     throw commandFailure(error);
   }
   const format = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 6 });

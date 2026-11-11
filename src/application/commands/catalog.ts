@@ -181,7 +181,7 @@ const changed = (changes: Record<string, number>, labels: Record<string, string>
 function updateCommand(
   kind: "wall" | "window" | "door" | "slab",
   title: string,
-  fields: Record<string, { field: string; label: string }>,
+  fields: Record<string, { field: string; label: string; zero?: true }>,
   update: (project: Project, id: string, changes: Record<string, number>) => Project,
   example: CommandParams,
 ): CommandSpec {
@@ -194,7 +194,12 @@ function updateCommand(
     effect: "change",
     parameters: [
       element(label),
-      ...Object.entries(fields).map(([name, f]) => length(name, f.label)),
+      ...Object.entries(fields).map(([name, f]) =>
+        // The sill may be zero (floor-level window); every other measure must be positive.
+        f.zero
+          ? { ...length(name, f.label), min: { value: 0, exclusive: false } }
+          : length(name, f.label),
+      ),
     ],
     errors: UPDATE_ERRORS,
     example,
@@ -317,7 +322,7 @@ const COMMANDS: readonly CommandSpec[] = [
     {
       width: { field: "width", label: "Breite" },
       height: { field: "height", label: "Höhe" },
-      sill: { field: "sillHeight", label: "Brüstung" },
+      sill: { field: "sillHeight", label: "Brüstung", zero: true },
     },
     (p, id, c) => updateWindow(p, id, c),
     { id: "window-1", width: 1.26 },

@@ -9,15 +9,64 @@ Nutzerentscheidung 10.11.2026: „Go, mit Knopf“. Modellweite Änderungen werd
 
 ## Stand
 
-| PR    | Inhalt                                                                      | Stand     |
-| ----- | --------------------------------------------------------------------------- | --------- |
-| PR-B1 | Katalog, Fehlercodes, Modell-Stand, Ausführer                               | PR731     |
-| PR-B2 | Modellweite Änderungen ganz oder gar nicht, Knopf „Nur die passenden“       | dieser PR |
-| PR-B3 | Befehlszeile und Sprache über den Ausführer; Wand und Raum per Text anlegen | offen     |
-| PR-B4 | Eigenschaften und Maus (Wand, Raum) über den Ausführer; Katalog als Doku    | offen     |
+| PR    | Inhalt                                                                       | Stand     |
+| ----- | ---------------------------------------------------------------------------- | --------- |
+| PR-B1 | Katalog, Fehlercodes, Modell-Stand, Ausführer                                | PR731     |
+| PR-B2 | Modellweite Änderungen ganz oder gar nicht, Knopf „Nur die passenden“        | PR732     |
+| PR-B3 | Befehlszeile und Sprache über den Ausführer (schlank, ohne Anlegen per Text) | dieser PR |
+| PR-B4 | Eigenschaften und Maus (Wand, Raum) über den Ausführer; Katalog als Doku     | später    |
 
 PR-B1 ändert für die Nutzerin oder den Nutzer noch nichts Sichtbares: Die Schicht ist gebaut und
 getestet, angeschlossen wird sie in PR-B3 und PR-B4.
+
+Nutzerentscheidung 11.11.2026: Wand und Raum per Text anzulegen bringt wenig („das kann ich mit
+drei Klicks selbst“). PR-B3 wird deshalb schlank, ohne die Grammatik „Wand von … nach …“. Als
+Nächstes kommen Fachbefehle mit echtem Nutzen: zuerst die automatische Bemaßung, danach
+NOVIKOV als Werkzeug für KIs über MCP. PR-B4 folgt später.
+
+## PR-B3: Befehlszeile und Sprache über den Ausführer
+
+- **Auswahlbefehle:** Diese Sätze laufen über den Katalog (`catalogResult` in
+  `src/application/commands/run.ts`). Die Sätze und ihre Zusammenfassungen bleiben gleich;
+  Regelverstöße kommen als `CommandError` mit Code.
+
+  | Satz                                              | Befehl             |
+  | ------------------------------------------------- | ------------------ |
+  | Wandhöhe / Wandstärke auf …                       | `wall.update`      |
+  | Fensterbreite / Fensterhöhe / Brüstungshöhe auf … | `window.update`    |
+  | Türbreite / Türhöhe auf …                         | `door.update`      |
+  | Deckenstärke auf …                                | `slab.update`      |
+  | Auswahl löschen                                   | `selection.delete` |
+  | Auswahl um … bei … Grad verschieben               | `selection.move`   |
+
+- **Noch auf dem alten Weg** (kein Katalogbefehl, kommt in Phase 4): Wandlänge, Fenster und Tür
+  zentrieren, Türanschlag, Aufschlag, DIN-Richtung, Z-Versatz der Tür, Deckenversatz,
+  Deckendurchbruch, Offset, Kalibrieren.
+- **Modellweite Änderungen:** Jedes Element läuft über den Update-Befehl seiner Art. Nicht
+  passende Elemente tragen ihren Fehlercode (`skipped[].code`). Ganz oder gar nicht bleibt.
+- **Brüstung 0 m:** Im Katalog darf die Brüstung jetzt null sein (bodentiefe Fenster), wie
+  bisher im Text.
+- **Türen:** Passt eine Tür nicht in die Wand, nennt die Meldung die Tür statt des Fensters.
+- **Modell-Stand in der Oberfläche:**
+  - Der Arbeitsbereich gibt `modelRevision` an die Befehlsleiste.
+  - Die Leiste merkt sich den Stand, auf dem eine Vorschau geprüft wurde, auch bei
+    Spracheingaben.
+  - Beim Übernehmen lehnt der Arbeitsbereich einen anderen Stand mit `VERALTET` ab.
+  - Das ist die Grundlage für MCP: Dort kommen Vorschau und Übernehmen aus einem anderen
+    Programm.
+- **Prüfung:**
+  - `src/application/commands/text-routing.test.ts`: Für jeden umgestellten Satz ist das
+    Ergebnis gleich dem Katalogbefehl, mit der alten Zusammenfassung. Dazu Fehlercodes und
+    Türmeldung, Löschen und Verschieben, und dass die Sätze ohne Katalogbefehl unverändert
+    arbeiten.
+  - Insgesamt 1844 Tests.
+- **Abnahme im Browser (11.11.2026):**
+  - „Wandhöhe auf 2,5 m“ mit Vorschau „wall-1 · Wandhöhe: 2,8 → 2,5 m“ übernommen, die
+    Eigenschaften zeigen 2,5.
+  - „Fensterbreite auf 9 m“: mit Auswahl „Änderung nicht möglich: Das Fenster muss
+    vollständig in die Wand passen.“, ohne Auswahl als modellweite Änderung mit derselben Regel.
+  - „Brüstungshöhe auf 0 m“ übernommen, Rückgängig stellt 0,9 m wieder her.
+  - Keine Konsolenfehler.
 
 ## PR-B2: Modellweite Änderungen ganz oder gar nicht
 

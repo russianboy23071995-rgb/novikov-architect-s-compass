@@ -280,6 +280,8 @@ import { FloatingPanel } from "./FloatingPanel";
 import { exportIfc } from "@/lib/bim/ifc";
 import { applySelectionCommand } from "@/application/commands/selection-command";
 import { applyModelChange } from "@/application/queries/model-change";
+import { modelRevision } from "@/application/history/project-history";
+import { CommandError } from "@/application/commands/errors";
 import type { Point, Project } from "@/domain/project/schema";
 import { createStartProject } from "./bim-view";
 import type { Selection } from "./bim-view";
@@ -505,6 +507,16 @@ export function CadWorkspace({
   const layerActivation = editing.documentLayerActivation;
   // The real project; in the Plankopfplaner the tools see the title block's lens (PK2).
   const realProject = history.present;
+  // Model revision (docs/BEFEHLSSCHICHT.md): previews of text, voice and later AI are applied
+  // only for the revision they were checked on.
+  const revision = modelRevision(history);
+  const assertRevision = (checked: number) => {
+    if (checked !== revision)
+      throw new CommandError(
+        "VERALTET",
+        `Das Modell hat sich geändert (Stand ${checked} → ${revision}). Bitte den Befehl erneut prüfen.`,
+      );
+  };
   const space = editing.space;
   const project = space ? spaceLens(realProject, space) : realProject;
   const gridSettings = space ? paperGridSettings : planGridSettings;
@@ -5506,6 +5518,7 @@ export function CadWorkspace({
               )}
               {!referenceSelection.selecting && (
                 <AiCommandBar
+                  revision={revision}
                   calibration={calibration.commandContext}
                   targets={selections}
                   visibility={visibility}
@@ -5528,7 +5541,8 @@ export function CadWorkspace({
                     }
                     selectMany(targets);
                   }}
-                  onApplyChange={(preview, scope) => {
+                  onApplyChange={(preview, scope, checked) => {
+                    assertRevision(checked);
                     // One checked model state, one Undo step (docs/MODELLAENDERUNGEN.md); all or
                     // nothing unless the user chose "Nur die passenden" (docs/BEFEHLSSCHICHT.md).
                     const next = applyModelChange(project, visibility, preview, scope);
@@ -5536,7 +5550,8 @@ export function CadWorkspace({
                     setDemandOpen(false);
                     dispatchEditing({ type: "project", project: next });
                   }}
-                  onExecute={(preview) => {
+                  onExecute={(preview, checked) => {
+                    assertRevision(checked);
                     const next = applySelectionCommand(
                       project,
                       selections,

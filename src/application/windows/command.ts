@@ -4,6 +4,8 @@ import type { ElementTarget } from "../selection/target.ts";
 import { openingLabel } from "../../domain/elements/wall/opening-marks.ts";
 import { updateWindow } from "./actions.ts";
 import { commandFailure } from "../commands/failure.ts";
+import { catalogResult } from "../commands/run.ts";
+import { CommandError } from "../commands/errors.ts";
 
 const units = { m: 1, cm: 100, mm: 1000 } as const;
 const measures = {
@@ -41,8 +43,16 @@ export function previewWindowCommand(
   let result: Project;
   try {
     if (!opening) throw new Error("Missing target");
-    result = updateWindow(project, opening.id, { [field.key]: value });
+    // Measures run through the command layer (PR-B3); centring is no catalogue command yet.
+    result =
+      field.key === "position"
+        ? updateWindow(project, opening.id, { position: value })
+        : catalogResult(project, "window.update", {
+            id: opening.id,
+            [{ width: "width", height: "height", sillHeight: "sill" }[field.key]]: value,
+          });
   } catch (error) {
+    if (error instanceof CommandError) throw error;
     throw commandFailure(error);
   }
   const format = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 6 });

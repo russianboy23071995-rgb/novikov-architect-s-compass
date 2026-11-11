@@ -3,6 +3,8 @@ import type { Project } from "../../domain/project/schema.ts";
 import { doorDinHand, doorHingeForDinHand, type Door } from "../../domain/elements/door/model.ts";
 import type { ElementTarget } from "../selection/target.ts";
 import { updateDoor } from "./actions.ts";
+import { catalogResult } from "../commands/run.ts";
+import { CommandError } from "../commands/errors.ts";
 import { openingLabel } from "../../domain/elements/wall/opening-marks.ts";
 
 const units = { m: 1, cm: 100, mm: 1000 } as const;
@@ -63,8 +65,17 @@ export function previewDoorCommand(
     summary = `${openingLabel(door)} · Aufschlag: ${value === "left" ? "links" : "rechts"} der Wandrichtung`;
   }
   try {
-    return { result: updateDoor(project, door.id, changes), summary };
+    // Width and height run through the command layer (PR-B3); the rest is no catalogue command
+    // yet (Phase 4).
+    const viaCatalog = !!measure && ("width" in changes || "height" in changes);
+    return {
+      result: viaCatalog
+        ? catalogResult(project, "door.update", { id: door.id, ...changes })
+        : updateDoor(project, door.id, changes),
+      summary,
+    };
   } catch (error) {
+    if (error instanceof CommandError) throw error;
     throw new Error(
       `Änderung nicht möglich: ${error instanceof Error ? error.message : "Die Tür muss vollständig in ihre Wand passen."}`,
     );

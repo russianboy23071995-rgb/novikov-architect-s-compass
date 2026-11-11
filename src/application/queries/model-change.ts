@@ -9,14 +9,9 @@ import {
 } from "../../domain/elements/wall/opening-overlaps.ts";
 import type { ElementTarget } from "../selection/target.ts";
 import { isLayerVisible, type LayerVisibilityPolicy } from "../layers/visibility.ts";
-import { updateWall } from "../walls/actions.ts";
-import { updateWindow } from "../windows/actions.ts";
-import { updateDoor } from "../doors/actions.ts";
-import { updateSlab } from "../slabs/actions.ts";
-import { updateColumn } from "../columns/actions.ts";
 import { previewDeleteSelection } from "../elements/delete.ts";
-import { commandFailure } from "../commands/failure.ts";
-import { CommandError } from "../commands/errors.ts";
+import { CommandError, toCommandError, type CommandErrorCode } from "../commands/errors.ts";
+import { catalogResult } from "../commands/run.ts";
 import {
   isModelQuestion,
   modelElements,
@@ -132,7 +127,7 @@ export type ModelChangePreview = {
   items: ModelChangeItem[];
   perStorey: { storeyId: string; name: string; count: number }[];
   /** Elements that do not take the change, with the reason; the change is then not complete. */
-  skipped: { label: string; reason: string }[];
+  skipped: { label: string; reason: string; code: CommandErrorCode }[];
   /** Every named element takes the change: only then "Übernehmen" applies it. */
   complete: boolean;
   notes: string[];
@@ -275,28 +270,30 @@ function changeFor(
   return { skip: "lässt sich so nicht ändern." };
 }
 
+/** One element through the update command of its kind in the catalogue (docs/BEFEHLSSCHICHT.md,
+ * PR-B3): the same rules and error codes as the properties, text and voice. */
 function update(project: Project, target: ElementTarget, changes: Record<string, unknown>) {
-  switch (target.kind) {
-    case "wall":
-      return updateWall(project, target.id, changes);
-    case "window":
-      return updateWindow(project, target.id, changes);
-    case "door":
-      return updateDoor(project, target.id, changes);
-    case "slab":
-      return updateSlab(project, target.id, changes);
-    case "column":
-      return updateColumn(project, target.id, changes);
-    default:
-      throw new Error("Bauteil lässt sich so nicht ändern.");
-  }
+  const { sillHeight, shape, ...rest } = changes as {
+    sillHeight?: number;
+    shape?:
+      { kind: "circle"; diameter: number } | { kind: "rectangle"; width: number; depth: number };
+  } & Record<string, unknown>;
+  const params: Record<string, unknown> = { id: target.id, ...rest };
+  if (sillHeight !== undefined) params["sill"] = sillHeight;
+  if (shape?.kind === "circle") params["diameter"] = shape.diameter;
+  if (shape?.kind === "rectangle")
+    Object.assign(params, { width: shape.width, depth: shape.depth });
+  if (!["wall", "window", "door", "slab", "column"].includes(target.kind))
+    throw new CommandError("WERT_UNGUELTIG", "Bauteil lässt sich so nicht ändern.");
+  return catalogResult(project, `${target.kind}.update`, params);
 }
 
 const reasonOf = (target: ElementTarget, error: unknown) => {
-  const message = error instanceof Error ? error.message : "";
-  if (target.kind === "door" && /must fit within its wall/.test(message))
-    return "Die Tür muss vollständig in die Wand passen.";
-  return commandFailure(error).message.replace(/^Änderung nicht möglich: /u, "");
+  const command = toCommandError(error, target.kind);
+  return {
+    reason: command.message.replace(/^Änderung nicht möglich: /u, ""),
+    code: command.code,
+  };
 };
 
 /** Short, stable name of an element in its storey list. */
@@ -373,7 +370,7 @@ export function previewModelChange(
 
   const levels = resolveStoreyLevels(project.storeys, project.groundStoreyId);
   const items: ModelChangeItem[] = [];
-  const skipped: { label: string; reason: string }[] = [];
+  const skipped: ModelChangePreview["skipped"] = [];
   let unchanged = 0;
   let released = 0;
   let current = project;
@@ -386,6 +383,7 @@ export function previewModelChange(
         skipped.push({
           label: `${storey.name}: ${labelOf(storey, e.target)}`,
           reason: "Geschosshöhe nicht festgelegt.",
+          code: "GESCHOSS_OFFEN",
         });
       continue;
     }
@@ -418,13 +416,17 @@ export function previewModelChange(
         continue;
       }
       if ("skip" in change) {
-        skipped.push({ label: `${storey.name}: ${label}`, reason: change.skip });
+        skipped.push({
+          label: `${storey.name}: ${label}`,
+          reason: change.skip,
+          code: "PASST_NICHT",
+        });
         continue;
       }
       try {
         current = update(current, e.target, change.changes);
       } catch (error) {
-        skipped.push({ label: `${storey.name}: ${label}`, reason: reasonOf(e.target, error) });
+        skipped.push({ label: `${storey.name}: ${label}`, ...reasonOf(e.target, error) });
         continue;
       }
       if (change.note === "binding") released++;

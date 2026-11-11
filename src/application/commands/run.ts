@@ -140,7 +140,7 @@ export function runCommand(
   try {
     outcome = spec.run(state.project, params, context);
   } catch (error) {
-    throw toCommandError(error);
+    throw toCommandError(error, spec.target);
   }
   if (outcome.result === state.project)
     throw new CommandError("WERT_UNGUELTIG", `${spec.title}: Es ändert sich nichts.`);
@@ -185,4 +185,24 @@ export function applyCommand(
       },
     },
   ).result;
+}
+
+/**
+ * The checked result of one catalog command on the present model, for adapters that show their
+ * own preview (the text and voice commands of a selection, model-wide changes): the same rules,
+ * parameter checks and error codes as every other way. Throws a CommandError.
+ */
+export function catalogResult(
+  project: Project,
+  command: string,
+  params: Readonly<Record<string, unknown>>,
+  context: Omit<CommandContext, "newId"> = {},
+): Project {
+  return runCommand({ project, revision: 0 }, { command, params }, { ...context, newId: noIds })
+    .result;
+}
+
+/** For commands that change, delete or move: they create nothing. */
+export function noIds(): never {
+  throw new CommandError("WERT_UNGUELTIG", "Dieser Befehl legt keine Elemente an.");
 }

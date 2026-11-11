@@ -100,6 +100,7 @@
     "vite": "8.1.5"
   },
   "testFiles": [
+    "src/application/commands/text-routing.test.ts",
     "src/application/commands/run.test.ts",
     "desktop/files.test.ts",
     "desktop/protocol.test.ts",
