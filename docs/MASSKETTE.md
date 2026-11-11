@@ -59,3 +59,7 @@ Nutzervorgabe: Der Schrägstrich war zu dick. Die Maßhilfslinie reichte vom Bau
 - Umsetzung: `dimensionExtensionStart` in `src/domain/elements/dimension/model.ts`, `DimensionGraphic.tsx`, `DimensionStyleFields.tsx`. Auswahl, „Punkt entfernen“ und Fang arbeiten weiter mit den echten Messpunkten.
 
 Nachweis: 1857 Tests grün (2 neu in `src/application/dimensions/actions.test.ts`), Typprüfung/Lint/Architektur sauber, 14-Modell-Hash unverändert. Browser: 3-m-Wand mit Fenster automatisch bemaßt – je zwei gestaffelte Ketten oben und unten mit kurzen Hilfslinien, die nicht ineinanderlaufen, dünne Schrägstriche; an der gewählten Kette auf „bis zum Bauteil“ umgestellt, die Hilfslinien reichen wieder bis zur Wand; keine Konsolenfehler.
+
+## Maßzahl ohne Platz (11.11.2026, PR-M3)
+
+Ist ein Abschnitt zu kurz für seine Maßzahl, steht die Zahl auf der anderen Seite der Maßlinie (unter einer waagerechten, rechts einer senkrechten Kette). Maß für den Platz: je Zeichen etwa 0,6 der Schrifthöhe, die hochgestellte 5 weniger (`dimensionFigureFits`). Bei 2,5 mm Schrift und 1:100 betrifft das Maße unter etwa 35 cm und 36⁵. Anlass und Nachweis: docs/AUTO_BEMASSUNG.md, Abnahme am großen Gebäude.

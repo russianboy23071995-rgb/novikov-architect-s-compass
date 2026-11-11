@@ -6,6 +6,7 @@ import { storeyOf } from "../../domain/storeys/access.ts";
 import {
   DIMENSION_STYLE_DEFAULTS,
   dimensionExtensionStart,
+  dimensionFigureFits,
   dimensionLayout,
   dimensionValues,
   dimensionPointAt,
@@ -177,4 +178,19 @@ test("the extension setting is display: it round-trips, is picked up and keeps a
   assert.throws(() => updateDimension(p, "m1", { extension: "none" as never }));
   // Absent means the default 4 mm; nothing is written for it.
   assert.equal(storeyOf(withChain()).dimensions![0]!.extension, undefined);
+});
+
+test("a figure without room over its short segment is written on the other side of the line", () => {
+  // Figure height 2,5 mm at 1:100 = 0,25 m in the model.
+  const fits = (metres: number) => dimensionFigureFits(metres, dimensionFigure(metres), 0.25);
+  assert.equal(fits(0.115), false); // 11⁵ partition
+  assert.equal(fits(0.365), false); // 36⁵ outer wall
+  assert.equal(fits(0.36), true); // 36
+  assert.equal(fits(0.9), true); // 90
+  assert.equal(fits(1.2), true); // 1,20
+  // Two digits need about 0,35 m at this size.
+  assert.equal(fits(0.34), false);
+  assert.equal(fits(0.35), true);
+  // At 1:50 the same wall has twice the room on paper.
+  assert.equal(dimensionFigureFits(0.365, dimensionFigure(0.365), 0.125), true);
 });

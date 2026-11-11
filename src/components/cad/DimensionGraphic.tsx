@@ -2,6 +2,7 @@ import {
   DIMENSION_STYLE_DEFAULTS,
   dimensionExtensionStart,
   dimensionFigure,
+  dimensionFigureFits,
   dimensionLayout,
   type DimensionExtension,
   type DimensionOrientation,
@@ -19,8 +20,9 @@ const OVERSHOOT_MM = 1.5;
  * One dimension chain in plan coordinates (y up, drawn into the y-flipped plan group): line,
  * extension lines of a fixed paper length (or up to the measured point) with overshoot, the
  * chosen terminator at every station in the stroke of the line and the figure of
- * every segment above the line (read from below or from the right), half centimetres as a
- * superscript 5. Paper sizes follow the output scale; lines stay thin on screen.
+ * every segment above the line (read from below or from the right; below the line when the
+ * segment is too short for it), half centimetres as a superscript 5. Paper sizes follow the
+ * output scale; lines stay thin on screen.
  */
 export function DimensionGraphic({
   orientation,
@@ -127,8 +129,12 @@ export function DimensionGraphic({
       {layout.segments.map((s, i) => {
         const p = svg(s.centre);
         const figure = dimensionFigure(s.value, units);
-        const x = horizontal ? p.x : p.x - gap;
-        const y = horizontal ? p.y - gap : p.y;
+        // A figure without room over its short segment goes to the other side of the line
+        // (below a horizontal chain, right of a vertical one).
+        const fits = dimensionFigureFits(s.value, figure, text);
+        const other = gap + text * 0.75;
+        const x = horizontal ? p.x : fits ? p.x - gap : p.x + other;
+        const y = horizontal ? (fits ? p.y - gap : p.y + other) : p.y;
         return (
           <text
             key={`s${i}`}
