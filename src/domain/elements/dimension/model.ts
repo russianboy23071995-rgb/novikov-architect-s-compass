@@ -38,7 +38,7 @@ type Chain = { orientation: DimensionOrientation; points: readonly Point[] };
  * chain does not follow later model edits (user decision 31.10.2026).
  * `offset`: y of a horizontal line, x of a vertical line.
  */
-export const dimensionSchema = z
+const dimensionObject = z
   .object({
     id: z.string().trim().min(1),
     layerId: z.string().trim().min(1),
@@ -51,11 +51,34 @@ export const dimensionSchema = z
     /** Figure height in paper millimetres. */
     textSize: finite.min(1).max(10).optional(),
   })
-  .strict()
-  .refine(
-    (d) => dimensionValues(d).some((v) => v > 0),
-    "Eine Maßkette braucht mindestens zwei verschiedene Punkte in ihrer Richtung.",
-  );
+  .strict();
+const measures = [
+  (d: Chain) => dimensionValues(d).some((v) => v > 0),
+  "Eine Maßkette braucht mindestens zwei verschiedene Punkte in ihrer Richtung.",
+] as const;
+/** Chains up to schema 70 and of drawings and layouts: no automatic marker. */
+export const dimensionV38Schema = dimensionObject.refine(...measures);
+
+/** Sides of the building an automatic chain measures; the plan's y axis points up. */
+export const AUTO_DIMENSION_SIDES = ["bottom", "top", "left", "right"] as const;
+export type AutoDimensionSide = (typeof AUTO_DIMENSION_SIDES)[number];
+/** The chains of the dimensioning rule, from the building outwards (docs/AUTO_BEMASSUNG.md). */
+export const AUTO_DIMENSION_CHAINS = ["projections", "openings", "walls", "overall"] as const;
+export type AutoDimensionChain = (typeof AUTO_DIMENSION_CHAINS)[number];
+
+/**
+ * Schema 71 (docs/AUTO_BEMASSUNG.md): a chain made by "Gebäude bemaßen" carries `auto` with its
+ * side and its place in the rule. Dimensioning again replaces exactly the chains that carry
+ * it; a chain the user edits by hand loses it and is kept from then on.
+ */
+export const dimensionSchema = dimensionObject
+  .extend({
+    auto: z
+      .object({ side: z.enum(AUTO_DIMENSION_SIDES), chain: z.enum(AUTO_DIMENSION_CHAINS) })
+      .strict()
+      .optional(),
+  })
+  .refine(...measures);
 export type Dimension = z.infer<typeof dimensionSchema>;
 
 /** Position of a point along the chain (x for horizontal, y for vertical). */

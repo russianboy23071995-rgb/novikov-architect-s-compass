@@ -19,7 +19,7 @@ import {
 } from "../elements/slab/opening.ts";
 import { roofSchema } from "../elements/roof/model.ts";
 import { columnLevels, columnSchema } from "../elements/column/model.ts";
-import { dimensionSchema } from "../elements/dimension/model.ts";
+import { dimensionSchema, dimensionV38Schema } from "../elements/dimension/model.ts";
 import { textSchema } from "../elements/text/model.ts";
 import { stairGeometry, stairSchema } from "../elements/stair/model.ts";
 import { railingSchema } from "../elements/railing/model.ts";
@@ -564,7 +564,7 @@ export const projectV38Schema = projectV37Schema.extend({
         roofs: z.array(roofSchema).optional(),
         rooms: z.array(roomV64Schema).optional(),
         columns: z.array(columnSchema).optional(),
-        dimensions: z.array(dimensionSchema).optional(),
+        dimensions: z.array(dimensionV38Schema).optional(),
       }),
     )
     .min(1),
@@ -582,7 +582,7 @@ export const projectV39Schema = projectV38Schema.extend({
         roofs: z.array(roofSchema).optional(),
         rooms: z.array(roomV64Schema).optional(),
         columns: z.array(columnSchema).optional(),
-        dimensions: z.array(dimensionSchema).optional(),
+        dimensions: z.array(dimensionV38Schema).optional(),
         texts: z.array(textSchema).optional(),
       }),
     )
@@ -601,7 +601,7 @@ export const projectV40Schema = projectV39Schema.extend({
         roofs: z.array(roofSchema).optional(),
         rooms: z.array(roomV64Schema).optional(),
         columns: z.array(columnSchema).optional(),
-        dimensions: z.array(dimensionSchema).optional(),
+        dimensions: z.array(dimensionV38Schema).optional(),
         texts: z.array(textSchema).optional(),
         stairs: z.array(stairSchema).optional(),
       }),
@@ -626,7 +626,7 @@ export const projectV42Schema = projectV41Schema.extend({
         roofs: z.array(roofSchema).optional(),
         rooms: z.array(roomV64Schema).optional(),
         columns: z.array(columnSchema).optional(),
-        dimensions: z.array(dimensionSchema).optional(),
+        dimensions: z.array(dimensionV38Schema).optional(),
         texts: z.array(textSchema).optional(),
         stairs: z.array(stairSchema).optional(),
       }),
@@ -648,7 +648,7 @@ export const projectV43Schema = projectV42Schema.extend({
         roofs: z.array(roofSchema).optional(),
         rooms: z.array(roomV64Schema).optional(),
         columns: z.array(columnSchema).optional(),
-        dimensions: z.array(dimensionSchema).optional(),
+        dimensions: z.array(dimensionV38Schema).optional(),
         texts: z.array(textSchema).optional(),
         stairs: z.array(stairSchema).optional(),
       }),
@@ -998,11 +998,28 @@ const storeyV70Schema = storeySchema.extend({
   freeElements: z.array(freeElementSchema).max(100_000).optional(),
 });
 const layoutDrawingV70Schema = z.object({ layoutId: id, storey: storeyV70Schema }).strict();
+export const projectV70Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(70),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV70Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+});
+/** Schema 71: automatic dimension chains of the storeys carry their rule
+ * (docs/AUTO_BEMASSUNG.md). Chains of drawings and layouts never do. */
+const storeyV71Schema = storeyV70Schema.extend({
+  dimensions: z.array(dimensionSchema).optional(),
+});
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
   drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
-  storeys: z.array(storeyV70Schema).min(1),
+  storeys: z.array(storeyV71Schema).min(1),
   modelViews: z.array(anyModelViewSchema).optional(),
   layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
   masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),

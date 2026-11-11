@@ -134,6 +134,15 @@ NOVIKOV als Werkzeug für KIs über MCP. PR-B4 folgt später.
 | `selection.delete` | Löschen wie Taste Entf: Öffnungen gehen mit ihrer Wand, Durchbrüche mit ihrer Decke                                                      |
 | `selection.move`   | Verschieben um einen Vektor; Fenster und Türen folgen ihrer Wand                                                                         |
 
+Seit PR-M1 (docs/AUTO_BEMASSUNG.md) gibt es dazu den ersten Fachbefehl:
+
+- `dimension.auto` – „Gebäude bemaßen“: bemaßt das Gebäude oder ein Geschoss automatisch und
+  ersetzt die früher automatisch erzeugten Maßketten.
+- Sätze, die einen Katalogbefehl nennen, übersetzt `commandFromText`
+  (`src/application/commands/text.ts`). Die Befehlsleiste zeigt dafür eine eigene Vorschau mit
+  „Übernehmen“; der Arbeitsbereich übernimmt über `applyCommand`.
+- Ein Befehl kann Hinweise mitgeben (`notes`), zum Beispiel was ausgelassen wurde.
+
 Ein Geschoss kann bei `wall.create` und `room.create` genannt werden; Änderungen finden das
 Geschoss ihres Bauteils selbst. Das Arbeitsgeschoss der Nutzerin oder des Nutzers bleibt in jedem
 Fall erhalten.

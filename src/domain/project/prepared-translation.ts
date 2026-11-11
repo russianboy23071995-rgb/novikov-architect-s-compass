@@ -583,8 +583,11 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
                 const moved = translate(
                   d.orientation === "horizontal" ? { x: 0, y: d.offset } : { x: d.offset, y: 0 },
                 );
+                // Moved by hand: an automatic chain becomes the user's own
+                // (docs/AUTO_BEMASSUNG.md).
+                const { auto: _auto, ...own } = d;
                 return {
-                  ...d,
+                  ...own,
                   ...(swap ? { orientation } : {}),
                   points: d.points.map(translate),
                   offset: orientation === "horizontal" ? moved.y : moved.x,

@@ -28,6 +28,8 @@ import {
   type ModelChangePreview,
   type ModelChangeScope,
 } from "@/application/queries/model-change";
+import { runCommand, type CommandPreview } from "@/application/commands/run";
+import { commandFromText, COMMAND_TEXT_EXAMPLES } from "@/application/commands/text";
 
 type Props = {
   calibration?: CalibrationContext | undefined;
@@ -43,10 +45,13 @@ type Props = {
   /** Applies a checked change of named model elements as one Undo step (L18). */
   /** All or nothing; "fitting" only after the explicit choice (docs/BEFEHLSSCHICHT.md, PR-B2). */
   onApplyChange?: (preview: ModelChangePreview, scope: ModelChangeScope, revision: number) => void;
+  /** Applies the checked preview of a catalogue command as one Undo step
+   * (docs/BEFEHLSSCHICHT.md), e.g. "Gebäude bemaßen". */
+  onApplyCommand?: (preview: CommandPreview, revision: number) => void;
   onFocus?: () => void;
 };
 
-const notRecognised = `Nicht erkannt. Ohne Auswahl zum Beispiel: ${MODEL_QUESTION_EXAMPLES[0]} · ${MODEL_CHANGE_EXAMPLES[0]}`;
+const notRecognised = `Nicht erkannt. Ohne Auswahl zum Beispiel: ${MODEL_QUESTION_EXAMPLES[0]} · ${MODEL_CHANGE_EXAMPLES[0]} · ${COMMAND_TEXT_EXAMPLES[0]}`;
 
 export function AiCommandBar({
   project,
@@ -55,6 +60,7 @@ export function AiCommandBar({
   onExecute,
   onSelectTargets,
   onApplyChange,
+  onApplyCommand,
   onFocus,
   calibration,
   revision,
@@ -81,6 +87,9 @@ export function AiCommandBar({
   // A change preview stays while only the working storey changes (docs/MODELLAENDERUNGEN.md).
   const [change, setChange] = useState<ModelChangePreview | null>(null);
   const activeChange = change && modelChangeIsCurrent(project, visibility, change) ? change : null;
+  // The preview of a catalogue command belongs to the model it was checked on.
+  const [catalog, setCatalog] = useState<CommandPreview | null>(null);
+  const activeCatalog = catalog?.base === project ? catalog : null;
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [voiceAvailable, setVoiceAvailable] = useState(false);
@@ -126,6 +135,7 @@ export function AiCommandBar({
           const text = normalizeSpeech(transcript);
           setCommand(text);
           if (isModelQuestion(text)) ask(text);
+          else if (proposeCommand(text)) return;
           else if (isModelChange(text)) proposeChange(text);
           else setError(notRecognised);
         },
@@ -167,6 +177,7 @@ export function AiCommandBar({
     setPreview(null);
     setAnswer(null);
     setChange(null);
+    setCatalog(null);
     setError("");
     setMessage("");
   };
@@ -185,12 +196,31 @@ export function AiCommandBar({
       setError(error instanceof Error ? error.message : "Änderung nicht verstanden.");
     }
   };
+  /** A sentence that names a catalogue command ("Gebäude bemaßen"): checked by the runner and
+   * shown as a preview. False when the text is no such sentence. */
+  const proposeCommand = (text: string): boolean => {
+    try {
+      const request = commandFromText(project, text);
+      if (!request) return false;
+      setCatalog(
+        runCommand({ project, revision: latestRevision.current }, request, {
+          visibility,
+          newId: (kind) => `${kind}-${crypto.randomUUID()}`,
+        }),
+      );
+      setCheckedRevision(latestRevision.current);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Befehl konnte nicht geprüft werden.");
+    }
+    return true;
+  };
   const interpret = () => {
     reset();
     if (isModelQuestion(command)) {
       ask(command);
       return;
     }
+    if (proposeCommand(command)) return;
     // A change of named elements; with a selection only when it names a set (L18).
     if (isModelChange(command) && (!targets.length || changeNamesSet(project, command))) {
       proposeChange(command);
@@ -212,7 +242,13 @@ export function AiCommandBar({
       data-menu-obstacle
       // Small at the bottom left until there is something to show (V7, Variante 2).
       className={`command-glass absolute bottom-3 left-3 z-30 rounded-[13px] border border-border p-1 transition-[width] duration-200 ${
-        command.trim() || error || message || activeAnswer || activeChange || activePreview
+        command.trim() ||
+        error ||
+        message ||
+        activeAnswer ||
+        activeChange ||
+        activeCatalog ||
+        activePreview
           ? "w-[min(620px,calc(100%-24px))]"
           : "w-60"
       }`}
@@ -409,6 +445,45 @@ export function AiCommandBar({
               {activeChange.complete
                 ? "Übernehmen"
                 : `Nur die passenden übernehmen (${activeChange.items.length} von ${activeChange.items.length + activeChange.skipped.length})`}
+            </Button>
+          </div>
+        </div>
+      )}
+      {activeCatalog && (
+        <div className="mt-2 border-t border-border pt-2 text-xs" aria-label="Befehlsvorschau">
+          <p>
+            <strong>{activeCatalog.title}</strong>
+          </p>
+          <p>{activeCatalog.summary}</p>
+          {activeCatalog.notes.map((note) => (
+            <p key={note} className="text-muted-foreground">
+              {note}
+            </p>
+          ))}
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={reset}>
+              <X />
+              Abbrechen
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!onApplyCommand}
+              onClick={() => {
+                try {
+                  onApplyCommand?.(activeCatalog, checkedRevision);
+                  setCatalog(null);
+                  setCommand("");
+                  setError("");
+                  setMessage(`${activeCatalog.title}: übernommen. Rückgängig mit Strg+Z.`);
+                } catch (error) {
+                  setCatalog(null);
+                  setError(error instanceof Error ? error.message : "Befehl fehlgeschlagen.");
+                }
+              }}
+            >
+              <Check />
+              Übernehmen
             </Button>
           </div>
         </div>

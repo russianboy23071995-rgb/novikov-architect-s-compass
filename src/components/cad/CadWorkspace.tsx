@@ -282,6 +282,7 @@ import { applySelectionCommand } from "@/application/commands/selection-command"
 import { applyModelChange } from "@/application/queries/model-change";
 import { modelRevision } from "@/application/history/project-history";
 import { CommandError } from "@/application/commands/errors";
+import { applyCommand } from "@/application/commands/run";
 import type { Point, Project } from "@/domain/project/schema";
 import { createStartProject } from "./bim-view";
 import type { Selection } from "./bim-view";
@@ -5540,6 +5541,15 @@ export function CadWorkspace({
                       }
                     }
                     selectMany(targets);
+                  }}
+                  onApplyCommand={(preview, checked) => {
+                    // A catalogue command (docs/BEFEHLSSCHICHT.md): only for the revision and
+                    // model it was checked on, one Undo step.
+                    assertRevision(checked);
+                    const next = applyCommand({ project, revision }, preview, { visibility });
+                    cancelInteraction();
+                    setDemandOpen(false);
+                    dispatchEditing({ type: "project", project: next });
                   }}
                   onApplyChange={(preview, scope, checked) => {
                     assertRevision(checked);

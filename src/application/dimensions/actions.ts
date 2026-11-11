@@ -27,7 +27,9 @@ export function addDimension(
   });
 }
 
-/** One checked change of a chain (direction, line position, points, layer). */
+/** One checked change of a chain (direction, line position, points, layer, display). A change
+ * of its geometry is an edit by hand: an automatic chain becomes the user's own and is no
+ * longer replaced by dimensioning again (docs/AUTO_BEMASSUNG.md). */
 export function updateDimension(
   project: Project,
   dimensionId: string,
@@ -39,9 +41,12 @@ export function updateDimension(
   return validateLike(project, {
     ...replaceStorey(project, {
       ...storeyOf(project),
-      dimensions: dimensions.map((d) =>
-        d.id === dimensionId ? { ...d, ...changes, id: d.id } : d,
-      ),
+      dimensions: dimensions.map((d) => {
+        if (d.id !== dimensionId) return d;
+        const byHand = "points" in changes || "offset" in changes || "orientation" in changes;
+        const { auto, ...own } = d;
+        return { ...(byHand || !auto ? own : d), ...changes, id: d.id };
+      }),
     }),
   });
 }

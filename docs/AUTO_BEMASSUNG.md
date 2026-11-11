@@ -1,0 +1,120 @@
+# Automatische Bemaßung (PR-M1, 11.11.2026)
+
+Nutzervorgabe 11.11.2026: „Bemaße mein ganzes Gebäude einmal neu, weil der Kunde eine Anpassung
+am Fenster gemacht hat“ – das soll in Sekundenbruchteilen gehen. Die Regel stammt vom 31.10.2026
+(docs/MASSKETTE.md): 1. Kette Vorsprünge, 2. Rohbauöffnungen, 3. Wandstärken und Räume, 4. Gesamtmaß.
+
+Grundsatz: Die Bemaßung **rechnet das Programm**, nicht eine KI. Sie ist ein Befehl des Katalogs
+(docs/BEFEHLSSCHICHT.md) und damit per Text, Sprache, später per Knopf und über MCP von einer KI
+aufrufbar. Gleiches Modell, gleiche Ketten.
+
+## Stand
+
+| PR    | Inhalt                                                             | Stand     |
+| ----- | ------------------------------------------------------------------ | --------- |
+| PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | dieser PR |
+| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | offen     |
+| PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | offen     |
+
+## Bedienung
+
+- In die Befehlszeile tippen oder sprechen:
+  - „Gebäude bemaßen“ oder „Alles neu bemaßen“ – alle Geschosse
+  - „EG bemaßen“ oder „Bemaße das Obergeschoss neu“ – ein Geschoss
+- Die Vorschau nennt je Geschoss die Zahl der Ketten und wie viele automatische ersetzt werden.
+- **Übernehmen** schreibt alles als **einen** Rückgängig-Schritt.
+
+## Die Ketten
+
+Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach außen:
+
+| Nr. | Kette                 | Was gemessen wird                                                                      |
+| --- | --------------------- | -------------------------------------------------------------------------------------- |
+| 1   | Vorsprünge            | alle Versprünge der Außenkontur, von dieser Seite gesehen                              |
+| 2   | Öffnungen             | Rohbaumaße der Fenster und Türen in der Fassade, mit den Pfeilern und Gebäudeecken     |
+| 3   | Wandstärken und Räume | beide Flächen jeder Wand, die quer auf die Fassade trifft: Wandstärke, lichtes Raummaß |
+| 4   | Gesamtmaß             | von Außenkante zu Außenkante                                                           |
+
+- Eine Kette ohne eigene Aussage entfällt: keine Vorsprünge, keine Öffnungen auf dieser Seite,
+  oder dieselben Stationen wie eine andere Kette. Die übrigen rücken auf.
+- **Lage:** Die erste Kette liegt 15 mm, jede weitere 8 mm weiter außen – auf dem **Papier**. Im
+  Modell ergibt das beim Maßstab 1:100 1,50 m und 0,80 m, bei 1:50 die Hälfte. Maßgeblich ist der
+  Ausgabemaßstab des Geschossplans.
+- Alle Ketten einer Seite liegen außerhalb der äußersten Wandfläche, auch vor zurückspringenden
+  Gebäudeteilen.
+- Die Maßhilfslinien beginnen an der Außenfläche der Fassade an dieser Stelle.
+- Die Ketten liegen auf der Ebene „Bemaßung“ und sind gewöhnliche Maßketten: auswählbar,
+  verschiebbar, löschbar, mit der üblichen Darstellung.
+
+## Neu bemaßen
+
+- Automatisch erzeugte Ketten tragen eine Markierung `auto` mit Seite und Kette.
+- „Neu bemaßen“ ersetzt genau die markierten Ketten der bemaßten Geschosse. Von Hand gezeichnete
+  Ketten bleiben.
+- **Von Hand bearbeitet = deine Kette.** Die Markierung fällt weg, sobald du eine automatische
+  Kette
+  - in Punkten, Lage der Maßlinie oder Richtung änderst (Punkt hinzufügen, entfernen, Maßlinie
+    verschieben),
+  - verschiebst, drehst oder spiegelst,
+  - kopierst (die Kopie ist immer deine).
+
+  Eine reine Darstellungsänderung (Begrenzung, Maßzahl, Schrift, Ebene) behält die Markierung.
+
+- Die Ketten wandern nicht von selbst mit dem Modell mit (Nutzerentscheidung 31.10.2026). Nach
+  einer Änderung löst du „Neu bemaßen“ aus.
+
+## Umsetzung
+
+- `src/application/dimensions/auto.ts`
+  - `autoStoreyDimensions(storey, maßstab, regel)` – reine Geometrie. Jede Seite wird in ein
+    gemeinsames Achsensystem gedreht (entlang der Fassade, in die Tiefe), sodass alle vier Seiten
+    dieselbe Rechnung nutzen.
+    - Die Wandkörper mit ihren Eckanschlüssen (`connectedWallContours`) werden zu Rechtecken.
+    - Die **Silhouette** ist je Abschnitt entlang der Fassade die äußerste Wandfläche. Flächen,
+      die weniger als 5 mm auseinanderliegen, gelten als eine Ebene.
+    - Aus Silhouette, Öffnungen der Fassadenwände und den quer anstoßenden Wänden entstehen die
+      Stationen der vier Ketten.
+  - `previewAutoDimensions(project, { storeyId? }, newId)` – ersetzt die markierten Ketten der
+    Geschosse, eine geprüfte Momentaufnahme für das ganze Gebäude.
+  - `AUTO_DIMENSION_RULE` – Ketten, Seiten und Abstände. In PR-M2 wird daraus die Vorlage.
+- `src/application/commands/catalog.ts` – Befehl `dimension.auto` (Parameter `storey`, optional).
+- `src/application/commands/text.ts` – `commandFromText`: Sätze mit „bemaßen“ oder „vermaßen“.
+  Unbekannte Wörter („Fenster bemaßen“) geben eine Meldung mit Beispielen statt einer Vermutung.
+- `AiCommandBar.tsx` – Vorschau eines Katalogbefehls mit „Übernehmen“; `CadWorkspace.tsx`
+  übernimmt über `applyCommand` nur für den geprüften Modell-Stand.
+- **Dateiformat 71:** `auto` an Maßketten der Geschosse. Dateien im Format 70 laden unverändert;
+  eine 70er-Datei mit der Markierung wird abgelehnt. Maßketten in Zeichnungen und Layouts tragen
+  sie nie.
+
+## Prüfung
+
+- `src/application/dimensions/auto.test.ts` (11 Tests):
+  - Rechteckhaus auf allen vier Seiten, Lage der Ketten bei 1:100 und 1:50
+  - Öffnungen mit Pfeilern; L-förmiges Haus mit Vorsprungskette; Innenwand mit Raummaßen
+  - schräge Wände werden gezählt und ausgelassen
+  - ganzes Gebäude als ein Rückgängig-Schritt; Handketten bleiben; neu bemaßen nach
+    Fensteränderung
+  - von Hand bearbeitete, verschobene und kopierte Ketten
+  - ein Geschoss, unbekanntes Geschoss, leeres Gebäude
+  - Dateiformat 71 und 70
+  - Befehl mit Fehlercodes und veraltetem Stand, Sätze für Text und Sprache
+- Insgesamt 1855 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (11.11.2026):** Haus mit vier 36-cm-Wänden gezeichnet.
+  - „Gebäude bemaßen“: Vorschau „Erdgeschoss bemaßen: 8 Maßketten“. Nach Übernehmen rundum
+    36 · 3,99 · 36 mit 4,71 und 36 · 2,97⁵ · 36 mit 3,69⁵.
+  - Fenster in die untere Wand gesetzt, „Gebäude neu bemaßen“: Vorschau „9 Maßketten, ersetzt 8
+    automatische“. Unten neu 1,34 · 1,20 · 2,17, die anderen Ketten rücken nach außen.
+  - Rückgängig stellt mit einem Schritt die acht Ketten wieder her. Keine Konsolenfehler.
+
+## Grenzen
+
+- Nur waagerechte und senkrechte Wände. Schräge Wände werden ausgelassen und in der Vorschau
+  gezählt („2 schräge Wände nicht bemaßt“).
+- Innenhöfe bekommen keine eigenen Ketten. Mehrere getrennte Baukörper werden je Seite gemeinsam
+  bemaßt, mit der Lücke als Maß in der Vorsprungskette.
+- Nur Grundrisse der Geschosse; keine Schnitte, Ansichten, Zeichnungen und Layouts.
+- Keine Höhenangaben (Brüstung, Sturz) an den Öffnungsmaßen.
+- Stützen und freie Bauteile gehen nicht in die Ketten ein.
+- Noch kein Knopf und keine Vorschau der Ketten im Plan (PR-M2); die Regel ist noch nicht
+  einstellbar.
+- Am großen Gebäude (5 Geschosse, IFC-Import) noch nicht abgenommen (PR-M3).

@@ -38,6 +38,7 @@ export type CommandPreview = {
   result: Project;
   summary: string;
   created: ElementTarget[];
+  notes: string[];
 };
 
 const KINDS = new Set<string>(elementKinds);
@@ -153,6 +154,7 @@ export function runCommand(
     result: outcome.result,
     summary: outcome.summary,
     created: outcome.created,
+    notes: outcome.notes ?? [],
   };
   issued.set(preview, outcome.result);
   return preview;

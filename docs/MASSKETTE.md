@@ -20,7 +20,7 @@ Nutzervorgabe 31.10.2026: Bemaßung ist ein eigenes 2D-Werkzeug für den letzten
 
 Nachweis: 1400 Tests grün (4 neu in `src/application/dimensions/actions.test.ts`), Typprüfung/Lint/Architektur sauber, 14-Modell-Hash unverändert. Browser: waagerechte Kette an einer 3-m-Wand mit Fenster – 90 · 1,20 · 90, eingerastet an Wand- und Fensterecken, Doppelklick ins Leere erstellt die Kette mit genau drei Maßen; senkrechte Kette über die Wandstärke – 36 (vor der Fang-Korrektur 40 durch den 10-cm-Raster); Auswahl, Leiste und Menü geprüft; Testketten danach zurückgenommen.
 
-Offen (spätere Schritte): Darstellung (Kreuze/Punkte, Schrift, hochgestellte 5), schräge Ketten, automatische Ketten nach Bemaßungsregeln (AI), Texte.
+Offen (spätere Schritte): Darstellung (Kreuze/Punkte, Schrift, hochgestellte 5), schräge Ketten, Texte. Automatische Ketten nach den Bemaßungsregeln: seit 11.11.2026 in docs/AUTO_BEMASSUNG.md (Befehl „Gebäude bemaßen“; automatische Ketten tragen die Markierung `auto`, Dateiformat 71).
 
 ## Nacharbeit M1–M4 (31.10.2026)
 
