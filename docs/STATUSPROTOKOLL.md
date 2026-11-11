@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-11 | PR736 | `3b2abb3` | Automatische Bemaßung PR-M2: Knopf, Vorschau im Plan, Bemaßungsvorlage; 1860 Tests |
 | 2026-11-11 | PR735 | `22ece96` | Maßkette: Hilfslinie mit fester Länge, Schrägstrich in Linienstärke; 1857 Tests |
 | 2026-11-11 | PR734 | `77405b1` | Automatische Bemaßung PR-M1: Rechenkern, Befehl dimension.auto, Neu bemaßen; 1855 Tests |
 | 2026-11-11 | PR733 | `3f45320` | Phase 3 PR-B3 Befehlszeile und Sprache über den Ausführer (schlank); 1844 Tests |
