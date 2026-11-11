@@ -221,6 +221,7 @@ export function CadViewport({
             stairDraft: _stair,
             sectionDraft: _section,
             dimensionDraft: _dimension,
+            dimensionPreview: _dimensionPreview,
             editSession: _edit,
             tracing: _tracing,
             selectionAnchor: _anchor,

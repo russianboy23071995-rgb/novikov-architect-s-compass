@@ -282,7 +282,15 @@ import { applySelectionCommand } from "@/application/commands/selection-command"
 import { applyModelChange } from "@/application/queries/model-change";
 import { modelRevision } from "@/application/history/project-history";
 import { CommandError } from "@/application/commands/errors";
-import { applyCommand } from "@/application/commands/run";
+import { applyCommand, type CommandPreview, type CommandRequest } from "@/application/commands/run";
+import { projectDimensionRule } from "@/application/dimensions/auto";
+import { setDimensionRule } from "@/application/dimensions/actions";
+import {
+  readOfficeDimensionRule,
+  writeOfficeDimensionRule,
+} from "@/interop/dimension-rule-storage";
+import type { AutoDimensionRule } from "@/domain/elements/dimension/model";
+import { DimensionRuleDialog } from "./DimensionRuleDialog";
 import type { Point, Project } from "@/domain/project/schema";
 import { createStartProject } from "./bim-view";
 import type { Selection } from "./bim-view";
@@ -500,10 +508,15 @@ export function CadWorkspace({
   const [railCustomizing, setRailCustomizing] = useState(false);
   const [navigatorOpen, setNavigatorOpen] = useState(true);
   const [cornerWall, setCornerWall] = useState<string | null>(null);
-  const [editing, dispatchEditing] = useProjectEditing(
-    () => ensureDocumentFolder(initialProject ?? createStartProject()),
-    activeDocumentId,
-  );
+  const [editing, dispatchEditing] = useProjectEditing(() => {
+    if (initialProject) return ensureDocumentFolder(initialProject);
+    // A new project starts with the office standard of the dimensioning rule
+    // (docs/AUTO_BEMASSUNG.md, Bemaßungsvorlage).
+    const start = createStartProject();
+    const office =
+      typeof window === "undefined" ? null : readOfficeDimensionRule(window.localStorage);
+    return ensureDocumentFolder(office ? setDimensionRule(start, office) : start);
+  }, activeDocumentId);
   const { history, session: pendingSession } = editing;
   const layerActivation = editing.documentLayerActivation;
   // The real project; in the Plankopfplaner the tools see the title block's lens (PK2).
@@ -1090,6 +1103,31 @@ export function CadWorkspace({
   const [modelError, setModelError] = useState("");
   const [exportingIfc, setExportingIfc] = useState(false);
   const [exportMessage, setExportMessage] = useState("");
+  // Automatic dimensioning (docs/AUTO_BEMASSUNG.md): the button asks the command bar, the bar
+  // reports its preview, the plan draws it.
+  const [commandSubmit, setCommandSubmit] = useState<
+    { request: CommandRequest; text: string; nonce: number } | undefined
+  >();
+  const [commandPreview, setCommandPreview] = useState<CommandPreview | null>(null);
+  const [dimensionRuleOpen, setDimensionRuleOpen] = useState(false);
+  const [officeDimensionRule, setOfficeDimensionRule] = useState<AutoDimensionRule | null>(() =>
+    typeof window === "undefined" ? null : readOfficeDimensionRule(window.localStorage),
+  );
+  const dimensionPreview = useMemo(() => {
+    if (!commandPreview || commandPreview.base !== project) return undefined;
+    const created = new Set(
+      commandPreview.created.filter((c) => c.kind === "dimension").map((c) => c.id),
+    );
+    if (!created.size) return undefined;
+    const next = storeyOf(commandPreview.result).dimensions ?? [];
+    const kept = new Set(next.map((d) => d.id));
+    return {
+      chains: next.filter((d) => created.has(d.id)),
+      hiddenIds: new Set(
+        (storeyOf(project).dimensions ?? []).filter((d) => !kept.has(d.id)).map((d) => d.id),
+      ),
+    };
+  }, [commandPreview, project]);
   // Desktop program: real project files (docs/DESKTOP.md, PR-D2); inactive in the browser.
   const desktopFile = useDesktopProjectFile({
     project: realProject,
@@ -1857,6 +1895,19 @@ export function CadWorkspace({
         }}
         layers={project.layers}
         step={place === "bar" && dimensionDraft?.line ? "points" : "line"}
+        onAuto={(scope) => {
+          const storey = storeyOf(project);
+          setDimensionDraft(null);
+          setCommandSubmit({
+            request: {
+              command: "dimension.auto",
+              params: scope === "storey" ? { storey: storey.id } : {},
+            },
+            text: scope === "storey" ? `${storey.name} bemaßen` : "Gebäude bemaßen",
+            nonce: Date.now(),
+          });
+        }}
+        onRule={() => setDimensionRuleOpen(true)}
       />
     ) : owner === "section" ? (
       <SectionFields
@@ -5396,6 +5447,7 @@ export function CadWorkspace({
                                 }
                               : undefined
                           }
+                          dimensionPreview={dimensionPreview}
                           dimensionDraft={
                             tool === "dimension" &&
                             dimensionDraft &&
@@ -5518,9 +5570,32 @@ export function CadWorkspace({
                   {exportMessage}
                 </p>
               )}
+              <DimensionRuleDialog
+                open={dimensionRuleOpen}
+                rule={projectDimensionRule(project)}
+                officeRule={officeDimensionRule}
+                onClose={() => setDimensionRuleOpen(false)}
+                onSave={(rule) => {
+                  try {
+                    dispatchEditing({ type: "project", project: setDimensionRule(project, rule) });
+                    setDimensionRuleOpen(false);
+                    showNotice("Bemaßungsvorlage im Projekt gespeichert");
+                  } catch (error) {
+                    setModelError(
+                      error instanceof Error ? error.message : "Vorlage nicht gespeichert.",
+                    );
+                  }
+                }}
+                onSaveOffice={(rule) => {
+                  writeOfficeDimensionRule(window.localStorage, rule);
+                  setOfficeDimensionRule(rule);
+                }}
+              />
               {!referenceSelection.selecting && (
                 <AiCommandBar
                   revision={revision}
+                  submit={commandSubmit}
+                  onPreviewCommand={setCommandPreview}
                   calibration={calibration.commandContext}
                   targets={selections}
                   visibility={visibility}

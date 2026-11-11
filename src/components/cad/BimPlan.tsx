@@ -379,6 +379,19 @@ export type BimPlanProps = {
         kind?: "elevation";
       }
     | undefined;
+  /** Preview of a command that makes dimension chains (docs/AUTO_BEMASSUNG.md): the new chains
+   * of this storey are drawn in blue, the automatic ones they replace are hidden meanwhile. */
+  dimensionPreview?:
+    | {
+        chains: readonly (DimensionStyle & {
+          id: string;
+          orientation: "horizontal" | "vertical";
+          offset: number;
+          points: readonly Point[];
+        })[];
+        hiddenIds: ReadonlySet<string>;
+      }
+    | undefined;
   /** Running dimension chain (docs/MASSKETTE.md): line position, points so far, direction. */
   dimensionDraft?:
     | {
@@ -472,6 +485,7 @@ export function BimPlan({
   draftPoints = [],
   draftFinishable = true,
   dimensionDraft,
+  dimensionPreview,
   stairDraft,
   sections,
   onSectionSettings,
@@ -1239,6 +1253,7 @@ export function BimPlan({
       cornerGeometry={cornerPreview?.base === shown ? cornerPreview.geometry : undefined}
       allowsShown={allowsShown}
       canPick={canPick}
+      hiddenDimensionIds={run.kind === "dimension" ? dimensionPreview?.hiddenIds : undefined}
       handlers={sceneHandlers}
     />
   );
@@ -2546,6 +2561,25 @@ export function BimPlan({
               </g>
             );
           })()}
+        {dimensionPreview && dimensionPreview.chains.length > 0 && (
+          <g pointerEvents="none" aria-label="Vorschau der automatischen Bemaßung">
+            {dimensionPreview.chains.map((chain) => (
+              <DimensionGraphic
+                key={chain.id}
+                orientation={chain.orientation}
+                offset={chain.offset}
+                points={chain.points}
+                denominator={scaleContext.denominator}
+                pixelsPerMetre={camera.pixelsPerMetre}
+                color="#0284c7"
+                terminator={chain.terminator}
+                units={chain.units}
+                textSize={chain.textSize}
+                extension={chain.extension}
+              />
+            ))}
+          </g>
+        )}
         {drawing && dimensionDraft && (
           <g pointerEvents="none" aria-label="Maßkette in Arbeit">
             {dimensionDraft.line && (

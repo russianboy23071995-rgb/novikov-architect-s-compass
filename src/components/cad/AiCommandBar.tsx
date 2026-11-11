@@ -28,7 +28,7 @@ import {
   type ModelChangePreview,
   type ModelChangeScope,
 } from "@/application/queries/model-change";
-import { runCommand, type CommandPreview } from "@/application/commands/run";
+import { runCommand, type CommandPreview, type CommandRequest } from "@/application/commands/run";
 import { commandFromText, COMMAND_TEXT_EXAMPLES } from "@/application/commands/text";
 
 type Props = {
@@ -48,6 +48,11 @@ type Props = {
   /** Applies the checked preview of a catalogue command as one Undo step
    * (docs/BEFEHLSSCHICHT.md), e.g. "Gebäude bemaßen". */
   onApplyCommand?: (preview: CommandPreview, revision: number) => void;
+  /** A command asked for elsewhere (a button): shown here like a typed sentence, with the same
+   * preview. A new `nonce` asks again. */
+  submit?: { request: CommandRequest; text: string; nonce: number } | undefined;
+  /** The shown preview of a catalogue command, or null: the plan draws what it will add. */
+  onPreviewCommand?: ((preview: CommandPreview | null) => void) | undefined;
   onFocus?: () => void;
 };
 
@@ -61,6 +66,8 @@ export function AiCommandBar({
   onSelectTargets,
   onApplyChange,
   onApplyCommand,
+  submit,
+  onPreviewCommand,
   onFocus,
   calibration,
   revision,
@@ -90,6 +97,11 @@ export function AiCommandBar({
   // The preview of a catalogue command belongs to the model it was checked on.
   const [catalog, setCatalog] = useState<CommandPreview | null>(null);
   const activeCatalog = catalog?.base === project ? catalog : null;
+  const reportPreview = useRef(onPreviewCommand);
+  reportPreview.current = onPreviewCommand;
+  useEffect(() => {
+    reportPreview.current?.(activeCatalog);
+  }, [activeCatalog]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [voiceAvailable, setVoiceAvailable] = useState(false);
@@ -198,6 +210,35 @@ export function AiCommandBar({
   };
   /** A sentence that names a catalogue command ("Gebäude bemaßen"): checked by the runner and
    * shown as a preview. False when the text is no such sentence. */
+  const proposeRequest = (request: CommandRequest) => {
+    try {
+      setCatalog(
+        runCommand({ project, revision: latestRevision.current }, request, {
+          visibility,
+          newId: (kind) => `${kind}-${crypto.randomUUID()}`,
+        }),
+      );
+      setCheckedRevision(latestRevision.current);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Befehl konnte nicht geprüft werden.");
+    }
+  };
+  // A request from a button: the same preview as the typed sentence.
+  const submitted = useRef(submit?.nonce);
+  const proposeLatest = useRef(proposeRequest);
+  proposeLatest.current = proposeRequest;
+  useEffect(() => {
+    if (!submit || submitted.current === submit.nonce) return;
+    submitted.current = submit.nonce;
+    setPreview(null);
+    setAnswer(null);
+    setChange(null);
+    setCatalog(null);
+    setError("");
+    setMessage("");
+    setCommand(submit.text);
+    proposeLatest.current(submit.request);
+  }, [submit]);
   const proposeCommand = (text: string): boolean => {
     try {
       const request = commandFromText(project, text);

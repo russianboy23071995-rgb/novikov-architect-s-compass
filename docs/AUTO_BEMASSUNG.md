@@ -12,8 +12,8 @@ aufrufbar. Gleiches Modell, gleiche Ketten.
 
 | PR    | Inhalt                                                             | Stand     |
 | ----- | ------------------------------------------------------------------ | --------- |
-| PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | dieser PR |
-| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | offen     |
+| PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | PR734     |
+| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | dieser PR |
 | PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | offen     |
 
 ## Bedienung
@@ -23,6 +23,29 @@ aufrufbar. Gleiches Modell, gleiche Ketten.
   - „EG bemaßen“ oder „Bemaße das Obergeschoss neu“ – ein Geschoss
 - Die Vorschau nennt je Geschoss die Zahl der Ketten und wie viele automatische ersetzt werden.
 - **Übernehmen** schreibt alles als **einen** Rückgängig-Schritt.
+
+## Knopf, Vorschau im Plan, Bemaßungsvorlage (PR-M2)
+
+- **Knopf:** In der Leiste des Maßkettenwerkzeugs steht vorn „Automatisch bemaßen“ mit
+  **Geschoss** (dieses Geschoss), **Gebäude** (alle Geschosse) und **Vorlage …**. Die Knöpfe
+  nutzen denselben Befehl wie der Textsatz: Die Befehlsleiste zeigt die Vorschau, „Übernehmen“
+  schreibt einen Rückgängig-Schritt.
+- **Vorschau im Plan:** Solange die Vorschau offen ist, liegen die neuen Ketten des
+  Arbeitsgeschosses blau im Plan. Automatische Ketten, die ersetzt werden, sind währenddessen
+  ausgeblendet; Handketten bleiben sichtbar. „Abbrechen“ lässt alles, wie es war. Das gilt für
+  Knopf und Textbefehl.
+- **Bemaßungsvorlage** (Fenster „Vorlage …“): die Regel des Projekts.
+  - **Ketten:** jede an- oder ausschalten, Reihenfolge per Pfeil (vom Gebäude nach außen).
+  - **Seiten:** unten, oben, links, rechts.
+  - **Abstände:** erste Kette 5 bis 100 mm, Kettenabstand 3 bis 50 mm, auf dem Papier.
+  - **Darstellung** der automatischen Ketten: Begrenzung, Maßzahl, Schrift, Hilfslinie. Ohne
+    Angabe gelten die Vorgaben der Maßkette.
+  - **Im Projekt speichern:** ein Rückgängig-Schritt, reist mit der Datei (Dateiformat 72).
+  - **Bürostandard:** „Als Bürostandard speichern“ legt die Regel auf diesem Rechner ab,
+    „Bürostandard laden“ holt sie ins Fenster, „Standardregel“ die eingebaute Regel. Ein neues
+    Projekt startet mit dem Bürostandard.
+- Vorhandene Ketten ändern sich nicht durch das Speichern der Vorlage, sondern erst mit „neu
+  bemaßen“. Dabei verschwinden auch die automatischen Ketten einer abgeschalteten Seite.
 
 ## Die Ketten
 
@@ -76,7 +99,18 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
       Stationen der vier Ketten.
   - `previewAutoDimensions(project, { storeyId? }, newId)` – ersetzt die markierten Ketten der
     Geschosse, eine geprüfte Momentaufnahme für das ganze Gebäude.
-  - `AUTO_DIMENSION_RULE` – Ketten, Seiten und Abstände. In PR-M2 wird daraus die Vorlage.
+  - `AUTO_DIMENSION_RULE` – die eingebaute Regel; `projectDimensionRule(project)` gibt die
+    Regel des Projekts (`dimensionRule`) oder diese.
+- `src/domain/elements/dimension/model.ts` – `autoDimensionRuleSchema`: Ketten und Seiten je
+  höchstens einmal und mindestens eine, Abstände in Grenzen, Darstellung optional.
+- `src/application/dimensions/actions.ts` – `setDimensionRule`, geprüft wie jede
+  Modelländerung.
+- `src/interop/dimension-rule-storage.ts` – Bürostandard im lokalen Speicher des Browsers bzw.
+  Programms; beim Lesen geprüft, Ungültiges wird nie zur Regel.
+- `DimensionRuleDialog.tsx`, `DimensionToolFields.tsx` (Knöpfe), `BimPlan.tsx` und
+  `PlanSceneRun.tsx` (Vorschau: `dimensionPreview`, `hiddenDimensionIds`).
+- **Dateiformat 72:** `dimensionRule` am Projekt. 71er-Dateien laden unverändert ohne Regel;
+  eine 71er-Datei mit Regel wird abgelehnt.
 - `src/application/commands/catalog.ts` – Befehl `dimension.auto` (Parameter `storey`, optional).
 - `src/application/commands/text.ts` – `commandFromText`: Sätze mit „bemaßen“ oder „vermaßen“.
   Unbekannte Wörter („Fenster bemaßen“) geben eine Meldung mit Beispielen statt einer Vermutung.
@@ -106,6 +140,21 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
     automatische“. Unten neu 1,34 · 1,20 · 2,17, die anderen Ketten rücken nach außen.
   - Rückgängig stellt mit einem Schritt die acht Ketten wieder her. Keine Konsolenfehler.
 
+### Prüfung PR-M2
+
+- `auto.test.ts` (jetzt 14 Tests): Vorlage mit geänderter Reihenfolge, abgeschalteten Ketten
+  und Seiten, anderen Abständen und Darstellung; ungültige Vorlagen; Rückgängig; Dateiformat 72
+  und 71; Bürostandard lesen, schreiben, kaputte Inhalte.
+- Insgesamt 1860 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (11.11.2026)** an der 3-m-Wand mit Fenster:
+  - Knopf „Geschoss“: Vorschau „Erdgeschoss bemaßen: 6 Maßketten“, die Ketten liegen blau im
+    Plan; „Abbrechen“ entfernt sie, das Modell bleibt unverändert.
+  - Vorlage: Gesamtmaß an die erste Stelle, Seite „oben“ aus, als Bürostandard und im Projekt
+    gespeichert. Danach Vorschau mit 4 Ketten: unten 3,00 innen und 90 · 1,20 · 90 außen, oben
+    keine, links und rechts 36. Übernommen.
+  - Seite neu geladen: Das neue Startprojekt zeigt im Vorlagenfenster den Bürostandard
+    (Gesamtmaß zuerst, „oben“ aus).
+
 ## Grenzen
 
 - Nur waagerechte und senkrechte Wände. Schräge Wände werden ausgelassen und in der Vorschau
@@ -115,6 +164,7 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
 - Nur Grundrisse der Geschosse; keine Schnitte, Ansichten, Zeichnungen und Layouts.
 - Keine Höhenangaben (Brüstung, Sturz) an den Öffnungsmaßen.
 - Stützen und freie Bauteile gehen nicht in die Ketten ein.
-- Noch kein Knopf und keine Vorschau der Ketten im Plan (PR-M2); die Regel ist noch nicht
-  einstellbar.
+- Eine Vorlage je Projekt; keine eigenen Regeln je Geschoss, keine benannten Vorlagen.
+- Die Vorschau im Plan zeigt das Arbeitsgeschoss; die Ketten anderer Geschosse nennt nur der
+  Text.
 - Am großen Gebäude (5 Geschosse, IFC-Import) noch nicht abgenommen (PR-M3).

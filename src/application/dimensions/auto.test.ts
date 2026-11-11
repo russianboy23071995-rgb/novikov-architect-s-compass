@@ -4,9 +4,16 @@ import {
   AUTO_DIMENSION_RULE,
   autoStoreyDimensions,
   previewAutoDimensions,
+  projectDimensionRule,
+  type AutoDimensionRule,
   type AutoStoreyDimensions,
 } from "./auto.ts";
-import { addDimension, updateDimension } from "./actions.ts";
+import {
+  clearOfficeDimensionRule,
+  readOfficeDimensionRule,
+  writeOfficeDimensionRule,
+} from "../../interop/dimension-rule-storage.ts";
+import { addDimension, setDimensionRule, updateDimension } from "./actions.ts";
 import { createProject, createStandardProject } from "../projects/create.ts";
 import { addWall } from "../walls/actions.ts";
 import { addWindow, updateWindow } from "../windows/actions.ts";
@@ -303,10 +310,10 @@ test("file format 71: automatic chains round-trip; a 70 file loads and may not c
   const text = serializeProject(auto);
   const loaded = readProjectFile(text);
   assert.deepEqual(storeyOf(loaded).dimensions, storeyOf(auto).dimensions);
-  assert.equal(loaded.schemaVersion, 71);
+  assert.equal(loaded.schemaVersion, 72);
   const plain = JSON.parse(serializeProject(house()));
   // A file of the previous format loads into the current one.
-  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 71);
+  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 72);
   // The marker is not part of format 70.
   const forged = JSON.parse(text);
   forged.schemaVersion = 70;
@@ -382,4 +389,106 @@ test("copies and moved chains are the user's own", () => {
   const pasted = pasteClipboard(first, copySelection(first, target), (kind) => `${kind}-copy`);
   const copy = storeyOf(pasted.project).dimensions!.find((d) => d.id === "dimension-copy")!;
   assert.equal(copy.auto, undefined);
+});
+
+test("Bemaßungsvorlage: order, switched-off chains and sides, distances and display follow the project's rule", () => {
+  let p = house();
+  p = addWindow(p, {
+    id: "f",
+    wallId: storeyOf(p).walls[0]!.id,
+    width: 1.2,
+    height: 1.35,
+    sillHeight: 0.9,
+    position: 0.5,
+  });
+  assert.deepEqual(projectDimensionRule(p), AUTO_DIMENSION_RULE);
+  // Overall measure innermost, no wall chain, only bottom and left, wider apart, dots.
+  const rule: AutoDimensionRule = {
+    chains: ["overall", "openings"],
+    sides: ["bottom", "left"],
+    firstOffsetMm: 20,
+    spacingMm: 10,
+    terminator: "dot",
+    extension: 5,
+  };
+  const withRule = setDimensionRule(p, rule);
+  assert.deepEqual(projectDimensionRule(withRule), rule);
+  const auto = previewAutoDimensions(withRule, {}, ids());
+  const dims = storeyOf(auto.result).dimensions!;
+  assert.deepEqual(
+    dims.map((d) => [d.auto!.side, d.auto!.chain, d.offset]),
+    [
+      // 20 mm and 30 mm on paper at 1:100 outside the face at -0,15.
+      ["bottom", "overall", -2.15],
+      ["bottom", "openings", -3.15],
+      // The left side has no openings.
+      ["left", "overall", -2.15],
+    ],
+  );
+  assert.ok(dims.every((d) => d.terminator === "dot" && d.extension === 5));
+  assert.ok(dims.every((d) => d.units === undefined && d.textSize === undefined));
+
+  // The rule is a model change: one Undo step, and it travels with the file.
+  const history = commitProject(createHistory(p), withRule);
+  assert.equal(history.past.length, 1);
+  assert.deepEqual(projectDimensionRule(undoProject(history).present), AUTO_DIMENSION_RULE);
+  assert.deepEqual(readProjectFile(serializeProject(withRule)).dimensionRule, rule);
+
+  // Dimensioning again with another rule also removes the chains of sides now switched off.
+  const all = previewAutoDimensions(p, {}, ids()).result;
+  const narrowed = previewAutoDimensions(
+    setDimensionRule(all, { ...AUTO_DIMENSION_RULE, sides: ["top"] }),
+    {},
+    ids(),
+  );
+  assert.ok(storeyOf(narrowed.result).dimensions!.every((d) => d.auto!.side === "top"));
+});
+
+test("Bemaßungsvorlage: invalid rules are refused; format 72 round-trips, 71 files load without a rule", () => {
+  const p = house();
+  const bad: Partial<AutoDimensionRule>[] = [
+    { chains: [] },
+    { sides: [] },
+    { chains: ["overall", "overall"] },
+    { sides: ["top", "top"] },
+    { firstOffsetMm: 2 },
+    { spacingMm: 0 },
+    { spacingMm: Number.NaN },
+    { chains: ["diagonal" as never] },
+  ];
+  for (const change of bad)
+    assert.throws(
+      () => setDimensionRule(p, { ...AUTO_DIMENSION_RULE, ...change }),
+      JSON.stringify(change),
+    );
+  const stored = JSON.parse(serializeProject(setDimensionRule(p, AUTO_DIMENSION_RULE)));
+  assert.equal(stored.schemaVersion, 72);
+  // A 71 file has no rule and may not carry one.
+  const { dimensionRule, ...plain } = stored;
+  assert.ok(dimensionRule);
+  const old = readProjectFile(JSON.stringify({ ...plain, schemaVersion: 71 }));
+  assert.equal(old.schemaVersion, 72);
+  assert.equal(old.dimensionRule, undefined);
+  assert.throws(() => readProjectFile(JSON.stringify({ ...stored, schemaVersion: 71 })));
+});
+
+test("office standard: stored on this computer, checked when read", () => {
+  const data = new Map<string, string>();
+  const store = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
+  };
+  assert.equal(readOfficeDimensionRule(store), null);
+  const rule: AutoDimensionRule = { ...AUTO_DIMENSION_RULE, chains: ["openings", "overall"] };
+  writeOfficeDimensionRule(store, rule);
+  assert.deepEqual(readOfficeDimensionRule(store), rule);
+  assert.throws(() => writeOfficeDimensionRule(store, { ...rule, sides: [] }));
+  // Broken or foreign content never becomes a rule.
+  data.set("novikov.dimension-rule.v1", "{not json");
+  assert.equal(readOfficeDimensionRule(store), null);
+  data.set("novikov.dimension-rule.v1", JSON.stringify({ ...rule, spacingMm: 900 }));
+  assert.equal(readOfficeDimensionRule(store), null);
+  clearOfficeDimensionRule(store);
+  assert.equal(readOfficeDimensionRule(store), null);
 });

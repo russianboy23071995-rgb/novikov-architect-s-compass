@@ -78,6 +78,36 @@ export type AutoDimensionSide = (typeof AUTO_DIMENSION_SIDES)[number];
 export const AUTO_DIMENSION_CHAINS = ["projections", "openings", "walls", "overall"] as const;
 export type AutoDimensionChain = (typeof AUTO_DIMENSION_CHAINS)[number];
 
+const unique = (list: readonly string[]) => new Set(list).size === list.length;
+/**
+ * Dimensioning rule of a project (schema 72, docs/AUTO_BEMASSUNG.md, Bemaßungsvorlage): which
+ * chains in which order from the building outwards, on which sides, how far apart on paper,
+ * and how the automatic chains look. Absent display values mean the chain defaults.
+ */
+export const autoDimensionRuleSchema = z
+  .object({
+    chains: z.array(z.enum(AUTO_DIMENSION_CHAINS)).min(1).max(AUTO_DIMENSION_CHAINS.length),
+    sides: z.array(z.enum(AUTO_DIMENSION_SIDES)).min(1).max(AUTO_DIMENSION_SIDES.length),
+    /** Distance of the first chain from the outermost wall face, in paper millimetres. */
+    firstOffsetMm: finite.min(5).max(100),
+    /** Distance between chains, in paper millimetres. */
+    spacingMm: finite.min(3).max(50),
+    terminator: z.enum(DIMENSION_TERMINATORS).optional(),
+    units: z.enum(DIMENSION_UNITS).optional(),
+    textSize: finite.min(1).max(10).optional(),
+    extension: z.union([finite.min(1).max(50), z.literal("point")]).optional(),
+  })
+  .strict()
+  .refine((r) => unique(r.chains) && unique(r.sides), "Jede Kette und jede Seite nur einmal.");
+export type AutoDimensionRule = z.infer<typeof autoDimensionRuleSchema>;
+/** The rule of a project without its own: all four chains on all four sides. */
+export const AUTO_DIMENSION_RULE: AutoDimensionRule = {
+  chains: [...AUTO_DIMENSION_CHAINS],
+  sides: [...AUTO_DIMENSION_SIDES],
+  firstOffsetMm: 15,
+  spacingMm: 8,
+};
+
 /**
  * Schema 71 (docs/AUTO_BEMASSUNG.md): a chain made by "Gebäude bemaßen" carries `auto` with its
  * side and its place in the rule. Dimensioning again replaces exactly the chains that carry

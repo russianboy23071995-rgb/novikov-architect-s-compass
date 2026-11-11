@@ -93,6 +93,8 @@ type Props = PlanRun & {
   cornerGeometry: CornerPreview["geometry"] | undefined;
   allowsShown: (id: string) => boolean;
   canPick: (id: string) => boolean;
+  /** Dimension chains a shown preview replaces (docs/AUTO_BEMASSUNG.md): not drawn meanwhile. */
+  hiddenDimensionIds?: ReadonlySet<string> | undefined;
   handlers: {
     secondary: (kind: ElementTarget["kind"], id: string, event: React.MouseEvent) => void;
     click: (kind: ElementTarget["kind"], id: string, event: React.MouseEvent) => void;
@@ -725,6 +727,7 @@ export function PlanSceneContent({
   cornerGeometry,
   allowsShown,
   canPick,
+  hiddenDimensionIds,
   handlers,
 }: Props) {
   const plan = {
@@ -1477,6 +1480,7 @@ export function PlanSceneContent({
         );
       })}
       {plan.dimensions.map((dimension) => {
+        if (hiddenDimensionIds?.has(dimension.id)) return null;
         const { line } = dimensionLayout(dimension);
         const selected = selectedIds.has(dimension.id);
         return (
