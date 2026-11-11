@@ -61,7 +61,10 @@ export type ToolDefaults =
     }
   | {
       tool: "dimension";
-      values: Pick<Dimension, "orientation" | "terminator" | "units" | "textSize" | "layerId">;
+      values: Pick<
+        Dimension,
+        "orientation" | "terminator" | "units" | "textSize" | "extension" | "layerId"
+      >;
     }
   | { tool: "hatch"; values: HatchDefaults }
   | { tool: "window"; values: WindowDefaults }
@@ -213,7 +216,7 @@ export function pickupToolDefaults(
   if (target.kind === "dimension") {
     const source = storeyOf(project).dimensions?.find((item) => item.id === target.id);
     if (!source) return null;
-    const { orientation, terminator, units, textSize, layerId } = source;
+    const { orientation, terminator, units, textSize, extension, layerId } = source;
     return {
       tool: "dimension",
       values: {
@@ -222,6 +225,7 @@ export function pickupToolDefaults(
         ...(terminator ? { terminator } : {}),
         ...(units ? { units } : {}),
         ...(textSize ? { textSize } : {}),
+        ...(extension ? { extension } : {}),
       },
     };
   }

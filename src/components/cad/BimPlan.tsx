@@ -2569,6 +2569,7 @@ export function BimPlan({
                 terminator={dimensionDraft.style?.terminator}
                 units={dimensionDraft.style?.units}
                 textSize={dimensionDraft.style?.textSize}
+                extension={dimensionDraft.style?.extension}
               />
             )}
             {(() => {

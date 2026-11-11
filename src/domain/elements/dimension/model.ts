@@ -22,11 +22,21 @@ export const DIMENSION_UNIT_LABELS: Record<DimensionUnits, string> = {
   m: "Meter",
   cm: "Zentimeter",
 };
+/** Extension lines: a fixed length in paper millimetres on the building's side of the
+ * dimension line, or "point": up to the measured point (user decision 11.11.2026). */
+export const DIMENSION_EXTENSIONS = [2, 3, 4, 5, 8, "point"] as const;
+export type DimensionExtension = number | "point";
 export const DIMENSION_STYLE_DEFAULTS = {
   terminator: "slash",
   units: "m-cm",
   textSize: 2.5,
-} as const satisfies { terminator: DimensionTerminator; units: DimensionUnits; textSize: number };
+  extension: 4,
+} as const satisfies {
+  terminator: DimensionTerminator;
+  units: DimensionUnits;
+  textSize: number;
+  extension: DimensionExtension;
+};
 type Point = { x: number; y: number };
 export type DimensionOrientation = "horizontal" | "vertical";
 type Chain = { orientation: DimensionOrientation; points: readonly Point[] };
@@ -50,6 +60,8 @@ const dimensionObject = z
     units: z.enum(DIMENSION_UNITS).optional(),
     /** Figure height in paper millimetres. */
     textSize: finite.min(1).max(10).optional(),
+    /** Extension line length in paper millimetres, or "point"; absent = 4 mm. */
+    extension: z.union([finite.min(1).max(50), z.literal("point")]).optional(),
   })
   .strict();
 const measures = [
@@ -115,6 +127,25 @@ export function dimensionLayout(d: Chain & { offset: number }) {
       value: s - stations[i]!,
       centre: at((s + stations[i]!) / 2),
     })),
+  };
+}
+
+/**
+ * Where an extension line starts (docs/MASSKETTE.md, Hilfslinie): `length` metres before the
+ * dimension line on the side of the measured point, so stacked chains do not run through each
+ * other; at the measured point itself when that is nearer, or with `length` null.
+ */
+export function dimensionExtensionStart(
+  extension: { start: Point; end: Point },
+  length: number | null,
+): Point {
+  const dx = extension.start.x - extension.end.x,
+    dy = extension.start.y - extension.end.y;
+  const distance = Math.hypot(dx, dy);
+  if (length === null || distance <= length) return { ...extension.start };
+  return {
+    x: extension.end.x + (dx / distance) * length,
+    y: extension.end.y + (dy / distance) * length,
   };
 }
 

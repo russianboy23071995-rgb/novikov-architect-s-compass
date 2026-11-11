@@ -2865,7 +2865,7 @@ export function CadWorkspace({
       setModelError("Mindestens zwei Punkte für die Maßkette anklicken.");
       return;
     }
-    const { orientation, layerId, terminator, units, textSize } = toolDefaults.dimension;
+    const { orientation, layerId, terminator, units, textSize, extension } = toolDefaults.dimension;
     if (orientation === "height") return;
     try {
       dispatchEditing({
@@ -2879,6 +2879,7 @@ export function CadWorkspace({
           ...(terminator ? { terminator } : {}),
           ...(units ? { units } : {}),
           ...(textSize ? { textSize } : {}),
+          ...(extension ? { extension } : {}),
         }),
       });
       setDimensionDraft(null);

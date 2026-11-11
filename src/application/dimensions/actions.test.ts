@@ -4,6 +4,8 @@ import { createStandardProject } from "../projects/create.ts";
 import { addDimension, defaultDimensionLayerId, updateDimension } from "./actions.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import {
+  DIMENSION_STYLE_DEFAULTS,
+  dimensionExtensionStart,
   dimensionLayout,
   dimensionValues,
   dimensionPointAt,
@@ -138,4 +140,41 @@ test("a click removes the nearest measured point, at the point or its line end",
   assert.equal(dimensionValues(storeyOf(added).dimensions![0]!).length, 4);
   // Below two distinct stations the chain is refused; the user deletes the chain instead.
   assert.throws(() => updateDimension(p, "m1", { points: [chain.points[0]!] }));
+});
+
+test("extension lines have a fixed length before the dimension line, or reach the measured point", () => {
+  // Measured point at the wall (y = 0), dimension line 3 m below.
+  const line = { start: { x: 2, y: 0 }, end: { x: 2, y: -3 } };
+  // 4 mm on paper at 1:100 are 0,40 m: the line starts 0,40 m before the dimension line.
+  assert.deepEqual(dimensionExtensionStart(line, 0.4), { x: 2, y: -2.6 });
+  // "bis zum Bauteil": at the measured point.
+  assert.deepEqual(dimensionExtensionStart(line, null), { x: 2, y: 0 });
+  // A point nearer than the fixed length: the line does not run into the element.
+  assert.deepEqual(
+    dimensionExtensionStart({ start: { x: 2, y: -2.9 }, end: { x: 2, y: -3 } }, 0.4),
+    { x: 2, y: -2.9 },
+  );
+  // Vertical chains likewise, to either side.
+  assert.deepEqual(dimensionExtensionStart({ start: { x: 0, y: 1 }, end: { x: 5, y: 1 } }, 0.4), {
+    x: 4.6,
+    y: 1,
+  });
+  // A point on the line itself.
+  assert.deepEqual(dimensionExtensionStart({ start: { x: 5, y: 1 }, end: { x: 5, y: 1 } }, 0.4), {
+    x: 5,
+    y: 1,
+  });
+  assert.equal(DIMENSION_STYLE_DEFAULTS.extension, 4);
+});
+
+test("the extension setting is display: it round-trips, is picked up and keeps an automatic chain automatic", () => {
+  const p = updateDimension(withChain(), "m1", { extension: "point" });
+  assert.equal(storeyOf(p).dimensions![0]!.extension, "point");
+  assert.equal(storeyOf(readProjectFile(serializeProject(p))).dimensions![0]!.extension, "point");
+  const short = updateDimension(p, "m1", { extension: 8 });
+  assert.equal(storeyOf(short).dimensions![0]!.extension, 8);
+  assert.throws(() => updateDimension(p, "m1", { extension: 0.2 }));
+  assert.throws(() => updateDimension(p, "m1", { extension: "none" as never }));
+  // Absent means the default 4 mm; nothing is written for it.
+  assert.equal(storeyOf(withChain()).dimensions![0]!.extension, undefined);
 });

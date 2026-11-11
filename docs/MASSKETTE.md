@@ -43,3 +43,19 @@ Nutzervorgabe: Standard recherchieren und übernehmen. Recherche: Eine Bemaßung
 - Darstellung (`DimensionGraphic`): Maßzahl über der Maßlinie, lesbar von unten bzw. rechts; hochgestellte 5 kleiner und angehoben; Hilfslinien 1,5 mm über die Maßlinie hinaus; Striche 2 mm; Pfeile zeigen auf die Hilfslinien (an Zwischenstationen beidseitig). Werte auf halbe Zentimeter gerundet (`dimensionFigure`).
 
 Nachweis: 1409 Tests grün (Format-Test auf Bauzeichnungs-Praxis umgestellt), Typprüfung/Lint/Architektur sauber, 14-Modell-Hash unverändert. Browser: Kette 90 · 1,20 · 90 mit Schrägstrichen und Überstand; Umschalten auf Punkt und Pfeil an der gewählten Kette; Testkette zurückgenommen.
+
+## Hilfslinie mit fester Länge, Schrägstrich in Linienstärke (11.11.2026)
+
+Nutzervorgabe: Der Schrägstrich war zu dick. Die Maßhilfslinie reichte vom Bauteil bis zur Maßlinie; bei mehreren gestaffelten Ketten liefen die Hilfslinien der äußeren durch die inneren („beißt sich“). Entscheidung: feste Länge, Vorgabe 4 mm auf dem Papier (0,40 m bei 1:100).
+
+- **Schrägstrich:** dieselbe Strichstärke wie Maßlinie und Hilfslinien (vorher doppelt).
+- **Hilfslinie:** neue Darstellungseinstellung je Maßkette (`extension`, optional).
+  - Zahl = feste Länge in Papier-Millimetern auf der Bauteilseite der Maßlinie; Auswahl 2, 3, 4 (Vorgabe), 5, 8 mm.
+  - „bis zum Bauteil“ (`"point"`) = bisheriges Verhalten.
+  - Der Überstand von 1,5 mm über die Maßlinie hinaus bleibt.
+  - Liegt der Messpunkt näher an der Maßlinie als die feste Länge, endet die Hilfslinie am Messpunkt.
+- Gilt für vorhandene und neue Ketten, auch für die automatische Bemaßung (docs/AUTO_BEMASSUNG.md). Fehlt der Wert, gelten 4 mm.
+- In Leiste und Einstellungsfenster des Werkzeugs als Vorgabe, bei einer gewählten Kette sofort als ein Rückgängig-Schritt; die Pipette übernimmt den Wert. Eine automatische Kette bleibt dabei automatisch (reine Darstellung).
+- Umsetzung: `dimensionExtensionStart` in `src/domain/elements/dimension/model.ts`, `DimensionGraphic.tsx`, `DimensionStyleFields.tsx`. Auswahl, „Punkt entfernen“ und Fang arbeiten weiter mit den echten Messpunkten.
+
+Nachweis: 1857 Tests grün (2 neu in `src/application/dimensions/actions.test.ts`), Typprüfung/Lint/Architektur sauber, 14-Modell-Hash unverändert. Browser: 3-m-Wand mit Fenster automatisch bemaßt – je zwei gestaffelte Ketten oben und unten mit kurzen Hilfslinien, die nicht ineinanderlaufen, dünne Schrägstriche; an der gewählten Kette auf „bis zum Bauteil“ umgestellt, die Hilfslinien reichen wieder bis zur Wand; keine Konsolenfehler.
