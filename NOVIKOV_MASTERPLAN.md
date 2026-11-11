@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 3 – Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md): PR731 Katalog, Fehlercodes, Modell-Stand, Ausführer (B1); PR732 modellweite Änderungen ganz oder gar nicht mit Knopf „Nur die passenden übernehmen“ (B2); offen B3 Text/Sprache, B4 Eigenschaften/Maus.
-- **Letzter Meilenstein:** Phase 3 B2
-- **Aktiver Einzelauftrag:** Phase 3 Befehlsschicht, als Nächstes PR-B3 (Befehlszeile und Sprache über den Ausführer; Wand und Raum per Text anlegen).
-- **Nächster Auftrag:** Phase 3 PR-B3 und PR-B4, danach Phase 4 Struktur; offen daneben: Gespräch zur Spracheingabe, Signieren/Beglaubigen, Programmsymbol (L55–L63).
+- **Phase:** 3 – Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md): PR731 Katalog/Fehlercodes/Modell-Stand/Ausführer, PR732 ganz oder gar nicht mit Knopf, PR733 Befehlszeile und Sprache über den Ausführer (schlank). Nutzerentscheidung 11.11.2026: als Nächstes Fachbefehle statt Anlegen per Text – zuerst automatische Bemaßung, dann MCP; PR-B4 später.
+- **Letzter Meilenstein:** Phase 3 B3
+- **Aktiver Einzelauftrag:** keiner – als Nächstes automatische Bemaßung (Gebäude neu bemaßen, anpassbare Bemaßungsvorlage), zuerst Wechsel auf Fable 5.2 und Änderungskarte.
+- **Nächster Auftrag:** Automatische Bemaßung, danach MCP-Grundgerüst im Desktop-Programm (NOVIKOV als Werkzeug für KIs), dann PR-B4 und Phase 4; offen daneben: KI-Übersetzer lokal/eigener Schlüssel, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 11.11.2026, main nach PR732. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 11.11.2026, main nach PR733. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Phase 3 Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md). PR731 (B1): Katalog mit neun Befehlen, Fehlercodes, Modell-Stand, Ausführer. PR732 (B2): modellweite Änderungen ganz oder gar nicht; passt ein Element nicht, nur der ausdrückliche Knopf „Nur die passenden übernehmen (n von m)“. Als Nächstes PR-B3.
+**Genau ein aktiver Einzelauftrag:** keiner – Phase 3 Befehlsschicht bis PR733 (B1–B3) erledigt (docs/BEFEHLSSCHICHT.md). Nutzerentscheidung 11.11.2026: Fachbefehle mit echtem Nutzen zuerst – automatische Bemaßung, dann MCP (NOVIKOV als Werkzeug für KIs). Vor deren Änderungskarten Wechsel auf Fable 5.2.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 11.11.2026 · main nach PR732
+**Stand:** 11.11.2026 · main nach PR733
 
 ## Gesamtkarte aus der Architekturanalyse (10.11.2026)
 
@@ -22,7 +22,7 @@ Reihenfolge wie im Masterplan §6; je Phase Änderungskarte vor der Umsetzung.
 | L49 | Phase 0: Doku aufräumen (Ist-Stand aller Anforderungen, Verzeichnis, Archiv, schlanker Masterplan/Register, Leseroute)                                                                        | hoch   | erledigt (PR720–721) | docs/DOKU_INDEX.md      |
 | L50 | Phase 1: Dateisicherheit (Warnung beim Schließen, Dateiname, Rückfrage bei Wiederherstellung gleicher ID, gestaffelte Sicherungen, Tab-Sperre, dauerhafter Speicher; dann Desktop-Datei-Port) | hoch   | erledigt (PR722–723); offen: Desktop-Datei-Port | Masterplan §5.1         |
 | L51 | Phase 2: Leistung (Zeigerbewegung ohne Gesamt-Neuaufbau, Öffnungsliste linear, 3D-Verdeckung über BVH, Historienzählung)                                                                      | hoch   | erledigt (PR724–726); L5 Hover-Index entfiel (kein Engpass gemessen) | Masterplan §5.2–5.6     |
-| L52 | Phase 3: Gemeinsame Befehlsschicht mit Katalog, Fehlercodes, Modellversion; modellweite Änderungen atomar; Wand/Raum per Befehl                                                               | hoch   | in Arbeit: PR731 B1, PR732 B2      | Masterplan §5.8         |
+| L52 | Phase 3: Gemeinsame Befehlsschicht mit Katalog, Fehlercodes, Modellversion; modellweite Änderungen atomar; Wand/Raum per Befehl                                                               | hoch   | B1–B3 erledigt (PR731–733)         | Masterplan §5.8         |
 | L53 | Phase 4: Struktur (Werkzeuglogik aus CadWorkspace, Gate Oberfläche → Domain, 8 ungenutzte Pakete, CI um Prettier/Prüfsumme)                                                                   | mittel | offen                              | Masterplan §5.9/5.10    |
 | L54 | Phase 5: Grundriss nur sichtbarer Ausschnitt, Autosicherung/Öffnen im Hintergrund, restliche Vorschauen vorbereitet                                                                           | später | offen                              | Masterplan §5.3/5.6/5.7 |
 | L55 | Spracheingabe: Browser-Erkennung (Cloud) oder lokal – Gespräch. Im Desktop-Programm geht die Browser-Erkennung nicht (Mikrofon gesperrt) |  | Entscheidung offen | Masterplan §8, docs/DESKTOP.md |

@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-11 | PR733 | `3f45320` | Phase 3 PR-B3 Befehlszeile und Sprache über den Ausführer (schlank); 1844 Tests |
 | 2026-11-11 | PR732 | `ffa7d00` | Phase 3 PR-B2 modellweite Änderungen ganz oder gar nicht, Knopf Nur die passenden; 1840 Tests |
 | 2026-11-10 | PR731 | `7c2668f` | Phase 3 PR-B1 Befehlskatalog, Fehlercodes, Modell-Stand, Ausführer; 1840 Tests |
 | 2026-11-10 | PR730 | `4cd6078` | Aufgabenliste: offene Desktop-Punkte abgelegt; 1829 Tests |

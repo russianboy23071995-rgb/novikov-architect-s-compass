@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 11.11.2026 · main nach PR732 · 1840 automatische Tests grün
+**Stand:** 11.11.2026 · main nach PR733 · 1844 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Phase 3 Befehlsschicht (docs/BEFEHLSSCHICHT.md). PR731 Katalog, Fehlercodes, Modell-Stand und Ausführer; PR732 modellweite Änderungen ganz oder gar nicht mit Knopf „Nur die passenden übernehmen“. Als Nächstes PR-B3: Befehlszeile und Sprache über den Ausführer, Wand und Raum per Text.
+- Nichts aktiv – Phase 3 Befehlsschicht bis PR733 erledigt: Katalog, Fehlercodes, Modell-Stand, Ausführer; modellweite Änderungen ganz oder gar nicht mit Knopf; Befehlszeile und Sprache über den Ausführer. Als Nächstes: automatische Bemaßung (Änderungskarte nach Wechsel auf Fable 5.2), danach MCP.
 
 ## Was das Programm heute kann (Kurzfassung)
 
