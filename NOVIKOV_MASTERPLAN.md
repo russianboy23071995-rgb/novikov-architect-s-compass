@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** 3 – Gemeinsame Befehlsschicht (docs/BEFEHLSSCHICHT.md): PR731 Katalog/Fehlercodes/Modell-Stand/Ausführer, PR732 ganz oder gar nicht mit Knopf, PR733 Befehlszeile und Sprache über den Ausführer (schlank). Nutzerentscheidung 11.11.2026: als Nächstes Fachbefehle statt Anlegen per Text – zuerst automatische Bemaßung, dann MCP; PR-B4 später.
-- **Letzter Meilenstein:** Phase 3 B3
-- **Aktiver Einzelauftrag:** keiner – als Nächstes automatische Bemaßung (Gebäude neu bemaßen, anpassbare Bemaßungsvorlage), zuerst Wechsel auf Fable 5.2 und Änderungskarte.
-- **Nächster Auftrag:** Automatische Bemaßung, danach MCP-Grundgerüst im Desktop-Programm (NOVIKOV als Werkzeug für KIs), dann PR-B4 und Phase 4; offen daneben: KI-Übersetzer lokal/eigener Schlüssel, Signieren, Programmsymbol (L55–L63).
+- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung (docs/AUTO_BEMASSUNG.md): PR734 Rechenkern, Befehl dimension.auto, Neu bemaßen, Dateiformat 71 (M1); offen M2 Knopf/Vorschau im Plan/Bemaßungsvorlage, M3 Abnahme am großen Gebäude. Danach MCP-Grundgerüst.
+- **Letzter Meilenstein:** Bemaßung M1
+- **Aktiver Einzelauftrag:** Automatische Bemaßung, als Nächstes PR-M2 (Knopf beim Maßkettenwerkzeug, Vorschau der Ketten im Plan, einstellbare Bemaßungsvorlage).
+- **Nächster Auftrag:** PR-M2 und PR-M3 der automatischen Bemaßung, danach MCP-Grundgerüst im Desktop-Programm, dann PR-B4 und Phase 4; offen daneben: KI-Übersetzer lokal/eigener Schlüssel, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 11.11.2026, main nach PR733. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 11.11.2026, main nach PR734. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** keiner – Phase 3 Befehlsschicht bis PR733 (B1–B3) erledigt (docs/BEFEHLSSCHICHT.md). Nutzerentscheidung 11.11.2026: Fachbefehle mit echtem Nutzen zuerst – automatische Bemaßung, dann MCP (NOVIKOV als Werkzeug für KIs). Vor deren Änderungskarten Wechsel auf Fable 5.2.
+**Genau ein aktiver Einzelauftrag:** Automatische Bemaßung (docs/AUTO_BEMASSUNG.md). PR734 (M1): „Gebäude bemaßen“ und „neu bemaßen“ per Text und Sprache, vier Ketten je Seite und Geschoss, automatische Ketten mit Markierung (Dateiformat 71), Handketten bleiben. Als Nächstes PR-M2: Knopf, Vorschau im Plan, Bemaßungsvorlage.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

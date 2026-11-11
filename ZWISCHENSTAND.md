@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 11.11.2026 · main nach PR733 · 1844 automatische Tests grün
+**Stand:** 11.11.2026 · main nach PR734 · 1855 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – Phase 3 Befehlsschicht bis PR733 erledigt: Katalog, Fehlercodes, Modell-Stand, Ausführer; modellweite Änderungen ganz oder gar nicht mit Knopf; Befehlszeile und Sprache über den Ausführer. Als Nächstes: automatische Bemaßung (Änderungskarte nach Wechsel auf Fable 5.2), danach MCP.
+- Aktiv: Automatische Bemaßung (docs/AUTO_BEMASSUNG.md). PR734: „Gebäude bemaßen“ und „Gebäude neu bemaßen“ in der Befehlszeile erzeugen je Seite und Geschoss die Ketten Vorsprünge, Öffnungen, Wandstärken und Räume, Gesamtmaß; von Hand gezeichnete Ketten bleiben. Als Nächstes PR-M2: Knopf, Vorschau im Plan und einstellbare Vorlage.
 
 ## Was das Programm heute kann (Kurzfassung)
 
