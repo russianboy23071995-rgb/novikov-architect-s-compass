@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 11.11.2026 · main nach PR734 · 1855 automatische Tests grün
+**Stand:** 11.11.2026 · main nach PR735 · 1857 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Automatische Bemaßung (docs/AUTO_BEMASSUNG.md). PR734: „Gebäude bemaßen“ und „Gebäude neu bemaßen“ in der Befehlszeile erzeugen je Seite und Geschoss die Ketten Vorsprünge, Öffnungen, Wandstärken und Räume, Gesamtmaß; von Hand gezeichnete Ketten bleiben. Als Nächstes PR-M2: Knopf, Vorschau im Plan und einstellbare Vorlage.
+- Aktiv: Automatische Bemaßung (docs/AUTO_BEMASSUNG.md). PR734: „Gebäude bemaßen“ und „Gebäude neu bemaßen“ in der Befehlszeile erzeugen je Seite und Geschoss die Ketten Vorsprünge, Öffnungen, Wandstärken und Räume, Gesamtmaß; von Hand gezeichnete Ketten bleiben. PR735: Maßhilfslinien mit fester Länge (4 mm auf dem Papier, einstellbar) und Schrägstrich in Linienstärke. Als Nächstes PR-M2: Knopf, Vorschau im Plan und einstellbare Vorlage.
 
 ## Was das Programm heute kann (Kurzfassung)
 
