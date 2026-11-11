@@ -48,9 +48,9 @@ Die Vorschau ist das vollständige Ergebnis, berechnet mit den vorhandenen, gepr
 Sie zeigt:
 
 - Titel, z. B. „Breite der Türen im UG auf 1 m“
-- Anzahl der geänderten und der ausgelassenen Elemente, bei mehreren Geschossen je Geschoss
+- Anzahl der geänderten Elemente, bei mehreren Geschossen je Geschoss; passt etwas nicht: „2 von 15 Fenster passen nicht“
 - je Element vorher → nachher, z. B. „Tür 3: 0,885 → 1 m“. Fenster und Türen heißen nach ihrer Positionsnummer, sonst nach ihrem Platz in der Geschossliste.
-- **Ausgelassen**, je Element mit dem Grund aus der Prüfung, z. B. „Das Fenster muss vollständig in die Wand passen“ oder „hat einen Wandaufbau; die Stärke kommt aus dem Aufbau“
+- **Passen nicht** (aufgeklappt, rot), je Element mit dem Grund aus der Prüfung, z. B. „Das Fenster muss vollständig in die Wand passen“ oder „hat einen Wandaufbau; die Stärke kommt aus dem Aufbau“
 - **Hinweise**:
   - Elemente, die den Wert schon haben
   - Wände oder Stützen, die ihre Geschossbindung verlieren, weil eine feste Höhe gesetzt wird (wie im Eigenschaftenfenster)
@@ -62,10 +62,12 @@ Sie zeigt:
 
 ## A3 – Übernehmen, Rückgängig, Abbruch
 
-- **Übernehmen** schreibt das Ergebnis als einen Schritt in den Verlauf; Strg+Z nimmt die ganze Änderung zurück.
+- **Ganz oder gar nicht** (PR-B2, Nutzerentscheidung 10.11.2026, docs/BEFEHLSSCHICHT.md): Passen alle genannten Elemente, schreibt **Übernehmen** das Ergebnis als einen Schritt in den Verlauf; Strg+Z nimmt die ganze Änderung zurück.
+- **Passt ein Element nicht**, gibt es keinen Knopf „Übernehmen“. Stattdessen steht dort ausdrücklich **„Nur die passenden übernehmen (12 von 15)“**. Er übernimmt nur die passenden Elemente, ebenfalls als ein Schritt; die Meldung nennt danach auch die unveränderten („1 Element, 1 unverändert“). Er wird nie automatisch ausgelöst, auch nicht per Sprache.
+- `applyModelChange` lehnt eine unvollständige Vorschau ohne diese Wahl mit dem Fehlercode `PASST_NICHT` ab („Nichts geändert: 1 von 2 passen nicht. …“). Das gilt auch, wenn die Vorschau auf einem neuen Stand erneut geprüft wird.
 - **Gültigkeit:** Ändert sich das Modell oder die Sichtbarkeit der Ebenen zwischen Vorschau und Übernehmen, verfällt die Vorschau („Bitte Änderung erneut prüfen“). Das eigene, unveränderte Ergebnis wird direkt übernommen. Nach einem Wechsel des Arbeitsgeschosses wird derselbe Satz auf dem aktuellen Modell neu geprüft, damit das Arbeitsgeschoss bleibt.
 - **Grenze:** höchstens 500 Elemente je Änderung (`MODEL_CHANGE_LIMIT`), sonst die Meldung, nach Geschoss oder Vergleich einzuschränken.
-- **Geschosse ohne Höhe:** Ihre Elemente werden mit Grund ausgelassen.
+- **Geschosse ohne Höhe:** Ihre Elemente passen nicht, mit Grund.
 - **Abbrechen** verwirft die Vorschau; das Modell bleibt unverändert.
 
 ## A4 – Befehlsleiste und Katalog
@@ -91,7 +93,7 @@ Sie zeigt:
 - Änderung gegen Frage und Befehl der Auswahl, Mengenregel, Katalog
 - Türen eines Geschosses: Vorschau gleich übernommenem Ergebnis, Grundlage unverändert, Arbeitsgeschoss bleibt, Wechsel des Arbeitsgeschosses hält die Vorschau, geändertes Modell macht sie ungültig
 - Wände nach Ebene, Höhen je Geschoss, Vergleich, schon vorhandener Wert
-- zu breite Fenster werden mit Grund ausgelassen; ist nichts übrig, gibt es keine Vorschau
+- zu breite Fenster passen nicht, mit Grund; Übernehmen ändert dann nichts, nur „Nur die passenden“ übernimmt; ist nichts übrig, gibt es keine Vorschau
 - Löschen mit mitgelöschter Tür
 - die Meldungen statt Vermutungen
 
@@ -125,3 +127,11 @@ Jede Vorschau war in unter 0,2 s berechnet.
   - Werte von Dächern, Treppen, Räumen und Objekten; diese lassen sich nur löschen
 - Eine automatische Übernahme ohne Klick gibt es nicht; sie wäre eine spätere, ausdrückliche Einstellung (A11).
 - Gesprochene Änderungen wurden in der Abnahme nicht mit Mikrofon geprüft. Der Weg von der erkannten Zeichenkette zur Vorschau ist derselbe wie beim Tippen und ist getestet.
+
+**Abnahme im Browser (11.11.2026, PR-B2)** mit einer 3-m-Wand und einer 1,5-m-Wand, je ein 1,2-m-Fenster:
+
+| Eingabe                           | Ergebnis                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Alle Fenster im EG auf 2 m Breite | „1 von 2 Fenster passt nicht“, Grund aufgeklappt, nur der Knopf „Nur die passenden übernehmen (1 von 2)“ |
+| Klick auf diesen Knopf            | oberes Fenster 2 m, unteres unverändert; „Änderung übernommen: 1 Element, 1 unverändert“                 |
+| Alle Fenster im EG auf 1 m Breite | beide passen: normaler Knopf „Übernehmen“; danach ein Strg+Z stellt beide zurück                         |

@@ -11,13 +11,22 @@ Nutzerentscheidung 10.11.2026: „Go, mit Knopf“. Modellweite Änderungen werd
 
 | PR    | Inhalt                                                                      | Stand     |
 | ----- | --------------------------------------------------------------------------- | --------- |
-| PR-B1 | Katalog, Fehlercodes, Modell-Stand, Ausführer                               | dieser PR |
-| PR-B2 | Modellweite Änderungen ganz oder gar nicht, Knopf „Nur die passenden“       | offen     |
+| PR-B1 | Katalog, Fehlercodes, Modell-Stand, Ausführer                               | PR731     |
+| PR-B2 | Modellweite Änderungen ganz oder gar nicht, Knopf „Nur die passenden“       | dieser PR |
 | PR-B3 | Befehlszeile und Sprache über den Ausführer; Wand und Raum per Text anlegen | offen     |
 | PR-B4 | Eigenschaften und Maus (Wand, Raum) über den Ausführer; Katalog als Doku    | offen     |
 
 PR-B1 ändert für die Nutzerin oder den Nutzer noch nichts Sichtbares: Die Schicht ist gebaut und
 getestet, angeschlossen wird sie in PR-B3 und PR-B4.
+
+## PR-B2: Modellweite Änderungen ganz oder gar nicht
+
+- `previewModelChange` (docs/MODELLAENDERUNGEN.md) meldet mit `complete`, ob alle genannten Elemente passen.
+- `applyModelChange(…, scope)`:
+  - `"all"` (Standard): Passt ein Element nicht, Fehlercode `PASST_NICHT` mit den ersten Gründen; nichts ändert sich.
+  - `"fitting"`: nur nach der ausdrücklichen Wahl „Nur die passenden übernehmen (n von m)“ in der Befehlsleiste.
+- Die Befehlsleiste zeigt bei unvollständiger Vorschau statt „Übernehmen“ nur diesen Knopf, die nicht passenden Elemente aufgeklappt mit Grund.
+- Sprache löst nie ein Übernehmen aus.
 
 ## Bausteine
 

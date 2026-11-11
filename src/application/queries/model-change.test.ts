@@ -13,6 +13,7 @@ import {
   modelChangeIsCurrent,
   previewModelChange,
 } from "./model-change.ts";
+import { CommandError } from "../commands/errors.ts";
 
 // docs/MODELLAENDERUNGEN.md (L18): controlled changes of named model elements.
 const wall = (storey: number, x0: number, y0: number, x1: number, y1: number) => ({
@@ -139,17 +140,41 @@ test("model change: walls by layer, heights per storey, comparisons", () => {
   assert.ok(some.notes.includes("2 haben bereits 1,3 m."));
 });
 
-test("model change: what does not fit is left out with its reason", () => {
+test("model change: all or nothing; what does not fit is listed with its reason", () => {
   const base = project();
   const wide = previewModelChange(base, undefined, "Fenster im EG auf 5 m Breite");
   assert.equal(wide.items.length, 1);
+  assert.equal(wide.complete, false);
   assert.deepEqual(wide.skipped, [
     {
       label: "Erdgeschoss: Fenster 1",
       reason: "Das Fenster muss vollständig in die Wand passen.",
     },
   ]);
-  assert.match(wide.summary, /1 Element wird geändert, 1 ausgelassen\./);
+  assert.match(
+    wide.summary,
+    /1 von 2 Fenster passt nicht\. Ganz oder gar nicht: Es ändert sich nichts, außer mit „Nur die passenden übernehmen“; 1 Element ließe sich einzeln ändern\./,
+  );
+  // Übernehmen changes nothing and names the reason (PR-B2, user decision 10.11.2026).
+  assert.throws(
+    () => applyModelChange(base, undefined, wide),
+    (error: unknown) =>
+      error instanceof CommandError &&
+      error.code === "PASST_NICHT" &&
+      /^Nichts geändert: 1 von 2 passen nicht\. Erdgeschoss: Fenster 1: Das Fenster muss vollständig in die Wand passen\. Auswahl einschränken/.test(
+        error.message,
+      ),
+  );
+  // Only the explicit choice applies the elements that fit, as one model state.
+  assert.equal(applyModelChange(base, undefined, wide, "fitting"), wide.result);
+  // The rule also holds when the preview is checked again on a new snapshot.
+  const shown = { ...base, workingStoreyId: base.storeys.at(-1)!.id };
+  assert.throws(() => applyModelChange(shown, undefined, wide), /Nichts geändert/);
+  assert.notEqual(applyModelChange(shown, undefined, wide, "fitting"), wide.result);
+  // A complete preview applies with the default.
+  const fine = previewModelChange(base, undefined, "Fenster im EG auf 1 m Breite");
+  assert.equal(fine.complete, true);
+  assert.equal(applyModelChange(base, undefined, fine), fine.result);
   assert.throws(
     () => previewModelChange(base, undefined, "Fenster im EG auf 20 m Breite"),
     /Nichts zu ändern bei Fenster im Erdgeschoss\. Erdgeschoss: Fenster .*: Das Fenster muss vollständig in die Wand passen\./,
