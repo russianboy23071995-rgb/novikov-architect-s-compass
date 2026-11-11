@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 11.11.2026 · main nach PR736 · 1860 automatische Tests grün
+**Stand:** 11.11.2026 · main nach PR737 · 1863 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Automatische Bemaßung (docs/AUTO_BEMASSUNG.md). Erledigt: „Gebäude bemaßen“ per Text, Sprache und Knopf beim Maßkettenwerkzeug (PR734, PR736), Vorschau der Ketten blau im Plan, Bemaßungsvorlage (Ketten, Reihenfolge, Seiten, Abstände, Darstellung) im Projekt und als Bürostandard, Maßhilfslinien mit fester Länge (PR735). Als Nächstes PR-M3: Abnahme am großen Gebäude.
+- Nichts aktiv – automatische Bemaßung ist fertig (docs/AUTO_BEMASSUNG.md, PR734–PR737): „Gebäude bemaßen“ per Text, Sprache und Knopf, Vorschau der Ketten im Plan, Bemaßungsvorlage im Projekt und als Bürostandard, feste Maßhilfslinien, kurze Maßzahlen weichen auf die andere Seite der Linie aus. Abnahme an einer Test-Schule mit 5 Geschossen: rund 25 ms. Offen: Ketten in Rücksprüngen und Innenhöfen, Abnahme an einem echten Projekt. Empfohlen als Nächstes: MCP.
 
 ## Was das Programm heute kann (Kurzfassung)
 
