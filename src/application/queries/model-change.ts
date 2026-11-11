@@ -16,6 +16,7 @@ import { updateSlab } from "../slabs/actions.ts";
 import { updateColumn } from "../columns/actions.ts";
 import { previewDeleteSelection } from "../elements/delete.ts";
 import { commandFailure } from "../commands/failure.ts";
+import { CommandError } from "../commands/errors.ts";
 import {
   isModelQuestion,
   modelElements,
@@ -28,8 +29,10 @@ import {
  * Controlled model changes by text or voice (docs/MODELLAENDERUNGEN.md, L18): the elements are
  * named with the words of the model questions (L17), the change is one value or "löschen".
  * Every element goes through the existing checked action of its kind, exactly as in its
- * properties; what does not fit is left out with its reason. The preview is the complete result
- * and is applied as one Undo step after an explicit click, never automatically.
+ * properties. The change is all or nothing (docs/BEFEHLSSCHICHT.md, PR-B2, user decision
+ * 10.11.2026): when an element does not fit, the preview lists it with its reason and
+ * "Übernehmen" changes nothing; only the explicit choice "Nur die passenden übernehmen" applies
+ * the elements that fit. Applied as one Undo step after an explicit click, never automatically.
  */
 
 type Storey = Project["storeys"][number];
@@ -107,7 +110,8 @@ export const MODEL_CHANGE_CATALOG = {
   scope:
     "Bauteil, Geschoss und Vergleich wie bei den Modellfragen; mit Auswahl nur, wenn „alle“, ein Geschoss oder ein Vergleich genannt ist",
   limit: MODEL_CHANGE_LIMIT,
-  apply: "nur nach Klick auf „Übernehmen“, ein Schritt im Verlauf",
+  apply:
+    "nur nach Klick auf „Übernehmen“, ein Schritt im Verlauf; ganz oder gar nicht – passt ein Element nicht, nur über die ausdrückliche Wahl „Nur die passenden übernehmen“",
   examples: MODEL_CHANGE_EXAMPLES,
 } as const;
 
@@ -127,7 +131,10 @@ export type ModelChangePreview = {
   title: string;
   items: ModelChangeItem[];
   perStorey: { storeyId: string; name: string; count: number }[];
+  /** Elements that do not take the change, with the reason; the change is then not complete. */
   skipped: { label: string; reason: string }[];
+  /** Every named element takes the change: only then "Übernehmen" applies it. */
+  complete: boolean;
   notes: string[];
   /** The changed elements, to show them. */
   targets: ElementTarget[];
@@ -468,9 +475,9 @@ export function previewModelChange(
     .filter((s) => s.count > 0);
   const count = `${items.length} ${items.length === 1 ? "Element" : "Elemente"}`;
   const verb = items.length === 1 ? "wird" : "werden";
-  const summary = `${title}: ${count} ${verb} ${parsed.action === "delete" ? "gelöscht" : "geändert"}${
-    skipped.length ? `, ${skipped.length} ausgelassen` : ""
-  }.`;
+  const summary = skipped.length
+    ? `${title}: ${skipped.length} von ${items.length + skipped.length} ${kind.label} ${skipped.length === 1 ? "passt" : "passen"} nicht. Ganz oder gar nicht: Es ändert sich nichts, außer mit „Nur die passenden übernehmen“; ${count} ${items.length === 1 ? "ließe" : "ließen"} sich einzeln ändern.`
+    : `${title}: ${count} ${verb} ${parsed.action === "delete" ? "gelöscht" : "geändert"}.`;
   const preview: ModelChangePreview = {
     base: project,
     visibility,
@@ -479,6 +486,7 @@ export function previewModelChange(
     items,
     perStorey,
     skipped,
+    complete: skipped.length === 0,
     notes,
     targets: items.map((i) => i.target),
     result,
@@ -525,8 +533,13 @@ function sameVisibility(
   );
 }
 
+/** How much of a preview to apply: everything (the default), or explicitly only what fits. */
+export type ModelChangeScope = "all" | "fitting";
+
 /**
- * Apply a preview as one model state (one Undo step). The own, unchanged result is used as is;
+ * Apply a preview as one model state (one Undo step). All or nothing: with "all" a preview in
+ * which an element does not fit is rejected and nothing changes; "fitting" is the user's explicit
+ * choice to apply only the elements that fit. The own, unchanged result is used as is;
  * after a switch of the working storey the same text is checked again on the current model,
  * so the user's working storey stays. Anything else must be checked again.
  */
@@ -534,11 +547,30 @@ export function applyModelChange(
   project: Project,
   visibility: LayerVisibilityPolicy | undefined,
   preview: ModelChangePreview,
+  scope: ModelChangeScope = "all",
 ): Project {
   if (!modelChangeIsCurrent(project, visibility, preview))
-    throw new Error("Modell oder Sichtbarkeit geändert. Bitte Änderung erneut prüfen.");
+    throw new CommandError(
+      "VERALTET",
+      "Modell oder Sichtbarkeit geändert. Bitte Änderung erneut prüfen.",
+    );
+  if (scope === "all" && preview.skipped.length)
+    throw new CommandError(
+      "PASST_NICHT",
+      [
+        `Nichts geändert: ${preview.skipped.length} von ${preview.items.length + preview.skipped.length} passen nicht.`,
+        ...preview.skipped.slice(0, 3).map((s) => `${s.label}: ${s.reason}`),
+        preview.skipped.length > 3 ? `… und ${preview.skipped.length - 3} weitere.` : "",
+        "Auswahl einschränken oder ausdrücklich nur die passenden übernehmen.",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
   const own = issued.get(preview);
   if (project === preview.base && own && own.text === preview.text && own.result === preview.result)
     return own.result;
-  return previewModelChange(project, visibility, preview.text).result;
+  const fresh = previewModelChange(project, visibility, preview.text);
+  // Checked again: the same all-or-nothing rule holds for the fresh result.
+  if (scope === "all" && fresh.skipped.length) return applyModelChange(project, visibility, fresh);
+  return fresh.result;
 }

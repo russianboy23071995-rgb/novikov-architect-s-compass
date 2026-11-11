@@ -5528,9 +5528,10 @@ export function CadWorkspace({
                     }
                     selectMany(targets);
                   }}
-                  onApplyChange={(preview) => {
-                    // One checked model state, one Undo step (docs/MODELLAENDERUNGEN.md).
-                    const next = applyModelChange(project, visibility, preview);
+                  onApplyChange={(preview, scope) => {
+                    // One checked model state, one Undo step (docs/MODELLAENDERUNGEN.md); all or
+                    // nothing unless the user chose "Nur die passenden" (docs/BEFEHLSSCHICHT.md).
+                    const next = applyModelChange(project, visibility, preview, scope);
                     cancelInteraction();
                     setDemandOpen(false);
                     dispatchEditing({ type: "project", project: next });

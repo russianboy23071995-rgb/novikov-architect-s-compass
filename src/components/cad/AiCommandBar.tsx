@@ -26,6 +26,7 @@ import {
   modelChangeIsCurrent,
   previewModelChange,
   type ModelChangePreview,
+  type ModelChangeScope,
 } from "@/application/queries/model-change";
 
 type Props = {
@@ -37,7 +38,8 @@ type Props = {
   /** Selects the elements an answer counted (L17). */
   onSelectTargets?: (targets: SelectionSet) => void;
   /** Applies a checked change of named model elements as one Undo step (L18). */
-  onApplyChange?: (preview: ModelChangePreview) => void;
+  /** All or nothing; "fitting" only after the explicit choice (docs/BEFEHLSSCHICHT.md, PR-B2). */
+  onApplyChange?: (preview: ModelChangePreview, scope: ModelChangeScope) => void;
   onFocus?: () => void;
 };
 
@@ -333,8 +335,10 @@ export function AiCommandBar({
             ))}
           </ul>
           {activeChange.skipped.length > 0 && (
-            <details className="mt-1">
-              <summary>Ausgelassen ({activeChange.skipped.length})</summary>
+            <details className="mt-1" open>
+              <summary className="text-destructive">
+                Passen nicht ({activeChange.skipped.length})
+              </summary>
               <ul className="max-h-24 overflow-auto text-muted-foreground">
                 {activeChange.skipped.map((s) => (
                   <li key={s.label}>
@@ -368,16 +372,18 @@ export function AiCommandBar({
             <Button
               type="button"
               size="sm"
+              variant={activeChange.complete ? "default" : "outline"}
               disabled={!onApplyChange}
               onClick={() => {
+                const scope: ModelChangeScope = activeChange.complete ? "all" : "fitting";
                 try {
-                  onApplyChange?.(activeChange);
+                  onApplyChange?.(activeChange, scope);
                   const done = activeChange.items.length;
                   setChange(null);
                   setCommand("");
                   setError("");
                   setMessage(
-                    `Änderung übernommen: ${done} ${done === 1 ? "Element" : "Elemente"}. Rückgängig mit Strg+Z.`,
+                    `Änderung übernommen: ${done} ${done === 1 ? "Element" : "Elemente"}${scope === "fitting" ? `, ${activeChange.skipped.length} unverändert` : ""}. Rückgängig mit Strg+Z.`,
                   );
                 } catch (error) {
                   setChange(null);
@@ -386,7 +392,9 @@ export function AiCommandBar({
               }}
             >
               <Check />
-              Übernehmen
+              {activeChange.complete
+                ? "Übernehmen"
+                : `Nur die passenden übernehmen (${activeChange.items.length} von ${activeChange.items.length + activeChange.skipped.length})`}
             </Button>
           </div>
         </div>
