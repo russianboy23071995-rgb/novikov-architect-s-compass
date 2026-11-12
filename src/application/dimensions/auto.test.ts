@@ -15,7 +15,8 @@ import {
 } from "../../interop/dimension-rule-storage.ts";
 import { addDimension, setDimensionRule, updateDimension } from "./actions.ts";
 import { createProject, createStandardProject } from "../projects/create.ts";
-import { addWall } from "../walls/actions.ts";
+import { addWall, updateWall } from "../walls/actions.ts";
+import { standardLayerId } from "../../domain/layers/model.ts";
 import { addWindow, updateWindow } from "../windows/actions.ts";
 import { commitProject, createHistory, undoProject } from "../history/project-history.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
@@ -491,4 +492,191 @@ test("office standard: stored on this computer, checked when read", () => {
   assert.equal(readOfficeDimensionRule(store), null);
   clearOfficeDimensionRule(store);
   assert.equal(readOfficeDimensionRule(store), null);
+});
+
+// --- Kubatur (PR-K1): every wall face that borders air is dimensioned.
+
+const interiorLayer = (p: Project) => standardLayerId(p.layers, "interior-wall")!;
+const declarationOf = (p: Project) => ({
+  exterior: standardLayerId(p.layers, "exterior-wall"),
+  interior: standardLayerId(p.layers, "interior-wall"),
+});
+const windowIn = (p: Project, wallId: string, id: string) =>
+  addWindow(p, { id, wallId, width: 1.2, height: 1.35, sillHeight: 0.9, position: 0.5 });
+const hiddenChains = (auto: AutoStoreyDimensions, side: string, outer: number[]) =>
+  auto.dimensions
+    .filter((d) => d.auto!.side === side && !outer.includes(d.offset))
+    .map((d) => ({
+      chain: d.auto!.chain,
+      values: dimensionValues(d).map((v) => Math.round(v * 1000) / 1000),
+      offset: d.offset,
+    }));
+
+test("a recess: the side walls hidden behind the building get their chains in front of the wall", () => {
+  // U shape, 16 × 10 m; the recess between x = 4 and 12 is 6 m deep.
+  let p = ring(createProject("p", "eg"), [
+    [0, 0],
+    [16, 0],
+    [16, 10],
+    [12, 10],
+    [12, 4],
+    [4, 4],
+    [4, 10],
+    [0, 10],
+  ]);
+  const walls = storeyOf(p).walls;
+  // The wall at x = 12 looks to the left into the recess, the one at x = 4 to the right.
+  p = windowIn(p, walls[3]!.id, "fl");
+  p = windowIn(p, walls[5]!.id, "fr");
+  const auto = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.equal(auto.crowded, 0);
+  // Looking from the left: the outer chains at x < 0, and the face at x = 11,85 in the recess.
+  const left = hiddenChains(auto, "left", [-1.65, -2.45, -3.25]);
+  assert.deepEqual(left, [
+    // 8, 16 and 24 mm on paper in front of the wall, towards the recess. The face runs from the
+    // back wall of the recess (y = 4,15) to the end of the wing (10,15).
+    { chain: "openings", values: [2.25, 1.2, 2.55], offset: 11.05 },
+    // The end wall of the wing meets the facade from behind.
+    { chain: "walls", values: [5.7, 0.3], offset: 10.25 },
+    { chain: "overall", values: [6], offset: 9.45 },
+  ]);
+  const right = hiddenChains(auto, "right", [17.65, 18.45, 19.25]);
+  assert.deepEqual(
+    right.map((c) => [c.chain, c.offset]),
+    [
+      ["openings", 4.95],
+      ["walls", 5.75],
+      ["overall", 6.55],
+    ],
+  );
+  // The back wall of the recess is the outermost face seen from the top: dimensioned outside.
+  assert.deepEqual(chainsOf(auto, "top")[0]!.values, [4.3, 7.7, 4.3]);
+  // Bottom has no hidden facade.
+  assert.deepEqual(hiddenChains(auto, "bottom", [-1.65, -2.45, -3.25]), []);
+  // The Kubatur: every face to the open air, none inside the building.
+  assert.ok(auto.faces.length >= 8);
+  assert.ok(auto.faces.every((f) => f.air === "outside"));
+});
+
+test("a narrow recess: chains without room are left out and counted", () => {
+  // The recess is only 2 m wide: 1,70 m clear, half of it for each side.
+  let p = ring(createProject("p", "eg"), [
+    [0, 0],
+    [10, 0],
+    [10, 10],
+    [6, 10],
+    [6, 4],
+    [4, 4],
+    [4, 10],
+    [0, 10],
+  ]);
+  p = windowIn(p, storeyOf(p).walls[3]!.id, "f");
+  const outer = [-1.65, -2.45, -3.25, 11.65, 12.45, 13.25];
+  // At 1:100 the first chain needs 0,80 m and its figure: no room on 0,85 m.
+  const tight = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.deepEqual(hiddenChains(tight, "left", outer), []);
+  assert.deepEqual(hiddenChains(tight, "right", outer), []);
+  // Left: openings, walls, overall; right (no window): walls, overall.
+  assert.equal(tight.crowded, 5);
+  const auto = previewAutoDimensions(p, {}, ids());
+  assert.ok(
+    auto.notes.includes(
+      "Level 01: 5 Ketten in Rücksprüngen oder Höfen ausgelassen, dort ist zu wenig Platz.",
+    ),
+  );
+  // At 1:50 everything is half as large in the model: the first chain of each side fits.
+  const half = autoStoreyDimensions(storeyOf(p), 50, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.equal(half.dimensions.filter((d) => d.offset > 4 && d.offset < 6).length, 2);
+  assert.equal(half.crowded, 3);
+});
+
+test("a courtyard: enclosed by outer walls with the building behind them; a one-room house stays a room", () => {
+  // 20 × 16 m with a courtyard of 8 × 6 m; an inner wall makes the declaration usable.
+  let p = house(createProject("p", "eg"));
+  assert.equal(
+    autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p)).air.courts,
+    0,
+  );
+  p = ring(createProject("p", "eg"), [
+    [0, 0],
+    [20, 0],
+    [20, 16],
+    [0, 16],
+  ]);
+  const court: [number, number][] = [
+    [6, 5],
+    [14, 5],
+    [14, 11],
+    [6, 11],
+  ];
+  p = ring(p, court);
+  const courtWalls = storeyOf(p).walls.slice(4);
+  p = windowIn(p, courtWalls[0]!.id, "hof-unten");
+  // Without a declared inner wall every wall is an outer wall: nothing tells court from room.
+  const undeclared = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.equal(undeclared.air.declared, false);
+  assert.equal(undeclared.air.courts, 0);
+  assert.equal(undeclared.air.enclosedInside, 1);
+  assert.ok(undeclared.faces.every((f) => f.air === "outside"));
+  // One declared inner wall and the court is found.
+  p = addWall(p, {
+    id: "innen",
+    start: { x: 0, y: 13 },
+    end: { x: 20, y: 13 },
+    thickness: 0.115,
+    height: 2.8,
+    layerId: interiorLayer(p),
+  });
+  const auto = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.equal(auto.air.declared, true);
+  assert.equal(auto.air.courts, 1);
+  const faces = auto.faces.filter((f) => f.air === "court");
+  assert.deepEqual(
+    [...new Set(faces.map((f) => f.wallId))].sort(),
+    courtWalls.map((w) => w.id).sort(),
+  );
+  // The lower court wall looks up into the court: its window is dimensioned inside the court.
+  const top = hiddenChains(auto, "top", [17.65, 18.45, 19.25]);
+  assert.deepEqual(top[0], { chain: "openings", values: [3.25, 1.2, 3.25], offset: 5.95 });
+  // All four court walls get a chain; the court is 5,70 m and 7,70 m wide inside.
+  for (const side of ["bottom", "top", "left", "right"])
+    assert.ok(
+      auto.dimensions.some(
+        (d) =>
+          d.auto!.side === side &&
+          d.auto!.chain === "overall" &&
+          [5.7, 7.7].includes(Math.round(dimensionValues(d)[0]! * 100) / 100),
+      ),
+      side,
+    );
+});
+
+test("hints: contradictory declarations are named with their walls; plain buildings give none", () => {
+  const newId = ids();
+  assert.deepEqual(previewAutoDimensions(house(), {}, newId).hints, []);
+  // A partition declared as an outer wall, and an outline wall declared as an inner wall.
+  let p = house();
+  const outline = storeyOf(p).walls[0]!;
+  p = updateWall(p, outline.id, { layerId: interiorLayer(p) });
+  p = wall(p, [4, 0], [4, 6], 0.115);
+  const auto = previewAutoDimensions(p, {}, newId);
+  assert.deepEqual(
+    auto.hints.map((h) => [h.text, h.targets.map((t) => t.id)]),
+    [
+      ["Level 01: 1 Wand am Umriss ist als Innenwand geführt.", [outline.id]],
+      [
+        "Level 01: 1 Außenwand grenzt weder ans Freie noch an einen Hof.",
+        [storeyOf(p).walls.at(-1)!.id],
+      ],
+    ],
+  );
+  // The command hands hints and the Kubatur to the preview.
+  const preview = runCommand(
+    { project: createHistory(p).present, revision: 1 },
+    { command: "dimension.auto", params: {} },
+    { newId },
+  );
+  assert.equal(preview.hints.length, 2);
+  assert.ok(preview.marks.length >= 4);
+  assert.ok(preview.marks.every((m) => m.storeyId === storeyOf(p).id));
 });

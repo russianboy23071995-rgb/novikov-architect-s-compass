@@ -10,11 +10,99 @@ aufrufbar. Gleiches Modell, gleiche Ketten.
 
 ## Stand
 
-| PR    | Inhalt                                                             | Stand     |
-| ----- | ------------------------------------------------------------------ | --------- |
-| PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | PR734     |
-| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | PR736     |
-| PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | dieser PR |
+| PR    | Inhalt                                                             | Stand |
+| ----- | ------------------------------------------------------------------ | ----- |
+| PR-M1 | Rechenkern, Befehl `dimension.auto`, „Neu bemaßen“, Dateiformat 71 | PR734 |
+| PR-M2 | Knopf beim Maßkettenwerkzeug, Vorschau im Plan, Bemaßungsvorlage   | PR736 |
+| PR-M3 | Abnahme am großen Gebäude, Feinschliff                             | PR737 |
+
+Dazu die **Kubatur** (Nutzerentscheidungen 11./12.11.2026):
+
+| PR    | Inhalt                                                                          | Stand     |
+| ----- | ------------------------------------------------------------------------------- | --------- |
+| PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige  | dieser PR |
+| PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern) | offen     |
+
+## Kubatur: jede Wandfläche an Luft wird bemaßt (PR-K1)
+
+**Regel:** Jede Wandfläche, die an Luft grenzt, wird bemaßt. Luft ist das Freie rund ums
+Gebäude oder ein erkannter Innenhof.
+
+- **Außenkontur:** Die Fläche ist von ihrer Seite aus die äußerste. Ketten außen, wie bisher.
+- **Rücksprung:** Die Fläche grenzt ans Freie, wird aber von einem anderen Gebäudeteil
+  verdeckt (Seitenwände zwischen zwei Flügeln). Rein geometrisch erkannt, ohne Deklaration.
+- **Innenhof:** ein umschlossener Bereich, dessen Wände **alle als Außenwand geführt** sind und
+  von denen **keine ans Freie grenzt**. So bleibt der einzige Raum eines Ein-Raum-Hauses ein
+  Raum. Das Fassadenelement zählt später wie eine Außenwand.
+  - Die Hof-Erkennung braucht die Deklaration: Im Geschoss müssen Außenwände **und** andere
+    Wände (Innenwand) vorkommen. Liegen alle Wände auf einer Ebene, wird kein Hof erkannt.
+  - Ein Raum-Element im Bereich ändert nichts (eine Terrasse im Hof bleibt ein Hof).
+  - Bereiche unter 1 m² sind Spalte zwischen Wänden, nie Höfe.
+
+**Ketten vor verdeckten Wänden** (Rücksprung und Hof):
+
+- direkt vor der Wand, zur Luft hin: Öffnungen mit Pfeilern, Wandstärken und Räume der dahinter
+  anstoßenden Wände, Länge der Wandfläche. Es gilt die Vorlage (Ketten, Reihenfolge,
+  Darstellung).
+- **Abstand:** enger als außen. Die erste Kette liegt einen Kettenabstand (Vorgabe 8 mm Papier)
+  vor der Wand, jede weitere einen weiter.
+- **Platz:** Die Ketten nutzen höchstens die halbe lichte Breite bis zum nächsten Gebäudeteil,
+  damit sich die Ketten gegenüberliegender Wände nicht treffen. Was samt Maßzahl nicht passt,
+  entfällt von außen her; die Vorschau nennt es („2 Ketten in Rücksprüngen oder Höfen
+  ausgelassen, dort ist zu wenig Platz“).
+- Eine Wandfläche unter 50 cm ist ein Wandende und bekommt keine Kette.
+
+**Orange Anzeige:** Solange die Vorschau offen ist, sind alle Wandflächen an Luft orange
+nachgezogen – Außenkontur, Rücksprünge, Höfe. Das ist die Annahme des Programms über die
+Kubatur. Nach „Übernehmen“ oder Abbrechen ist sie weg.
+
+**Hinweise** stehen in der Vorschau, mit dem Knopf „Wände zeigen“ (wählt die Wände aus, die
+Ebene lässt sich dann direkt umstellen):
+
+- „n Wände am Umriss sind als Innenwand geführt.“
+- „n Außenwände grenzen weder ans Freie noch an einen Hof.“
+- Ohne nutzbare Deklaration: „n umschlossene Bereiche ohne Wand am Umriss. Ist einer ein
+  Innenhof, hilft die Deklaration: Hofwände als Außenwand, übrige als Innenwand.“
+
+**Umsetzung:**
+
+- `src/application/dimensions/air-faces.ts` – `airFaces`: Der Grundriss wird an allen
+  Wandflächen in Zellen geschnitten, die Zellen ohne Wand werden von außen geflutet. Was die
+  Flut erreicht, ist das Freie; der Rest sind umschlossene Bereiche. Spalte unter 5 cm zwischen
+  zwei Wänden lassen die Flut nicht durch (Wände, die sich nicht ganz treffen). Obergrenze
+  4 Millionen Zellen; darüber gibt es nur die Außenkontur und einen Hinweis.
+- `auto.ts` – `hiddenFacades` fasst verdeckte Flächen einer Ebene zusammen;
+  `autoStoreyDimensions` gibt zusätzlich `faces` (Kubatur), `crowded` und `air` zurück.
+- Befehlsschicht: Ein Befehl kann `hints` (Text mit Elementen) und `marks` (Linien im Plan)
+  mitgeben; `AiCommandBar.tsx` zeigt die Hinweise, `BimPlan.tsx` die Linien.
+- Kein neues Dateiformat.
+
+**Prüfung:**
+
+- `auto.test.ts` (jetzt 18 Tests): U-Haus mit Ketten vor beiden Rücksprung-Wänden; schmaler
+  Rücksprung mit ausgelassenen Ketten bei 1:100 und passender erster Kette bei 1:50; Hof mit
+  und ohne Deklaration; Ein-Raum-Haus bleibt Raum; Hinweise mit ihren Wänden.
+- `benchmarks/auto-dimension.test.ts`: Die Test-Schule bekommt 25 statt 13 Ketten je Geschoss,
+  **alle 75 Fenster sind bemaßt**; jede Kette summiert sich auf die Länge ihrer Fassade.
+- Rechenzeit Schule: rund 31 ms (vorher 25). Bereichserkennung allein im ungünstigsten Fall
+  (ungeordnete Wände ohne gemeinsame Fluchten): 200 Wände 17 ms, 500 Wände 60 ms, 900 Wände
+  120 ms; darüber greift die Obergrenze.
+- Insgesamt 1867 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (12.11.2026):** U-Haus 16 × 10 m mit 8 m breitem Rücksprung und je
+  einem Fenster in beiden Rücksprung-Wänden gezeichnet. Knopf „Geschoss“: Vorschau „15
+  Maßketten“, Kubatur orange rund um das Gebäude samt Rücksprung, außen die üblichen Ketten, im
+  Rücksprung je drei Ketten vor beiden Seitenwänden. Nach „Übernehmen“ ist die orange Anzeige
+  weg; ein Rückgängig entfernt alle Ketten. Keine Konsolenfehler.
+
+**Nicht geprüft / Grenzen der Kubatur:**
+
+- Der Innenhof ist nur in Tests geprüft, nicht im Programm gezeichnet.
+- **Offene Gebäude:** Hat der Umriss eine Lücke von 5 cm oder mehr (fehlende Wand, Durchgang
+  ohne Tür), erreicht die Flut das Innere. Dann gelten Innenflächen als Rücksprung und bekommen
+  Ketten, soweit Platz ist. Die orange Anzeige zeigt das sofort; abwählen kommt mit PR-K2.
+- Ein Hof, dessen Wand zugleich Außenwand des Gebäudes ist, gilt als Raum.
+- Ein falsch als Außenwand geführter innerer Kern (z. B. Treppenhaus) gilt als Hof.
+- Nur waagerechte und senkrechte Wände, wie bisher.
 
 ## Bedienung
 
@@ -186,8 +274,8 @@ waagerechten, rechts einer senkrechten Kette. So stoßen kurze Maße nicht mehr 
 Gilt für alle Maßketten (`dimensionFigureFits`, `DimensionGraphic.tsx`). Im Programm geprüft an
 der 3-m-Wand bei 1:200: „1,20“ steht unter der Linie, nichts überdeckt sich.
 
-**Bekannte Lücke, nächster Ausbauschritt:** Fenster in Wänden, die von keiner der vier Seiten
-aus die äußerste Fläche bilden, bekommen keine Kette. Bei der Schule sind das die Seitenwände
+**Mit PR-K1 geschlossen (siehe Kubatur):** Fenster in Wänden, die von keiner der vier Seiten
+aus die äußerste Fläche bilden, bekamen keine Kette. Bei der Schule sind das die Seitenwände
 der beiden Rücksprünge zwischen den Flügeln (24 von 75 Fenstern je Geschoss); dasselbe gilt für
 Innenhöfe. Dafür braucht es eigene Ketten im Rücksprung.
 
@@ -202,8 +290,7 @@ gleich, Zeit unter einer Sekunde).
 
 - Nur waagerechte und senkrechte Wände. Schräge Wände werden ausgelassen und in der Vorschau
   gezählt („2 schräge Wände nicht bemaßt“).
-- Innenhöfe und die Seitenwände von Rücksprüngen bekommen keine eigenen Ketten (siehe Abnahme
-  am großen Gebäude). Mehrere getrennte Baukörper werden je Seite gemeinsam
+- Rücksprünge und Innenhöfe: siehe Kubatur; Höfe nur mit Deklaration Außenwand/Innenwand. Mehrere getrennte Baukörper werden je Seite gemeinsam
   bemaßt, mit der Lücke als Maß in der Vorsprungskette.
 - Nur Grundrisse der Geschosse; keine Schnitte, Ansichten, Zeichnungen und Layouts.
 - Keine Höhenangaben (Brüstung, Sturz) an den Öffnungsmaßen.

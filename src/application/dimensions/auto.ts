@@ -11,8 +11,10 @@ import {
   type AutoDimensionSide,
   type Dimension,
 } from "../../domain/elements/dimension/model.ts";
+import { standardLayerId } from "../../domain/layers/model.ts";
 import type { ElementTarget } from "../selection/target.ts";
 import { defaultDimensionLayerId } from "./actions.ts";
+import { airFaces, type AirFace, type AirFaces } from "./air-faces.ts";
 
 /**
  * Automatic dimensioning of a building (docs/AUTO_BEMASSUNG.md, user rule of 31.10.2026): for
@@ -20,6 +22,11 @@ import { defaultDimensionLayerId } from "./actions.ts";
  * outwards – projections, openings, wall thicknesses and rooms, overall. Pure geometry on the
  * model: the same input gives the same chains, in milliseconds. The chains are ordinary
  * dimension chains that carry `auto`; dimensioning again replaces exactly those.
+ *
+ * Kubatur (PR-K1): every wall face that borders air is dimensioned. Faces that are the
+ * outermost of their side get the chains outside the building as before; faces hidden behind
+ * another part of the building – the side walls of a recess, the walls of a courtyard – get
+ * their chains right in front of the wall, as far as there is room.
  */
 
 type Storey = Project["storeys"][number];
@@ -175,7 +182,7 @@ function sideChains(
           b.openings.filter((o) => {
             // Only openings in the facade itself: the wall forms the silhouette there.
             const step = stepAt((o.u0 + o.u1) / 2);
-            return step !== undefined && b.d0 - step.depth <= PLANE;
+            return step !== undefined && Math.abs(b.d0 - step.depth) <= PLANE;
           }),
         )
         .flatMap((o) => [o.u0, o.u1]);
@@ -187,7 +194,8 @@ function sideChains(
         .filter((b) => {
           // Walls across the facade that reach it: both faces are measured.
           const step = stepAt((b.u0 + b.u1) / 2);
-          return step !== undefined && b.d0 <= step.inner + 0.01;
+          // In front of a hidden facade there may be walls too: only those behind count.
+          return step !== undefined && b.d0 <= step.inner + 0.01 && b.d1 > step.depth + PLANE;
         })
         .flatMap((b) => [b.u0, b.u1]);
       const result = distinct([...ends, ...found]).filter(
@@ -208,20 +216,103 @@ function sideChains(
   return chains;
 }
 
+/** A wall face the dimensioning takes as the outside of the building, in plan coordinates. */
+export type AutoFace = { wallId: string; a: Point; b: Point; air: AirFace["air"] };
+
 export type AutoStoreyDimensions = {
   dimensions: Omit<Dimension, "id" | "layerId">[];
   /** Walls that are neither horizontal nor vertical; they are not measured yet. */
   oblique: number;
+  /** The wall faces that border air: outline, recesses and courtyards (the Kubatur). */
+  faces: AutoFace[];
+  /** Chains of recesses and courtyards left out because there is no room for them. */
+  crowded: number;
+  air: Pick<AirFaces, "courts" | "enclosedInside" | "outline" | "tooLarge"> & {
+    /** The storey uses outer and inner wall layers. */
+    declared: boolean;
+  };
 };
+
+/** Layers that declare walls as outer or inner walls. */
+export type WallDeclaration = { exterior?: string | undefined; interior?: string | undefined };
+
+/** Room a figure needs beside its chain, in paper millimetres. */
+const FIGURE_ROOM_MM = 1.5;
+
+/**
+ * Hidden facades of a side: stretches of wall faces that look to this side and border air but
+ * are not the outermost face there. Neighbouring stretches in one plane form one facade.
+ */
+function hiddenFacades(
+  side: AutoDimensionSide,
+  faces: readonly AirFace[],
+  all: readonly Box[],
+  steps: readonly Step[],
+): (Step & { air: AirFace["air"] })[] {
+  const byWall = new Map(all.map((b) => [b.wallId, b]));
+  const inward = side === "bottom" || side === "left";
+  const hidden = faces
+    .filter((f) => f.facing === side && byWall.get(f.wallId)?.along)
+    .map((f) => ({ ...f, depth: inward ? f.at : -f.at }))
+    .filter((f) => {
+      const mid = (f.from + f.to) / 2;
+      const step = steps.find((s) => s.u0 - STATION <= mid && mid <= s.u1 + STATION);
+      return !step || f.depth - step.depth > PLANE;
+    })
+    .sort((a, b) => a.depth - b.depth || a.from - b.from);
+  const facades: (Step & { air: AirFace["air"] })[] = [];
+  for (const f of hidden) {
+    const inner = byWall.get(f.wallId)!.d1;
+    const last = facades.at(-1);
+    if (
+      last &&
+      last.air === f.air &&
+      Math.abs(last.depth - f.depth) <= PLANE &&
+      f.from <= last.u1 + STATION
+    ) {
+      last.u1 = Math.max(last.u1, f.to);
+      last.inner = Math.max(last.inner, inner);
+    } else facades.push({ u0: f.from, u1: f.to, depth: f.depth, inner, air: f.air });
+  }
+  // A facade shorter than a wall is thick is a wall end, not a facade.
+  return facades.filter((f) => f.u1 - f.u0 > 0.5);
+}
 
 /** The automatic chains of one storey for a plan at 1:denominator. No ids, no layer. */
 export function autoStoreyDimensions(
   storey: Storey,
   denominator: number,
   rule: AutoDimensionRule = AUTO_DIMENSION_RULE,
+  declaration: WallDeclaration = {},
 ): AutoStoreyDimensions {
   const dimensions: AutoStoreyDimensions["dimensions"] = [];
   let oblique = 0;
+  let crowded = 0;
+  // The Kubatur in plan coordinates: the frame of "bottom" is the plan itself.
+  const plan = boxes(storey, "bottom").boxes;
+  const layerOf = new Map(storey.walls.map((w) => [w.id, w.layerId]));
+  const exterior = (id: string) =>
+    declaration.exterior !== undefined && layerOf.get(id) === declaration.exterior;
+  const declared = plan.some((b) => exterior(b.wallId)) && plan.some((b) => !exterior(b.wallId));
+  const air = airFaces(
+    plan.map((b) => ({
+      wallId: b.wallId,
+      x0: b.u0,
+      x1: b.u1,
+      y0: b.d0,
+      y1: b.d1,
+      exterior: exterior(b.wallId),
+    })),
+    declared,
+  );
+  const display = {
+    // The display of the rule; absent values are the chain defaults.
+    ...(rule.terminator ? { terminator: rule.terminator } : {}),
+    ...(rule.units ? { units: rule.units } : {}),
+    ...(rule.textSize ? { textSize: rule.textSize } : {}),
+    ...(rule.extension ? { extension: rule.extension } : {}),
+  };
+  const metres = (mm: number) => (mm * denominator) / 1000;
   for (const side of rule.sides) {
     const frame = FRAMES[side];
     const found = boxes(storey, side);
@@ -229,6 +320,43 @@ export function autoStoreyDimensions(
     if (!found.boxes.length) continue;
     const steps = silhouette(found.boxes);
     if (!steps.length) continue;
+    const horizontal = side === "bottom" || side === "top";
+    // Recesses and courtyards: chains right in front of the hidden facade, on at most half
+    // the clear width so that chains of facing walls do not meet.
+    for (const facade of hiddenFacades(side, air.faces, found.boxes, steps)) {
+      const clear = minOf(
+        found.boxes
+          .filter(
+            (b) =>
+              b.d1 <= facade.depth + PLANE &&
+              Math.min(b.u1, facade.u1) - Math.max(b.u0, facade.u0) > STATION,
+          )
+          .map((b) => facade.depth - b.d1),
+      );
+      const room = clear / 2;
+      const figure = metres((rule.textSize ?? 2.5) + FIGURE_ROOM_MM);
+      let index = 0;
+      for (const chain of sideChains(found.boxes, [facade], rule)) {
+        // Closer to the wall than outside: the first chain one chain distance in front of it.
+        const distance = metres((index + 1) * rule.spacingMm);
+        if (chain.stations.length > 1000 || distance + figure > room) {
+          crowded++;
+          continue;
+        }
+        index++;
+        const onLine = frame.from(0, facade.depth - distance);
+        dimensions.push({
+          orientation: horizontal ? "horizontal" : "vertical",
+          offset: round(horizontal ? onLine.y : onLine.x),
+          points: chain.stations.map((u) => {
+            const p = frame.from(u, facade.depth);
+            return { x: round(p.x), y: round(p.y) };
+          }),
+          ...display,
+          auto: { side, chain: chain.chain },
+        });
+      }
+    }
     const outermost = minOf(steps.map((s) => s.depth));
     // The outer face at a station: the further out of the stretches that meet there.
     const depthAt = (u: number) =>
@@ -238,7 +366,6 @@ export function autoStoreyDimensions(
       if (chain.stations.length > 1000) return;
       const line = outermost - ((rule.firstOffsetMm + index * rule.spacingMm) * denominator) / 1000;
       const onLine = frame.from(0, line);
-      const horizontal = side === "bottom" || side === "top";
       dimensions.push({
         orientation: horizontal ? "horizontal" : "vertical",
         offset: round(horizontal ? onLine.y : onLine.x),
@@ -247,16 +374,32 @@ export function autoStoreyDimensions(
           const p = frame.from(u, Number.isFinite(depth) ? depth : outermost);
           return { x: round(p.x), y: round(p.y) };
         }),
-        // The display of the rule; absent values are the chain defaults.
-        ...(rule.terminator ? { terminator: rule.terminator } : {}),
-        ...(rule.units ? { units: rule.units } : {}),
-        ...(rule.textSize ? { textSize: rule.textSize } : {}),
-        ...(rule.extension ? { extension: rule.extension } : {}),
+        ...display,
         auto: { side, chain: chain.chain },
       });
     });
   }
-  return { dimensions, oblique };
+  return {
+    dimensions,
+    oblique,
+    crowded,
+    faces: air.faces.map((f) => {
+      const across = f.facing === "bottom" || f.facing === "top";
+      return {
+        wallId: f.wallId,
+        a: across ? { x: f.from, y: f.at } : { x: f.at, y: f.from },
+        b: across ? { x: f.to, y: f.at } : { x: f.at, y: f.to },
+        air: f.air,
+      };
+    }),
+    air: {
+      courts: air.courts,
+      enclosedInside: air.enclosedInside,
+      outline: air.outline,
+      tooLarge: air.tooLarge,
+      declared,
+    },
+  };
 }
 
 export type AutoDimensionOptions = {
@@ -271,6 +414,10 @@ export type AutoDimensionResult = {
   created: ElementTarget[];
   perStorey: { storeyId: string; name: string; chains: number; replaced: number }[];
   notes: string[];
+  /** What the user can clear up by declaring walls, with the walls it is about. */
+  hints: { text: string; targets: ElementTarget[] }[];
+  /** The wall faces taken as the outside of the building, per storey. */
+  faces: { storeyId: string; faces: AutoFace[] }[];
 };
 
 /**
@@ -290,12 +437,50 @@ export function previewAutoDimensions(
   const created: ElementTarget[] = [];
   const perStorey: AutoDimensionResult["perStorey"] = [];
   const notes: string[] = [];
+  const hints: AutoDimensionResult["hints"] = [];
+  const faces: AutoDimensionResult["faces"] = [];
+  const declaration: WallDeclaration = {
+    exterior: standardLayerId(project.layers, "exterior-wall"),
+    interior: standardLayerId(project.layers, "interior-wall"),
+  };
+  const walls = (ids: readonly string[]): ElementTarget[] =>
+    ids.map((id) => ({ kind: "wall", id }));
   const storeys = project.storeys.map((storey) => {
     if (options.storeyId !== undefined && storey.id !== options.storeyId) return storey;
     const denominator =
       project.workingViews?.find((v) => v.storeyId === storey.id)?.denominator ??
       DEFAULT_OUTPUT_SCALE;
-    const auto = autoStoreyDimensions(storey, denominator, rule);
+    const auto = autoStoreyDimensions(storey, denominator, rule, declaration);
+    faces.push({ storeyId: storey.id, faces: auto.faces });
+    if (auto.crowded)
+      notes.push(
+        `${storey.name}: ${auto.crowded} ${auto.crowded === 1 ? "Kette" : "Ketten"} in Rücksprüngen oder Höfen ausgelassen, dort ist zu wenig Platz.`,
+      );
+    if (auto.air.tooLarge)
+      notes.push(`${storey.name}: zu groß für die Erkennung von Rücksprüngen und Höfen.`);
+    if (auto.air.declared) {
+      const airy = new Set(auto.faces.map((f) => f.wallId));
+      const inner = storey.walls.filter(
+        (w) => auto.air.outline.has(w.id) && w.layerId === declaration.interior,
+      );
+      if (inner.length)
+        hints.push({
+          text: `${storey.name}: ${inner.length} ${inner.length === 1 ? "Wand" : "Wände"} am Umriss ${inner.length === 1 ? "ist" : "sind"} als Innenwand geführt.`,
+          targets: walls(inner.map((w) => w.id)),
+        });
+      const buried = storey.walls.filter(
+        (w) => w.layerId === declaration.exterior && !airy.has(w.id),
+      );
+      if (buried.length)
+        hints.push({
+          text: `${storey.name}: ${buried.length} ${buried.length === 1 ? "Außenwand grenzt" : "Außenwände grenzen"} weder ans Freie noch an einen Hof.`,
+          targets: walls(buried.map((w) => w.id)),
+        });
+    } else if (auto.air.enclosedInside)
+      hints.push({
+        text: `${storey.name}: ${auto.air.enclosedInside} ${auto.air.enclosedInside === 1 ? "umschlossener Bereich" : "umschlossene Bereiche"} ohne Wand am Umriss. Ist einer ein Innenhof, hilft die Deklaration: Hofwände als Außenwand, übrige als Innenwand.`,
+        targets: [],
+      });
     // Every automatic chain goes, also on a side the rule no longer dimensions.
     const kept = (storey.dimensions ?? []).filter((d) => !d.auto);
     const replaced = (storey.dimensions ?? []).length - kept.length;
@@ -328,5 +513,5 @@ export function previewAutoDimensions(
   const summary = `${scope} bemaßen: ${chains} ${chains === 1 ? "Maßkette" : "Maßketten"}${
     replaced ? `, ersetzt ${replaced} automatische` : ""
   }. Von Hand gezeichnete Maßketten bleiben.`;
-  return { result, summary, created, perStorey, notes };
+  return { result, summary, created, perStorey, notes, hints, faces };
 }

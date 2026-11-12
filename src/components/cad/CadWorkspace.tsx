@@ -1123,6 +1123,7 @@ export function CadWorkspace({
     const kept = new Set(next.map((d) => d.id));
     return {
       chains: next.filter((d) => created.has(d.id)),
+      faces: commandPreview.marks.filter((m) => m.storeyId === storeyOf(project).id),
       hiddenIds: new Set(
         (storeyOf(project).dimensions ?? []).filter((d) => !kept.has(d.id)).map((d) => d.id),
       ),

@@ -501,6 +501,23 @@ export function AiCommandBar({
               {note}
             </p>
           ))}
+          {activeCatalog.hints.map((hint) => (
+            <p key={hint.text} className="flex flex-wrap items-center gap-2 text-muted-foreground">
+              <span>{hint.text}</span>
+              {onSelectTargets && hint.targets.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-6 px-2 text-xs"
+                  onClick={() => onSelectTargets(hint.targets)}
+                >
+                  <Eye />
+                  Wände zeigen
+                </Button>
+              )}
+            </p>
+          ))}
           <div className="mt-2 flex flex-wrap justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={reset}>
               <X />
