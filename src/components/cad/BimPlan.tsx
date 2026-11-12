@@ -453,7 +453,8 @@ export type BimPlanProps = {
   /** Click on a corner grip: true when the workspace started moving that corner (Regel 1). */
   onCornerPick?: (selection: NonNullable<Selection>, index: number, anchor: Point) => boolean;
   onEditCancel?: () => void;
-  onPoint: (point: Point, candidate?: SnapCandidate | null) => void;
+  /** `raw`: the pointer position without snapping, for clicks that mean a side of an element. */
+  onPoint: (point: Point, candidate?: SnapCandidate | null, raw?: Point | null) => void;
   onFinish?: () => void;
 };
 
@@ -1612,7 +1613,12 @@ export function BimPlan({
             ? capturedStart(closingPoints, raw, camera.pixelsPerMetre, "polygon")
             : null;
           const point = start ?? (drawingTarget !== undefined ? drawingTarget : snap?.point);
-          if (point) onPoint(point, start || drawingTarget !== undefined ? null : snap?.candidate);
+          if (point)
+            onPoint(
+              point,
+              start || drawingTarget !== undefined ? null : snap?.candidate,
+              rawPoint(event),
+            );
         } else if ((event.target as Element).closest("[data-section-id]") && onSectionSelect) {
           // A section line belongs to no storey: it has its own selection (SC5).
           event.currentTarget.focus();
@@ -2572,27 +2578,40 @@ export function BimPlan({
             strokeLinecap="round"
             opacity={0.9}
           >
-            {dimensionPreview.faces.map((face, i) => (
-              <line key={i} x1={face.a.x} y1={-face.a.y} x2={face.b.x} y2={-face.b.y} />
+            {dimensionPreview.faces.map((face) => (
+              // Keyed by its place: a face that stays keeps its element and does not fade again.
+              <line
+                key={`${face.a.x},${face.a.y},${face.b.x},${face.b.y}`}
+                className="kubatur-enter"
+                x1={face.a.x}
+                y1={-face.a.y}
+                x2={face.b.x}
+                y2={-face.b.y}
+              />
             ))}
           </g>
         )}
         {dimensionPreview && dimensionPreview.chains.length > 0 && (
           <g pointerEvents="none" aria-label="Vorschau der automatischen Bemaßung">
             {dimensionPreview.chains.map((chain) => (
-              <DimensionGraphic
-                key={chain.id}
-                orientation={chain.orientation}
-                offset={chain.offset}
-                points={chain.points}
-                denominator={scaleContext.denominator}
-                pixelsPerMetre={camera.pixelsPerMetre}
-                color="#0284c7"
-                terminator={chain.terminator}
-                units={chain.units}
-                textSize={chain.textSize}
-                extension={chain.extension}
-              />
+              // Keyed by content, not by its new id: only a chain a click changed fades in.
+              <g
+                key={`${chain.orientation}:${chain.offset}:${chain.points.map((p) => `${p.x},${p.y}`).join(";")}`}
+                className="kubatur-enter"
+              >
+                <DimensionGraphic
+                  orientation={chain.orientation}
+                  offset={chain.offset}
+                  points={chain.points}
+                  denominator={scaleContext.denominator}
+                  pixelsPerMetre={camera.pixelsPerMetre}
+                  color="#0284c7"
+                  terminator={chain.terminator}
+                  units={chain.units}
+                  textSize={chain.textSize}
+                  extension={chain.extension}
+                />
+              </g>
             ))}
           </g>
         )}

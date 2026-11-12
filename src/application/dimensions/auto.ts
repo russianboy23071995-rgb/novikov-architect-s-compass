@@ -236,6 +236,42 @@ export type AutoStoreyDimensions = {
 /** Layers that declare walls as outer or inner walls. */
 export type WallDeclaration = { exterior?: string | undefined; interior?: string | undefined };
 
+/**
+ * The user's correction of the Kubatur for one dimensioning (PR-K2): walls taken out, and wall
+ * faces taken in that the program did not see as bordering air. Not stored.
+ */
+export type WallSelection = {
+  excluded?: readonly string[] | undefined;
+  included?: readonly { wallId: string; side: AutoDimensionSide }[] | undefined;
+};
+
+/**
+ * The wall under a point of the plan and the side of it the point lies on: what a click in
+ * the open preview means. Null when no horizontal or vertical wall is within `tolerance`.
+ */
+export function autoWallAt(
+  storey: Storey,
+  point: Point,
+  tolerance: number,
+): { wallId: string; side: AutoDimensionSide } | null {
+  let best: { wallId: string; side: AutoDimensionSide; distance: number } | null = null;
+  for (const b of boxes(storey, "bottom").boxes) {
+    const dx = Math.max(b.u0 - point.x, 0, point.x - b.u1);
+    const dy = Math.max(b.d0 - point.y, 0, point.y - b.d1);
+    const distance = Math.hypot(dx, dy);
+    if (distance > tolerance || (best && best.distance <= distance)) continue;
+    const side: AutoDimensionSide = b.along
+      ? point.y >= (b.d0 + b.d1) / 2
+        ? "top"
+        : "bottom"
+      : point.x >= (b.u0 + b.u1) / 2
+        ? "right"
+        : "left";
+    best = { wallId: b.wallId, side, distance };
+  }
+  return best && { wallId: best.wallId, side: best.side };
+}
+
 /** Room a figure needs beside its chain, in paper millimetres. */
 const FIGURE_ROOM_MM = 1.5;
 
@@ -284,6 +320,7 @@ export function autoStoreyDimensions(
   denominator: number,
   rule: AutoDimensionRule = AUTO_DIMENSION_RULE,
   declaration: WallDeclaration = {},
+  selection: WallSelection = {},
 ): AutoStoreyDimensions {
   const dimensions: AutoStoreyDimensions["dimensions"] = [];
   let oblique = 0;
@@ -294,7 +331,7 @@ export function autoStoreyDimensions(
   const exterior = (id: string) =>
     declaration.exterior !== undefined && layerOf.get(id) === declaration.exterior;
   const declared = plan.some((b) => exterior(b.wallId)) && plan.some((b) => !exterior(b.wallId));
-  const air = airFaces(
+  const found = airFaces(
     plan.map((b) => ({
       wallId: b.wallId,
       x0: b.u0,
@@ -305,6 +342,34 @@ export function autoStoreyDimensions(
     })),
     declared,
   );
+  // The user's correction: excluded walls have no face to the air and give no openings;
+  // an included wall face counts as bordering air over its whole length.
+  const excluded = new Set(selection.excluded ?? []);
+  const planBox = new Map(plan.map((b) => [b.wallId, b]));
+  const added: AirFace[] = [];
+  for (const { wallId, side } of selection.included ?? []) {
+    const b = planBox.get(wallId);
+    const across = side === "bottom" || side === "top";
+    if (!b || excluded.has(wallId) || b.along !== across) continue;
+    if (found.faces.some((face) => face.wallId === wallId && face.facing === side)) continue;
+    // Where the face borders a room: between the walls that meet it. Without the analysis
+    // (very large storeys) the whole length of the wall.
+    const open = found.inside.filter((face) => face.wallId === wallId && face.facing === side);
+    if (open.length) added.push(...open.map((face) => ({ ...face, air: "outside" as const })));
+    else
+      added.push({
+        wallId,
+        facing: side,
+        from: across ? b.u0 : b.d0,
+        to: across ? b.u1 : b.d1,
+        at: side === "bottom" ? b.d0 : side === "top" ? b.d1 : side === "left" ? b.u0 : b.u1,
+        air: "outside",
+      });
+  }
+  const air = {
+    ...found,
+    faces: [...found.faces.filter((face) => !excluded.has(face.wallId)), ...added],
+  };
   const display = {
     // The display of the rule; absent values are the chain defaults.
     ...(rule.terminator ? { terminator: rule.terminator } : {}),
@@ -315,7 +380,13 @@ export function autoStoreyDimensions(
   const metres = (mm: number) => (mm * denominator) / 1000;
   for (const side of rule.sides) {
     const frame = FRAMES[side];
-    const found = boxes(storey, side);
+    const sided = boxes(storey, side);
+    const found = {
+      oblique: sided.oblique,
+      boxes: excluded.size
+        ? sided.boxes.map((b) => (excluded.has(b.wallId) ? { ...b, openings: [] } : b))
+        : sided.boxes,
+    };
     oblique = Math.max(oblique, found.oblique);
     if (!found.boxes.length) continue;
     const steps = silhouette(found.boxes);
@@ -406,6 +477,8 @@ export type AutoDimensionOptions = {
   /** One storey; without it every storey of the building. */
   storeyId?: string | undefined;
   rule?: AutoDimensionRule | undefined;
+  /** The user's correction of the Kubatur (PR-K2); wall ids are unique in the project. */
+  walls?: WallSelection | undefined;
 };
 
 export type AutoDimensionResult = {
@@ -450,7 +523,7 @@ export function previewAutoDimensions(
     const denominator =
       project.workingViews?.find((v) => v.storeyId === storey.id)?.denominator ??
       DEFAULT_OUTPUT_SCALE;
-    const auto = autoStoreyDimensions(storey, denominator, rule, declaration);
+    const auto = autoStoreyDimensions(storey, denominator, rule, declaration, options.walls);
     faces.push({ storeyId: storey.id, faces: auto.faces });
     if (auto.crowded)
       notes.push(
@@ -510,6 +583,17 @@ export function previewAutoDimensions(
     perStorey.length === 1
       ? perStorey[0]!.name
       : `${perStorey.length} Geschosse (${perStorey.map((s) => `${s.name} ${s.chains}`).join(" · ")})`;
+  const out = options.walls?.excluded?.length ?? 0,
+    taken = options.walls?.included?.length ?? 0;
+  if (out || taken)
+    notes.unshift(
+      [
+        out ? `${out} ${out === 1 ? "Wand" : "Wände"} abgewählt` : "",
+        taken ? `${taken} ${taken === 1 ? "Wandfläche" : "Wandflächen"} angewählt` : "",
+      ]
+        .filter(Boolean)
+        .join(", ") + ". Die Auswahl gilt nur für diese Bemaßung.",
+    );
   const summary = `${scope} bemaßen: ${chains} ${chains === 1 ? "Maßkette" : "Maßketten"}${
     replaced ? `, ersetzt ${replaced} automatische` : ""
   }. Von Hand gezeichnete Maßketten bleiben.`;

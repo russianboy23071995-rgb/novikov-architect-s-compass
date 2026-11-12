@@ -74,7 +74,13 @@ export type CommandOutcome = {
   marks?: CommandMark[];
 };
 export type CommandHint = { text: string; targets: ElementTarget[] };
-export type CommandMark = { storeyId: string; a: Point; b: Point };
+export type CommandMark = {
+  storeyId: string;
+  a: Point;
+  b: Point;
+  /** The element the line belongs to. */
+  target?: ElementTarget | undefined;
+};
 
 export type CommandSpec = {
   id: string;
@@ -495,14 +501,49 @@ const COMMANDS: readonly CommandSpec[] = [
         type: "storey",
         required: false,
       },
+      {
+        name: "exclude",
+        label: "Wände, die nicht zur Gebäudehülle zählen",
+        type: "targets",
+        required: false,
+      },
+      ...(["Bottom", "Top", "Left", "Right"] as const).map((side): ParameterSpec => ({
+        name: `include${side}`,
+        label: `Wände, deren Fläche nach ${{ Bottom: "unten", Top: "oben", Left: "links", Right: "rechts" }[side]} zusätzlich bemaßt wird`,
+        type: "targets",
+        required: false,
+      })),
     ],
-    errors: ["ZIEL_FEHLT", "PASST_NICHT"],
-    example: {},
+    errors: ["ZIEL_FEHLT", "WERT_UNGUELTIG", "PASST_NICHT"],
+    example: { exclude: [{ kind: "wall", id: "wall-1" }] },
     run(project, params, context) {
       const storeyId = params["storey"] as string | undefined;
       if (storeyId !== undefined && !project.storeys.some((s) => s.id === storeyId))
         throw new CommandError("ZIEL_FEHLT", `Geschoss ${storeyId} gibt es nicht.`, "storey");
-      const auto = previewAutoDimensions(project, { storeyId }, context.newId);
+      const wallIds = new Set(project.storeys.flatMap((s) => s.walls.map((w) => w.id)));
+      const wallsOf = (name: string) => {
+        const targets = (params[name] as readonly ElementTarget[] | undefined) ?? [];
+        for (const target of targets)
+          if (target.kind !== "wall" || !wallIds.has(target.id))
+            throw new CommandError("ZIEL_FEHLT", `Wand ${target.id} gibt es nicht.`, name);
+        return targets.map((target) => target.id);
+      };
+      const auto = previewAutoDimensions(
+        project,
+        {
+          storeyId,
+          walls: {
+            excluded: wallsOf("exclude"),
+            included: (["bottom", "top", "left", "right"] as const).flatMap((side) =>
+              wallsOf(`include${side[0]!.toUpperCase()}${side.slice(1)}`).map((wallId) => ({
+                wallId,
+                side,
+              })),
+            ),
+          },
+        },
+        context.newId,
+      );
       return {
         result: auto.result,
         summary: auto.summary,
@@ -511,7 +552,12 @@ const COMMANDS: readonly CommandSpec[] = [
         hints: auto.hints,
         // The Kubatur: every wall face taken as the outside of the building.
         marks: auto.faces.flatMap((s) =>
-          s.faces.map((face) => ({ storeyId: s.storeyId, a: face.a, b: face.b })),
+          s.faces.map((face) => ({
+            storeyId: s.storeyId,
+            a: face.a,
+            b: face.b,
+            target: { kind: "wall" as const, id: face.wallId },
+          })),
         ),
       };
     },

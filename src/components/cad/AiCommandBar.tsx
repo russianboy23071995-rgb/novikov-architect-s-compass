@@ -496,6 +496,12 @@ export function AiCommandBar({
             <strong>{activeCatalog.title}</strong>
           </p>
           <p>{activeCatalog.summary}</p>
+          {activeCatalog.marks.length > 0 && (
+            <p className="text-muted-foreground">
+              Orange: die angenommene Gebäudehülle. Mit dem Maßkettenwerkzeug eine Wand anklicken,
+              um sie ab- oder anzuwählen.
+            </p>
+          )}
           {activeCatalog.notes.map((note) => (
             <p key={note} className="text-muted-foreground">
               {note}
