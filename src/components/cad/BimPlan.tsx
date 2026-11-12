@@ -390,6 +390,8 @@ export type BimPlanProps = {
           points: readonly Point[];
         })[];
         hiddenIds: ReadonlySet<string>;
+        /** The wall faces the dimensioning took as the outside of the building (Kubatur). */
+        faces?: readonly { a: Point; b: Point }[] | undefined;
       }
     | undefined;
   /** Running dimension chain (docs/MASSKETTE.md): line position, points so far, direction. */
@@ -2561,6 +2563,20 @@ export function BimPlan({
               </g>
             );
           })()}
+        {dimensionPreview?.faces && dimensionPreview.faces.length > 0 && (
+          <g
+            pointerEvents="none"
+            aria-label="Maßgebende Wandflächen"
+            stroke="#f97316"
+            strokeWidth={4 / camera.pixelsPerMetre}
+            strokeLinecap="round"
+            opacity={0.9}
+          >
+            {dimensionPreview.faces.map((face, i) => (
+              <line key={i} x1={face.a.x} y1={-face.a.y} x2={face.b.x} y2={-face.b.y} />
+            ))}
+          </g>
+        )}
         {dimensionPreview && dimensionPreview.chains.length > 0 && (
           <g pointerEvents="none" aria-label="Vorschau der automatischen Bemaßung">
             {dimensionPreview.chains.map((chain) => (

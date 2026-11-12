@@ -68,7 +68,13 @@ export type CommandOutcome = {
   created: ElementTarget[];
   /** What the user should know beside the result, e.g. what was left out. */
   notes?: string[];
+  /** What the user can clear up, with the elements it is about ("Wände zeigen"). */
+  hints?: CommandHint[];
+  /** Lines the plan shows with the preview: what the command took as its basis. */
+  marks?: CommandMark[];
 };
+export type CommandHint = { text: string; targets: ElementTarget[] };
+export type CommandMark = { storeyId: string; a: Point; b: Point };
 
 export type CommandSpec = {
   id: string;
@@ -502,6 +508,11 @@ const COMMANDS: readonly CommandSpec[] = [
         summary: auto.summary,
         created: auto.created,
         notes: auto.notes,
+        hints: auto.hints,
+        // The Kubatur: every wall face taken as the outside of the building.
+        marks: auto.faces.flatMap((s) =>
+          s.faces.map((face) => ({ storeyId: s.storeyId, a: face.a, b: face.b })),
+        ),
       };
     },
   },

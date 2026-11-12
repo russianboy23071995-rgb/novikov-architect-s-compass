@@ -5,6 +5,8 @@ import type { ElementTarget } from "../selection/target.ts";
 import {
   commandSpec,
   type CommandContext,
+  type CommandHint,
+  type CommandMark,
   type CommandParams,
   type CommandSpec,
   type CommandValue,
@@ -39,6 +41,8 @@ export type CommandPreview = {
   summary: string;
   created: ElementTarget[];
   notes: string[];
+  hints: CommandHint[];
+  marks: CommandMark[];
 };
 
 const KINDS = new Set<string>(elementKinds);
@@ -155,6 +159,8 @@ export function runCommand(
     summary: outcome.summary,
     created: outcome.created,
     notes: outcome.notes ?? [],
+    hints: outcome.hints ?? [],
+    marks: outcome.marks ?? [],
   };
   issued.set(preview, outcome.result);
   return preview;
