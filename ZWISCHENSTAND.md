@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 11.11.2026 · main nach PR737 · 1863 automatische Tests grün
+**Stand:** 12.11.2026 · main nach PR738 · 1867 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – automatische Bemaßung ist fertig (docs/AUTO_BEMASSUNG.md, PR734–PR737): „Gebäude bemaßen“ per Text, Sprache und Knopf, Vorschau der Ketten im Plan, Bemaßungsvorlage im Projekt und als Bürostandard, feste Maßhilfslinien, kurze Maßzahlen weichen auf die andere Seite der Linie aus. Abnahme an einer Test-Schule mit 5 Geschossen: rund 25 ms. Offen: Ketten in Rücksprüngen und Innenhöfen, Abnahme an einem echten Projekt. Empfohlen als Nächstes: MCP.
+- Aktiv: Kubatur-Vorschau der automatischen Bemaßung (docs/AUTO_BEMASSUNG.md). PR738: Rücksprünge und Innenhöfe werden bemaßt (Ketten direkt vor der Wand, soweit Platz ist), die Vorschau zeigt die angenommene Gebäudehülle orange, Hinweise helfen bei falsch deklarierten Wänden. Innenhöfe werden nur erkannt, wenn Außen- und Innenwände deklariert sind. Als Nächstes PR-K2: Wände in der Vorschau an- und abwählen.
 
 ## Was das Programm heute kann (Kurzfassung)
 

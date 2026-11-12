@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung (docs/AUTO_BEMASSUNG.md) M1–M3 erledigt: PR734 Rechenkern/Befehl, PR735 Hilfslinie fest, PR736 Knopf/Vorschau/Bemaßungsvorlage, PR737 Abnahme an der Test-Schule (5 Geschosse in rund 25 ms) und Maßzahl ohne Platz. Offen: Ketten in Rücksprüngen und Innenhöfen, Abnahme an einem echten Projekt. Als Nächstes MCP-Grundgerüst.
-- **Letzter Meilenstein:** Bemaßung M3
-- **Aktiver Einzelauftrag:** keiner – Nutzerwahl: MCP-Grundgerüst im Desktop-Programm (empfohlen) oder Bemaßung der Rücksprünge und Innenhöfe; jeweils zuerst Änderungskarte.
-- **Nächster Auftrag:** MCP-Grundgerüst im Desktop-Programm (NOVIKOV als Werkzeug für KIs), danach PR-B4 und Phase 4; offen daneben: Bemaßung in Rücksprüngen/Innenhöfen, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer lokal/eigener Schlüssel, Signieren, Programmsymbol (L55–L63).
+- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung (docs/AUTO_BEMASSUNG.md) M1–M3 erledigt (PR734–PR737). Kubatur: PR738 (K1) Wandflächen an Luft, Ketten in Rücksprüngen und Höfen, orange Anzeige, Hinweise zur Deklaration; offen K2 Wände in der Vorschau an- und abwählen mit Animation (ohne Speichern). Danach MCP-Grundgerüst.
+- **Letzter Meilenstein:** Kubatur K1
+- **Aktiver Einzelauftrag:** Kubatur-Vorschau, als Nächstes PR-K2 (Wände in der offenen Vorschau an- und abwählen, sofortige Neuberechnung, dezente Animation; Auswahl wird nicht gespeichert).
+- **Nächster Auftrag:** PR-K2 der Kubatur-Vorschau, danach MCP-Grundgerüst im Desktop-Programm, dann PR-B4 und Phase 4; offen daneben: Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Speichern der Wandauswahl, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 11.11.2026, main nach PR737. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 12.11.2026, main nach PR738. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** keiner – automatische Bemaßung M1–M3 erledigt (PR734–PR737, docs/AUTO_BEMASSUNG.md): Befehl, Knopf, Vorschau im Plan, Bemaßungsvorlage, Abnahme an der Test-Schule. Bekannte Lücke: Fenster in Seitenwänden von Rücksprüngen und in Innenhöfen. Empfohlen als Nächstes: MCP-Grundgerüst, zuerst Änderungskarte.
+**Genau ein aktiver Einzelauftrag:** Kubatur-Vorschau der automatischen Bemaßung (docs/AUTO_BEMASSUNG.md). PR738 (K1): jede Wandfläche an Luft wird bemaßt – Außenkontur außen, Rücksprünge und Höfe direkt vor der Wand; Hof nur mit Deklaration Außenwand/Innenwand; Kubatur orange in der Vorschau; Hinweise mit „Wände zeigen“. Als Nächstes PR-K2: An- und Abwählen.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
