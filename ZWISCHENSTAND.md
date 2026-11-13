@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 13.11.2026 · main nach PR743 · 1884 automatische Tests grün
+**Stand:** 13.11.2026 · main nach PR744 · 1895 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – erledigt am 13.11.2026: An eine Ecke oder einen geraden Stoß lassen sich eine dritte und vierte Wand anschließen (Wandknoten, PR740). Ein Klick mit dem Maßkettenwerkzeug auf eine automatische Maßkette zeigt die orange Gebäudehülle wieder; die Wandauswahl wird im Projekt gespeichert (PR741, Dateiformat 73). Passen die automatischen Maßketten nicht mehr zum Modell, zeigt der Plan den Hinweis „Bemaßung nicht mehr aktuell“ mit „Anzeigen“ und „Aktualisieren“; die Ketten rechnen nicht von selbst neu (PR742).
+- Nichts aktiv – erledigt am 13.11.2026: Wandknoten mit drei und vier Wänden (PR740); Maßkette anklicken zeigt die Gebäudehülle wieder, Wandauswahl gespeichert (PR741, Dateiformat 73); Hinweis „Bemaßung nicht mehr aktuell“ mit Anzeigen und Aktualisieren (PR742, PR743); KI-Anschluss über MCP im Desktop-Programm, Teil 1 (PR744, docs/MCP.md): Eine KI sieht die Befehle, liest das Modell und führt Befehle als Vorschau aus. Der Anschluss ist aus, bis man ihn unter Werkzeuge → KI-Anschluss einschaltet. Noch nicht mit einer echten KI geprüft.
 
 ## Was das Programm heute kann (Kurzfassung)
 

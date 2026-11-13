@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR744 | `5c39a6a` | MCP Teil 1: NOVIKOV CAD als Werkzeug für KIs (lesen und Vorschau); 1895 Tests |
 | 2026-11-13 | PR743 | `9d8a4d3` | Automatische Bemaßung PR-D3: Vorschau schaltet auf das Maßkettenwerkzeug; 1884 Tests |
 | 2026-11-13 | PR742 | `a8b974b` | Automatische Bemaßung PR-D2: Hinweis Bemaßung nicht mehr aktuell; 1884 Tests |
 | 2026-11-13 | PR741 | `31ab122` | Automatische Bemaßung PR-D1: Maßkette anklicken, Wandauswahl gespeichert; 1883 Tests |
