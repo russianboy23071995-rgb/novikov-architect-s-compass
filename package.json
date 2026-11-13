@@ -255,6 +255,7 @@
     "src/application/drawing/wall-chain.test.ts",
     "src/application/walls/connections.test.ts",
     "src/application/walls/nodes.test.ts",
+    "src/application/walls/node-fillers.test.ts",
     "src/application/walls/t-connections.test.ts",
     "src/application/walls/corner-t.test.ts",
     "src/application/walls/corner-preview.test.ts",
