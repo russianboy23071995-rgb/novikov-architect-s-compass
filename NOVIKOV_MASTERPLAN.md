@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung M1–M3, Kubatur K1–K2 (PR734–PR739), Wandknoten (PR740), Maßkette anklicken mit gespeicherter Wandauswahl (PR741) und Hinweis „Bemaßung nicht mehr aktuell“ (PR742) erledigt. Nutzerentscheidung 13.11.2026: Maßketten rechnen nicht live mit, sondern melden, dass sie veraltet sind (docs/AUTO_BEMASSUNG.md).
-- **Letzter Meilenstein:** Bemaßung D2
+- **Letzter Meilenstein:** Bemaßung D3
 - **Aktiver Einzelauftrag:** keiner – empfohlen PR-N2 (schräge Wandknoten, Knoten bei außermittigen Achsen) oder MCP-Grundgerüst, zuerst Änderungskarte.
 - **Nächster Auftrag:** PR-N2 schräge Wandknoten, MCP-Grundgerüst, PR-B4 und Phase 4; offen daneben: Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 13.11.2026, main nach PR742. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 13.11.2026, main nach PR743. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
