@@ -101,6 +101,7 @@
   },
   "testFiles": [
     "benchmarks/auto-dimension.test.ts",
+    "benchmarks/node-ifc-acceptance.test.ts",
     "src/application/dimensions/auto.test.ts",
     "src/application/commands/text-routing.test.ts",
     "src/application/commands/run.test.ts",

@@ -21,6 +21,7 @@ import { storeyAbove } from "../../domain/storeys/access.ts";
 import type { Point2 } from "../../geometry/primitives/point.ts";
 import { validateSimplePolygon } from "../../geometry/polygons/simple-polygon.ts";
 import { wallBody } from "../../domain/elements/wall/body.ts";
+import { wallNodeFillers } from "../../domain/elements/wall/node-fillers.ts";
 import { validateProject, wallLength } from "../../domain/project/schema.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { doorDinHand, doorOpening, type Door } from "../../domain/elements/door/model.ts";
@@ -284,13 +285,26 @@ export async function writeIfc(
   ])
     add("IFCRELAGGREGATES", `${await guid("aggregate", key!)},$,$,$,${parent},(${child})`);
 
-  const body = (length: number, thickness: number, height: number, points?: readonly Point2[]) => {
+  const body = (
+    length: number,
+    thickness: number,
+    height: number,
+    points?: readonly Point2[],
+    /** Further profiles of the same element, extruded to the same height: the filler pieces
+     * of a wall at an oblique node (docs/WALL_JUNCTIONS.md, F3). */
+    more: readonly (readonly Point2[])[] = [],
+  ) => {
     if (points) {
-      const refs = points.map((p) => point([p.x, p.y]));
-      const curve = add("IFCPOLYLINE", `(${[...refs, refs[0]].join(",")})`);
-      const profile = add("IFCARBITRARYCLOSEDPROFILEDEF", `.AREA.,$,${curve}`);
-      const solid = add("IFCEXTRUDEDAREASOLID", `${profile},${origin},${up},${real(height)}`);
-      const shape = add("IFCSHAPEREPRESENTATION", `${context},'Body','SweptSolid',(${solid})`);
+      const solids = [points, ...more].map((ring) => {
+        const refs = ring.map((p) => point([p.x, p.y]));
+        const curve = add("IFCPOLYLINE", `(${[...refs, refs[0]].join(",")})`);
+        const profile = add("IFCARBITRARYCLOSEDPROFILEDEF", `.AREA.,$,${curve}`);
+        return add("IFCEXTRUDEDAREASOLID", `${profile},${origin},${up},${real(height)}`);
+      });
+      const shape = add(
+        "IFCSHAPEREPRESENTATION",
+        `${context},'Body','SweptSolid',(${solids.join(",")})`,
+      );
       return add("IFCPRODUCTDEFINITIONSHAPE", `$,$,(${shape})`);
     }
     const profilePlacement = add("IFCAXIS2PLACEMENT2D", `${point([length / 2, 0])},$`);
@@ -601,9 +615,24 @@ export async function writeIfc(
     );
     await properties(storey, "storey", floor.id, []);
     const elements: string[] = [];
+    // Filler pieces at oblique wall nodes, by the wall they count to (F3). Only the regular
+    // export of connected walls carries them, like the wall profiles.
+    const fillers = profiles.size ? wallNodeFillers({ storey: floor }) : [];
     for (const wall of floor.walls) {
       const length = wallLength(wall);
       const bodyPosition = wallBody(wall);
+      const ux = (wall.end.x - wall.start.x) / length,
+        uy = (wall.end.y - wall.start.y) / length;
+      // In the frame of the wall, like its profile: x along the axis from the body start.
+      const fillerProfiles = fillers
+        .filter((filler) => filler.wallId === wall.id && profiles.has(wall.id))
+        .map((filler) =>
+          filler.points.map((p) => {
+            const dx = p.x - bodyPosition.start.x,
+              dy = p.y - bodyPosition.start.y;
+            return { x: dx * ux + dy * uy, y: -dx * uy + dy * ux };
+          }),
+        );
       const wallPlacement = placement(
         storeyPlacement,
         bodyPosition.start.x,
@@ -629,7 +658,7 @@ export async function writeIfc(
               (wall.end.y - wall.start.y) / length,
             ),
           )
-        : body(length, wall.thickness, wall.height, profiles.get(wall.id));
+        : body(length, wall.thickness, wall.height, profiles.get(wall.id), fillerProfiles);
       const wallRef = add(
         "IFCWALL",
         `${await guid("wall", wall.id)},$,${label(wall.id)},$,$,${wallPlacement},${wallShape},${label(wall.id)},.NOTDEFINED.`,
