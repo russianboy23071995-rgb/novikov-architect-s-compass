@@ -270,3 +270,56 @@ unverändert. Keine Abnahme im Browser, weil noch nichts das Füllstück anzeigt
 - Der Flächennachweis gilt für mittige Achsen. Bei Achslage „Außen“ ist nur geprüft, dass kein
   falsches Füllstück entsteht.
 - Wand in den Innenwinkel und mehr als vier Wände bleiben abgelehnt.
+
+## Füllstück in Plan, Raumerkennung, 3D und Schnitt (PR-F2, 13.11.2026)
+
+Dritte Stufe der Karte „N2a + Füllstück“. Das Füllstück aus F1 ist jetzt sichtbar und wirksam.
+
+**Raumerkennung:** `enclosedRoomOutline` nimmt die Füllstücke zu den Wandumrissen. Ein Raum,
+der an einem schrägen Knoten angelegt wird, endet an der Ecke, in der sich die Wandflächen
+treffen – nicht mehr in der Lücke. Beispiel Y-Knoten: Der Raum ist ein schlichtes Viereck
+zwischen vier Wandflächen; seine Fläche ist um die 0,013 m² der Lücke kleiner als zuvor.
+
+**Grundriss:** Wand und Füllstück lesen sich als ein Körper.
+
+- Füllung: Das Füllstück wird mit der Schnittfüllung seiner Wand gezeichnet (wie die ganze
+  Wand, ohne einzelne Schichten) und lässt sich als diese Wand anklicken.
+- Kontur: `wallPlanOutlines` entfernt jeden Strich, den eine Wand mit einem Füllstück teilt.
+  Vom Füllstück bleibt nur die Kante, die an keiner sichtbaren Wand liegt – die neue
+  Außenkante, die die Wandfläche bis zur Nachbarwand verlängert. Sie zählt zur Kontur der
+  Wand, zu der das Füllstück gehört.
+- Ist diese Wand ausgeblendet, wird ihr Füllstück nicht gezeichnet.
+
+**3D, Schnitt, Gebäudekörper:** `buildPreviewSolid` nimmt je Füllstück ein Prisma vom Fuß
+seiner Wand bis zu deren Höhe auf (`wallNodeFillerBody`), mit den Flächen dieser Wand. Schnitt
+und Gebäudekörper lesen dieselben Flächen; es gibt dafür keine zweite Stelle.
+
+**Umsetzung:** `rooms/enclosure.ts`, `wall-plan-outline.ts`, `plan-scene.ts` (`fillers` je
+Wand), `PlanSceneRun.tsx`, `storey-solid.ts`, `node-fillers.ts` (`wallNodeFillerBody`).
+
+**Prüfung:**
+
+- `node-fillers-use.test.ts` (3 Tests): Raumumriss mit der richtigen Ecke und Fläche;
+  Konturstriche ohne Naht, die neue Außenkante bei der richtigen Wand, kein Füllstück bei
+  ausgeblendeter Wand; Körper mit dem Volumen der Wände plus Füllstück (0,036 m³ bei 2,80 m),
+  fünf zusätzliche Flächen, rechtwinkliger Knoten unverändert.
+- Insgesamt 1906 Tests. **Prüfsumme der Geometrie unverändert** – bestehende Modelle haben
+  keine Füllstücke.
+- **Abnahme im Browser (13.11.2026):** Y-Knoten aus drei Wänden mit mittiger Achse gezeichnet.
+  Der Knoten ist geschlossen, die Wandfläche läuft ohne Kerbe von Wand zu Wand. Das Füllstück
+  ist als eigene Fläche vorhanden (rund 18 × 17 Bildpunkte), in derselben Füllfarbe wie die
+  Wand. Keine Konsolenfehler.
+
+**Grenzen:**
+
+- **Haarlinie im Bild:** Zwischen zwei aneinanderstoßenden Füllflächen kann der Bildschirm
+  eine sehr feine helle Linie zeigen – wie schon an jeder Gehrung zweier Wände. Sie ist keine
+  Kontur und erscheint nicht im Druck als Strich.
+- **Vorhandene Räume** behalten ihren gespeicherten Umriss, bis sie neu angelegt werden.
+- **Wand mit Schichtaufbau:** Das Füllstück zeigt die Füllung der ganzen Wand, keine Schichten.
+- **Wand an Dach getrimmt:** Das Füllstück reicht bis zur gespeicherten Wandhöhe und folgt der
+  Dachschräge nicht.
+- Fang und Auswahlrahmen kennen das Füllstück nicht: Seine Ecke ist kein Fangpunkt.
+- Im Browser nicht geprüft: 3D-Ansicht und Schnitt (durch Tests am Körper gedeckt), Raum
+  anlegen am Knoten (durch Test gedeckt), Achslage „Außen“.
+- Mengen und IFC folgen mit F3.

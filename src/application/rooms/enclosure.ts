@@ -1,5 +1,6 @@
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { connectedWallContours } from "../../domain/elements/wall/connections.ts";
+import { wallNodeFillers } from "../../domain/elements/wall/node-fillers.ts";
 import { wallBody } from "../../domain/elements/wall/body.ts";
 import { enclosedFace } from "../../geometry/polygons/enclosed-face.ts";
 import type { Point, Project } from "../../domain/project/schema.ts";
@@ -12,7 +13,11 @@ import type { Point, Project } from "../../domain/project/schema.ts";
  */
 export function enclosedRoomOutline(project: Project, point: Point): Point[] {
   const contours = connectedWallContours(project);
-  const rings = storeyOf(project).walls.map((w) => contours.get(w.id) ?? wallBody(w).corners);
+  const rings = [
+    ...storeyOf(project).walls.map((w) => contours.get(w.id) ?? wallBody(w).corners),
+    // The piece that closes an oblique wall node is wall, too (docs/WALL_JUNCTIONS.md, F2).
+    ...wallNodeFillers(project).map((filler) => filler.points),
+  ];
   const face = enclosedFace(rings, point);
   if (!face)
     throw new Error(

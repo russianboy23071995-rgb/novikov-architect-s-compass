@@ -9,6 +9,7 @@ import { workingStoreyElevation } from "../../domain/storeys/elevation.ts";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { connectedWallSolids } from "../../domain/elements/wall/connections.ts";
 import { wallContourSolid } from "../../domain/elements/wall/contour-solid.ts";
+import { wallNodeFillerBody, wallNodeFillers } from "../../domain/elements/wall/node-fillers.ts";
 import { storeyOpenings, type WallOpening } from "../../domain/elements/wall/openings.ts";
 import { wallBody } from "../../domain/elements/wall/body.ts";
 import { validateProject, wallLength } from "../../domain/project/schema.ts";
@@ -213,6 +214,23 @@ export function buildPreviewSolid(project: ModelGeometry, elevation: number): So
             [0, 0, 1],
           );
       }
+  }
+  // Filler pieces at oblique wall nodes (docs/WALL_JUNCTIONS.md, F2): part of their wall in 3D,
+  // in sections and in the building solid.
+  const fillers = wallNodeFillers(project);
+  if (fillers.length) {
+    const heights = new Map(storeyOf(project).walls.map((w) => [w.id, w.height]));
+    for (const filler of fillers) {
+      const body = wallNodeFillerBody(filler, heights.get(filler.wallId)!);
+      solid.faces.push(...body.faces);
+      solid.volume += body.volume;
+      for (const face of body.faces)
+        for (const p of face.vertices)
+          for (const axis of [0, 1, 2] as const) {
+            solid.min[axis] = Math.min(solid.min[axis], p[axis]);
+            solid.max[axis] = Math.max(solid.max[axis], p[axis]);
+          }
+    }
   }
   if (!solid.faces.length) {
     solid.min = [0, 0, 0];

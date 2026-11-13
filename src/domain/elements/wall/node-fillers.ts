@@ -125,3 +125,33 @@ function deriveWallNodeFillers(project: WallGeometry): WallNodeFiller[] {
   }
   return fillers;
 }
+
+type Vertex3 = [number, number, number];
+
+/**
+ * The filler as a body (F2): a prism from the foot of its wall to the wall's height, with the
+ * faces counted to that wall. Local heights like the wall bodies; the caller adds the foot.
+ */
+export function wallNodeFillerBody(filler: WallNodeFiller, height: number) {
+  const ring = filler.points;
+  const at = (p: Point2, z: number): Vertex3 => [p.x, p.y, z];
+  const faces: { wallId: string; vertices: Vertex3[]; normal: Vertex3 }[] = [
+    {
+      wallId: filler.wallId,
+      vertices: [...ring].reverse().map((p) => at(p, 0)),
+      normal: [0, 0, -1],
+    },
+    { wallId: filler.wallId, vertices: ring.map((p) => at(p, height)), normal: [0, 0, 1] },
+    ...ring.map((p, i) => {
+      const q = ring[(i + 1) % ring.length]!;
+      const length = Math.hypot(q.x - p.x, q.y - p.y);
+      return {
+        wallId: filler.wallId,
+        vertices: [at(p, 0), at(q, 0), at(q, height), at(p, height)],
+        // The ring runs counterclockwise: outside is to the right of each edge.
+        normal: [(q.y - p.y) / length, -(q.x - p.x) / length, 0] as Vertex3,
+      };
+    }),
+  ];
+  return { faces, volume: ringArea(ring) * height };
+}
