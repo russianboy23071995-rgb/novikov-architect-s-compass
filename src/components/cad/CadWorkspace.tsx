@@ -39,6 +39,9 @@ import {
 import { CanvasContextMenu, type ContextMenuEntry } from "./CanvasContextMenu";
 import { commandForKey, isCopyToggle, resetHotkeys, setHotkey } from "@/application/hotkeys/keys";
 import { HotkeySettings } from "./HotkeySettings";
+import { McpSettings } from "./McpSettings";
+import { MCP_TOOLS, runMcpTool } from "@/application/mcp/tools";
+import { desktopBridge, type DesktopMcpStatus } from "@/interop/desktop/bridge";
 import { copyTransformed } from "@/application/selection/copy-transform";
 import { CopyCursorBadge } from "./CopyCursorBadge";
 import { useSelectionRotate } from "./useSelectionRotate";
@@ -455,6 +458,9 @@ export function CadWorkspace({
   }, [activeDocumentId]);
   const [penSetsOpen, setPenSetsOpen] = useState(false);
   const [hotkeysOpen, setHotkeysOpen] = useState(false);
+  // MCP connection (docs/MCP.md): desktop program only.
+  const [mcpOpen, setMcpOpen] = useState(false);
+  const [mcpStatus, setMcpStatus] = useState<DesktopMcpStatus | null>(null);
   const [lineCreatorOpen, setLineCreatorOpen] = useState(false);
   const [hatchLibraryOpen, setHatchLibraryOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -1177,6 +1183,35 @@ export function CadWorkspace({
     onMessage: setExportMessage,
     onError: setModelError,
   });
+
+  // MCP connection (docs/MCP.md): a connected AI asks through the desktop program; the app
+  // answers from the model state it shows. A checked command opens as a preview in the command
+  // bar, where the user applies or cancels it. Nothing is changed here.
+  const mcpState = useRef({ project, revision, visibility });
+  mcpState.current = { project, revision, visibility };
+  useEffect(() => {
+    const mcp = desktopBridge()?.mcp;
+    if (!mcp) return;
+    void mcp.status().then((result) => result.ok && setMcpStatus(result.value));
+    return mcp.onCall((call) => {
+      if (call.kind === "list") return mcp.answer(call.id, MCP_TOOLS);
+      const now = mcpState.current;
+      const outcome = runMcpTool(
+        call.name,
+        call.args,
+        { project: now.project, revision: now.revision },
+        { visibility: now.visibility, newId: (kind) => `${kind}-${crypto.randomUUID()}` },
+      );
+      if (outcome.show)
+        setCommandSubmit({
+          request: outcome.show.request,
+          text: `KI: ${outcome.show.title}`,
+          nonce: Date.now(),
+        });
+      setNotice(`KI-Anfrage: ${call.name.replace("novikov_", "")}`);
+      mcp.answer(call.id, { text: outcome.text, isError: outcome.isError });
+    });
+  }, []);
 
   const [notice, setNotice] = useState("Ready");
   // Text being typed at its insertion point (docs/TEXT.md); session state only.
@@ -3910,6 +3945,7 @@ export function CadWorkspace({
         }
         onReset={() => dispatchEditing({ type: "project", project: resetHotkeys(project) })}
       />
+      <McpSettings open={mcpOpen} onClose={() => setMcpOpen(false)} onStatus={setMcpStatus} />
       <CopyCursorBadge active={transformActive && copyMove} />
       {libraryOpen && tool === "library" && (
         <LibraryWindow
@@ -4600,6 +4636,7 @@ export function CadWorkspace({
             onImportImage={() => selectTool("underlay")}
             onCanvasDisplay={() => setDisplaySettingsOpen(true)}
             onHotkeys={() => setHotkeysOpen(true)}
+            onMcp={desktopBridge()?.mcp ? () => setMcpOpen(true) : undefined}
             onLayers={() => {
               cancelInteraction();
               setDemandOpen(false);
@@ -5863,6 +5900,16 @@ export function CadWorkspace({
                     Aktualisieren
                   </Button>
                 </div>
+              )}
+              {mcpStatus?.running && (
+                <button
+                  type="button"
+                  className="absolute right-3 top-12 z-30 rounded-md border border-amber-500/50 bg-popover/90 px-2 py-1 text-[11px] shadow-sm backdrop-blur"
+                  title="Eine KI kann sich mit diesem Programm verbinden und das offene Modell lesen. Klick öffnet die Einstellungen."
+                  onClick={() => setMcpOpen(true)}
+                >
+                  KI-Anschluss an
+                </button>
               )}
               <div
                 className="pointer-events-none absolute left-3 top-12 z-30 rounded border border-border bg-popover/70 px-2 py-1 font-mono text-[9px] text-muted-foreground opacity-0 backdrop-blur transition-opacity data-[visible=true]:opacity-100"

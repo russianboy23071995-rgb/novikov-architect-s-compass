@@ -22,7 +22,7 @@ getestet, angeschlossen wird sie in PR-B3 und PR-B4.
 Nutzerentscheidung 11.11.2026: Wand und Raum per Text anzulegen bringt wenig („das kann ich mit
 drei Klicks selbst“). PR-B3 wird deshalb schlank, ohne die Grammatik „Wand von … nach …“. Als
 Nächstes kommen Fachbefehle mit echtem Nutzen: zuerst die automatische Bemaßung, danach
-NOVIKOV als Werkzeug für KIs über MCP. PR-B4 folgt später.
+NOVIKOV als Werkzeug für KIs über MCP (Teil 1 erledigt, docs/MCP.md). PR-B4 folgt später.
 
 ## PR-B3: Befehlszeile und Sprache über den Ausführer
 
