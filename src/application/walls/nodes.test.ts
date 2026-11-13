@@ -157,3 +157,102 @@ test("dragging an end away from the node", () => {
   assert.deepEqual(relations(left), { joins: ["bc"], tees: [] });
   valid(left);
 });
+
+// PR-N2a (docs/WALL_JUNCTIONS.md): the node cases worked through on 13.11.2026, kept as they are.
+const NODE: [number, number] = [4, 0];
+/** A wall from the node in a direction (degrees, counterclockwise from east), 4 m long. */
+const ray = (id: string, degrees: number, thickness = 0.3, bodyOffset?: number) => {
+  const end: [number, number] = [
+    Math.round((4 + 4 * Math.cos((degrees * Math.PI) / 180)) * 1000) / 1000,
+    Math.round(4 * Math.sin((degrees * Math.PI) / 180) * 1000) / 1000,
+  ];
+  return { ...wall(id, NODE, end, thickness), ...(bodyOffset !== undefined ? { bodyOffset } : {}) };
+};
+const outer = (id: string, a: [number, number], b: [number, number]) => ({
+  ...wall(id, a, b, 0.36),
+  bodyOffset: 0.18,
+});
+
+test("oblique and eccentric nodes that work: one pair, the others butt against it", () => {
+  const cases: [string, ReturnType<typeof wall>[], string[]][] = [
+    ["Y 120°", [ray("a", 180), ray("b", 60), ray("c", -60)], ["c>b"]],
+    ["Y 90/135/135", [ray("a", 180), ray("b", 45), ray("c", -45)], ["c>b"]],
+    ["L + 45° nach außen", [ray("a", 180), ray("b", 90), ray("c", -45)], ["c>b"]],
+    ["L + 30° nach außen", [ray("a", 180), ray("b", 90), ray("c", 30)], ["c>b"]],
+    ["gerade + 45°", [ray("a", 180), ray("c", 0), ray("b", 45)], ["b>a"]],
+    ["gerade + 30°", [ray("a", 180), ray("c", 0), ray("b", 30)], ["b>a"]],
+    ["schräge Ecke 60° + dritte", [ray("a", 180), ray("b", 120), ray("c", 0)], ["c>b"]],
+    ["schräges Kreuz", [ray("a", 180), ray("b", 60), ray("c", 0), ray("d", -120)], ["c>b", "d>a"]],
+    [
+      "dicke Wand an dünner Ecke",
+      [ray("a", 180, 0.2), ray("b", 90, 0.2), ray("c", 0, 0.5)],
+      ["c>b"],
+    ],
+    [
+      "Achse außen: L + Außenwand",
+      [outer("a", [0, 0], [4, 0]), outer("b", [4, 0], [4, 3]), outer("c", [4, 0], [8, 0])],
+      ["c>b"],
+    ],
+    [
+      "Achse außen: L + Innenwand",
+      [outer("a", [0, 0], [4, 0]), outer("b", [4, 0], [4, 3]), wall("c", [4, 0], [4, -3], 0.115)],
+      ["c>a"],
+    ],
+    [
+      "Achse außen: gerade + Innenwand innen",
+      [outer("a", [0, 0], [4, 0]), outer("c", [4, 0], [8, 0]), wall("b", [4, 0], [4, 3], 0.115)],
+      ["b>a"],
+    ],
+    [
+      "Achse außen: gerade + Innenwand außen",
+      [outer("a", [0, 0], [4, 0]), outer("c", [4, 0], [8, 0]), wall("b", [4, 0], [4, -3], 0.115)],
+      ["b>a"],
+    ],
+  ];
+  for (const [name, walls, tees] of cases) {
+    const p = build(...walls);
+    assert.equal(storeyOf(p).wallJoins.length, 1, name);
+    assert.deepEqual(relations(p).tees, tees, name);
+    assert.equal(connectedWallSolids(p).length, walls.length, name);
+    valid(p);
+  }
+});
+
+test("what a node cannot take is refused in plain words; the model stays", () => {
+  // A wall into the inside angle of a corner.
+  const corner = build(ray("a", 180), ray("b", 90));
+  assert.throws(
+    () => addWall(corner, ray("c", 135)),
+    /Wandknoten: Die neue Wand läge auf einer Wand des Knotens oder liefe in den Innenwinkel/,
+  );
+  // A wall along a wall of the node.
+  assert.throws(() => addWall(corner, wall("c", NODE, [4, 2])), /Wandknoten: Die neue Wand läge/);
+  assert.deepEqual(relations(corner), { joins: ["ab"], tees: [] });
+  // A fifth wall.
+  const cross = build(ray("a", 180), ray("b", 90), ray("c", 0), ray("d", -90));
+  assert.throws(
+    () => addWall(cross, ray("e", 45)),
+    /Wandknoten: An dieser Wandfläche stößt am Knoten schon eine Wand an.*Mehr als vier Wände/,
+  );
+  assert.equal(storeyOf(cross).walls.length, 4);
+});
+
+test("axis on the wall face: after a wall leaves, the walls whose bodies touch form the pair", () => {
+  // Bodies: a above its axis to the west, b east of its axis going down, c above its axis to
+  // the east, d west of its axis going up. b and d share the axis line but touch in one point.
+  const a = outer("a", [0, 0], [4, 0]);
+  const b = outer("b", [4, 0], [4, -3]);
+  const c = outer("c", [4, 0], [8, 0]);
+  const d = outer("d", [4, 0], [4, 3]);
+  const node = build(a, b, c, d);
+  valid(node);
+  const left = remove(node, ["a"]);
+  valid(left);
+  const { joins, tees } = relations(left);
+  assert.equal(joins.length, 1);
+  assert.notDeepEqual(joins, ["bd"]);
+  assert.equal(tees.length, 1);
+  assert.equal(connectedWallSolids(left).length, 3);
+  // With centred axes the straight pair still wins (unchanged from PR-N1).
+  assert.deepEqual(relations(remove(build(A, B, C, D), ["a"])), { joins: ["bd"], tees: ["c>b"] });
+});

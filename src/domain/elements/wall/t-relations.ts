@@ -31,7 +31,7 @@ export function tConnectionContours(
   );
   const joined = new Set(occupied);
   const pairs = new Set<string>();
-  const contacts = new Map<string, { side: number; min: number; max: number }[]>();
+  const contacts = new Map<string, { side: number; min: number; max: number; node: boolean }[]>();
   const contours = new Map<string, { x: number; y: number }[]>();
   // Walls that butt against a wall node (Mehrfachanschluss), checked against the node below.
   const nodes: { incoming: NonNullable<ReturnType<typeof walls.get>>; point: Point }[] = [];
@@ -83,15 +83,25 @@ export function tConnectionContours(
     const positions = result.geometry.contact.map(
       (p) => ((p.x - host.start.x) * dx + (p.y - host.start.y) * dy) / length,
     );
-    const contact = { side, min: minOf(positions), max: maxOf(positions) };
+    const contact = {
+      side,
+      min: minOf(positions),
+      max: maxOf(positions),
+      node: result.geometry.atEnd,
+    };
     const previous = contacts.get(host.id) ?? [];
-    if (
-      previous.some((c) => {
-        const overlap = Math.min(c.max, contact.max) - Math.max(c.min, contact.min);
-        return c.side === side && overlap > 0 && !coordinatesCompatible(overlap, 0);
-      })
-    )
-      throw new Error("T-Anschlüsse auf derselben Wandseite dürfen sich nicht überschneiden.");
+    const clash = previous.find((c) => {
+      const overlap = Math.min(c.max, contact.max) - Math.max(c.min, contact.min);
+      return c.side === side && overlap > 0 && !coordinatesCompatible(overlap, 0);
+    });
+    if (clash)
+      throw new Error(
+        clash.node || contact.node
+          ? // Two walls butt against the same face at a wall node (PR-N2a): the fifth wall of a
+            // cross, or two walls at a very acute angle.
+            "Wandknoten: An dieser Wandfläche stößt am Knoten schon eine Wand an, die neue würde sie überlappen. Mehr als vier Wände oder zwei Wände in sehr spitzem Winkel sind an einem Knoten noch nicht möglich."
+          : "T-Anschlüsse auf derselben Wandseite dürfen sich nicht überschneiden.",
+      );
     previous.push(contact);
     contacts.set(host.id, previous);
     // A host keeps its ring (its own trims stay); the incoming wall takes this trim at one end.

@@ -160,3 +160,55 @@ Wände, die bleiben, neu.
   beim T-Stoß nur im Grundriss.
 - Im Browser nicht geprüft: Verschieben am Knoten, Fenster in Knotenwänden, 3D-Ansicht. Diese
   Fälle decken die Tests ab, soweit oben genannt.
+
+## Wandknoten: klare Meldungen und Paarbildung nach Wandkörper (PR-N2a, 13.11.2026)
+
+Erste Stufe der Karte „N2a + Füllstück“ (Nutzerentscheidung 13.11.2026). Die Wände bleiben
+Vierecke; die Lücke am schrägen Knoten schließen die Stufen F1–F3 mit einem berechneten
+Füllstück.
+
+**Befund vor dem Bau:** 15 Knotenfälle durchgerechnet. 13 gehen (Y-Knoten, schräges Kreuz,
+schräge Ecke plus dritte Wand, gerader Stoß plus schräge Wand, dicke Wand an dünner Ecke,
+Achslage „Außen“ mit Innenwand auf beiden Seiten). 2 werden abgelehnt.
+
+**Meldungen:** Was ein Knoten nicht aufnehmen kann, sagt das Programm jetzt in klaren Worten.
+
+- Wand in den Innenwinkel einer Ecke oder auf einer Wand des Knotens: „Wandknoten: Die neue
+  Wand läge auf einer Wand des Knotens oder liefe in den Innenwinkel der Ecke. Das ist noch
+  nicht möglich. Die Wand in eine andere Richtung führen oder kurz vor dem Knoten enden
+  lassen.“
+- Fünfte Wand oder zwei Wände in sehr spitzem Winkel: „Wandknoten: An dieser Wandfläche stößt
+  am Knoten schon eine Wand an, die neue würde sie überlappen. Mehr als vier Wände oder zwei
+  Wände in sehr spitzem Winkel sind an einem Knoten noch nicht möglich.“
+- Abseits eines Knotens bleiben die bisherigen Meldungen des T-Anschlusses.
+
+**Paarbildung:** Verlässt eine Wand des Paars den Knoten, bilden jetzt die zwei Wände das neue
+Paar, deren **Wandkörper** am meisten aneinanderliegen – nicht mehr einfach zwei Wände auf einer
+Achslinie.
+
+- Anlass: Bei Achslage „Außen“ liegt der Wandkörper neben der Achse. Zwei Wände auf einer
+  Achslinie können sich dann nur in einem Punkt berühren; als Paar standen sie versetzt
+  nebeneinander.
+- Maß: Jeder Wandkörper wird über den Knoten hinaus um die größte Wandstärke verlängert; die
+  Überdeckung zweier Körper zählt. Bei Gleichstand gewinnt wie bisher der gerade Stoß.
+- Bei mittigen Achsen ändert sich nichts.
+
+**Umsetzung:** `corner-t-contact.ts` und `t-relations.ts` (Meldungen am Knoten),
+`node-repair.ts` (Paarbildung mit `overlapPieces`).
+
+**Prüfung:**
+
+- `nodes.test.ts` (jetzt 13 Tests): die 13 funktionierenden Fälle mit Paar, Anstoß und
+  Wandkörpern; die abgelehnten Fälle mit Meldung und unverändertem Modell; Paarbildung bei
+  Achslage „Außen“ und unverändert bei mittigen Achsen.
+- Insgesamt 1898 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (13.11.2026), Außenwände mit Achslage „Außen“:** L-Ecke, dritte und
+  vierte Wand am Knoten. Fünfte Wand schräg: Die neue Meldung steht im Eingabefeld, nichts
+  wird gezeichnet. Linke Wand gelöscht: Die Wand nach unten und die Wand nach rechts bilden
+  eine saubere Ecke mit Gehrung (vorher standen zwei Wände versetzt). Rückgängig stellt alles
+  wieder her.
+
+**Offen (Stufen F1–F3):** Lücke im Wandkörper am schrägen Knoten, dadurch Raumfläche rund
+0,013 m² zu groß und Wandvolumen rund 0,04 m³ zu klein je Y-Knoten (30-cm-Wände, 120°).
+Wand in den Innenwinkel und mehr als vier Wände bleiben abgelehnt (bräuchten Wandenden mit
+Spitze, N2b).

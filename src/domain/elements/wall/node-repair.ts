@@ -1,4 +1,6 @@
 import { cornerHeightRule } from "./heights.ts";
+import { wallBody } from "./body.ts";
+import { overlapPieces, ringArea } from "../../../geometry/polygons/overlap.ts";
 import type { Point, Wall } from "../../project/schema.ts";
 
 type End = { wallId: string; endpoint: 0 | 1 };
@@ -14,7 +16,9 @@ const endKey = (end: End) => JSON.stringify([end.wallId, end.endpoint]);
  * joint plus walls that butt against it. When a wall of the pair leaves the node (deleted, moved
  * or its end dragged away), the walls that stay are connected again:
  *
- * - no pair left: two of the remaining ends form the new pair, a straight pair first;
+ * - no pair left: two of the remaining ends form the new pair – the two whose wall bodies
+ *   lie against each other most (PR-N2a: with an axis on a wall face the bodies of two walls
+ *   on one line may not touch at all), a straight pair first among equals;
  * - every other end butts against the pair like a newly drawn wall.
  *
  * Only the given points are touched. `group` separates walls that must not be connected to each
@@ -72,8 +76,34 @@ export function repairWallNodes(
           .flatMap((a, i) => free.slice(i + 1).map((b) => [a, b] as const))
           // Two walls on one line in the same direction cannot be joined.
           .filter(([a, b]) => fits(a, b) && (turn(a, b) > 1e-6 || opposite(a, b)));
-        const pair =
-          pairs.find(([a, b]) => turn(a, b) <= 1e-6) ?? (pairs.length ? pairs[0] : undefined);
+        // The body of a wall, run on past the node by the thickness of the thicker wall: two
+        // walls that meet there overlap, two that only share the axis point do not.
+        const reach = Math.max(0, ...free.map((end) => walls.get(end.wallId)!.thickness));
+        const body = (end: End) => {
+          const wall = walls.get(end.wallId)!;
+          const length = Math.hypot(far(end).x - p.x, far(end).y - p.y);
+          const beyond = {
+            x: p.x - ((far(end).x - p.x) / length) * reach,
+            y: p.y - ((far(end).y - p.y) / length) * reach,
+          };
+          return wallBody(
+            end.endpoint === 0 ? { ...wall, start: beyond } : { ...wall, end: beyond },
+          ).corners;
+        };
+        const contact = (a: End, b: End) =>
+          overlapPieces(body(a), body(b)).reduce((sum, piece) => sum + ringArea(piece), 0);
+        const ranked = pairs
+          .map((pair) => ({
+            pair,
+            contact: contact(pair[0], pair[1]),
+            straight: turn(pair[0], pair[1]) <= 1e-6,
+          }))
+          .sort(
+            (x, y) =>
+              (Math.abs(y.contact - x.contact) > 1e-9 ? y.contact - x.contact : 0) ||
+              Number(y.straight) - Number(x.straight),
+          );
+        const pair = ranked[0]?.pair;
         if (!pair) continue;
         const sorted = [...pair].sort((a, b) => endKey(a).localeCompare(endKey(b)));
         joins.push({ first: sorted[0]!, second: sorted[1]! });
