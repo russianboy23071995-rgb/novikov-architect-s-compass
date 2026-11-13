@@ -7,6 +7,7 @@ import {
 import { storeyOf, replaceStorey } from "../../domain/storeys/access.ts";
 import { reconcileTJunctions } from "../../domain/elements/wall/t-relations.ts";
 import { reconcileWallJoins } from "../../domain/elements/wall/connections.ts";
+import { repairWallNodes } from "../../domain/elements/wall/node-repair.ts";
 import { assertAxisInside, offsetAtThickness } from "../../domain/elements/wall/axis-position.ts";
 import type { WallSolidReuse } from "../../domain/elements/wall/connections.ts";
 import type { Project, Wall } from "../../domain/project/schema.ts";
@@ -90,9 +91,23 @@ export function updateWall(
   );
   const reconciled = axisChanged ? reconcileTJunctions(proposed, wallId, intent) : proposed;
   // Output ownership never skips validation; the factory validates and owns in one step.
-  const result = axisChanged
+  const joined = axisChanged
     ? reconcileWallJoins(reconciled, wallId, previous, tPartners)
     : reconciled;
+  // Walls that stay at a wall node the changed end has left are connected again.
+  const left = (["start", "end"] as const)
+    .filter(
+      (k) => changes[k] && (changes[k]!.x !== previous[k].x || changes[k]!.y !== previous[k].y),
+    )
+    .map((k) => previous[k]);
+  const result = left.length
+    ? {
+        ...replaceStorey(joined, {
+          ...storeyOf(joined),
+          ...repairWallNodes(storeyOf(joined), left),
+        }),
+      }
+    : joined;
   return resultMode === "owned"
     ? createProjectSnapshot(result, reuse, isOwnedProjectSnapshot(project) ? project : undefined)
     : validateLike(project, result, reuse);

@@ -33,6 +33,7 @@ export function reconcileWallJoins(
       b = walls.get(join.second.wallId);
     return a && b && same(point(a, join.first.endpoint), point(b, join.second.endpoint));
   });
+  const tJunctions = [...storeyOf(project).wallTJunctions];
   for (const endpoint of [0, 1] as const) {
     const first = { wallId: changedId, endpoint };
     const p = point(changed, endpoint);
@@ -57,19 +58,48 @@ export function reconcileWallJoins(
           )
           .map((e) => ({ wallId: w.id, endpoint: e })),
       );
-    if (candidates.length > 1)
+    if (!candidates.length) continue;
+    const joined = (end: WallEnd) =>
+      joins.some((j) => [key(j.first), key(j.second)].includes(key(end)));
+    if (joined(first)) continue;
+    if (candidates.length === 1 && !joined(candidates[0]!)) {
+      const ends = [first, candidates[0]!].sort((a, b) => key(a).localeCompare(key(b)));
+      joins.push({ first: ends[0]!, second: ends[1]! });
+      continue;
+    }
+    // Several free ends at one point form no pair to butt against: still ambiguous.
+    if (!candidates.some(joined))
       throw new Error(
         "Mehrere Wandachsen am selben Punkt: Mehrfachanschluss noch nicht unterstützt.",
       );
-    if (!candidates.length) continue;
-    const second = candidates[0]!;
-    if (joins.some((j) => [key(j.first), key(j.second)].includes(key(first)))) continue;
-    if (joins.some((j) => [key(j.first), key(j.second)].includes(key(second))))
-      throw new Error("Dieses Achsende ist bereits verbunden.");
-    const ends = [first, second].sort((a, b) => key(a).localeCompare(key(b)));
-    joins.push({ first: ends[0]!, second: ends[1]! });
+    // Wall node (docs/WALL_JUNCTIONS.md, Mehrfachanschluss): the point already carries a corner
+    // or a straight joint. The new end butts against the side face of the wall at the node
+    // that it meets most squarely, like a T on that wall's end.
+    if (tJunctions.some((r) => r.incoming.wallId === changedId && r.incoming.endpoint === endpoint))
+      continue;
+    const far = point(changed, endpoint === 0 ? 1 : 0);
+    const turn = (end: WallEnd) => {
+      const w = walls.get(end.wallId)!;
+      const other = point(w, end.endpoint === 0 ? 1 : 0);
+      const a = { x: far.x - p.x, y: far.y - p.y },
+        b = { x: other.x - p.x, y: other.y - p.y };
+      return Math.abs(a.x * b.y - a.y * b.x) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y));
+    };
+    const host = candidates
+      .filter(joined)
+      .map((end) => ({ end, turn: turn(end) }))
+      .sort((a, b) => b.turn - a.turn)[0]!;
+    if (host.turn <= 1e-6)
+      throw new Error("Wandknoten: An diesem Punkt liegt bereits eine Wand in dieser Richtung.");
+    tJunctions.push({ hostWallId: host.end.wallId, incoming: first });
   }
-  return { ...replaceStorey(project, { ...storeyOf(project), wallJoins: joins }) };
+  return {
+    ...replaceStorey(project, {
+      ...storeyOf(project),
+      wallJoins: joins,
+      wallTJunctions: tJunctions,
+    }),
+  };
 }
 
 // Contours of one snapshot or scope, shared by snapping, selection shapes, plan outline and
@@ -85,9 +115,21 @@ export function connectedWallContours(project: WallGeometry): ReadonlyMap<string
 
 function deriveConnectedWallContours(project: WallGeometry) {
   const walls = new Map(storeyOf(project).walls.map((w) => [w.id, w]));
+  // Ends that butt against a wall node as a T are not part of the corner at that point.
+  const cornered = new Set(
+    storeyOf(project).wallJoins.flatMap((j) => [key(j.first), key(j.second)]),
+  );
+  const butting = new Set(
+    storeyOf(project)
+      .wallTJunctions.map((r) => key(r.incoming as WallEnd))
+      // An end in a corner and in a T is refused as such below, not hidden here.
+      .filter((k) => !cornered.has(k)),
+  );
   const counts = new Map<string, number>();
   for (const wall of walls.values())
-    for (const p of [wall.start, wall.end]) {
+    for (const endpoint of [0, 1] as const) {
+      if (butting.has(key({ wallId: wall.id, endpoint }))) continue;
+      const p = point(wall, endpoint);
       const k = JSON.stringify([p.x, p.y, wallBase(wall)]);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }

@@ -8,6 +8,8 @@ import type { Point, Project } from "../../project/schema.ts";
 import { inspectTPair } from "./t-pair.ts";
 import { coordinatesCompatible, pointsCompatible } from "../../../geometry/tolerances/model.ts";
 import { validateSimplePolygon } from "../../../geometry/polygons/simple-polygon.ts";
+import { measureHalfPlane } from "../../../geometry/projections/half-plane.ts";
+import { wallBody } from "./body.ts";
 
 export type TJunction = Project["storeys"][number]["wallTJunctions"][number];
 
@@ -27,9 +29,12 @@ export function tConnectionContours(
       end(j.second.wallId, j.second.endpoint),
     ]),
   );
+  const joined = new Set(occupied);
   const pairs = new Set<string>();
   const contacts = new Map<string, { side: number; min: number; max: number }[]>();
   const contours = new Map<string, { x: number; y: number }[]>();
+  // Walls that butt against a wall node (Mehrfachanschluss), checked against the node below.
+  const nodes: { incoming: NonNullable<ReturnType<typeof walls.get>>; point: Point }[] = [];
   for (const relation of storeyOf(project).wallTJunctions) {
     const host = walls.get(relation.hostWallId),
       incoming = walls.get(relation.incoming.wallId);
@@ -43,10 +48,18 @@ export function tConnectionContours(
     assertWallsOverlapVertically(host, incoming);
     occupied.add(incomingEnd);
     pairs.add(`${host.id}>${incoming.id}`);
+    // A wall node: the incoming end lies on a host end that is joined to another wall.
+    const anchorPoint = relation.incoming.endpoint === 0 ? incoming.start : incoming.end;
+    const hostEndJoined = ([0, 1] as const).some(
+      (e) =>
+        pointsCompatible(anchorPoint, e === 0 ? host.start : host.end) &&
+        joined.has(end(host.id, e)),
+    );
     const result = inspectTPair(
       host,
       { wall: incoming, endpoint: relation.incoming.endpoint },
       storeyOpenings(storeyOf(project)),
+      hostEndJoined,
     );
     validateCornerTContact(
       project,
@@ -54,7 +67,13 @@ export function tConnectionContours(
       result.geometry.incoming.points,
       result.geometry.contact,
       cornerContours,
+      result.geometry.atEnd,
     );
+    if (result.geometry.atEnd)
+      nodes.push({
+        incoming,
+        point: relation.incoming.endpoint === 0 ? incoming.start : incoming.end,
+      });
     const dx = host.end.x - host.start.x,
       dy = host.end.y - host.start.y;
     const length = Math.hypot(dx, dy);
@@ -91,6 +110,24 @@ export function tConnectionContours(
       contours.set(incoming.id, ring);
     }
   }
+  // A wall at a node may touch the other walls that end there, never overlap them: what cannot
+  // be formed with butt joints (most oblique nodes) is refused with its reason.
+  for (const { incoming, point } of nodes) {
+    const ringOf = (id: string) =>
+      contours.get(id) ?? cornerContours.get(id) ?? wallBody(walls.get(id)!).corners;
+    const own = ringOf(incoming.id);
+    const apart = (a: Point[], b: Point[]) =>
+      a.some((p, i) => measureHalfPlane(b, a[(i + 1) % a.length]!, p).relation !== "outside");
+    for (const other of walls.values()) {
+      if (other.id === incoming.id) continue;
+      if (!pointsCompatible(other.start, point) && !pointsCompatible(other.end, point)) continue;
+      const ring = ringOf(other.id);
+      if (!apart(own, ring) && !apart(ring, own))
+        throw new Error(
+          "Wandknoten: Die Wand überlappt eine andere Wand am Knoten. Schräge Knoten sind noch nicht möglich.",
+        );
+    }
+  }
   return contours;
 }
 
@@ -114,6 +151,15 @@ export function reconcileTJunctions(
       x: host.start.x + (dx * distance) / length,
       y: host.start.y + (dy * distance) / length,
     };
+    // A wall node: the T sits on a host end that is joined to another wall, and stays while
+    // the ends coincide. On a free host end it is no T (two walls form a corner or nothing).
+    const atHostEnd = ([0, 1] as const).find((e) =>
+      pointsCompatible(anchor, e === 0 ? host.start : host.end),
+    );
+    if (atHostEnd !== undefined)
+      return storeyOf(project).wallJoins.some((j) =>
+        [j.first, j.second].some((x) => x.wallId === host.id && x.endpoint === atHostEnd),
+      );
     return (
       distance > 0 &&
       distance < length &&

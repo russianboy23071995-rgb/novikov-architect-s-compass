@@ -22,6 +22,7 @@ import {
   prepareDetachedEndSolids,
 } from "../elements/wall/connections.ts";
 import { wallBody } from "../elements/wall/body.ts";
+import { repairWallNodes } from "../elements/wall/node-repair.ts";
 import { hatchSchema } from "../elements/hatch/model.ts";
 import { slabSchema } from "../elements/slab/model.ts";
 import { slabOpeningProblem, slabOpeningSchema } from "../elements/slab/opening.ts";
@@ -185,12 +186,36 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
   };
   freeze(affected);
   const movingWalls = storeyOf(affected).walls.filter((w) => ids.has(w.id));
-  const retainedJoins = s.wallJoins.filter(
-    (j) => ids.has(j.first.wallId) === ids.has(j.second.wallId),
+  // Connections between moving and stationary walls dissolve. At a wall node the walls of each
+  // side are connected again among themselves (docs/WALL_JUNCTIONS.md, Mehrfachanschluss).
+  const endPoint = (e: { wallId: string; endpoint: 0 | 1 }) =>
+    e.endpoint === 0 ? byWall.get(e.wallId)!.start : byWall.get(e.wallId)!.end;
+  const { wallJoins: retainedJoins, wallTJunctions: retainedTees } = repairWallNodes(
+    {
+      walls: s.walls,
+      wallJoins: s.wallJoins.filter((j) => ids.has(j.first.wallId) === ids.has(j.second.wallId)),
+      wallTJunctions: s.wallTJunctions.filter(
+        (j) => ids.has(j.hostWallId) === ids.has(j.incoming.wallId),
+      ),
+    },
+    [
+      ...s.wallJoins
+        .filter((j) => ids.has(j.first.wallId) !== ids.has(j.second.wallId))
+        .map((j) => endPoint(j.first)),
+      ...s.wallTJunctions
+        .filter((j) => ids.has(j.hostWallId) !== ids.has(j.incoming.wallId))
+        .map((j) => endPoint(j.incoming)),
+    ],
+    (id) => ids.has(id),
   );
-  const retainedTees = s.wallTJunctions.filter(
-    (j) => ids.has(j.hostWallId) === ids.has(j.incoming.wallId),
+  // Ends that butt against a wall as a T are not part of the corner at their point.
+  const butting = new Set(
+    retainedTees.map((j) => JSON.stringify([j.incoming.wallId, j.incoming.endpoint])),
   );
+  const endsOf = (wall: Wall) =>
+    ([0, 1] as const)
+      .filter((e) => !butting.has(JSON.stringify([wall.id, e])))
+      .map((e) => (e === 0 ? wall.start : wall.end));
   const localJoins = retainedJoins.filter((j) => walls.has(j.first.wallId));
   const localTees = retainedTees.filter((j) => walls.has(j.hostWallId));
   // B3: a mirrored wall swaps start and end, so its join ends swap their index too.
@@ -209,7 +234,7 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
   };
   const counts = new Map<string, number>();
   for (const wall of s.walls)
-    for (const p of [wall.start, wall.end]) {
+    for (const p of endsOf(wall)) {
       const key = pointKey(p, wallBase(wall));
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
@@ -305,7 +330,7 @@ function prepareStoreyTranslation(base: Project, selectedIds: readonly string[])
       changedCounts.set(key, (changedCounts.get(key) ?? 0) + change);
     };
     for (const wall of movingWalls)
-      for (const p of [wall.start, wall.end]) {
+      for (const p of endsOf(wall)) {
         changeCount(p, -1, wallBase(wall));
         changeCount(translate(p), 1, wallBase(wall));
       }

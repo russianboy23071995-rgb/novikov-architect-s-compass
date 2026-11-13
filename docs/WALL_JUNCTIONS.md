@@ -17,7 +17,7 @@
 | überlappende T-Kontakte auf derselben Hauptwandseite | abgelehnt | weiterhin abgelehnt                                                                                                                  |
 | gleiche Fußhöhe beider Wände                         | Pflicht   | weiterhin Pflicht                                                                                                                    |
 | schräger T-Anschluss                                 | abgelehnt | weiterhin abgelehnt (eigener Auftrag)                                                                                                |
-| Mehrfachknoten (3+ Achsenden an einem Punkt)         | abgelehnt | weiterhin abgelehnt                                                                                                                  |
+| Mehrfachknoten (3+ Achsenden an einem Punkt)         | abgelehnt | seit 13.11.2026 möglich: Wandknoten, siehe unten                                                                                     |
 | T-Hauptwand mit schräger Ecke                        | abgelehnt | weiterhin abgelehnt                                                                                                                  |
 
 Die strenge rechtwinklige Ecke für die Einzel-/IFC-Abnahme (`deriveRightAngleCorner`) und die Einzelvorschau eines T-Paars (`resolveIsolatedTPair`) bleiben auf isolierte Paare gleicher Maße beschränkt; sie stellen andere Anschlüsse nicht dar.
@@ -39,7 +39,7 @@ Die strenge rechtwinklige Ecke für die Einzel-/IFC-Abnahme (`deriveRightAngleCo
 
 - **Befund Tür setzen bei kleinem Maßstab:** Im Schullauf l (ganzer dreiflügeliger Bau im Bild, etwa 0,12 m je Bildpunkt) trifft der Klick die 24-cm-Trennwand nicht; die Platzierung meldet „Zum Platzieren eine sichtbare Wand anfahren.“ Ursache: `findOpeningHost` verlangt, dass der Punkt im Wandkörper liegt (halbe Wandstärke), ohne Bildschirmtoleranz – eine 24-cm-Wand ist hier knapp 2 Bildpunkte breit. Mit 30 cm traf der Lauf vorher, bei s (größerer Maßstab) trifft er weiterhin. Keine Folge der Anschlussänderung, sondern eine bestehende Bedienlücke, die dünne Wände sichtbar machen (eigener kleiner Auftrag: Treffertoleranz in Bildpunkten – mit PR466 behoben, Schullauf l danach 34/34).
 
-- Schräge T-Anschlüsse, Mehrfachknoten und gemeinsames Ändern von Wandgruppen bleiben eigene Aufträge.
+- Schräge T-Anschlüsse und gemeinsames Ändern von Wandgruppen bleiben eigene Aufträge. Mehrfachknoten: siehe „Wandknoten“ unten.
 - Der IFC-Export schreibt weiterhin keine Anschlussbeziehungen (IfcRelConnectsPathElements); die Wandkörper tragen die zugeschnittenen Konturen. Archicad-Abnahme der T-Anschlüsse steht weiterhin aus.
 - Bei einer Ecke mit unterschiedlicher Höhe steht die Gehrungsfläche nicht mehr zur Verfügung; die Fuge liegt auf der Innenfläche der höheren Wand.
 
@@ -81,3 +81,82 @@ Browser (Startprojekt): Wand mit mittiger Achse als T an wall-1 gezeichnet, „K
 
 - Nur Grundriss: Konturen, 3D, IFC, Schnitt und Mengen behalten den einfachen Stoß. Der Materialauszug zählt den Putz der Hauptwand am Stoß weiter mit (je Stoß Kernbreite × Putzdicke × Höhe, z. B. 0,24 × 0,015 × 2,8 m ≈ 0,01 m³).
 - Ecken mit ungleichen Aufbauten werden nicht nach Vorrang verschnitten.
+
+## Wandknoten – drei und vier Wände an einem Punkt (PR-N1, 13.11.2026)
+
+**Anlass (Nutzerauftrag 13.11.2026):** An eine vorhandene L-Ecke ließ sich keine weitere Wand
+anschließen. Die Meldung lautete „Mehrere Wandachsen am selben Punkt: Mehrfachanschluss noch
+nicht unterstützt“.
+
+**Regel:** Ein Wandknoten besteht aus **einem Paar** und **anstoßenden Wänden**.
+
+- Das Paar ist die vorhandene Ecke oder der gerade Stoß zweier Wände. Es bleibt, wie es ist.
+- Jede weitere Wand, die an diesem Punkt endet, stößt stumpf an die Seitenfläche einer Wand des
+  Paars – wie ein T-Anschluss, nur am Wandende statt in der Wandmitte.
+- Hauptwand ist die Wand des Paars, auf die die neue Wand am ehesten **quer** trifft.
+- Die anstoßende Wand darf die anderen Wände am Knoten berühren, aber nicht überlappen.
+
+**Was geht:**
+
+- L-Ecke + dritte Wand, Kreuz aus vier Wänden, gerader Stoß + Querwand.
+- Dünne, dicke und schräge dritte Wände, solange sie keine andere Wand überlappen.
+- Wandstärke jeder Wand am Knoten ändern.
+- Speichern und Laden: Der Knoten steht in den vorhandenen Listen `wallJoins` und
+  `wallTJunctions`. **Kein neues Dateiformat.**
+
+**Löschen, Verschieben, Ende wegziehen:** Verlässt eine Wand den Knoten, verbinden sich die
+Wände, die bleiben, neu.
+
+- Fehlt eine Wand des Paars, bilden zwei der übrigen Wände das neue Paar – zuerst zwei Wände
+  auf einer Linie (gerader Stoß), sonst eine Ecke. Die anderen stoßen wieder an.
+- Beispiel Kreuz: Die westliche Wand wird gelöscht. Nord- und Südwand bilden einen geraden
+  Stoß, die Ostwand stößt an.
+- Werden mehrere Wände des Knotens zusammen verschoben, gilt dasselbe für beide Gruppen
+  getrennt: die bewegten unter sich, die stehenden unter sich.
+- Wird der ganze Knoten verschoben, bleibt er unverändert.
+
+**Abgelehnt, mit Begründung:**
+
+- Eine Wand in derselben Richtung wie eine Wand des Knotens (sie läge auf ihr).
+- Eine Wand, die eine andere Wand am Knoten überlappt: „Wandknoten: Die Wand überlappt eine
+  andere Wand am Knoten. Schräge Knoten sind noch nicht möglich.“
+- Mehrere **freie** Wandenden an einem Punkt ohne Paar (nur durch gelöste Anschlüsse möglich):
+  weiterhin „Mehrfachanschluss noch nicht unterstützt“.
+- Eine Wand so verschieben, dass ihr Ende auf einem vorhandenen Knoten oder einer Ecke landet:
+  weiterhin abgelehnt. Die Wand dorthin **zeichnen** oder ihr **Ende dorthin ziehen** geht.
+
+**Umsetzung:**
+
+- `t-junction.ts`: `isNodeT`; `deriveTJunction(host, incoming, hostEndJoined)` lässt einen T am
+  Ende der Hauptwand zu, wenn dieses Ende mit einer anderen Wand verbunden ist.
+- `t-relations.ts`: gibt `hostEndJoined` weiter und prüft am Ende, dass anstoßende Wände keine
+  andere Wand am Knoten überlappen.
+- `connections.ts`: `reconcileWallJoins` legt für die dritte und vierte Wand einen T an statt
+  abzulehnen; Enden, die anstoßen, zählen nicht zur Ecke.
+- `node-repair.ts` (neu): `repairWallNodes` verbindet die Wände, die an einem Knoten bleiben.
+  Aufgerufen beim Löschen (`delete.ts`), Verschieben (`prepared-translation.ts`) und beim
+  Wegziehen eines Wandendes (`walls/actions.ts`).
+
+**Prüfung:**
+
+- `src/application/walls/nodes.test.ts` (10 Tests): L + dritte Wand mit Kontur, Kreuz mit vier
+  Körpern, gerader Stoß + Querwand, dünn/dick/schräg, Ablehnung, Wandstärken, Speichern und
+  Laden, Löschen jeder Wand, Verschieben einzeln/zu zweit/alle, Ende wegziehen.
+- Angepasst: `connections.test.ts` und `command.test.ts` (dritte Wand an der Ecke geht jetzt).
+- Insgesamt 1880 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (13.11.2026):** L-Ecke gezeichnet, dritte Wand nach Osten und vierte
+  nach Norden am Eckpunkt angeschlossen – ohne Meldung. Westwand gelöscht: Die drei übrigen
+  bleiben, „1 Wandanschluss wird gelöst“. Rückgängig stellt das Kreuz wieder her. Keine
+  Konsolenfehler.
+
+**Grenzen:**
+
+- **Außermittige Achsen:** Der Knoten liegt auf den Wandachsen. Bei Achslage „Außen“ liegen die
+  Wandkörper neben der Achse; an einem Knoten können sie dann versetzt aneinanderstoßen, vor
+  allem nach dem Löschen einer Wand. Das Modell bleibt gültig, das Bild ist aber nicht immer
+  das gewünschte. Mit mittigen Achsen entsteht das nicht.
+- Schräge Knoten gehen nur, wenn die anstoßende Wand keine andere Wand überlappt (PR-N2).
+- Die Fuge am Knoten ist ein stumpfer Stoß. Schichten nach Vorrang (U2) gelten am Knoten wie
+  beim T-Stoß nur im Grundriss.
+- Im Browser nicht geprüft: Verschieben am Knoten, Fenster in Knotenwänden, 3D-Ansicht. Diese
+  Fälle decken die Tests ab, soweit oben genannt.

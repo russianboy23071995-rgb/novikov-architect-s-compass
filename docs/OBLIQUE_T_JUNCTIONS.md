@@ -23,7 +23,7 @@ Weiterhin rechtwinklig bleiben: eine Ecke an einer T-Hauptwand (`corner-t-contac
 
 ## Grenzen
 
-- Schräge Ecke an einer T-Hauptwand, Mehrfachknoten und IFC-Anschlussbeziehungen bleiben offen; Archicad-Abnahme der T-Anschlüsse steht weiterhin aus.
+- Schräge Ecke an einer T-Hauptwand und IFC-Anschlussbeziehungen bleiben offen (Mehrfachknoten seit 13.11.2026: docs/WALL_JUNCTIONS.md, Wandknoten); Archicad-Abnahme der T-Anschlüsse steht weiterhin aus.
 - Browserabnahme des schrägen Zeichnens steht aus (Fang und Übernahme sind über dieselben Funktionen in Tests nachgewiesen).
 
 # Schräge Ecke an einer T-Hauptwand (26.10.2026)
