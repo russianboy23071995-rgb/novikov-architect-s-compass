@@ -1,4 +1,4 @@
-# KI-Anschluss über MCP (Teil 1 und 2, 13.11.2026)
+# KI-Anschluss über MCP (Teil 1 bis 3, 13.11.2026)
 
 NOVIKOV CAD lässt sich von einer KI als Werkzeug benutzen. Der Weg dafür ist das „Model Context
 Protocol“ (MCP), das KI-Programme verschiedener Hersteller sprechen. Grundlage ist die
@@ -39,7 +39,15 @@ und Sprache.
 
 Im Browser gibt es den Anschluss nicht; der Menüpunkt fehlt dort.
 
-## Eine KI verbinden
+## Welche KI wie verbunden wird
+
+| KI-Programm                   | Weg                                                                                                         | Stand                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **Claude Desktop-App**        | Zwischenstück als lokales Programm (Teil 3, siehe unten)                                                    | gebaut, Abnahme beim Nutzer   |
+| Claude Code (Terminal)        | Adresse und Zugangsschlüssel (nächster Abschnitt)                                                           | nicht mit dem Produkt geprüft |
+| claude.ai im Browser, ChatGPT | nicht möglich: Sie verbinden sich aus dem Internet und erreichen ein Programm auf dem eigenen Rechner nicht | –                             |
+
+## Eine KI über die Adresse verbinden
 
 Eingetragen wird ein MCP-Server mit HTTP:
 
@@ -204,3 +212,91 @@ im Einstellungsfenster nennt das.
 - Schließt der Nutzer das Programm oder lädt die Seite neu, bekommen wartende Anfragen den
   letzten bekannten Status; offene Tickets sind danach unbekannt.
 - Nur ein Fenster, nur das offene Projekt, kein Übernehmen ohne Klick.
+
+## Teil 3: Zwischenstück für die Claude Desktop-App (PR-MCP-3, 13.11.2026)
+
+**Befund (Nutzer, 13.11.2026):** Die Verbindung mit der Claude Desktop-App klappte nicht. Der
+Anschluss selbst lief und antwortete richtig. Ursache: Die Claude-App baut eine Verbindung „per
+Adresse“ nicht selbst auf, sondern über einen Server im Internet – der erreicht `127.0.0.1`
+nicht. Lokale Werkzeuge bindet sie anders an: Sie startet ein Programm und spricht mit ihm über
+Standardein- und -ausgabe.
+
+**Die Lösung:** `scripts/novikov-mcp-bridge.mjs`, ein kleines Programm ohne Zusatzpakete. Die
+Claude-App startet es; es reicht jede Nachricht an den KI-Anschluss des laufenden NOVIKOV CAD
+weiter und die Antwort zurück.
+
+- Adresse und Zugangsschlüssel liest es selbst aus der Einstellung des Programms
+  (`mcp.json`). **Der Schlüssel steht in keiner Konfiguration der Claude-App.**
+- Läuft NOVIKOV CAD nicht, ist der Anschluss aus oder passt der Schlüssel nicht, sagt es das
+  der KI in einem Satz, statt abzubrechen.
+- Die Werkzeugliste der letzten erfolgreichen Verbindung merkt es sich (`mcp-tools.json`), damit
+  die Claude-App die Werkzeuge auch zeigt, wenn NOVIKOV CAD erst später geöffnet wird.
+- Es ändert nichts an den Regeln: nur dieser Rechner, nur mit Schlüssel, nichts ohne Klick.
+
+### Einrichten – Schritt für Schritt
+
+Voraussetzung: Node.js ist installiert (auf dem Entwicklungsrechner der Fall).
+
+1. **NOVIKOV CAD starten** und unter **Werkzeuge → KI-Anschluss (MCP)…** den Anschluss
+   einschalten.
+2. Im selben Fenster unter „Claude Desktop-App“ auf **„Eintrag für Claude Desktop kopieren“**
+   klicken.
+3. In der **Claude Desktop-App**: Menü **Einstellungen → Entwickler → Konfiguration
+   bearbeiten**. Es öffnet sich die Datei `claude_desktop_config.json`.
+4. Den kopierten Eintrag einfügen und speichern. Ist die Datei leer, ist der Eintrag der ganze
+   Inhalt. Steht dort schon ein Abschnitt `mcpServers`, kommt nur die Zeile mit `"novikov"`
+   dazu.
+5. Die Claude-App **ganz beenden** (auch im Infobereich der Taskleiste) und neu starten.
+6. Im Eingabefeld von Claude über das Zeichen für Werkzeuge/Connectors nachsehen: „novikov“
+   steht in der Liste, mit fünf Werkzeugen.
+7. Probe: „Welche Befehle hat NOVIKOV CAD?“ oder „Bemaße das Erdgeschoss in NOVIKOV.“ Der
+   Vorschlag erscheint in NOVIKOV CAD als „KI-Vorschlag: …“ und wartet auf den Klick.
+
+Der Eintrag sieht so aus (der Pfad zeigt auf den Projektordner):
+
+```json
+{
+  "mcpServers": {
+    "novikov": {
+      "command": "node",
+      "args": ["C:\\Users\\…\\novikov-architect-s-compass\\scripts\\novikov-mcp-bridge.mjs"]
+    }
+  }
+}
+```
+
+**Wenn es nicht klappt:** Die Claude-App schreibt Protokolle nach `%APPDATA%\Claude\logs`
+(`mcp.log`, `mcp-server-novikov.log`). Häufige Ursachen: Claude nicht ganz beendet, Tippfehler
+im Eintrag (JSON), Node.js fehlt, NOVIKOV CAD läuft nicht.
+
+**Umsetzung:**
+
+- `scripts/novikov-mcp-bridge.mjs`: `createBridge` (Weiterreichen, eigene Antworten wenn das
+  Programm nicht erreichbar ist), `settingsFolder` (Ordner der Einstellung je System).
+- `desktop/mcp-service.ts`: `bridge` im Status – der Pfad des Zwischenstücks, wenn es neben
+  dem Programm liegt. `McpSettings.tsx`: Abschnitt „Claude Desktop-App“ mit dem Knopf.
+
+**Prüfung:**
+
+- `desktop/mcp-bridge.test.ts` (5 Tests): Weiterreichen an einen echten Anschluss; Programm
+  geschlossen; ausgeschaltet, nie gestartet, falscher Schlüssel; Ordner je System; als Programm
+  mit Zeilen ein und aus, ohne Fehlerausgabe.
+- Insgesamt 1919 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme am Desktop-Programm (13.11.2026, Windows, Entwicklungsfenster mit eigenem
+  Profil):** Das Zwischenstück als Programm gestartet, wie es die Claude-App tut.
+  - Vor dem Start von NOVIKOV CAD: Anmeldung gelingt, der Aufruf nennt den Grund.
+  - Nach dem Start, ohne Neustart des Zwischenstücks: fünf Werkzeuge, Modellübersicht.
+  - Vorschlag „Gebäude bemaßen“ steht als „KI-Vorschlag“ im Programm; nach dem Klick
+    `uebernommen`, Modellstand 1 → 2, 6 Maßketten.
+  - Nach dem Schließen des Programms: klare Meldung, die fünf Werkzeuge bleiben gelistet.
+  - Das Programm nennt den Pfad des Zwischenstücks; die Datei ist vorhanden.
+
+**Grenzen von Teil 3:**
+
+- **Mit der Claude Desktop-App selbst nicht geprüft** – das kann nur der Nutzer. Geprüft ist das
+  Zwischenstück mit einem Testprogramm, das sich wie die Claude-App verhält.
+- Läuft aus dem **Projektordner**; ein installiertes Programm trägt das Zwischenstück noch
+  nicht (der Knopf ist dort ausgegraut).
+- Beim allerersten Start ohne laufendes NOVIKOV CAD ist die Werkzeugliste leer. Reihenfolge
+  beim ersten Mal: erst NOVIKOV CAD, dann Claude.
+- claude.ai im Browser und ChatGPT bleiben ausgeschlossen (siehe Tabelle oben).

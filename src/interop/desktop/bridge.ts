@@ -14,6 +14,9 @@ export type DesktopMcpStatus = {
   url: string;
   token: string;
   error: string | null;
+  /** Full path of the bridge for AI programs that start a local tool as a program; null or
+   * absent where the program does not carry it. */
+  bridge?: string | null;
 };
 /** A request of a connected AI; the app answers with the same id. */
 export type DesktopMcpCall =

@@ -107,6 +107,7 @@
     "src/application/commands/run.test.ts",
     "desktop/files.test.ts",
     "desktop/mcp.test.ts",
+    "desktop/mcp-bridge.test.ts",
     "src/application/mcp/tools.test.ts",
     "src/application/mcp/proposals.test.ts",
     "desktop/protocol.test.ts",

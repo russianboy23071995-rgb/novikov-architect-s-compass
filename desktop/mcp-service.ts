@@ -68,12 +68,17 @@ export function registerMcpService(options: {
     },
   });
 
+  // The bridge lies in the project folder next to the compiled shell (scripts/); a packaged
+  // program does not carry it yet.
+  const bridgeFile = path.join(__dirname, "..", "scripts", "novikov-mcp-bridge.mjs");
+  const bridge = fs.existsSync(bridgeFile) ? bridgeFile : null;
   const status = (): McpStatus => ({
     enabled: settings.enabled,
     running: server.port !== null,
     url: mcpUrl(server.port ?? settings.port),
     token: settings.token,
     error,
+    bridge,
   });
   const apply = async () => {
     await server.stop();
