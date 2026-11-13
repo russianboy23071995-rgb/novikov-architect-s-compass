@@ -323,3 +323,57 @@ Wand), `PlanSceneRun.tsx`, `storey-solid.ts`, `node-fillers.ts` (`wallNodeFiller
 - Im Browser nicht geprüft: 3D-Ansicht und Schnitt (durch Tests am Körper gedeckt), Raum
   anlegen am Knoten (durch Test gedeckt), Achslage „Außen“.
 - Mengen und IFC folgen mit F3.
+
+## Füllstück im IFC-Export; Mengen (PR-F3, 13.11.2026)
+
+Letzte Stufe der Karte „N2a + Füllstück“.
+
+**IFC:** Die Wand, zu der ein Füllstück gehört, geht mit **zwei Körpern** in den Export: ihrem
+eigenen Profil und dem Füllstück, beide als `IfcExtrudedAreaSolid` in derselben
+Körperdarstellung (`'Body','SweptSolid'`), im Koordinatensystem der Wand und bis zu deren
+Höhe. Es bleibt **eine** `IfcWall` je Wand; das Füllstück ist kein eigenes Bauteil.
+
+- Mehrere Körper in einer Darstellung sind in IFC zulässig.
+- Wände ohne Füllstück und Modelle ohne schrägen Knoten werden unverändert geschrieben.
+- Umsetzung: `src/interop/ifc/writer.ts` (`body` nimmt weitere Profile; je Geschoss
+  `wallNodeFillers`).
+
+**Mengen – Befund, keine Änderung:** Die Wandliste misst über die **Wandachse**: Länge × Höhe ×
+Stärke, abzüglich Öffnungen; Ecken und Anschlüsse werden nicht gegeneinander verschnitten
+(docs/MENGEN.md). Die Lücke am Knoten war dort also nie enthalten und fehlt auch nicht: Jede
+Wand zählt bis zum Achspunkt des Knotens. Ein Füllstück in der Liste würde diese Regel
+durchbrechen und am Knoten doppelt zählen. Die frühere Aussage, dem Wandvolumen fehlten je
+Knoten rund 0,04 m³, gilt für den **Wandkörper** (3D, Schnitt, IFC), nicht für die Mengenliste.
+Ein Test hält das fest.
+
+**Prüfdatei für Archicad:** `node --experimental-strip-types
+scripts/generate-node-acceptance-ifc.mjs <Ordner>` erzeugt `NOVIKOV-Wandknoten-Test.ifc`
+(`benchmarks/node-ifc-acceptance.ts`):
+
+- links ein Y-Knoten bei (4, 0) mit den Wänden y-a, y-b, y-c; y-d und y-e schließen den Raum
+  „Raum am Knoten“ zwischen y-a und y-c. Wand **y-b** trägt das Füllstück.
+- rechts zum Vergleich ein rechtwinkliger Knoten bei (16, 0) mit r-a, r-b, r-c ohne Füllstück.
+
+**In Archicad zu prüfen (Nutzer):**
+
+1. Am Y-Knoten ist zwischen y-a und y-c keine Kerbe im Wandkörper.
+2. y-b wird als **eine** Wand geführt (ein Eintrag), nicht als zwei.
+3. Der Raum endet an der Wandecke; seine Fläche stimmt mit NOVIKOV überein.
+4. Der rechtwinklige Knoten sieht aus wie bisher.
+
+**Prüfung:**
+
+- `benchmarks/node-ifc-acceptance.test.ts` (3 Tests): y-b hat zwei Körper, der zweite ist ein
+  Dreieck von 0,013 m² am Wandanfang, 2,80 m hoch; alle anderen Wände haben einen Körper;
+  8 `IfcWall`; ohne schrägen Knoten keine Darstellung mit zwei Körpern; Mengenliste über die
+  Achse.
+- Insgesamt 1909 Tests. **Prüfsumme der Geometrie unverändert** – sie umfasst den IFC-Export
+  der 14 Vergleichsmodelle.
+
+**Grenzen:**
+
+- **Archicad-Abnahme steht aus.** Wie Archicad zwei Körper je Wand darstellt, ist nicht
+  geprüft.
+- **Wand an Dach getrimmt:** Sie geht als Flächenkörper (B-rep) hinaus; ihr Füllstück wird
+  nicht exportiert.
+- Die Materialliste (Schichten) zählt das Füllstück nicht; sie folgt der Wandliste.
