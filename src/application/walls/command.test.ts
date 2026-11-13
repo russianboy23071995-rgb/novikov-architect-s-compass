@@ -111,7 +111,9 @@ test("a rejected wall command names the actual rule, not a generic window guess"
   assert.throws(
     () => wallCommand(p, { kind: "wall", id: "D" }, "Wandlänge auf 3 m"),
     (error: Error) =>
-      /^Änderung nicht möglich: T-Nebenwand/.test(error.message) && !/Fenster/.test(error.message),
+      /^Änderung nicht möglich: Wandknoten: Die neue Wand läge auf einer Wand/.test(
+        error.message,
+      ) && !/Fenster/.test(error.message),
   );
   assert.throws(
     () => wallCommand(p, { kind: "wall", id: "missing" }, "Wandlänge auf 6 m"),

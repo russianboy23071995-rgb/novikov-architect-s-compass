@@ -61,6 +61,11 @@ export function validateCornerTContact(
   for (const partner of partners) {
     const partnerRing = corners.get(partner.id) ?? wallBody(partner).corners;
     if (!separated(incomingRing, partnerRing) && !separated(partnerRing, incomingRing))
-      throw new Error("T-Nebenwand beruehrt oder ueberlappt den Eckpartner.");
+      throw new Error(
+        atEnd
+          ? // At a wall node the reason can be said plainly (docs/WALL_JUNCTIONS.md, PR-N2a).
+            "Wandknoten: Die neue Wand läge auf einer Wand des Knotens oder liefe in den Innenwinkel der Ecke. Das ist noch nicht möglich. Die Wand in eine andere Richtung führen oder kurz vor dem Knoten enden lassen."
+          : "T-Nebenwand beruehrt oder ueberlappt den Eckpartner.",
+      );
   }
 }
