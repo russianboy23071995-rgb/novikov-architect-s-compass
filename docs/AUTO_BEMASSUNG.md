@@ -20,8 +20,8 @@ Dazu die **Kubatur** (Nutzerentscheidungen 11./12.11.2026):
 
 | PR    | Inhalt                                                                          | Stand     |
 | ----- | ------------------------------------------------------------------------------- | --------- |
-| PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige  | dieser PR |
-| PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern) | offen     |
+| PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige  | PR738     |
+| PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern) | dieser PR |
 
 ## Kubatur: jede Wandfläche an Luft wird bemaßt (PR-K1)
 
@@ -99,10 +99,62 @@ Ebene lässt sich dann direkt umstellen):
 - Der Innenhof ist nur in Tests geprüft, nicht im Programm gezeichnet.
 - **Offene Gebäude:** Hat der Umriss eine Lücke von 5 cm oder mehr (fehlende Wand, Durchgang
   ohne Tür), erreicht die Flut das Innere. Dann gelten Innenflächen als Rücksprung und bekommen
-  Ketten, soweit Platz ist. Die orange Anzeige zeigt das sofort; abwählen kommt mit PR-K2.
+  Ketten, soweit Platz ist. Die orange Anzeige zeigt das sofort; die Wände lassen sich abwählen (PR-K2).
 - Ein Hof, dessen Wand zugleich Außenwand des Gebäudes ist, gilt als Raum.
 - Ein falsch als Außenwand geführter innerer Kern (z. B. Treppenhaus) gilt als Hof.
 - Nur waagerechte und senkrechte Wände, wie bisher.
+
+## Kubatur korrigieren: Wände an- und abwählen (PR-K2)
+
+Solange die Vorschau der automatischen Bemaßung offen ist und das **Maßkettenwerkzeug** aktiv
+ist, wählt ein Klick auf eine Wand sie an oder ab. Die Ketten rechnen sofort neu.
+
+- **Abwählen** (Klick auf eine orange Wand): Die Wand zählt nicht mehr zur Gebäudehülle. Sie
+  liefert keine Öffnungsmaße und keine eigenen Ketten. Der Umriss und das Gesamtmaß bleiben.
+- **Anwählen** (Klick auf eine Wand, die nicht orange ist): Die Wandfläche auf der **Seite des
+  Klicks** wird bemaßt, mit Ketten direkt davor – zwischen den Wänden, die an sie stoßen.
+  Maßgeblich ist die Lage des Zeigers, nicht der gefangene Punkt.
+- Ein zweiter Klick auf dieselbe Wand nimmt die Korrektur zurück.
+- Klicks neben eine Wand tun nichts; solange die Vorschau offen ist, beginnt kein Klick eine
+  Handkette.
+- Die Vorschau nennt die Korrektur: „1 Wand abgewählt, 1 Wandfläche angewählt. Die Auswahl
+  gilt nur für diese Bemaßung.“
+- **Nicht gespeichert** (Nutzerentscheidung 12.11.2026): Die Auswahl gilt für diese eine
+  Bemaßung. „Neu bemaßen“ startet wieder mit der Annahme des Programms.
+- **Animation:** Nur was sich durch den Klick ändert, blendet in 0,22 s ein – geänderte Ketten
+  und neu orange Wandflächen. Unverändertes bleibt ruhig stehen. Bei „Bewegung reduzieren“
+  im System entfällt die Animation.
+
+**Umsetzung:**
+
+- `auto.ts`: `WallSelection` (`excluded`, `included` mit Seite) als Option von
+  `autoStoreyDimensions` und `previewAutoDimensions`; `autoWallAt` findet Wand und Seite
+  unter einem Punkt. Eine angewählte Fläche reicht so weit, wie sie an einen Raum grenzt
+  (`airFaces().inside`).
+- Befehl `dimension.auto`: Parameter `exclude`, `includeBottom`, `includeTop`,
+  `includeLeft`, `includeRight` (Wandlisten). Damit kann später auch eine KI über MCP die
+  Hülle korrigieren. Unbekannte Wände: `ZIEL_FEHLT`.
+- `CadWorkspace.tsx`: `toggleKubaturWall` schickt den Befehl mit geänderter Auswahl erneut an
+  die Befehlsleiste. `BimPlan.tsx` gibt dafür den ungefangenen Zeigerpunkt mit (`onPoint`,
+  drittes Argument) und vergibt die Schlüssel der Vorschau nach Inhalt, sodass nur Geändertes
+  neu entsteht. `src/styles.css`: `.kubatur-enter`.
+
+**Prüfung:**
+
+- `auto.test.ts` (jetzt 21 Tests): abgewählte Rücksprung- und Umrisswand; angewählte
+  Trennwand mit Öffnung, Seite des Klicks, falsche Seite; Befehl mit Parametern, nichts wird
+  gespeichert, unbekannte Wand.
+- Insgesamt 1870 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (12.11.2026):** U-Haus mit Trennwand, Vorschau über den Knopf
+  „Geschoss“ (13 Ketten).
+  - Klick auf die rechte Rücksprung-Wand: nicht mehr orange, ihre zwei Ketten weg (11),
+    Meldung „1 Wand abgewählt“. Zweiter Klick: wieder da.
+  - Klick links neben die Achse der Trennwand: Kette links der Wand, im linken Raum.
+  - „Übernehmen“ schreibt die 14 Ketten, die orange Anzeige ist weg; ein Rückgängig entfernt
+    alle. Keine Konsolenfehler.
+- **Nicht geprüft:** Die Animation ist über Klasse und Stilregel eingebaut, im Browser aber
+  nicht als Bewegung beobachtet (Standbilder). Mehrere Geschosse auf einmal: Die Auswahl wirkt
+  nur im Arbeitsgeschoss.
 
 ## Bedienung
 

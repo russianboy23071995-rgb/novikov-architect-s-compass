@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   AUTO_DIMENSION_RULE,
   autoStoreyDimensions,
+  autoWallAt,
   previewAutoDimensions,
   projectDimensionRule,
   type AutoDimensionRule,
@@ -679,4 +680,131 @@ test("hints: contradictory declarations are named with their walls; plain buildi
   assert.equal(preview.hints.length, 2);
   assert.ok(preview.marks.length >= 4);
   assert.ok(preview.marks.every((m) => m.storeyId === storeyOf(p).id));
+});
+
+// --- Kubatur (PR-K2): the user takes walls out of the hull or takes wall faces in.
+
+test("an excluded wall has no face to the air: its openings and its recess chains go", () => {
+  let p = ring(createProject("p", "eg"), [
+    [0, 0],
+    [16, 0],
+    [16, 10],
+    [12, 10],
+    [12, 4],
+    [4, 4],
+    [4, 10],
+    [0, 10],
+  ]);
+  const walls = storeyOf(p).walls;
+  const recessWall = walls[3]!.id; // x = 12, looks left into the recess
+  const bottomWall = walls[0]!.id;
+  p = windowIn(p, recessWall, "fl");
+  p = windowIn(p, bottomWall, "fu");
+  const outer = [-1.65, -2.45, -3.25];
+  const all = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.equal(hiddenChains(all, "left", outer).length, 3);
+  assert.equal(chainsOf(all, "bottom")[0]!.chain, "openings");
+  // Without the recess wall: no chains in front of it, its face is not part of the hull.
+  const less = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p), {
+    excluded: [recessWall],
+  });
+  assert.deepEqual(hiddenChains(less, "left", outer), []);
+  assert.ok(less.faces.every((f) => f.wallId !== recessWall));
+  // The other recess wall is untouched.
+  assert.equal(hiddenChains(less, "right", [17.65, 18.45, 19.25]).length, 2);
+  // An excluded outline wall keeps the outline, but gives no opening measures.
+  const plain = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p), {
+    excluded: [bottomWall],
+  });
+  assert.deepEqual(
+    chainsOf(plain, "bottom").map((c) => c.chain),
+    ["walls", "overall"],
+  );
+  assert.deepEqual(chainsOf(plain, "bottom").at(-1)!.values, [16.3]);
+});
+
+test("an included wall face is dimensioned on the clicked side; the click finds wall and side", () => {
+  // A partition in the house, with a door: the program does not see it as bordering air.
+  let p = house();
+  p = wall(p, [0, 3], [8, 3], 0.115);
+  const partition = storeyOf(p).walls.at(-1)!.id;
+  p = windowIn(p, partition, "durchgang");
+  const outer = [-1.65, -2.45, -3.25, 7.65, 8.45, 9.25];
+  const none = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p));
+  assert.deepEqual(hiddenChains(none, "bottom", outer), []);
+  // A click just below the partition: this wall, the side looking down.
+  assert.deepEqual(autoWallAt(storeyOf(p), { x: 4, y: 2.97 }, 0.3), {
+    wallId: partition,
+    side: "bottom",
+  });
+  assert.deepEqual(autoWallAt(storeyOf(p), { x: 4, y: 3.04 }, 0.3), {
+    wallId: partition,
+    side: "top",
+  });
+  assert.equal(autoWallAt(storeyOf(p), { x: 4, y: 1.5 }, 0.3), null);
+  const more = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p), {
+    included: [{ wallId: partition, side: "bottom" }],
+  });
+  // In front of its lower face (y = 2,9425), in the room below: the opening with its piers.
+  const added = hiddenChains(more, "bottom", outer);
+  assert.deepEqual(added[0], {
+    chain: "openings",
+    values: [3.25, 1.2, 3.25],
+    offset: 2.1425,
+  });
+  assert.ok(more.faces.some((f) => f.wallId === partition));
+  // The wrong side for the wall's direction is ignored.
+  const wrong = autoStoreyDimensions(storeyOf(p), 100, AUTO_DIMENSION_RULE, declarationOf(p), {
+    included: [{ wallId: partition, side: "left" }],
+  });
+  assert.deepEqual(wrong.dimensions, none.dimensions);
+});
+
+test("command dimension.auto takes the selection as parameters; nothing of it is stored", () => {
+  let p = house();
+  p = wall(p, [0, 3], [8, 3], 0.115);
+  const partition = storeyOf(p).walls.at(-1)!.id;
+  p = windowIn(p, partition, "durchgang");
+  const bottomWall = storeyOf(p).walls[0]!.id;
+  const state = { project: createHistory(p).present, revision: 3 };
+  const context = { newId: ids() };
+  const preview = runCommand(
+    state,
+    {
+      command: "dimension.auto",
+      params: {
+        exclude: [{ kind: "wall", id: bottomWall }],
+        includeBottom: [{ kind: "wall", id: partition }],
+      },
+    },
+    context,
+  );
+  assert.equal(
+    preview.notes[0],
+    "1 Wand abgewählt, 1 Wandfläche angewählt. Die Auswahl gilt nur für diese Bemaßung.",
+  );
+  // The marks carry their wall: the partition is part of the hull now, the excluded wall not.
+  const marked = new Set(preview.marks.map((m) => m.target?.id));
+  assert.ok(marked.has(partition) && !marked.has(bottomWall));
+  // Nothing but dimension chains changes in the model: the selection is not stored.
+  const applied = applyCommand(state, preview, {});
+  assert.deepEqual(storeyOf(applied).walls, storeyOf(p).walls);
+  assert.equal(applied.dimensionRule, undefined);
+  // Dimensioning again without the selection starts from the program's own view.
+  const again = runCommand(
+    { project: createHistory(applied).present, revision: 4 },
+    { command: "dimension.auto", params: {} },
+    context,
+  );
+  assert.ok(new Set(again.marks.map((m) => m.target?.id)).has(bottomWall));
+  // Unknown walls are refused.
+  assert.throws(
+    () =>
+      runCommand(
+        state,
+        { command: "dimension.auto", params: { exclude: [{ kind: "wall", id: "nix" }] } },
+        context,
+      ),
+    (e: unknown) => e instanceof CommandError && e.code === "ZIEL_FEHLT",
+  );
 });

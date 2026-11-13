@@ -283,7 +283,7 @@ import { applyModelChange } from "@/application/queries/model-change";
 import { modelRevision } from "@/application/history/project-history";
 import { CommandError } from "@/application/commands/errors";
 import { applyCommand, type CommandPreview, type CommandRequest } from "@/application/commands/run";
-import { projectDimensionRule } from "@/application/dimensions/auto";
+import { autoWallAt, projectDimensionRule } from "@/application/dimensions/auto";
 import { setDimensionRule } from "@/application/dimensions/actions";
 import {
   readOfficeDimensionRule,
@@ -2941,8 +2941,71 @@ export function CadWorkspace({
       setModelError(error instanceof Error ? error.message : "Maßkette nicht möglich.");
     }
   };
-  const drawPoint = (point: Point, candidate?: SnapCandidate | null) => {
+  /**
+   * Kubatur (docs/AUTO_BEMASSUNG.md, PR-K2): while the preview of the automatic dimensioning is
+   * open, a click on a wall takes it out of the building's hull or takes its face on the
+   * clicked side in. The command runs again with the changed selection; nothing is stored.
+   * True when the preview is open, so the click starts no chain by hand.
+   */
+  const toggleKubaturWall = (point: Point): boolean => {
+    if (
+      !commandPreview ||
+      commandPreview.base !== project ||
+      commandPreview.command !== "dimension.auto"
+    )
+      return false;
+    const storey = storeyOf(project);
+    const scope = commandPreview.params["storey"];
+    if (scope !== undefined && scope !== storey.id) return true;
+    const hit = autoWallAt(storey, point, 0.3);
+    if (!hit) return true;
+    const SIDES = {
+      bottom: "includeBottom",
+      top: "includeTop",
+      left: "includeLeft",
+      right: "includeRight",
+    } as const;
+    const list = (name: string) =>
+      ((commandPreview.params[name] as readonly { id: string }[] | undefined) ?? []).map(
+        (t) => t.id,
+      );
+    let exclude = list("exclude");
+    const include = Object.fromEntries(
+      Object.values(SIDES).map((name) => [name, list(name)]),
+    ) as Record<(typeof SIDES)[keyof typeof SIDES], string[]>;
+    const included = Object.values(include).some((ids) => ids.includes(hit.wallId));
+    const active = commandPreview.marks.some(
+      (m) => m.storeyId === storey.id && m.target?.id === hit.wallId,
+    );
+    if (included)
+      for (const name of Object.values(SIDES))
+        include[name] = include[name].filter((id) => id !== hit.wallId);
+    else if (active) exclude = [...exclude, hit.wallId];
+    else if (exclude.includes(hit.wallId)) exclude = exclude.filter((id) => id !== hit.wallId);
+    else include[SIDES[hit.side]] = [...include[SIDES[hit.side]], hit.wallId];
+    const walls = (ids: string[]) => ids.map((id) => ({ kind: "wall" as const, id }));
+    setCommandSubmit({
+      request: {
+        command: "dimension.auto",
+        params: {
+          ...(scope !== undefined ? { storey: scope } : {}),
+          ...(exclude.length ? { exclude: walls(exclude) } : {}),
+          ...Object.fromEntries(
+            Object.entries(include)
+              .filter(([, ids]) => ids.length)
+              .map(([name, ids]) => [name, walls(ids)]),
+          ),
+        },
+      },
+      text: commandSubmit?.text ?? commandPreview.title,
+      nonce: Date.now(),
+    });
+    return true;
+  };
+  const drawPoint = (point: Point, candidate?: SnapCandidate | null, raw?: Point | null) => {
     setModelError("");
+    // The side of the wall is where the pointer is, not where snapping put the point.
+    if (tool === "dimension" && toggleKubaturWall(raw ?? point)) return;
     // Dimension chain (docs/MASSKETTE.md): the first click places the dimension line, every
     // further click adds a measured point; a double click or Enter finishes.
     // Text tool (docs/TEXT.md): the click sets the insertion point; the editor opens there.
@@ -5342,12 +5405,12 @@ export function CadWorkspace({
                               ? interaction.cancel()
                               : dispatchEditing({ type: "cancel" })
                           }
-                          onPoint={(point, candidate) =>
+                          onPoint={(point, candidate, raw) =>
                             referenceSelection.selecting
                               ? undefined
                               : interaction.adapter
                                 ? interaction.pick(point, candidate)
-                                : drawPoint(point, candidate)
+                                : drawPoint(point, candidate, raw)
                           }
                           editSession={editSession?.base === project ? editSession : null}
                           numericTarget={editSession ? interaction.target : undefined}

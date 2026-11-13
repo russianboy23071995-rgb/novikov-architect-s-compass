@@ -33,6 +33,8 @@ export type AirFace = {
 
 export type AirFaces = {
   faces: AirFace[];
+  /** Faces to enclosed areas that are no courtyard (rooms): what the user may take in. */
+  inside: Omit<AirFace, "air">[];
   /** Enclosed areas recognised as courtyards. */
   courts: number;
   /** Enclosed areas none of whose walls borders the open air: possible courtyards. */
@@ -83,6 +85,7 @@ const OUTSIDE = 0;
 export function airFaces(rects: readonly WallRect[], declared: boolean): AirFaces {
   const none: AirFaces = {
     faces: [],
+    inside: [],
     courts: 0,
     enclosedInside: 0,
     outline: new Set(),
@@ -227,6 +230,15 @@ export function airFaces(rects: readonly WallRect[], declared: boolean): AirFace
         to: p.to,
         at: p.at,
         air: p.region === OUTSIDE ? ("outside" as const) : ("court" as const),
+      })),
+    inside: pieces
+      .filter((p) => p.region !== OUTSIDE && !courts.has(p.region))
+      .map((p) => ({
+        wallId: rects[p.rect]!.wallId,
+        facing: p.facing,
+        from: p.from,
+        to: p.to,
+        at: p.at,
       })),
     courts: courts.size,
     enclosedInside,
