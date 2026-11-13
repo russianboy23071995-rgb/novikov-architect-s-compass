@@ -68,14 +68,14 @@ export function McpSettings({
           <>
             <p>
               Über diesen Anschluss kann sich eine KI mit dem laufenden Programm verbinden: Sie
-              sieht die Befehle, liest das offene Modell und führt Befehle als Vorschau aus.
-              Übernommen wird nur, wenn Sie in der Vorschau „Übernehmen“ klicken.
+              sieht die Befehle, liest das offene Modell und schlägt Befehle vor. Ausgeführt wird
+              nur, was Sie in der Vorschau mit „Übernehmen“ bestätigen.
             </p>
             <p className="rounded border border-amber-500/50 bg-amber-500/10 p-2 text-xs">
               <strong>Datenschutz:</strong> Ist der Anschluss an, erhält die verbundene KI Daten aus
-              dem offenen Projekt (Geschosse, Bauteile, Maße). Bei einer Cloud-KI verlassen diese
-              Daten Ihren Rechner. Der Anschluss ist nur auf diesem Rechner erreichbar und verlangt
-              den Zugangsschlüssel.
+              dem offenen Projekt (Geschosse, Wände, Fenster, Türen und Räume mit ihren Maßen). Bei
+              einer Cloud-KI verlassen diese Daten Ihren Rechner. Der Anschluss ist nur auf diesem
+              Rechner erreichbar und verlangt den Zugangsschlüssel.
             </p>
             <label className="flex items-center justify-between gap-4">
               <span className="font-medium">KI-Anschluss einschalten</span>

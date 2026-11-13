@@ -41,6 +41,14 @@ import { commandForKey, isCopyToggle, resetHotkeys, setHotkey } from "@/applicat
 import { HotkeySettings } from "./HotkeySettings";
 import { McpSettings } from "./McpSettings";
 import { MCP_TOOLS, runMcpTool } from "@/application/mcp/tools";
+import {
+  openProposal,
+  proposalAfterApply,
+  proposalAfterPreview,
+  proposalReply,
+  supersedeProposal,
+  type Proposal,
+} from "@/application/mcp/proposals";
 import { desktopBridge, type DesktopMcpStatus } from "@/interop/desktop/bridge";
 import { copyTransformed } from "@/application/selection/copy-transform";
 import { CopyCursorBadge } from "./CopyCursorBadge";
@@ -1189,11 +1197,69 @@ export function CadWorkspace({
   // bar, where the user applies or cancels it. Nothing is changed here.
   const mcpState = useRef({ project, revision, visibility });
   mcpState.current = { project, revision, visibility };
+  // Part 2: proposals of the AI. The newest is the one the command bar may show; decided ones
+  // are kept for questions about them. An AI waits here for the user's click, 45 s at most.
+  const mcpProposals = useRef(new Map<string, { proposal: Proposal; info: object }>());
+  const mcpOpenTicket = useRef<string | null>(null);
+  const mcpWaiters = useRef<{ ticket: string; answer: () => void }[]>([]);
+  const answerMcpWaiters = useCallback((all = false) => {
+    const waiting = mcpWaiters.current;
+    mcpWaiters.current = [];
+    for (const waiter of waiting)
+      if (all || mcpProposals.current.get(waiter.ticket)?.proposal.status !== "offen")
+        waiter.answer();
+      else mcpWaiters.current.push(waiter);
+  }, []);
+  const storeMcpProposal = useCallback((proposal: Proposal) => {
+    const entry = mcpProposals.current.get(proposal.ticket);
+    if (entry) mcpProposals.current.set(proposal.ticket, { ...entry, proposal });
+    if (proposal.status !== "offen" && mcpOpenTicket.current === proposal.ticket)
+      mcpOpenTicket.current = null;
+  }, []);
+  // What the command bar shows decides an open proposal; the AI hears the model state after.
+  useEffect(() => {
+    const open = mcpOpenTicket.current && mcpProposals.current.get(mcpOpenTicket.current);
+    if (open)
+      storeMcpProposal(
+        proposalAfterPreview(
+          open.proposal,
+          commandPreview
+            ? { command: commandPreview.command, params: commandPreview.params }
+            : null,
+          project,
+        ),
+      );
+    answerMcpWaiters();
+  }, [commandPreview, project, storeMcpProposal, answerMcpWaiters]);
   useEffect(() => {
     const mcp = desktopBridge()?.mcp;
     if (!mcp) return;
     void mcp.status().then((result) => result.ok && setMcpStatus(result.value));
-    return mcp.onCall((call) => {
+    /** Answer now if the user has decided, else when he does or after 45 s with „offen“. */
+    const waitForDecision = (callId: number, ticket: string) => {
+      let done = false;
+      const answer = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        const entry = mcpProposals.current.get(ticket)!;
+        mcp.answer(callId, {
+          text: JSON.stringify(
+            { ...entry.info, ...proposalReply(entry.proposal, mcpState.current.revision) },
+            null,
+            1,
+          ),
+          isError: false,
+        });
+      };
+      const timer = setTimeout(() => {
+        mcpWaiters.current = mcpWaiters.current.filter((w) => w.answer !== answer);
+        answer();
+      }, 45_000);
+      mcpWaiters.current.push({ ticket, answer });
+      answerMcpWaiters();
+    };
+    const stop = mcp.onCall((call) => {
       if (call.kind === "list") return mcp.answer(call.id, MCP_TOOLS);
       const now = mcpState.current;
       const outcome = runMcpTool(
@@ -1202,16 +1268,61 @@ export function CadWorkspace({
         { project: now.project, revision: now.revision },
         { visibility: now.visibility, newId: (kind) => `${kind}-${crypto.randomUUID()}` },
       );
+      setNotice(`KI-Anfrage: ${call.name.replace("novikov_", "")}`);
+      if (outcome.propose) {
+        // A newer proposal takes the place of an open one; whoever waits for that hears it.
+        const previous = mcpOpenTicket.current && mcpProposals.current.get(mcpOpenTicket.current);
+        if (previous) storeMcpProposal(supersedeProposal(previous.proposal));
+        const proposal = openProposal(
+          `v-${crypto.randomUUID().slice(0, 8)}`,
+          { command: outcome.propose.request.command, params: outcome.propose.checked },
+          outcome.propose.title,
+          now.project,
+        );
+        mcpProposals.current.set(proposal.ticket, { proposal, info: outcome.propose.info });
+        // Old tickets go; the last twenty stay answerable.
+        for (const ticket of [...mcpProposals.current.keys()].slice(0, -20))
+          mcpProposals.current.delete(ticket);
+        mcpOpenTicket.current = proposal.ticket;
+        setCommandSubmit({
+          request: outcome.propose.request,
+          text: `KI-Vorschlag: ${outcome.propose.title}`,
+          nonce: Date.now(),
+        });
+        return waitForDecision(call.id, proposal.ticket);
+      }
+      if (outcome.status) {
+        if (mcpProposals.current.has(outcome.status.ticket))
+          return waitForDecision(call.id, outcome.status.ticket);
+        return mcp.answer(call.id, {
+          text: JSON.stringify(
+            {
+              fehler: {
+                code: "ZIEL_FEHLT",
+                meldung: `Ticket ${outcome.status.ticket} gibt es nicht (mehr).`,
+                parameter: "ticket",
+              },
+            },
+            null,
+            1,
+          ),
+          isError: true,
+        });
+      }
       if (outcome.show)
         setCommandSubmit({
           request: outcome.show.request,
           text: `KI: ${outcome.show.title}`,
           nonce: Date.now(),
         });
-      setNotice(`KI-Anfrage: ${call.name.replace("novikov_", "")}`);
       mcp.answer(call.id, { text: outcome.text, isError: outcome.isError });
     });
-  }, []);
+    return () => {
+      stop();
+      // The page goes: nobody is left to decide.
+      answerMcpWaiters(true);
+    };
+  }, [answerMcpWaiters, storeMcpProposal]);
 
   const [notice, setNotice] = useState("Ready");
   // Text being typed at its insertion point (docs/TEXT.md); session state only.
@@ -5814,6 +5925,16 @@ export function CadWorkspace({
                     const next = applyCommand({ project, revision }, preview, { visibility });
                     cancelInteraction();
                     setDemandOpen(false);
+                    // An open proposal of the AI is decided by this click (docs/MCP.md, part 2).
+                    const proposed =
+                      mcpOpenTicket.current && mcpProposals.current.get(mcpOpenTicket.current);
+                    if (proposed)
+                      storeMcpProposal(
+                        proposalAfterApply(proposed.proposal, {
+                          command: preview.command,
+                          params: preview.params,
+                        }),
+                      );
                     dispatchEditing({ type: "project", project: next });
                   }}
                   onApplyChange={(preview, scope, checked) => {

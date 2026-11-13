@@ -1,4 +1,4 @@
-# KI-Anschluss über MCP (Teil 1, 13.11.2026)
+# KI-Anschluss über MCP (Teil 1 und 2, 13.11.2026)
 
 NOVIKOV CAD lässt sich von einer KI als Werkzeug benutzen. Der Weg dafür ist das „Model Context
 Protocol“ (MCP), das KI-Programme verschiedener Hersteller sprechen. Grundlage ist die
@@ -13,6 +13,8 @@ und Sprache.
   Wände per Text.
 - Der Anschluss ist **aus**, bis der Nutzer ihn einschaltet.
 - In Teil 1 erzeugt die KI nur **Vorschauen**. Übernommen wird vom Nutzer im Programm.
+- Teil 2: Die KI darf einen Befehl **zum Übernehmen vorschlagen**; ausgeführt wird er erst
+  nach dem Klick des Nutzers (siehe unten).
 
 ## Was die KI in Teil 1 kann
 
@@ -68,7 +70,8 @@ erreichen, kommen an einen Anschluss auf dem eigenen Rechner nicht heran.
 - **Keine Webseiten.** Anfragen mit fremdem Rechnernamen oder fremder Herkunft (`Host`,
   `Origin`) werden abgelehnt, bevor der Schlüssel geprüft wird. Das schützt vor Seiten im
   Browser, die den Anschluss ansprechen wollen.
-- **Nichts wird ohne den Nutzer geändert.** Kein Werkzeug von Teil 1 ändert das Modell.
+- **Nichts wird ohne den Nutzer geändert.** Kein Werkzeug ändert das Modell von sich aus; auch
+  ein Vorschlag aus Teil 2 braucht den Klick auf „Übernehmen“.
 - Anfragen sind auf 1 MB begrenzt; es gibt nur `POST` mit JSON.
 
 ## Umsetzung
@@ -114,7 +117,7 @@ mehr vom Protokoll, ist das Paket wieder die erste Wahl – dann mit eigenem Auf
 
 ## Grenzen
 
-- **Kein Übernehmen durch die KI.** Das wäre Teil 2, mit eigener Karte.
+- **Kein Übernehmen ohne Klick.** Auch in Teil 2 bestätigt immer der Nutzer.
 - **Keine Verbindung mit einem echten KI-Produkt geprüft** (siehe oben). Das Einstellungsfenster
   selbst wurde nicht von Hand bedient; geprüft sind die Brücke dahinter und der Anschluss.
 - Nur das offene Projekt im Desktop-Programm, nur ein Fenster.
@@ -125,3 +128,79 @@ mehr vom Protokoll, ist das Paket wieder die erste Wahl – dann mit eigenem Auf
   umstellen lässt er sich nur in der Datei `mcp.json`.
 - macOS: gebaut und vom Startest der Prüfläufe erfasst, der Anschluss dort aber nicht von Hand
   geprüft.
+
+## Teil 2: Vorschlagen und nach dem Klick weiterarbeiten (PR-MCP-2, 13.11.2026)
+
+**Anlass:** In Teil 1 erfuhr die KI nie, was aus ihrer Vorschau wurde. Für Aufgaben in mehreren
+Schritten ist das eine Sackgasse.
+
+**Neue Werkzeuge:**
+
+| Werkzeug                  | Inhalt                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `novikov_propose_command` | Schlägt einen Befehl zum Übernehmen vor. Das Programm zeigt die Vorschau („KI-Vorschlag: …“) und wartet auf den Klick des Nutzers. |
+| `novikov_proposal_status` | Fragt mit dem Ticket nach, was aus einem Vorschlag geworden ist, und wartet dabei wieder kurz auf den Klick.                       |
+
+**Ablauf:**
+
+1. Die KI schlägt vor. Das Programm prüft den Befehl sofort; kann er nicht laufen, kommt der
+   Fehlercode zurück und nichts wird gezeigt.
+2. Die Vorschau steht in der Befehlsleiste. Der Nutzer klickt „Übernehmen“ oder „Abbrechen“.
+3. Die KI bekommt den Status, den neuen Modellstand (`revision`) und ein Ticket.
+
+| Status        | Bedeutung                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `uebernommen` | Der Nutzer hat übernommen. Das Modell ist geändert, ein Rückgängig-Schritt.                               |
+| `abgelehnt`   | Der Nutzer hat die Vorschau geschlossen. Nichts wurde geändert.                                           |
+| `geaendert`   | Der Nutzer hat den Befehl in der Vorschau geändert (z. B. Wände abgewählt) oder einen anderen ausgeführt. |
+| `veraltet`    | Das Modell hat sich geändert, während der Vorschlag offen war.                                            |
+| `ersetzt`     | Die KI hat einen neueren Vorschlag geschickt.                                                             |
+| `offen`       | Der Nutzer hat nach 45 Sekunden noch nicht entschieden. Später mit dem Ticket nachfragen.                 |
+
+**Regeln:**
+
+- **Immer ein Klick des Nutzers.** Es gibt keinen Schalter „ohne Nachfrage übernehmen“.
+- **Ein Vorschlag zur Zeit.** Ein neuer ersetzt einen offenen.
+- **45 Sekunden Wartezeit je Anfrage**, weil viele KI-Programme nach etwa einer Minute
+  abbrechen. Der Vorschlag bleibt danach im Programm stehen.
+- Die letzten 20 Tickets bleiben beantwortbar; ein unbekanntes Ticket ergibt `ZIEL_FEHLT`.
+- Rückgängig bleibt beim Nutzer; die KI hat dafür kein Werkzeug.
+
+**Mehr lesen:** `novikov_model_summary` mit `storey` nennt jetzt auch Fenster, Türen (je mit
+Wand, Breite, Höhe, Lage) und Räume (Name, Fläche) – je höchstens 500. Damit kann die KI Ziele
+für weitere Befehle nennen. Es gehen dadurch mehr Modelldaten an die verbundene KI; der Hinweis
+im Einstellungsfenster nennt das.
+
+**Umsetzung:**
+
+- `src/application/mcp/proposals.ts`: der Zustand eines Vorschlags als reine Funktionen
+  (`openProposal`, `proposalAfterPreview`, `proposalAfterApply`, `supersedeProposal`,
+  `proposalReply`). Verglichen wird der geprüfte Befehl mit dem, was die Befehlsleiste zeigt.
+- `src/application/mcp/tools.ts`: die beiden Werkzeuge und die Listen.
+- `CadWorkspace.tsx`: hält Vorschläge und Wartende, entscheidet bei jeder Änderung der Vorschau
+  und des Modells, antwortet der KI nach dem Klick oder nach 45 Sekunden.
+- `desktop/mcp-service.ts`: Das Programm wartet bis zu 60 Sekunden auf die Antwort der App.
+
+**Prüfung:**
+
+- `proposals.test.ts` (5 Tests): Vorschlag prüft und ändert nichts; Übernehmen, Abbrechen,
+  vom Nutzer geändert; veraltet und ersetzt; Antworttexte; Listen für Fenster, Türen, Räume.
+- Insgesamt 1914 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Desktop-Programm (13.11.2026, Windows, Entwicklungsfenster mit eigenem
+  Profil)**, ein Testprogramm als KI, Klicks im Programmfenster:
+  - Vorschlag „Gebäude bemaßen“: Vorschau steht als „KI-Vorschlag: Gebäude bemaßen“; Klick
+    „Übernehmen“ nach 3 s; Antwort `uebernommen`, Modellstand 1 → 2, danach 6 automatische
+    Maßketten im Modell.
+  - Zweiter Vorschlag, Klick „Abbrechen“: `abgelehnt`, Modellstand bleibt 2.
+  - Dritter Vorschlag ohne Klick: nach 45 s `offen` mit Ticket; Nachfrage mit dem Ticket,
+    dann Klick „Übernehmen“: `uebernommen`, Modellstand 3.
+  - Unbekanntes Ticket: `ZIEL_FEHLT`. Neuer Vorschlag bei offenem: der alte meldet `ersetzt`.
+
+**Grenzen von Teil 2:**
+
+- Weiterhin **keine Verbindung mit einem echten KI-Produkt geprüft**.
+- Ändert der Nutzer den Vorschlag in der Vorschau und übernimmt dann, erfährt die KI nur
+  `geaendert`, nicht was übernommen wurde. Sie muss das Modell neu lesen.
+- Schließt der Nutzer das Programm oder lädt die Seite neu, bekommen wartende Anfragen den
+  letzten bekannten Status; offene Tickets sind danach unbekannt.
+- Nur ein Fenster, nur das offene Projekt, kein Übernehmen ohne Klick.
