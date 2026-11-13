@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten (PR740) erledigt. MCP Teil 1 erledigt (PR744, docs/MCP.md): Eine KI liest Befehle und Modell und führt Befehle als Vorschau aus; der Anschluss ist standardmäßig aus, übernommen wird nur vom Nutzer.
-- **Letzter Meilenstein:** Wandknoten F3
-- **Aktiver Einzelauftrag:** keiner – Karte „N2a + Füllstück“ ist gebaut (PR745–PR748, docs/WALL_JUNCTIONS.md). Offen: Archicad-Abnahme der Prüfdatei NOVIKOV-Wandknoten-Test.ifc durch den Nutzer.
-- **Nächster Auftrag:** MCP Teil 2 (Übernehmen durch die KI mit Bestätigung), PR-B4 und Phase 4; offen daneben: Archicad-Abnahme Wandknoten, Verbindung mit einer echten KI prüfen, Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
+- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
+- **Letzter Meilenstein:** MCP Teil 2
+- **Aktiver Einzelauftrag:** keiner – offen beim Nutzer: eine echte KI mit dem Desktop-Programm verbinden (docs/MCP.md) und die Prüfdatei NOVIKOV-Wandknoten-Test.ifc in Archicad ansehen.
+- **Nächster Auftrag:** nach der Rückmeldung des Nutzers zur KI-Verbindung; danach PR-B4 und Phase 4; offen daneben: Archicad-Abnahme Wandknoten, Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 13.11.2026, main nach PR748. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 13.11.2026, main nach PR749. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** keiner – das Füllstück am schrägen Wandknoten ist in Plan, Raumerkennung, 3D, Schnitt und IFC (PR745–PR748). Offen: Archicad-Abnahme durch den Nutzer. Empfohlen als Nächstes: MCP Teil 2, zuerst Änderungskarte.
+**Genau ein aktiver Einzelauftrag:** keiner – MCP Teil 2 ist fertig (PR749, docs/MCP.md). Offen beim Nutzer: echte KI verbinden, IFC-Prüfdatei in Archicad ansehen.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
