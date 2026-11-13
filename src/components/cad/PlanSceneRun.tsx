@@ -418,6 +418,26 @@ const PlanWall = memo(function PlanWall({
         strokeWidth={wallOutlineWidth / pixelsPerMetre}
         className="outline-none focus-visible:stroke-sky-300"
       />
+      {/* Filler pieces at an oblique wall node (docs/WALL_JUNCTIONS.md, F2): filled like the
+          wall as a whole, picked as the wall. Drawn in the wall's local frame. */}
+      {!cornerGeometry &&
+        (scene.fillers.get(wall.id) ?? []).map((filler, index) => (
+          <polygon
+            key={`filler-${index}`}
+            {...selectProps("wall", wall.id)}
+            aria-label={`Füllstück ${wall.id}`}
+            points={filler.points
+              .map((p) => {
+                const dx = p.x - body.start.x,
+                  dy = p.y - body.start.y;
+                return `${dx * body.normal.y - dy * body.normal.x},${-(dx * body.normal.x + dy * body.normal.y)}`;
+              })
+              .join(" ")}
+            {...wallCutPaint(cutFill, showRenovation, wall.renovation)}
+            stroke="none"
+            className="outline-none"
+          />
+        ))}
       {!cornerGeometry && (
         <path
           aria-label={`Wandkontur ${wall.id}`}

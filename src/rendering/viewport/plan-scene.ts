@@ -19,6 +19,7 @@ import {
 import type { HatchPatternDefinition } from "../../domain/elements/hatch/pattern.ts";
 import type { ModelGeometry } from "../../domain/project/geometry-scope.ts";
 import { connectedWallSolids } from "../../domain/elements/wall/connections.ts";
+import { wallNodeFillers, type WallNodeFiller } from "../../domain/elements/wall/node-fillers.ts";
 import { guestWalls, openingAboveStorey } from "../../domain/elements/wall/guests.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { visiblePlanGeometry } from "./layer-display.ts";
@@ -86,6 +87,11 @@ export function derivePlanScene(
     assets: new Map(geometry.assets.map((a) => [a.id, a])),
     solids: new Map(connectedWallSolids(geometry).map((s) => [s.wallId, s])),
     outlines: wallPlanOutlines(geometry, new Set(plan.walls.map((w) => w.id))),
+    // Filler pieces at oblique wall nodes, by the wall they count to (F2).
+    fillers: wallNodeFillers(geometry).reduce((byWall, filler) => {
+      byWall.set(filler.wallId, [...(byWall.get(filler.wallId) ?? []), filler]);
+      return byWall;
+    }, new Map<string, WallNodeFiller[]>()),
     walls: new Map(plan.walls.map((w) => [w.id, w])),
     wallLayers,
     // Incoming cores carried through the host's cover layers at T joints (L09 U2).

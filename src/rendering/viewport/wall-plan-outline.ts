@@ -4,6 +4,7 @@ import type { Point2 } from "../../geometry/primitives/point.ts";
 import { coordinatesCompatible, pointsCompatible } from "../../geometry/tolerances/model.ts";
 import { connectedWallContours } from "../../domain/elements/wall/connections.ts";
 import { wallBody } from "../../domain/elements/wall/body.ts";
+import { wallNodeFillers } from "../../domain/elements/wall/node-fillers.ts";
 
 type Edge = { start: Point2; end: Point2 };
 const edges = (ring: readonly Point2[]): Edge[] =>
@@ -28,37 +29,59 @@ export function wallPlanOutlines(project: WallGeometry, visibleIds: ReadonlySet<
     partners.set(a!, [...(partners.get(a!) ?? []), b!]);
     partners.set(b!, [...(partners.get(b!) ?? []), a!]);
   }
-  return new Map(
-    [...rings].map(([id, ring]) => {
-      const neighbourEdges = (partners.get(id) ?? []).flatMap((p) => edges(rings.get(p)!));
-      const outline = edges(ring).flatMap((edge) => {
-        const dx = edge.end.x - edge.start.x,
-          dy = edge.end.y - edge.start.y;
-        const length = Math.hypot(dx, dy),
-          ux = dx / length,
-          uy = dy / length;
-        const along = (p: Point2) => (p.x - edge.start.x) * ux + (p.y - edge.start.y) * uy;
-        const onLine = (p: Point2) =>
-          pointsCompatible(p, { x: edge.start.x + along(p) * ux, y: edge.start.y + along(p) * uy });
-        let intervals = [[0, length]];
-        for (const other of neighbourEdges) {
-          if (!onLine(other.start) || !onLine(other.end)) continue;
-          const from = Math.max(0, Math.min(along(other.start), along(other.end)));
-          const to = Math.min(length, Math.max(along(other.start), along(other.end)));
-          if (to <= from) continue;
-          intervals = intervals.flatMap(([a, b]) =>
-            to <= a! || from >= b!
-              ? [[a!, b!]]
-              : [
-                  [a!, Math.max(a!, from)],
-                  [Math.min(b!, to), b!],
-                ].filter(([x, y]) => !coordinatesCompatible(x!, y!)),
-          );
-        }
-        const at = (d: number) => ({ x: edge.start.x + ux * d, y: edge.start.y + uy * d });
-        return intervals.map(([a, b]) => ({ start: at(a!), end: at(b!) }));
-      });
-      return [id, outline];
-    }),
+  // Filler pieces of visible walls (docs/WALL_JUNCTIONS.md, F2): a wall and its filler read
+  // as one body, so every stroke shared with a filler goes, and the filler draws only the
+  // strokes it shares with no visible wall.
+  const fillers = wallNodeFillers(project).filter((filler) => rings.has(filler.wallId));
+  const fillerEdges = fillers.flatMap((filler) => edges(filler.points));
+  const strokes = (ring: readonly Point2[], neighbourEdges: readonly Edge[]) =>
+    edges(ring).flatMap((edge) => {
+      const dx = edge.end.x - edge.start.x,
+        dy = edge.end.y - edge.start.y;
+      const length = Math.hypot(dx, dy),
+        ux = dx / length,
+        uy = dy / length;
+      const along = (p: Point2) => (p.x - edge.start.x) * ux + (p.y - edge.start.y) * uy;
+      const onLine = (p: Point2) =>
+        pointsCompatible(p, { x: edge.start.x + along(p) * ux, y: edge.start.y + along(p) * uy });
+      let intervals = [[0, length]];
+      for (const other of neighbourEdges) {
+        if (!onLine(other.start) || !onLine(other.end)) continue;
+        const from = Math.max(0, Math.min(along(other.start), along(other.end)));
+        const to = Math.min(length, Math.max(along(other.start), along(other.end)));
+        if (to <= from) continue;
+        intervals = intervals.flatMap(([a, b]) =>
+          to <= a! || from >= b!
+            ? [[a!, b!]]
+            : [
+                [a!, Math.max(a!, from)],
+                [Math.min(b!, to), b!],
+              ].filter(([x, y]) => !coordinatesCompatible(x!, y!)),
+        );
+      }
+      const at = (d: number) => ({ x: edge.start.x + ux * d, y: edge.start.y + uy * d });
+      return intervals.map(([a, b]) => ({ start: at(a!), end: at(b!) }));
+    });
+  const outlines = new Map(
+    [...rings].map(([id, ring]) => [
+      id,
+      strokes(ring, [
+        ...(partners.get(id) ?? []).flatMap((p) => edges(rings.get(p)!)),
+        ...fillerEdges,
+      ]),
+    ]),
   );
+  if (fillers.length) {
+    const wallEdges = [...rings.values()].flatMap((ring) => edges(ring));
+    for (const filler of fillers)
+      outlines
+        .get(filler.wallId)!
+        .push(
+          ...strokes(filler.points, [
+            ...wallEdges,
+            ...fillers.filter((other) => other !== filler).flatMap((other) => edges(other.points)),
+          ]),
+        );
+  }
+  return outlines;
 }

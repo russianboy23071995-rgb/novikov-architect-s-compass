@@ -104,7 +104,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/TREPPE.md                            | Treppen (L06, ab 31.10.2026)                                           | 11  | 2026-11-01       |
 | docs/TRIMMEN_L04B.md                      | L04b – Wände an Dachflächen trimmen                                    | 8   | 2026-10-31       |
 | docs/WALL_ACTIONS_OUT_OF_LIB.md           | Wandbearbeitung und Wandbefehle aus lib/bim gelöst (25.10.2026)        | 3   | 2026-10-25       |
-| docs/WALL_JUNCTIONS.md                    | Wandanschlüsse (26.10.2026)                                            | 23  | 2026-11-13       |
+| docs/WALL_JUNCTIONS.md                    | Wandanschlüsse (26.10.2026)                                            | 27  | 2026-11-13       |
 | docs/WANDAUFBAU.md                        | Wandaufbau (L07)                                                       | 9   | 2026-11-02       |
 | docs/WERKZEUGLEISTE.md                    | Werkzeugleiste                                                         | 13  | 2026-11-09       |
 | docs/WOHNFLAECHE.md                       | Wohnflächenberechnung nach WoFlV                                       | 12  | 2026-11-07       |
