@@ -70,7 +70,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/LINIEN.md                            | Linien                                                                 | 2   | 2026-11-01       |
 | docs/LINT_WARNUNGEN.md                    | Lint-Warnungen (L38)                                                   | 2   | 2026-11-01       |
 | docs/MASSKETTE.md                         | Maßkette als 2D-Werkzeug (L12, 31.10.2026)                             | 7   | 2026-10-31       |
-| docs/MCP.md                               | KI-Anschluss über MCP (Teil 1 bis 3, 13.11.2026)                       | 19 | 2026-11-13       |
+| docs/MCP.md                               | KI-Anschluss über MCP (Teil 1 bis 3, 13.11.2026)                       | 19  | 2026-11-13       |
 | docs/MEHRGESCHOSS.md                      | Mehrgeschossige Wände und Gast-Anzeige (L01, L02)                      | 7   | 2026-11-07       |
 | docs/MENGEN.md                            | Mengen- und Bauteillisten (L16)                                        | 7   | 2026-11-01       |
 | docs/MODELLAENDERUNGEN.md                 | Modelländerungen per Text und Sprache (L18)                            | 9   | 2026-11-08       |
