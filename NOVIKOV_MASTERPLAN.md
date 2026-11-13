@@ -5,15 +5,15 @@
 Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der Verlauf steht
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
-- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung M1–M3 und Kubatur K1–K2 erledigt (PR734–PR739, docs/AUTO_BEMASSUNG.md). Nutzerauftrag 13.11.2026: Wandknoten mit drei und vier Wänden erledigt (PR740, docs/WALL_JUNCTIONS.md); jetzt Maßketten, die sich wieder öffnen lassen und dem Modell folgen.
-- **Letzter Meilenstein:** Wandknoten N1
-- **Aktiver Einzelauftrag:** PR-D1 – Klick auf eine automatische Maßkette öffnet die Kubatur-Vorschau wieder; die Wandauswahl wird je Geschoss im Projekt gespeichert (neues Dateiformat).
-- **Nächster Auftrag:** PR-D2 automatische Maßketten folgen Änderungen an Wänden, Fenstern und Türen (Nutzerentscheidung 13.11.2026: automatisch); danach PR-N2 schräge Wandknoten, MCP-Grundgerüst, PR-B4 und Phase 4; offen daneben: Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
+- **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung M1–M3 und Kubatur K1–K2 erledigt (PR734–PR739). Nutzerauftrag 13.11.2026: Wandknoten (PR740) und Maßkette anklicken mit gespeicherter Wandauswahl (PR741, Dateiformat 73, docs/AUTO_BEMASSUNG.md) erledigt; offen: Maßketten folgen dem Modell.
+- **Letzter Meilenstein:** Bemaßung D1
+- **Aktiver Einzelauftrag:** keiner – als Nächstes PR-D2: automatische Maßketten folgen Änderungen an Wänden, Fenstern und Türen (Nutzerentscheidung 13.11.2026: automatisch), zuerst Änderungskarte.
+- **Nächster Auftrag:** PR-D2, danach PR-N2 schräge Wandknoten, MCP-Grundgerüst, PR-B4 und Phase 4; offen daneben: Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 13.11.2026, main nach PR740. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 13.11.2026, main nach PR741. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** PR-D1 – automatische Maßkette anklicken und Kubatur wieder bearbeiten, Wandauswahl im Projekt speichern. Davor erledigt: Wandknoten (PR740). Danach PR-D2 (Maßketten folgen dem Modell).
+**Genau ein aktiver Einzelauftrag:** keiner – Wandknoten (PR740) und Maßkette anklicken (PR741) sind fertig. Empfohlen als Nächstes: PR-D2 (automatische Maßketten folgen dem Modell), zuerst Änderungskarte.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 13.11.2026 · main nach PR740 · 1880 automatische Tests grün
+**Stand:** 13.11.2026 · main nach PR741 · 1883 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Maßketten wieder bearbeiten (PR-D1) – ein Klick auf eine automatische Maßkette soll die orange Gebäudehülle wieder zeigen, die Wandauswahl wird gespeichert. Danach folgen die Ketten Änderungen am Modell von selbst (PR-D2). Erledigt am 13.11.2026: An eine Ecke oder einen geraden Stoß lassen sich jetzt eine dritte und vierte Wand anschließen (Wandknoten, PR740, docs/WALL_JUNCTIONS.md).
+- Nichts aktiv – erledigt am 13.11.2026: An eine Ecke oder einen geraden Stoß lassen sich eine dritte und vierte Wand anschließen (Wandknoten, PR740). Ein Klick mit dem Maßkettenwerkzeug auf eine automatische Maßkette zeigt die orange Gebäudehülle wieder; die Wandauswahl wird im Projekt gespeichert (PR741, Dateiformat 73). Als Nächstes: Die automatischen Maßketten sollen Änderungen am Modell von selbst folgen (PR-D2).
 
 ## Was das Programm heute kann (Kurzfassung)
 
