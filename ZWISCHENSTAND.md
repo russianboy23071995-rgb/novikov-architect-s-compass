@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 13.11.2026 · main nach PR739 · 1870 automatische Tests grün
+**Stand:** 13.11.2026 · main nach PR740 · 1880 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – automatische Bemaßung mit Kubatur-Vorschau ist fertig (docs/AUTO_BEMASSUNG.md, PR734–PR739): Rücksprünge und Innenhöfe werden bemaßt, die Vorschau zeigt die angenommene Gebäudehülle orange, mit dem Maßkettenwerkzeug lassen sich Wände in der Vorschau an- und abwählen (gilt nur für diese Bemaßung). Offen: Abnahme an einem echten Projekt, Auswahl speichern. Empfohlen als Nächstes: MCP.
+- Aktiv: Maßketten wieder bearbeiten (PR-D1) – ein Klick auf eine automatische Maßkette soll die orange Gebäudehülle wieder zeigen, die Wandauswahl wird gespeichert. Danach folgen die Ketten Änderungen am Modell von selbst (PR-D2). Erledigt am 13.11.2026: An eine Ecke oder einen geraden Stoß lassen sich jetzt eine dritte und vierte Wand anschließen (Wandknoten, PR740, docs/WALL_JUNCTIONS.md).
 
 ## Was das Programm heute kann (Kurzfassung)
 

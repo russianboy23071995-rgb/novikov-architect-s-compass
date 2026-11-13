@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR740 | `d0b58c0` | Wandknoten: drei und vier Wände an einem Punkt (PR-N1); 1880 Tests |
 | 2026-11-13 | PR739 | `b1aed04` | Kubatur PR-K2: Wände in der Vorschau an- und abwählen, dezente Animation; 1870 Tests |
 | 2026-11-12 | PR738 | `7b0a7d2` | Kubatur PR-K1: Wandflächen an Luft, Ketten in Rücksprüngen und Höfen, orange Anzeige; 1867 Tests |
 | 2026-11-11 | PR737 | `06e311d` | Automatische Bemaßung PR-M3: Abnahme an der Test-Schule, Maßzahl ohne Platz; 1863 Tests |
