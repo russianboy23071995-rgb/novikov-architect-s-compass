@@ -283,7 +283,13 @@ import { applyModelChange } from "@/application/queries/model-change";
 import { modelRevision } from "@/application/history/project-history";
 import { CommandError } from "@/application/commands/errors";
 import { applyCommand, type CommandPreview, type CommandRequest } from "@/application/commands/run";
-import { autoWallAt, projectDimensionRule } from "@/application/dimensions/auto";
+import {
+  KUBATUR_STORED_NOTE,
+  autoDimensionAt,
+  autoWallAt,
+  projectDimensionRule,
+  storeyWallSelection,
+} from "@/application/dimensions/auto";
 import { setDimensionRule } from "@/application/dimensions/actions";
 import {
   readOfficeDimensionRule,
@@ -2944,8 +2950,8 @@ export function CadWorkspace({
   /**
    * Kubatur (docs/AUTO_BEMASSUNG.md, PR-K2): while the preview of the automatic dimensioning is
    * open, a click on a wall takes it out of the building's hull or takes its face on the
-   * clicked side in. The command runs again with the changed selection; nothing is stored.
-   * True when the preview is open, so the click starts no chain by hand.
+   * clicked side in. The command runs again with the changed selection; "Übernehmen" stores it
+   * with the chains (PR-D1). True when the preview is open, so the click starts no chain by hand.
    */
   const toggleKubaturWall = (point: Point): boolean => {
     if (
@@ -2965,10 +2971,19 @@ export function CadWorkspace({
       left: "includeLeft",
       right: "includeRight",
     } as const;
+    // Without wall lists the preview shows the correction stored in the storey (PR-D1).
+    const given =
+      commandPreview.params["hull"] !== undefined ||
+      ["exclude", ...Object.values(SIDES)].some((name) => commandPreview.params[name]);
+    const stored = given ? undefined : storeyWallSelection(storey);
     const list = (name: string) =>
-      ((commandPreview.params[name] as readonly { id: string }[] | undefined) ?? []).map(
-        (t) => t.id,
-      );
+      given
+        ? ((commandPreview.params[name] as readonly { id: string }[] | undefined) ?? []).map(
+            (t) => t.id,
+          )
+        : name === "exclude"
+          ? [...(stored?.excluded ?? [])]
+          : (stored?.included ?? []).filter((i) => SIDES[i.side] === name).map((i) => i.wallId);
     let exclude = list("exclude");
     const include = Object.fromEntries(
       Object.values(SIDES).map((name) => [name, list(name)]),
@@ -2989,6 +3004,10 @@ export function CadWorkspace({
         command: "dimension.auto",
         params: {
           ...(scope !== undefined ? { storey: scope } : {}),
+          // Nothing left: the stored correction goes, too.
+          ...(!exclude.length && Object.values(include).every((ids) => !ids.length)
+            ? { hull: "reset" }
+            : {}),
           ...(exclude.length ? { exclude: walls(exclude) } : {}),
           ...Object.fromEntries(
             Object.entries(include)
@@ -3006,6 +3025,21 @@ export function CadWorkspace({
     setModelError("");
     // The side of the wall is where the pointer is, not where snapping put the point.
     if (tool === "dimension" && toggleKubaturWall(raw ?? point)) return;
+    // A click on an automatic chain opens the preview of its storey again, with the stored
+    // correction of the Kubatur (docs/AUTO_BEMASSUNG.md, PR-D1).
+    if (
+      tool === "dimension" &&
+      !dimensionDraft &&
+      autoDimensionAt(storeyOf(project), raw ?? point, 0.3)
+    ) {
+      const storey = storeyOf(project);
+      setCommandSubmit({
+        request: { command: "dimension.auto", params: { storey: storey.id } },
+        text: `${storey.name} bemaßen`,
+        nonce: Date.now(),
+      });
+      return;
+    }
     // Dimension chain (docs/MASSKETTE.md): the first click places the dimension line, every
     // further click adds a measured point; a double click or Enter finishes.
     // Text tool (docs/TEXT.md): the click sets the insertion point; the editor opens there.
@@ -5660,6 +5694,25 @@ export function CadWorkspace({
                   revision={revision}
                   submit={commandSubmit}
                   onPreviewCommand={setCommandPreview}
+                  onResetHull={
+                    commandPreview?.command === "dimension.auto" &&
+                    commandPreview.notes.some((note) => note.endsWith(KUBATUR_STORED_NOTE))
+                      ? () =>
+                          setCommandSubmit({
+                            request: {
+                              command: "dimension.auto",
+                              params: {
+                                ...(commandPreview.params["storey"] !== undefined
+                                  ? { storey: commandPreview.params["storey"] }
+                                  : {}),
+                                hull: "reset",
+                              },
+                            },
+                            text: commandSubmit?.text ?? commandPreview.title,
+                            nonce: Date.now(),
+                          })
+                      : undefined
+                  }
                   calibration={calibration.commandContext}
                   targets={selections}
                   visibility={visibility}

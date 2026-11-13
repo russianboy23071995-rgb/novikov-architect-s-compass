@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AUTO_DIMENSION_RULE,
+  KUBATUR_STORED_NOTE,
+  autoDimensionAt,
   autoStoreyDimensions,
   autoWallAt,
+  storeyWallSelection,
   previewAutoDimensions,
   projectDimensionRule,
   type AutoDimensionRule,
@@ -28,6 +31,7 @@ import type { Project } from "../../domain/project/schema.ts";
 import { applyCommand, runCommand } from "../commands/run.ts";
 import { commandFromText } from "../commands/text.ts";
 import { CommandError } from "../commands/errors.ts";
+import { previewDeleteSelection } from "../elements/delete.ts";
 import { beginSelectionMove, previewSelectionMove } from "../selection/move.ts";
 import { copySelection, pasteClipboard } from "../clipboard/clipboard.ts";
 
@@ -312,10 +316,10 @@ test("file format 71: automatic chains round-trip; a 70 file loads and may not c
   const text = serializeProject(auto);
   const loaded = readProjectFile(text);
   assert.deepEqual(storeyOf(loaded).dimensions, storeyOf(auto).dimensions);
-  assert.equal(loaded.schemaVersion, 72);
+  assert.equal(loaded.schemaVersion, 73);
   const plain = JSON.parse(serializeProject(house()));
   // A file of the previous format loads into the current one.
-  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 72);
+  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 73);
   // The marker is not part of format 70.
   const forged = JSON.parse(text);
   forged.schemaVersion = 70;
@@ -464,12 +468,12 @@ test("Bemaßungsvorlage: invalid rules are refused; format 72 round-trips, 71 fi
       JSON.stringify(change),
     );
   const stored = JSON.parse(serializeProject(setDimensionRule(p, AUTO_DIMENSION_RULE)));
-  assert.equal(stored.schemaVersion, 72);
+  assert.equal(stored.schemaVersion, 73);
   // A 71 file has no rule and may not carry one.
   const { dimensionRule, ...plain } = stored;
   assert.ok(dimensionRule);
   const old = readProjectFile(JSON.stringify({ ...plain, schemaVersion: 71 }));
-  assert.equal(old.schemaVersion, 72);
+  assert.equal(old.schemaVersion, 73);
   assert.equal(old.dimensionRule, undefined);
   assert.throws(() => readProjectFile(JSON.stringify({ ...stored, schemaVersion: 71 })));
 });
@@ -760,7 +764,7 @@ test("an included wall face is dimensioned on the clicked side; the click finds 
   assert.deepEqual(wrong.dimensions, none.dimensions);
 });
 
-test("command dimension.auto takes the selection as parameters; nothing of it is stored", () => {
+test("command dimension.auto takes the selection as parameters and stores it with the chains", () => {
   let p = house();
   p = wall(p, [0, 3], [8, 3], 0.115);
   const partition = storeyOf(p).walls.at(-1)!.id;
@@ -781,22 +785,49 @@ test("command dimension.auto takes the selection as parameters; nothing of it is
   );
   assert.equal(
     preview.notes[0],
-    "1 Wand abgewählt, 1 Wandfläche angewählt. Die Auswahl gilt nur für diese Bemaßung.",
+    "1 Wand abgewählt, 1 Wandfläche angewählt. Die Auswahl wird im Projekt gespeichert.",
   );
   // The marks carry their wall: the partition is part of the hull now, the excluded wall not.
   const marked = new Set(preview.marks.map((m) => m.target?.id));
   assert.ok(marked.has(partition) && !marked.has(bottomWall));
-  // Nothing but dimension chains changes in the model: the selection is not stored.
+  // The walls stay as they are; the selection is stored with the chains (PR-D1).
   const applied = applyCommand(state, preview, {});
   assert.deepEqual(storeyOf(applied).walls, storeyOf(p).walls);
   assert.equal(applied.dimensionRule, undefined);
-  // Dimensioning again without the selection starts from the program's own view.
+  assert.deepEqual(storeyOf(applied).dimensionWalls, {
+    excluded: [bottomWall],
+    included: [{ wallId: partition, side: "bottom" }],
+  });
+  // Dimensioning again without wall lists uses the stored selection.
   const again = runCommand(
     { project: createHistory(applied).present, revision: 4 },
     { command: "dimension.auto", params: {} },
     context,
   );
-  assert.ok(new Set(again.marks.map((m) => m.target?.id)).has(bottomWall));
+  const againMarked = new Set(again.marks.map((m) => m.target?.id));
+  assert.ok(!againMarked.has(bottomWall) && againMarked.has(partition));
+  assert.equal(again.notes[0], preview.notes[0]);
+  assert.deepEqual(
+    storeyOf(applyCommand({ project: createHistory(applied).present, revision: 4 }, again, {}))
+      .dimensions?.length,
+    storeyOf(applied).dimensions?.length,
+  );
+  // "reset" returns to the hull the program assumes and clears the stored selection.
+  const fresh = runCommand(
+    { project: createHistory(applied).present, revision: 4 },
+    { command: "dimension.auto", params: { hull: "reset" } },
+    context,
+  );
+  assert.ok(new Set(fresh.marks.map((m) => m.target?.id)).has(bottomWall));
+  assert.equal(
+    storeyOf(applyCommand({ project: createHistory(applied).present, revision: 4 }, fresh, {}))
+      .dimensionWalls,
+    undefined,
+  );
+  assert.throws(
+    () => runCommand(state, { command: "dimension.auto", params: { hull: "anders" } }, context),
+    (e: unknown) => e instanceof CommandError && e.code === "WERT_UNGUELTIG",
+  );
   // Unknown walls are refused.
   assert.throws(
     () =>
@@ -807,4 +838,76 @@ test("command dimension.auto takes the selection as parameters; nothing of it is
       ),
     (e: unknown) => e instanceof CommandError && e.code === "ZIEL_FEHLT",
   );
+});
+
+test("PR-D1: the correction of the Kubatur is stored per storey, in one Undo step, in the file", () => {
+  let p = house(createStandardProject("p", "eg", "og"));
+  const bottomWall = storeyOf(p).walls[0]!.id;
+  const newId = ids();
+  const first = previewAutoDimensions(
+    p,
+    { storeyId: "eg", walls: { excluded: [bottomWall, "gibt-es-nicht"] } },
+    newId,
+  );
+  // Only walls of the storey are stored; the other storey stays untouched.
+  assert.deepEqual(storeyOf(first.result).dimensionWalls, { excluded: [bottomWall] });
+  assert.equal(first.result.storeys.find((s) => s.id === "og")!.dimensionWalls, undefined);
+  // One Undo takes chains and selection back together.
+  const history = commitProject(createHistory(p), first.result);
+  const undone = storeyOf(undoProject(history).present);
+  assert.equal(undone.dimensionWalls, undefined);
+  assert.equal(undone.dimensions, undefined);
+  // The file keeps it; a file of format 72 loads without one and may not carry one.
+  const text = serializeProject(first.result);
+  const loaded = readProjectFile(text);
+  assert.equal(loaded.schemaVersion, 73);
+  assert.deepEqual(storeyOf(loaded).dimensionWalls, { excluded: [bottomWall] });
+  const old = JSON.parse(serializeProject(house()));
+  assert.equal(readProjectFile(JSON.stringify({ ...old, schemaVersion: 72 })).schemaVersion, 73);
+  const forged = JSON.parse(text);
+  forged.schemaVersion = 72;
+  assert.throws(() => readProjectFile(JSON.stringify(forged)));
+  // Dimensioning again without a selection uses the stored one: the same chains.
+  p = first.result;
+  const again = previewAutoDimensions(p, { storeyId: "eg" }, newId);
+  assert.equal(again.created.length, first.created.length);
+  assert.deepEqual(storeyOf(again.result).dimensionWalls, { excluded: [bottomWall] });
+  // An empty selection clears it; the program's own hull has more chains.
+  const reset = previewAutoDimensions(p, { storeyId: "eg", walls: {} }, newId);
+  assert.equal(storeyOf(reset.result).dimensionWalls, undefined);
+  assert.ok(!reset.notes.some((n) => n.endsWith(KUBATUR_STORED_NOTE)));
+  assert.ok(again.notes.some((n) => n.endsWith(KUBATUR_STORED_NOTE)));
+});
+
+test("PR-D1: a deleted wall drops out of the stored selection", () => {
+  let p = house();
+  p = wall(p, [0, 3], [8, 3], 0.115);
+  const partition = storeyOf(p).walls.at(-1)!.id;
+  const newId = ids();
+  p = previewAutoDimensions(
+    p,
+    { walls: { included: [{ wallId: partition, side: "bottom" }] } },
+    newId,
+  ).result;
+  assert.deepEqual(storeyOf(p).dimensionWalls, {
+    included: [{ wallId: partition, side: "bottom" }],
+  });
+  p = previewDeleteSelection(p, [{ kind: "wall", id: partition }], undefined).result;
+  assert.equal(storeyWallSelection(storeyOf(p)), undefined);
+  const again = previewAutoDimensions(p, {}, newId);
+  assert.equal(storeyOf(again.result).dimensionWalls, undefined);
+  assert.ok(!again.notes.some((n) => n.endsWith(KUBATUR_STORED_NOTE)));
+});
+
+test("PR-D1: a click finds the automatic chain under it, not a chain made by hand", () => {
+  const p = previewAutoDimensions(house(), {}, ids()).result;
+  const chain = storeyOf(p).dimensions!.find((d) => d.auto!.side === "bottom")!;
+  const onLine = { x: 4, y: chain.offset };
+  assert.equal(autoDimensionAt(storeyOf(p), { x: 4, y: chain.offset + 0.2 }, 0.3), chain.id);
+  assert.equal(autoDimensionAt(storeyOf(p), { x: 4, y: 3 }, 0.3), null);
+  assert.equal(autoDimensionAt(storeyOf(p), { x: 40, y: chain.offset }, 0.3), null);
+  // Edited by hand the chain is the user's own: no click opens the preview from it.
+  const own = updateDimension(p, chain.id, { offset: chain.offset + 0.4 });
+  assert.equal(storeyOf(own).dimensions!.find((d) => d.id === chain.id)!.auto, undefined);
+  assert.equal(autoDimensionAt(storeyOf(own), onLine, 0.3), null);
 });

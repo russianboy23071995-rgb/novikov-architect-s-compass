@@ -109,6 +109,23 @@ export const AUTO_DIMENSION_RULE: AutoDimensionRule = {
 };
 
 /**
+ * Schema 73 (docs/AUTO_BEMASSUNG.md, PR-D1): the user's correction of the Kubatur of one storey.
+ * `excluded` walls do not count as the building's hull; of `included` walls the face on the
+ * given side is dimensioned in addition. Ids of walls that no longer exist are ignored.
+ */
+export const dimensionWallsSchema = z
+  .object({
+    excluded: z.array(z.string().min(1)).min(1).max(5000).optional(),
+    included: z
+      .array(z.object({ wallId: z.string().min(1), side: z.enum(AUTO_DIMENSION_SIDES) }).strict())
+      .min(1)
+      .max(5000)
+      .optional(),
+  })
+  .strict();
+export type DimensionWalls = z.infer<typeof dimensionWallsSchema>;
+
+/**
  * Schema 71 (docs/AUTO_BEMASSUNG.md): a chain made by "Gebäude bemaßen" carries `auto` with its
  * side and its place in the rule. Dimensioning again replaces exactly the chains that carry
  * it; a chain the user edits by hand loses it and is kept from then on.

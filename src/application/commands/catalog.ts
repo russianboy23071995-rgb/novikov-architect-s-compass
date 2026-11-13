@@ -513,6 +513,13 @@ const COMMANDS: readonly CommandSpec[] = [
         type: "targets",
         required: false,
       })),
+      {
+        name: "hull",
+        label:
+          'Gebäudehülle: "reset" verwirft die gespeicherte Wandauswahl. Ohne Angabe und ohne Wandlisten gilt die gespeicherte Auswahl; Wandlisten ersetzen sie',
+        type: "text",
+        required: false,
+      },
     ],
     errors: ["ZIEL_FEHLT", "WERT_UNGUELTIG", "PASST_NICHT"],
     example: { exclude: [{ kind: "wall", id: "wall-1" }] },
@@ -528,19 +535,29 @@ const COMMANDS: readonly CommandSpec[] = [
             throw new CommandError("ZIEL_FEHLT", `Wand ${target.id} gibt es nicht.`, name);
         return targets.map((target) => target.id);
       };
+      const hull = params["hull"] as string | undefined;
+      if (hull !== undefined && hull !== "reset")
+        throw new CommandError("WERT_UNGUELTIG", 'Gebäudehülle: nur "reset" ist möglich.', "hull");
+      const lists = ["exclude", "includeBottom", "includeTop", "includeLeft", "includeRight"];
+      // Wall lists or "reset" replace the stored correction; without them it is used (PR-D1).
+      const given = hull === "reset" || lists.some((name) => params[name] !== undefined);
       const auto = previewAutoDimensions(
         project,
         {
           storeyId,
-          walls: {
-            excluded: wallsOf("exclude"),
-            included: (["bottom", "top", "left", "right"] as const).flatMap((side) =>
-              wallsOf(`include${side[0]!.toUpperCase()}${side.slice(1)}`).map((wallId) => ({
-                wallId,
-                side,
-              })),
-            ),
-          },
+          ...(given
+            ? {
+                walls: {
+                  excluded: wallsOf("exclude"),
+                  included: (["bottom", "top", "left", "right"] as const).flatMap((side) =>
+                    wallsOf(`include${side[0]!.toUpperCase()}${side.slice(1)}`).map((wallId) => ({
+                      wallId,
+                      side,
+                    })),
+                  ),
+                },
+              }
+            : {}),
         },
         context.newId,
       );
