@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR748 | `c90dac1` | Wandknoten PR-F3: Füllstück im IFC-Export, Prüfdatei für Archicad; 1909 Tests |
 | 2026-11-13 | PR747 | `5900b52` | Wandknoten PR-F2: Füllstück in Plan, Raumerkennung, 3D und Schnitt; 1906 Tests |
 | 2026-11-13 | PR746 | `fbefa5a` | Wandknoten PR-F1: Rechenkern des Füllstücks am schrägen Knoten; 1903 Tests |
 | 2026-11-13 | PR745 | `af5a0f0` | Wandknoten PR-N2a: klare Meldungen, Paarbildung nach Wandkörper; 1898 Tests |
