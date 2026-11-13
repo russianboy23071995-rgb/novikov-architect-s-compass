@@ -16,6 +16,9 @@ export function validateCornerTContact(
   incomingRing: Point[],
   contact: Point[],
   corners: ReadonlyMap<string, Point[]>,
+  /** Wall node: the T sits on the host end, so it meets the corner and may touch the partner
+   * (docs/WALL_JUNCTIONS.md, Mehrfachanschluss); overlapping stays forbidden. */
+  atEnd = false,
 ) {
   const joins = storeyOf(project).wallJoins.filter(
     (j) => j.first.wallId === host.id || j.second.wallId === host.id,
@@ -47,11 +50,14 @@ export function validateCornerTContact(
       );
     });
   });
-  if (!onSide) throw new Error("T-Kontakt beruehrt den Eckbereich der Hauptwand.");
+  if (!onSide && !atEnd) throw new Error("T-Kontakt beruehrt den Eckbereich der Hauptwand.");
 
   // Both profiles are convex quadrilaterals. A strict separating edge excludes corner contact too.
   const separated = (a: Point[], b: Point[]) =>
-    a.some((p, i) => measureHalfPlane(b, a[(i + 1) % a.length]!, p).relation === "inside");
+    a.some((p, i) => {
+      const relation = measureHalfPlane(b, a[(i + 1) % a.length]!, p).relation;
+      return relation === "inside" || (atEnd && relation === "touching");
+    });
   for (const partner of partners) {
     const partnerRing = corners.get(partner.id) ?? wallBody(partner).corners;
     if (!separated(incomingRing, partnerRing) && !separated(partnerRing, incomingRing))

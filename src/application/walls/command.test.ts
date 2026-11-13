@@ -97,14 +97,21 @@ test("a rejected wall command names the actual rule, not a generic window guess"
     height: 3,
   });
   let p = createProject("p", "s0");
-  for (const wall of [w("A", [0, 0], [4, 0]), w("B", [4, 0], [4, 4]), w("C", [10, 0], [6, 0])])
+  for (const wall of [
+    w("A", [0, 0], [4, 0]),
+    w("B", [4, 0], [4, 4]),
+    w("C", [10, 0], [6, 0]),
+    w("D", [1, 0], [2, 0]),
+  ])
     p = addWall(p, wall);
-  // Lengthening C ends it on the joined corner of A and B: a third axis at one point.
+  // Lengthening C ends it on the joined corner of A and B: a wall node (docs/WALL_JUNCTIONS.md).
+  const node = wallCommand(p, { kind: "wall", id: "C" }, "Wandlänge auf 6 m").result;
+  assert.equal(storeyOf(node).wallTJunctions.length, 1);
+  // Lengthening D ends it on the corner too, but along A: it would lie in A.
   assert.throws(
-    () => wallCommand(p, { kind: "wall", id: "C" }, "Wandlänge auf 6 m"),
+    () => wallCommand(p, { kind: "wall", id: "D" }, "Wandlänge auf 3 m"),
     (error: Error) =>
-      /^Änderung nicht möglich: Mehrere Wandachsen/.test(error.message) &&
-      !/Fenster/.test(error.message),
+      /^Änderung nicht möglich: T-Nebenwand/.test(error.message) && !/Fenster/.test(error.message),
   );
   assert.throws(
     () => wallCommand(p, { kind: "wall", id: "missing" }, "Wandlänge auf 6 m"),

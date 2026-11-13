@@ -12,10 +12,16 @@ export type TPairEnd = { wall: Wall; endpoint: 0 | 1 };
  * from ONE snapshot, and validates membership/other relations. No Project or
  * validateProject dependency; safe to use during project geometry validation.
  */
-export function inspectTPair(host: Wall, incoming: TPairEnd, windows: readonly WallOpening[]) {
+export function inspectTPair(
+  host: Wall,
+  incoming: TPairEnd,
+  windows: readonly WallOpening[],
+  /** The host end at the incoming axis end is joined to another wall (a wall node). */
+  hostEndJoined = false,
+) {
   const wall = incoming.wall;
   const ids = new Set([host.id, wall.id]);
-  const geometry = deriveTJunction(host, { wall, endpoint: incoming.endpoint });
+  const geometry = deriveTJunction(host, { wall, endpoint: incoming.endpoint }, hostEndJoined);
   const hostLength = Math.hypot(host.end.x - host.start.x, host.end.y - host.start.y);
   const contact = geometry.contact
     .map(

@@ -130,8 +130,23 @@ test("near endpoints and T contacts do not silently become end joins; ambiguous/
   }
   const p = pair(),
     before = serializeProject(p);
+  // A third wall at the corner butts against it as a wall node (docs/WALL_JUNCTIONS.md,
+  // Mehrfachanschluss): the corner stays, the new end is a T on the end of A.
+  const node = addWall(p, { id: "C", start: { x: 3, y: 0 }, end: { x: 3, y: -3 }, ...dimensions });
+  assert.deepEqual(storeyOf(node).wallJoins, storeyOf(p).wallJoins);
+  assert.deepEqual(storeyOf(node).wallTJunctions, [
+    { hostWallId: "A", incoming: { wallId: "C", endpoint: 0 } },
+  ]);
+  // Two free ends at one point and a third: no pair to butt against, still refused.
+  const loose = replaceStorey(a(), {
+    ...storeyOf(a()),
+    walls: [
+      ...storeyOf(a()).walls,
+      { ...storeyOf(a()).walls[0]!, id: "X", start: { x: 3, y: 0 }, end: { x: 3, y: 3 } },
+    ],
+  });
   assert.throws(
-    () => addWall(p, { id: "C", start: { x: 3, y: 0 }, end: { x: 3, y: -3 }, ...dimensions }),
+    () => addWall(loose, { id: "C", start: { x: 3, y: 0 }, end: { x: 3, y: -3 }, ...dimensions }),
     /Mehrere/,
   );
   // Two walls in one line join in a straight butt (docs/ANPASSUNGSLISTE.md).

@@ -18,11 +18,27 @@ export const isTShapeRefusal = (error: unknown) =>
   error instanceof Error &&
   [PARALLEL_T_MESSAGE, CONTACT_T_MESSAGE, SHORT_T_MESSAGE].includes(error.message);
 
+/**
+ * Wall node (docs/WALL_JUNCTIONS.md, Mehrfachanschluss): the incoming axis end lies on an END of
+ * the host axis, where the host already meets another wall. The incoming wall then butts
+ * against the side face of the host like any T; its contact may reach past the host end onto
+ * the corner or onto the wall that continues the host.
+ */
+export function isNodeT(host: CornerEnd["wall"], incoming: CornerEnd): boolean {
+  const node = incoming.endpoint === 0 ? incoming.wall.start : incoming.wall.end;
+  return pointsCompatible(node, host.start) || pointsCompatible(node, host.end);
+}
+
 /** Gross geometry for an explicit, isolated T pair, perpendicular or oblique.
  * No project lookup, opening validation, other joins, persistence or mutation.
  * Callers must verify those project-level preconditions before using this result.
  */
-export function deriveTJunction(host: CornerEnd["wall"], incoming: CornerEnd) {
+export function deriveTJunction(
+  host: CornerEnd["wall"],
+  incoming: CornerEnd,
+  /** The host end at the incoming axis end is joined to another wall (a wall node). */
+  hostEndJoined = false,
+) {
   if (!host.id.trim() || !incoming.wall.id.trim() || host.id === incoming.wall.id)
     throw new Error("Zwei unterschiedliche Wand-IDs erforderlich.");
   if (incoming.endpoint !== 0 && incoming.endpoint !== 1)
@@ -77,7 +93,11 @@ export function deriveTJunction(host: CornerEnd["wall"], incoming: CornerEnd) {
     distance < hostLength &&
     !coordinatesCompatible(distance, 0) &&
     !coordinatesCompatible(distance, hostLength);
-  if (!interior(position)) throw new Error("T-Anschluss muss im Inneren der Hauptwand liegen.");
+  // At a wall node the T sits on the host end; whether it fits there is checked against the
+  // other walls of the node (t-relations.ts).
+  const atEnd = hostEndJoined && isNodeT(host, incoming);
+  if (!atEnd && !interior(position))
+    throw new Error("T-Anschluss muss im Inneren der Hauptwand liegen.");
 
   const side = away.x * hb.normal.x + away.y * hb.normal.y > 0 ? 1 : -1;
   const sideStart = hb.corner(0, side);
@@ -85,7 +105,7 @@ export function deriveTJunction(host: CornerEnd["wall"], incoming: CornerEnd) {
   const contour = wb.corners.map((p) => ({ ...p }));
   const contact = nearIndices.map((index) => {
     const p = intersectLines(contour[index]!, away, sideStart, u);
-    if (!p || !interior(along(p))) throw new Error(CONTACT_T_MESSAGE);
+    if (!p || (!atEnd && !interior(along(p)))) throw new Error(CONTACT_T_MESSAGE);
     // A negative trim extends the edge back to the host face: at an oblique angle a body offset
     // can put the near corner in front of the face (26.10.2026).
     const trim = (p.x - node.x) * away.x + (p.y - node.y) * away.y;
@@ -111,5 +131,6 @@ export function deriveTJunction(host: CornerEnd["wall"], incoming: CornerEnd) {
     host: result(host.id, hb.corners),
     incoming: result(w.id, contour),
     contact,
+    atEnd,
   };
 }

@@ -1,6 +1,7 @@
 import { ELEMENT_KINDS, elementKinds } from "../../domain/elements/registry.ts";
 import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
+import { repairWallNodes } from "../../domain/elements/wall/node-repair.ts";
 import type { LayerVisibilityPolicy } from "../layers/visibility.ts";
 import { eligibleSelection, type SelectionSet } from "../selection/state.ts";
 import { sameTargets } from "../selection/move.ts";
@@ -59,11 +60,18 @@ export function previewDeleteSelection(
         (e) => !removed.has(e.id),
       );
   }
-  const joins = storey.wallJoins.filter(
-    (j) => !walls.has(j.first.wallId) && !walls.has(j.second.wallId),
-  );
-  const tees = storey.wallTJunctions.filter(
-    (j) => !walls.has(j.hostWallId) && !walls.has(j.incoming.wallId),
+  // Walls that stay at a wall node are connected again (docs/WALL_JUNCTIONS.md).
+  const { wallJoins: joins, wallTJunctions: tees } = repairWallNodes(
+    {
+      walls: storey.walls.filter((w) => !walls.has(w.id)),
+      wallJoins: storey.wallJoins.filter(
+        (j) => !walls.has(j.first.wallId) && !walls.has(j.second.wallId),
+      ),
+      wallTJunctions: storey.wallTJunctions.filter(
+        (j) => !walls.has(j.hostWallId) && !walls.has(j.incoming.wallId),
+      ),
+    },
+    storey.walls.filter((w) => walls.has(w.id)).flatMap((w) => [w.start, w.end]),
   );
   // Walls trimmed at a deleted roof keep their stored height again (L04b), in any storey.
   const roofs = new Set((storey.roofs ?? []).filter((r) => removed.has(r.id)).map((r) => r.id));
