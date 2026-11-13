@@ -9,8 +9,9 @@ import type { McpTool, McpToolResult } from "./mcp-protocol.ts";
 import { createMcpServer, mcpUrl, newMcpToken, parseMcpSettings } from "./mcp-server.ts";
 import { isInsideApp } from "./protocol.ts";
 
-/** The app answers quickly or not at all (window closed, page reloading). */
-const ANSWER_TIMEOUT_MS = 20_000;
+/** The app answers quickly, waits for the user up to 45 s with a proposal (docs/MCP.md, part
+ * 2), or not at all (window closed, page reloading). */
+const ANSWER_TIMEOUT_MS = 60_000;
 
 export function registerMcpService(options: {
   window: () => BrowserWindow | null;

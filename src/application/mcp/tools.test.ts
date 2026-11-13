@@ -37,11 +37,8 @@ const run = (name: string, args: unknown, s = state(house())) => {
   return { ...outcome, data: JSON.parse(outcome.text) };
 };
 
-test("tools: three tools with input schemas; none of them applies anything", () => {
-  assert.deepEqual(
-    MCP_TOOLS.map((tool) => tool.name),
-    ["novikov_list_commands", "novikov_model_summary", "novikov_preview_command"],
-  );
+test("tools: every tool has a description and an input schema", () => {
+  assert.equal(MCP_TOOLS.length, 5);
   for (const tool of MCP_TOOLS) {
     assert.ok(tool.description.length > 20);
     assert.equal((tool.inputSchema as { type: string }).type, "object");

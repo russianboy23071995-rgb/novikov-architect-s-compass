@@ -3,6 +3,7 @@ import { describeCommands, type CommandContext } from "../commands/catalog.ts";
 import { CommandError } from "../commands/errors.ts";
 import { runCommand, type CommandRequest, type CommandState } from "../commands/run.ts";
 import { staleAutoDimensions } from "../dimensions/auto.ts";
+import { ringArea } from "../../geometry/polygons/overlap.ts";
 
 /**
  * MCP connection (docs/MCP.md, part 1): what a connected AI may do with the open project. It
@@ -24,11 +25,11 @@ export const MCP_TOOLS: readonly McpTool[] = [
   {
     name: "novikov_model_summary",
     description:
-      "Das offene Projekt in Kürze: Modellstand (revision), Geschosse mit Anzahl der Bauteile und ob die automatische Bemaßung noch aktuell ist. Mit „storey“ zusätzlich die Wände dieses Geschosses mit Kennung, Achspunkten, Stärke, Höhe und Ebene (Maße in Metern).",
+      "Das offene Projekt in Kürze: Modellstand (revision), Geschosse mit Anzahl der Bauteile und ob die automatische Bemaßung noch aktuell ist. Mit „storey“ zusätzlich die Wände, Fenster, Türen und Räume dieses Geschosses mit Kennung und Maßen (in Metern).",
     inputSchema: {
       type: "object",
       properties: {
-        storey: { type: "string", description: "Kennung eines Geschosses für die Wandliste." },
+        storey: { type: "string", description: "Kennung eines Geschosses für die Listen." },
       },
       additionalProperties: false,
     },
@@ -52,11 +53,54 @@ export const MCP_TOOLS: readonly McpTool[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "novikov_propose_command",
+    description:
+      "Schlägt einen Befehl des Katalogs zum Übernehmen vor. NOVIKOV CAD zeigt ihn als Vorschau; ausgeführt wird er nur, wenn der Nutzer dort „Übernehmen“ klickt. Die Antwort nennt den Status: uebernommen, abgelehnt, geaendert, veraltet oder – wenn der Nutzer noch nicht entschieden hat – offen mit einem Ticket für novikov_proposal_status. Ein neuer Vorschlag ersetzt einen offenen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        command: { type: "string", description: "Kennung aus novikov_list_commands." },
+        params: { type: "object", description: "Parameter des Befehls; Längen in Metern." },
+        revision: {
+          type: "integer",
+          description:
+            "Modellstand aus novikov_model_summary. Weicht er ab, wird der Befehl mit VERALTET abgelehnt.",
+        },
+      },
+      required: ["command"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "novikov_proposal_status",
+    description:
+      "Fragt nach, was aus einem Vorschlag geworden ist. Wartet kurz auf die Entscheidung des Nutzers und nennt dann den Status und den Modellstand.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticket: { type: "string", description: "Ticket aus novikov_propose_command." },
+      },
+      required: ["ticket"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 export type McpToolOutcome = {
   text: string;
   isError: boolean;
+  /** A checked command to show the user as a proposal; the workspace waits for the decision
+   * and answers with its status (docs/MCP.md, part 2). */
+  propose?: {
+    request: CommandRequest;
+    title: string;
+    /** The checked parameters: the preview of the command bar carries exactly these. */
+    checked: Readonly<Record<string, unknown>>;
+    info: Record<string, unknown>;
+  };
+  /** A question about an earlier proposal; the workspace knows the answer. */
+  status?: { ticket: string };
   /** A checked command to show the user as a preview in the command bar. */
   show?: { request: CommandRequest; title: string };
 };
@@ -117,6 +161,29 @@ function modelSummary(state: CommandState, storeyId: string | undefined) {
           ...(detail.walls.length > WALL_LIMIT
             ? { weitereWaende: detail.walls.length - WALL_LIMIT }
             : {}),
+          // Part 2: what further commands need as targets.
+          fenster: detail.windows.slice(0, WALL_LIMIT).map((w) => ({
+            id: w.id,
+            wand: w.wallId,
+            breite: round(w.width),
+            hoehe: round(w.height),
+            bruestung: round(w.sillHeight),
+            lage: round(w.position),
+            ...(w.mark ? { position: w.mark } : {}),
+          })),
+          tueren: (detail.doors ?? []).slice(0, WALL_LIMIT).map((d) => ({
+            id: d.id,
+            wand: d.wallId,
+            breite: round(d.width),
+            hoehe: round(d.height),
+            lage: round(d.position),
+            ...(d.mark ? { position: d.mark } : {}),
+          })),
+          raeume: (detail.rooms ?? []).slice(0, WALL_LIMIT).map((r) => ({
+            id: r.id,
+            name: r.name ?? "",
+            flaeche: Math.round(ringArea(r.points) * 100) / 100,
+          })),
         }
       : {}),
   };
@@ -147,7 +214,14 @@ export function runMcpTool(
           throw new CommandError("WERT_UNGUELTIG", "Geschoss: bitte als Text.", "storey");
         return json(modelSummary(state, storey));
       }
-      case "novikov_preview_command": {
+      case "novikov_proposal_status": {
+        const ticket = input["ticket"];
+        if (typeof ticket !== "string" || !ticket)
+          throw new CommandError("PARAMETER_FEHLT", "Ticket fehlt.", "ticket");
+        return { text: "", isError: false, status: { ticket } };
+      }
+      case "novikov_preview_command":
+      case "novikov_propose_command": {
         const command = input["command"];
         if (typeof command !== "string" || !command)
           throw new CommandError("PARAMETER_FEHLT", "Befehl fehlt.", "command");
@@ -167,6 +241,22 @@ export function runMcpTool(
           ...(revision !== undefined ? { revision } : {}),
         };
         const preview = runCommand(state, request, context);
+        if (name === "novikov_propose_command")
+          return {
+            text: "",
+            isError: false,
+            // The bar checks the command again on the model it then sees.
+            propose: {
+              request: { command, params },
+              title: preview.title,
+              checked: preview.params,
+              info: {
+                ergebnis: preview.summary,
+                hinweise: [...preview.notes, ...preview.hints.map((hint) => hint.text)],
+                neueBauteile: preview.created.length,
+              },
+            },
+          };
         return {
           ...json({
             vorschau: preview.title,
