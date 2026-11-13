@@ -379,6 +379,8 @@ export type BimPlanProps = {
         kind?: "elevation";
       }
     | undefined;
+  /** Automatic chains that no longer fit the model (PR-D2): drawn pale on screen. */
+  staleDimensionIds?: ReadonlySet<string> | undefined;
   /** Preview of a command that makes dimension chains (docs/AUTO_BEMASSUNG.md): the new chains
    * of this storey are drawn in blue, the automatic ones they replace are hidden meanwhile. */
   dimensionPreview?:
@@ -489,6 +491,7 @@ export function BimPlan({
   draftFinishable = true,
   dimensionDraft,
   dimensionPreview,
+  staleDimensionIds,
   stairDraft,
   sections,
   onSectionSettings,
@@ -1257,6 +1260,7 @@ export function BimPlan({
       allowsShown={allowsShown}
       canPick={canPick}
       hiddenDimensionIds={run.kind === "dimension" ? dimensionPreview?.hiddenIds : undefined}
+      staleDimensionIds={run.kind === "dimension" ? staleDimensionIds : undefined}
       handlers={sceneHandlers}
     />
   );

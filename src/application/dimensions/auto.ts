@@ -475,6 +475,63 @@ export function autoStoreyDimensions(
   };
 }
 
+/** A chain without id and layer, keys in a fixed order: equal chains give equal text. */
+function chainSignature(chain: object): string {
+  const canonical = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(canonical)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.entries(value)
+              .filter(([key, v]) => v !== undefined && key !== "id" && key !== "layerId")
+              .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+              .map(([key, v]) => [key, canonical(v)]),
+          )
+        : value;
+  return JSON.stringify(canonical(chain));
+}
+
+/**
+ * Whether the automatic chains of a storey still fit the model (docs/AUTO_BEMASSUNG.md, PR-D2):
+ * the chains the rule gives now, with the stored correction of the Kubatur, are compared with
+ * the automatic chains that are there. Nothing is changed; the user decides when to dimension
+ * again. Null when the storey has no automatic chains or they are up to date.
+ *
+ * `ids`: automatic chains that are no longer right. `missing`: chains the rule gives now that
+ * are not there (a new opening, a new recess).
+ */
+export function staleAutoDimensions(
+  project: Project,
+  storeyId: string,
+): { ids: string[]; missing: number } | null {
+  const storey = project.storeys.find((s) => s.id === storeyId);
+  const present = (storey?.dimensions ?? []).filter((d) => d.auto);
+  if (!storey || !present.length) return null;
+  let expected: Set<string>;
+  try {
+    expected = new Set(
+      autoStoreyDimensions(
+        storey,
+        project.workingViews?.find((v) => v.storeyId === storey.id)?.denominator ??
+          DEFAULT_OUTPUT_SCALE,
+        projectDimensionRule(project),
+        {
+          exterior: standardLayerId(project.layers, "exterior-wall"),
+          interior: standardLayerId(project.layers, "interior-wall"),
+        },
+        storeyWallSelection(storey),
+      ).dimensions.map(chainSignature),
+    );
+  } catch {
+    // What cannot be dimensioned gives no hint; dimensioning again names the reason.
+    return null;
+  }
+  const have = new Set(present.map(chainSignature));
+  const ids = present.filter((d) => !expected.has(chainSignature(d))).map((d) => d.id);
+  const missing = [...expected].filter((signature) => !have.has(signature)).length;
+  return ids.length || missing ? { ids, missing } : null;
+}
+
 export type AutoDimensionOptions = {
   /** One storey; without it every storey of the building. */
   storeyId?: string | undefined;

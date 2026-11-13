@@ -282,12 +282,18 @@ import { applySelectionCommand } from "@/application/commands/selection-command"
 import { applyModelChange } from "@/application/queries/model-change";
 import { modelRevision } from "@/application/history/project-history";
 import { CommandError } from "@/application/commands/errors";
-import { applyCommand, type CommandPreview, type CommandRequest } from "@/application/commands/run";
+import {
+  applyCommand,
+  runCommand,
+  type CommandPreview,
+  type CommandRequest,
+} from "@/application/commands/run";
 import {
   KUBATUR_STORED_NOTE,
   autoDimensionAt,
   autoWallAt,
   projectDimensionRule,
+  staleAutoDimensions,
   storeyWallSelection,
 } from "@/application/dimensions/auto";
 import { setDimensionRule } from "@/application/dimensions/actions";
@@ -1119,6 +1125,12 @@ export function CadWorkspace({
   const [officeDimensionRule, setOfficeDimensionRule] = useState<AutoDimensionRule | null>(() =>
     typeof window === "undefined" ? null : readOfficeDimensionRule(window.localStorage),
   );
+  // Automatic chains of the working storey that no longer fit the model (PR-D2). Checked on
+  // every committed model state, never while dragging; nothing is changed.
+  const dimensionStale = useMemo(() => {
+    const stale = staleAutoDimensions(project, storeyOf(project).id);
+    return stale ? { ...stale, set: new Set(stale.ids) } : null;
+  }, [project]);
   const dimensionPreview = useMemo(() => {
     if (!commandPreview || commandPreview.base !== project) return undefined;
     const created = new Set(
@@ -5546,6 +5558,7 @@ export function CadWorkspace({
                               : undefined
                           }
                           dimensionPreview={dimensionPreview}
+                          staleDimensionIds={dimensionStale?.set}
                           dimensionDraft={
                             tool === "dimension" &&
                             dimensionDraft &&
@@ -5767,6 +5780,67 @@ export function CadWorkspace({
                     dispatchEditing({ type: "project", project: next });
                   }}
                 />
+              )}
+              {dimensionStale && commandPreview?.command !== "dimension.auto" && (
+                <div
+                  role="status"
+                  aria-label="Bemaßung nicht mehr aktuell"
+                  className="absolute left-1/2 top-24 z-30 flex -translate-x-1/2 items-center gap-2 rounded-md border border-amber-500/50 bg-popover/90 px-3 py-1.5 text-xs shadow-sm backdrop-blur"
+                >
+                  <span>
+                    Bemaßung nicht mehr aktuell
+                    <span className="text-muted-foreground">
+                      {" · "}
+                      {storeyOf(project).name}
+                    </span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs"
+                    title="Zeigt die neue Bemaßung als Vorschau mit der Gebäudehülle"
+                    onClick={() => {
+                      const storey = storeyOf(project);
+                      setCommandSubmit({
+                        request: { command: "dimension.auto", params: { storey: storey.id } },
+                        text: `${storey.name} bemaßen`,
+                        nonce: Date.now(),
+                      });
+                    }}
+                  >
+                    Anzeigen
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-6 px-2 text-xs"
+                    title="Bemaßt das Geschoss neu, ein Rückgängig-Schritt"
+                    onClick={() => {
+                      try {
+                        const state = { project, revision };
+                        const preview = runCommand(
+                          state,
+                          {
+                            command: "dimension.auto",
+                            params: { storey: storeyOf(project).id },
+                          },
+                          { visibility, newId: (kind) => `${kind}-${crypto.randomUUID()}` },
+                        );
+                        const next = applyCommand(state, preview, { visibility });
+                        cancelInteraction();
+                        dispatchEditing({ type: "project", project: next });
+                        setModelError("");
+                        showNotice("Bemaßung aktualisiert.");
+                      } catch (error) {
+                        setModelError(readableError(error, "Bemaßung nicht möglich."));
+                      }
+                    }}
+                  >
+                    Aktualisieren
+                  </Button>
+                </div>
               )}
               <div
                 className="pointer-events-none absolute left-3 top-12 z-30 rounded border border-border bg-popover/70 px-2 py-1 font-mono text-[9px] text-muted-foreground opacity-0 backdrop-blur transition-opacity data-[visible=true]:opacity-100"

@@ -222,6 +222,7 @@ export function CadViewport({
             sectionDraft: _section,
             dimensionDraft: _dimension,
             dimensionPreview: _dimensionPreview,
+            staleDimensionIds: _staleDimensions,
             editSession: _edit,
             tracing: _tracing,
             selectionAnchor: _anchor,

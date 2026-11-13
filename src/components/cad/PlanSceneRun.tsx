@@ -95,6 +95,8 @@ type Props = PlanRun & {
   canPick: (id: string) => boolean;
   /** Dimension chains a shown preview replaces (docs/AUTO_BEMASSUNG.md): not drawn meanwhile. */
   hiddenDimensionIds?: ReadonlySet<string> | undefined;
+  /** Automatic chains that no longer fit the model (docs/AUTO_BEMASSUNG.md, PR-D2): drawn pale. */
+  staleDimensionIds?: ReadonlySet<string> | undefined;
   handlers: {
     secondary: (kind: ElementTarget["kind"], id: string, event: React.MouseEvent) => void;
     click: (kind: ElementTarget["kind"], id: string, event: React.MouseEvent) => void;
@@ -728,6 +730,7 @@ export function PlanSceneContent({
   allowsShown,
   canPick,
   hiddenDimensionIds,
+  staleDimensionIds,
   handlers,
 }: Props) {
   const plan = {
@@ -1483,8 +1486,13 @@ export function PlanSceneContent({
         if (hiddenDimensionIds?.has(dimension.id)) return null;
         const { line } = dimensionLayout(dimension);
         const selected = selectedIds.has(dimension.id);
+        const stale = staleDimensionIds?.has(dimension.id);
         return (
-          <g key={dimension.id}>
+          <g
+            key={dimension.id}
+            opacity={stale ? 0.35 : undefined}
+            data-stale={stale ? "true" : undefined}
+          >
             {/* Wide transparent hit band along the dimension line. */}
             <line
               {...selectProps("dimension", dimension.id)}

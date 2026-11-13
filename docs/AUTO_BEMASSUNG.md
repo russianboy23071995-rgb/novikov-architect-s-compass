@@ -22,7 +22,8 @@ Dazu die **Kubatur** (Nutzerentscheidungen 11./12.11.2026):
 | ----- | --------------------------------------------------------------------------------------------------------------- | --------- |
 | PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige                                  | PR738     |
 | PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern)                                 | PR739     |
-| PR-D1 | Automatische Maßkette anklicken öffnet die Vorschau wieder; Wandauswahl im Projekt gespeichert (Dateiformat 73) | dieser PR |
+| PR-D1 | Automatische Maßkette anklicken öffnet die Vorschau wieder; Wandauswahl im Projekt gespeichert (Dateiformat 73) | PR741     |
+| PR-D2 | Hinweis „Bemaßung nicht mehr aktuell“ mit Anzeigen und Aktualisieren; veraltete Ketten blass                    | dieser PR |
 
 ## Kubatur: jede Wandfläche an Luft wird bemaßt (PR-K1)
 
@@ -225,11 +226,89 @@ kann.“
 - Der Klick trifft die **Maßlinie**, nicht die Maßzahl oder die Hilfslinien.
 - Näher als 30 cm an einer automatischen Maßlinie beginnt das Maßkettenwerkzeug keine
   Handkette; der Klick öffnet die Vorschau.
-- Die Ketten folgen Änderungen am Modell noch nicht von selbst (PR-D2).
+- Die Ketten folgen Änderungen am Modell nicht von selbst; das Programm meldet, wenn sie nicht
+  mehr passen (PR-D2, nächster Abschnitt).
 - Beim Kopieren eines Geschosses wandert die Auswahl nicht sinnvoll mit: Die Kopie hat neue
   Wandnummern, die alte Auswahl greift dort nicht.
 - Im Browser nicht geprüft: Speichern und Laden der Datei (durch Tests gedeckt), mehrere
   Geschosse.
+
+## Hinweis „Bemaßung nicht mehr aktuell“ (PR-D2)
+
+**Entscheidung (Nutzer, 13.11.2026):** Die automatischen Maßketten wandern **nicht** von selbst
+mit dem Modell mit. Das Programm erkennt aber, dass sie nicht mehr aktuell sind, und zeigt das
+sichtbar an – ähnlich wie das Layoutbuch bei geänderten Plänen. Aktualisiert wird, wenn der
+Nutzer es will. (Die erste Fassung der Karte – Ketten rechnen bei jeder Änderung neu – ist
+verworfen.)
+
+**Bedienung:**
+
+- Passt mindestens eine automatische Maßkette des Arbeitsgeschosses nicht mehr zum Modell,
+  erscheint oben im Plan der Hinweis **„Bemaßung nicht mehr aktuell · <Geschoss>“**.
+- **Anzeigen** öffnet die bekannte Vorschau: orange Gebäudehülle, neue Ketten blau, die alten
+  ausgeblendet. Dort lassen sich Wände an- und abwählen; „Übernehmen“ schreibt die Ketten.
+- **Aktualisieren** bemaßt das Geschoss sofort neu, ohne Vorschau. Ein Rückgängig-Schritt.
+- Die **veralteten Ketten** sind im Plan blass gezeichnet (35 % Deckkraft), solange sie nicht
+  stimmen. Ketten, die noch passen, bleiben kräftig.
+- Der Hinweis lässt sich nicht wegklicken. Er verschwindet, sobald die Ketten wieder passen:
+  nach dem Aktualisieren oder wenn die Änderung zurückgenommen wird.
+- Solange die Vorschau der automatischen Bemaßung offen ist, ist der Hinweis ausgeblendet.
+
+**Wie erkannt wird:**
+
+- `staleAutoDimensions(project, storeyId)` rechnet aus, welche Ketten die Regel **jetzt** ergäbe
+  – mit Bemaßungsvorlage, Arbeitsmaßstab und gespeicherter Wandauswahl – und vergleicht sie mit
+  den vorhandenen automatischen Ketten. Am Modell ändert das nichts.
+- Ergebnis: `ids` (vorhandene Ketten, die nicht mehr stimmen) und `missing` (Ketten, die es
+  jetzt gäbe, aber nicht gibt – etwa nach einem neuen Fenster). Beides löst den Hinweis aus.
+- **Kein Fehlalarm:** Eine Änderung, die kein Maß berührt (Wandhöhe, Material), ergibt
+  dieselben Ketten und damit keinen Hinweis.
+- Geprüft wird das Arbeitsgeschoss nach jeder abgeschlossenen Änderung, nicht während des
+  Ziehens. Gemessen am Testgebäude (Schule, 26 Wände, 25 Ketten im Geschoss): rund 6 ms.
+- Kein neues Dateiformat: Der Zustand „veraltet“ wird nicht gespeichert, sondern beim Öffnen
+  neu erkannt.
+
+**Was nicht als veraltet zählt:**
+
+- Geschosse ohne automatische Ketten – sie bekommen keinen Hinweis.
+- Handketten und von Hand bearbeitete Ketten.
+- Geschosse, die sich gerade nicht bemaßen lassen (z. B. nur schräge Wände): kein Hinweis; ein
+  neues Bemaßen nennt den Grund.
+
+**Umsetzung:**
+
+- `auto.ts`: `staleAutoDimensions`, `chainSignature` (Kette ohne Nummer und Ebene, Schlüssel in
+  fester Reihenfolge, damit eine geladene Datei gleich vergleicht).
+- `CadWorkspace.tsx`: `dimensionStale` (je Modellstand einmal), der Hinweis mit beiden Knöpfen.
+  „Aktualisieren“ läuft über `runCommand`/`applyCommand` mit `dimension.auto`.
+- `BimPlan.tsx`, `PlanSceneRun.tsx`: `staleDimensionIds` zeichnet die Ketten blass.
+  `CadViewport.tsx` gibt sie nicht an das Blatt weiter.
+
+**Prüfung:**
+
+- `auto.test.ts` (jetzt 25 Tests): kein Hinweis ohne Ketten, nach dem Bemaßen und nach
+  Speichern/Laden; Wandstärke geändert (ein Teil der Ketten veraltet, Modell unverändert);
+  neu bemaßt und Rückgängig wieder aktuell; Fenster versetzt (nur die Öffnungskette dieser
+  Seite); Wandhöhe ohne Hinweis; neues Fenster (fehlende Kette, äußere Ketten rücken);
+  Handkette; unbekanntes Geschoss; gespeicherte Wandauswahl.
+- Insgesamt 1884 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (13.11.2026):** Haus plus Einzelwand bemaßt und übernommen. Einzelwand
+  gelöscht: Hinweis erscheint, Ketten blass. „Aktualisieren“: 8 neue Ketten, Hinweis weg,
+  Meldung „Bemaßung aktualisiert.“ Rückgängig: Hinweis wieder da. „Anzeigen“: Vorschau mit
+  oranger Hülle und blauen Ketten, Hinweis ausgeblendet. Keine Konsolenfehler.
+
+**Grenzen:**
+
+- **Gelöschte automatische Kette:** Wer eine einzelne automatische Kette löscht, bekommt den
+  Hinweis, weil sie nach der Regel fehlt. Wer eine Kette dauerhaft nicht will, schaltet sie in
+  der Bemaßungsvorlage ab.
+- **Arbeitsmaßstab oder Vorlage geändert:** Die Abstände der Ketten hängen davon ab; die Ketten
+  gelten dann ebenfalls als nicht mehr aktuell.
+- Der Hinweis gilt nur für das Geschoss, das gerade zu sehen ist. Eine Übersicht über alle
+  Geschosse gibt es nicht.
+- In Layouts und im Druck gibt es weder Hinweis noch blasse Ketten; dort steht, was im Modell
+  steht – also gegebenenfalls veraltete Maße.
+- Im Browser nicht geprüft: Fenster versetzen, Wand ziehen, 3D-Ansicht, mehrere Geschosse.
 
 ## Bedienung
 
