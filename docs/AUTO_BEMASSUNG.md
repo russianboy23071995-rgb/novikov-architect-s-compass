@@ -18,10 +18,11 @@ aufrufbar. Gleiches Modell, gleiche Ketten.
 
 Dazu die **Kubatur** (Nutzerentscheidungen 11./12.11.2026):
 
-| PR    | Inhalt                                                                          | Stand     |
-| ----- | ------------------------------------------------------------------------------- | --------- |
-| PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige  | PR738     |
-| PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern) | dieser PR |
+| PR    | Inhalt                                                                                                          | Stand     |
+| ----- | --------------------------------------------------------------------------------------------------------------- | --------- |
+| PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige                                  | PR738     |
+| PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern)                                 | PR739     |
+| PR-D1 | Automatische Maßkette anklicken öffnet die Vorschau wieder; Wandauswahl im Projekt gespeichert (Dateiformat 73) | dieser PR |
 
 ## Kubatur: jede Wandfläche an Luft wird bemaßt (PR-K1)
 
@@ -118,9 +119,9 @@ ist, wählt ein Klick auf eine Wand sie an oder ab. Die Ketten rechnen sofort ne
 - Klicks neben eine Wand tun nichts; solange die Vorschau offen ist, beginnt kein Klick eine
   Handkette.
 - Die Vorschau nennt die Korrektur: „1 Wand abgewählt, 1 Wandfläche angewählt. Die Auswahl
-  gilt nur für diese Bemaßung.“
-- **Nicht gespeichert** (Nutzerentscheidung 12.11.2026): Die Auswahl gilt für diese eine
-  Bemaßung. „Neu bemaßen“ startet wieder mit der Annahme des Programms.
+  wird im Projekt gespeichert.“
+- **Gespeichert seit PR-D1** (Nutzerauftrag 13.11.2026, vorher nicht gespeichert): siehe
+  nächster Abschnitt.
 - **Animation:** Nur was sich durch den Klick ändert, blendet in 0,22 s ein – geänderte Ketten
   und neu orange Wandflächen. Unverändertes bleibt ruhig stehen. Bei „Bewegung reduzieren“
   im System entfällt die Animation.
@@ -155,6 +156,80 @@ ist, wählt ein Klick auf eine Wand sie an oder ab. Die Ketten rechnen sofort ne
 - **Nicht geprüft:** Die Animation ist über Klasse und Stilregel eingebaut, im Browser aber
   nicht als Bewegung beobachtet (Standbilder). Mehrere Geschosse auf einmal: Die Auswahl wirkt
   nur im Arbeitsgeschoss.
+
+## Maßkette anklicken, Gebäudehülle wieder bearbeiten (PR-D1)
+
+**Anlass (Nutzerauftrag 13.11.2026):** „Ich will auf die Bemaßung klicken und dabei sollen die
+Außenwände aktiviert werden, bzw. orange aufpoppen, so dass ich dies immer wieder bearbeiten
+kann.“
+
+**Bedienung:**
+
+- **Maßkettenwerkzeug** wählen und auf eine **automatische Maßkette** klicken (auf die Maßlinie,
+  30 cm Toleranz). Die Vorschau für dieses Geschoss öffnet sich wieder: orange Gebäudehülle,
+  neue Ketten blau.
+- Die Vorschau startet mit der **gespeicherten Wandauswahl** – genau den Wänden, die zuletzt
+  an- oder abgewählt und übernommen wurden. Weiter korrigieren wie in PR-K2, dann
+  „Übernehmen“.
+- **„Auswahl zurücksetzen“** (Knopf in der Vorschau, nur wenn eine Auswahl gilt): zurück zur
+  Gebäudehülle, die das Programm annimmt.
+- Die Knöpfe „Geschoss“ und „Gebäude“ nutzen die gespeicherte Auswahl ebenfalls.
+- Im **Auswahlwerkzeug** bleibt ein Klick auf eine Maßkette ein normales Auswählen. Von Hand
+  gezeichnete oder bearbeitete Ketten öffnen keine Vorschau.
+
+**Was gespeichert wird:**
+
+- Je Geschoss `dimensionWalls`: `excluded` (abgewählte Wände) und `included` (angewählte
+  Wandflächen mit Seite). Ohne Korrektur fehlt das Feld.
+- Gespeichert wird beim **Übernehmen**, zusammen mit den Ketten: ein Schritt, ein Rückgängig
+  nimmt beides zurück. Die Vorschau allein speichert nichts.
+- **Dateiformat 73.** Dateien im Format 72 laden unverändert ohne Auswahl; eine 72er-Datei mit
+  Auswahl wird abgelehnt.
+- Eine gelöschte Wand fällt still aus der Auswahl: Beim Rechnen zählen nur Wände, die es im
+  Geschoss gibt; beim nächsten Übernehmen wird die Auswahl bereinigt gespeichert.
+
+**Befehl `dimension.auto`:**
+
+- Ohne Wandlisten gilt die gespeicherte Auswahl jedes Geschosses.
+- Mit Wandlisten (`exclude`, `includeBottom` …) ersetzen diese die gespeicherte Auswahl der
+  bemaßten Geschosse.
+- Neuer Parameter `hull: "reset"` verwirft die gespeicherte Auswahl. Anderer Wert:
+  `WERT_UNGUELTIG`.
+
+**Umsetzung:**
+
+- `dimension/model.ts`: `dimensionWallsSchema`. `schema.ts`: `projectV72Schema`, Geschoss mit
+  `dimensionWalls`. `load.ts`: Schritt für Format 72.
+- `auto.ts`: `storeyWallSelection` (gespeichert oder mitgegeben, ohne fehlende Wände),
+  `autoDimensionAt` (automatische Kette unter einem Punkt), `KUBATUR_STORED_NOTE`;
+  `previewAutoDimensions` schreibt die Auswahl ins Geschoss.
+- `CadWorkspace.tsx`: Klick auf eine automatische Kette startet den Befehl für das Geschoss;
+  `toggleKubaturWall` geht von der gespeicherten Auswahl aus. `AiCommandBar.tsx`: Knopf
+  „Auswahl zurücksetzen“ (`onResetHull`).
+
+**Prüfung:**
+
+- `auto.test.ts` (jetzt 24 Tests): Auswahl je Geschoss gespeichert, anderes Geschoss
+  unberührt, ein Rückgängig, Datei 73 und 72, erneutes Bemaßen mit gespeicherter Auswahl,
+  Zurücksetzen, gelöschte Wand, Treffer auf automatische Kette und nicht auf Handkette, Befehl
+  mit `hull`.
+- Insgesamt 1883 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (13.11.2026):** Haus aus vier Wänden plus Einzelwand. „Geschoss“,
+  Einzelwand abgewählt (12 Ketten, „1 Wand abgewählt. Die Auswahl wird im Projekt
+  gespeichert.“), übernommen. Klick auf eine Maßkette: Vorschau öffnet sich wieder, Einzelwand
+  weiterhin nicht orange, „ersetzt 12 automatische“. „Auswahl zurücksetzen“: Einzelwand wieder
+  orange, 13 Ketten, Knopf weg. Keine Konsolenfehler.
+
+**Grenzen:**
+
+- Der Klick trifft die **Maßlinie**, nicht die Maßzahl oder die Hilfslinien.
+- Näher als 30 cm an einer automatischen Maßlinie beginnt das Maßkettenwerkzeug keine
+  Handkette; der Klick öffnet die Vorschau.
+- Die Ketten folgen Änderungen am Modell noch nicht von selbst (PR-D2).
+- Beim Kopieren eines Geschosses wandert die Auswahl nicht sinnvoll mit: Die Kopie hat neue
+  Wandnummern, die alte Auswahl greift dort nicht.
+- Im Browser nicht geprüft: Speichern und Laden der Datei (durch Tests gedeckt), mehrere
+  Geschosse.
 
 ## Bedienung
 
@@ -249,6 +324,7 @@ Je Geschoss und je Gebäudeseite (unten, oben, links, rechts), vom Gebäude nach
   Programms; beim Lesen geprüft, Ungültiges wird nie zur Regel.
 - `DimensionRuleDialog.tsx`, `DimensionToolFields.tsx` (Knöpfe), `BimPlan.tsx` und
   `PlanSceneRun.tsx` (Vorschau: `dimensionPreview`, `hiddenDimensionIds`).
+- **Dateiformat 73:** `dimensionWalls` am Geschoss (PR-D1, siehe oben).
 - **Dateiformat 72:** `dimensionRule` am Projekt. 71er-Dateien laden unverändert ohne Regel;
   eine 71er-Datei mit Regel wird abgelehnt.
 - `src/application/commands/catalog.ts` – Befehl `dimension.auto` (Parameter `storey`, optional).

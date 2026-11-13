@@ -1,6 +1,6 @@
 import type { CalibrationContext } from "@/application/references/calibration";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, Eye, Mic, MousePointerClick, X } from "lucide-react";
+import { ArrowUp, Check, Eye, Mic, MousePointerClick, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -53,6 +53,9 @@ type Props = {
   submit?: { request: CommandRequest; text: string; nonce: number } | undefined;
   /** The shown preview of a catalogue command, or null: the plan draws what it will add. */
   onPreviewCommand?: ((preview: CommandPreview | null) => void) | undefined;
+  /** Kubatur (PR-D1): present while the previewed dimensioning uses a correction of the hull;
+   * it runs the dimensioning again with the hull the program assumes. */
+  onResetHull?: (() => void) | undefined;
   onFocus?: () => void;
 };
 
@@ -68,6 +71,7 @@ export function AiCommandBar({
   onApplyCommand,
   submit,
   onPreviewCommand,
+  onResetHull,
   onFocus,
   calibration,
   revision,
@@ -525,6 +529,12 @@ export function AiCommandBar({
             </p>
           ))}
           <div className="mt-2 flex flex-wrap justify-end gap-2">
+            {onResetHull && (
+              <Button type="button" variant="outline" size="sm" onClick={onResetHull}>
+                <RotateCcw />
+                Auswahl zurücksetzen
+              </Button>
+            )}
             <Button type="button" variant="ghost" size="sm" onClick={reset}>
               <X />
               Abbrechen

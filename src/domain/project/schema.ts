@@ -21,6 +21,7 @@ import { roofSchema } from "../elements/roof/model.ts";
 import { columnLevels, columnSchema } from "../elements/column/model.ts";
 import {
   autoDimensionRuleSchema,
+  dimensionWallsSchema,
   dimensionSchema,
   dimensionV38Schema,
 } from "../elements/dimension/model.ts";
@@ -1033,11 +1034,29 @@ export const projectV71Schema = projectV45Schema.extend({
 });
 /** Schema 72: the dimensioning rule travels with the project (docs/AUTO_BEMASSUNG.md,
  * Bemaßungsvorlage); absent = the standard rule. */
+export const projectV72Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(72),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV71Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+  dimensionRule: autoDimensionRuleSchema.optional(),
+});
+/** Schema 73: a storey keeps the user's correction of its Kubatur (docs/AUTO_BEMASSUNG.md,
+ * PR-D1); absent = the hull the program assumes. */
+const storeyV73Schema = storeyV71Schema.extend({
+  dimensionWalls: dimensionWallsSchema.optional(),
+});
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
   drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
-  storeys: z.array(storeyV71Schema).min(1),
+  storeys: z.array(storeyV73Schema).min(1),
   modelViews: z.array(anyModelViewSchema).optional(),
   layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
   masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),

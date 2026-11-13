@@ -10,6 +10,8 @@ import {
   type AutoDimensionChain,
   type AutoDimensionSide,
   type Dimension,
+  type DimensionWalls,
+  dimensionLayout,
 } from "../../domain/elements/dimension/model.ts";
 import { standardLayerId } from "../../domain/layers/model.ts";
 import type { ElementTarget } from "../selection/target.ts";
@@ -477,9 +479,56 @@ export type AutoDimensionOptions = {
   /** One storey; without it every storey of the building. */
   storeyId?: string | undefined;
   rule?: AutoDimensionRule | undefined;
-  /** The user's correction of the Kubatur (PR-K2); wall ids are unique in the project. */
+  /**
+   * The user's correction of the Kubatur (PR-K2); wall ids are unique in the project. Given, it
+   * replaces the correction stored in the storeys in scope (PR-D1), an empty one clears it.
+   * Left out, every storey is dimensioned with its stored correction.
+   */
   walls?: WallSelection | undefined;
 };
+
+/** Closes the note of a dimensioning that uses a correction of the Kubatur. */
+export const KUBATUR_STORED_NOTE = "Die Auswahl wird im Projekt gespeichert.";
+
+/** The stored or given correction of one storey, without walls that no longer exist. */
+export function storeyWallSelection(
+  storey: Storey,
+  given?: WallSelection | undefined,
+): DimensionWalls | undefined {
+  const source = given ?? storey.dimensionWalls;
+  if (!source) return undefined;
+  const ids = new Set(storey.walls.map((w) => w.id));
+  const excluded = [...new Set(source.excluded ?? [])].filter((id) => ids.has(id));
+  const included = (source.included ?? []).filter((i) => ids.has(i.wallId));
+  if (!excluded.length && !included.length) return undefined;
+  return {
+    ...(excluded.length ? { excluded } : {}),
+    ...(included.length ? { included: included.map((i) => ({ ...i })) } : {}),
+  };
+}
+
+/**
+ * The automatic chain under a point of the plan (PR-D1): a click on it opens the preview of the
+ * automatic dimensioning again. Null when no automatic dimension line is within `tolerance`.
+ */
+export function autoDimensionAt(storey: Storey, point: Point, tolerance: number): string | null {
+  for (const d of storey.dimensions ?? []) {
+    if (!d.auto) continue;
+    const { start, end } = dimensionLayout(d).line;
+    const horizontal = d.orientation === "horizontal";
+    const along = horizontal ? point.x : point.y,
+      across = horizontal ? point.y - start.y : point.x - start.x;
+    const from = horizontal ? start.x : start.y,
+      to = horizontal ? end.x : end.y;
+    if (
+      Math.abs(across) <= tolerance &&
+      along >= Math.min(from, to) - tolerance &&
+      along <= Math.max(from, to) + tolerance
+    )
+      return d.id;
+  }
+  return null;
+}
 
 export type AutoDimensionResult = {
   result: Project;
@@ -518,12 +567,17 @@ export function previewAutoDimensions(
   };
   const walls = (ids: readonly string[]): ElementTarget[] =>
     ids.map((id) => ({ kind: "wall", id }));
+  let out = 0,
+    taken = 0;
   const storeys = project.storeys.map((storey) => {
     if (options.storeyId !== undefined && storey.id !== options.storeyId) return storey;
     const denominator =
       project.workingViews?.find((v) => v.storeyId === storey.id)?.denominator ??
       DEFAULT_OUTPUT_SCALE;
-    const auto = autoStoreyDimensions(storey, denominator, rule, declaration, options.walls);
+    const selection = storeyWallSelection(storey, options.walls);
+    out += selection?.excluded?.length ?? 0;
+    taken += selection?.included?.length ?? 0;
+    const auto = autoStoreyDimensions(storey, denominator, rule, declaration, selection);
     faces.push({ storeyId: storey.id, faces: auto.faces });
     if (auto.crowded)
       notes.push(
@@ -569,8 +623,13 @@ export function previewAutoDimensions(
     });
     perStorey.push({ storeyId: storey.id, name: storey.name, chains: added.length, replaced });
     const dimensions = [...kept, ...added];
-    const { dimensions: _previous, ...rest } = storey;
-    return dimensions.length ? { ...rest, dimensions } : rest;
+    // The correction is stored with the chains it made: one step, one Undo (PR-D1).
+    const { dimensions: _previous, dimensionWalls: _stored, ...rest } = storey;
+    return {
+      ...rest,
+      ...(dimensions.length ? { dimensions } : {}),
+      ...(selection ? { dimensionWalls: selection } : {}),
+    };
   });
   if (!created.length)
     throw new Error(
@@ -583,8 +642,6 @@ export function previewAutoDimensions(
     perStorey.length === 1
       ? perStorey[0]!.name
       : `${perStorey.length} Geschosse (${perStorey.map((s) => `${s.name} ${s.chains}`).join(" · ")})`;
-  const out = options.walls?.excluded?.length ?? 0,
-    taken = options.walls?.included?.length ?? 0;
   if (out || taken)
     notes.unshift(
       [
@@ -592,7 +649,7 @@ export function previewAutoDimensions(
         taken ? `${taken} ${taken === 1 ? "Wandfläche" : "Wandflächen"} angewählt` : "",
       ]
         .filter(Boolean)
-        .join(", ") + ". Die Auswahl gilt nur für diese Bemaßung.",
+        .join(", ") + `. ${KUBATUR_STORED_NOTE}`,
     );
   const summary = `${scope} bemaßen: ${chains} ${chains === 1 ? "Maßkette" : "Maßketten"}${
     replaced ? `, ersetzt ${replaced} automatische` : ""

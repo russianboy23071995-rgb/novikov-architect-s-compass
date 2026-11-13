@@ -74,6 +74,7 @@ import {
   projectV69Schema,
   projectV70Schema,
   projectV71Schema,
+  projectV72Schema,
 } from "../../domain/project/schema.ts";
 import { withOpeningMarks } from "../../domain/elements/wall/opening-marks.ts";
 import { withStoreyBindings } from "../../domain/elements/wall/height-binding.ts";
@@ -292,6 +293,14 @@ export function migrateProjectData(value: unknown): Project {
   if (value.schemaVersion === 36)
     return migrateProjectData(
       withColumnLayer(withoutBoundHeights({ ...projectV36Schema.parse(value), schemaVersion: 37 })),
+    );
+  // Schema 72 storeys hold no correction of the Kubatur (docs/AUTO_BEMASSUNG.md, PR-D1).
+  if (value.schemaVersion === 72)
+    return validateProject(
+      withoutBoundHeights({
+        ...projectV72Schema.parse(value),
+        schemaVersion: PROJECT_SCHEMA_VERSION,
+      }),
     );
   // Schema 71 files hold no dimensioning rule (docs/AUTO_BEMASSUNG.md, Bemaßungsvorlage).
   if (value.schemaVersion === 71)

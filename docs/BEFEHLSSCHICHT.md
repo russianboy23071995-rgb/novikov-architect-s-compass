@@ -137,7 +137,8 @@ NOVIKOV als Werkzeug für KIs über MCP. PR-B4 folgt später.
 Seit PR-M1 (docs/AUTO_BEMASSUNG.md) gibt es dazu den ersten Fachbefehl:
 
 - `dimension.auto` – „Gebäude bemaßen“: bemaßt das Gebäude oder ein Geschoss automatisch und
-  ersetzt die früher automatisch erzeugten Maßketten.
+  ersetzt die früher automatisch erzeugten Maßketten. Ohne Wandlisten gilt die im Geschoss
+  gespeicherte Wandauswahl; `hull: "reset"` verwirft sie (docs/AUTO_BEMASSUNG.md, PR-D1).
 - Sätze, die einen Katalogbefehl nennen, übersetzt `commandFromText`
   (`src/application/commands/text.ts`). Die Befehlsleiste zeigt dafür eine eigene Vorschau mit
   „Übernehmen“; der Arbeitsbereich übernimmt über `applyCommand`.
