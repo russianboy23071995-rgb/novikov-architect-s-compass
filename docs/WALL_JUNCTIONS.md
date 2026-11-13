@@ -212,3 +212,61 @@ Achslinie.
 0,013 m² zu groß und Wandvolumen rund 0,04 m³ zu klein je Y-Knoten (30-cm-Wände, 120°).
 Wand in den Innenwinkel und mehr als vier Wände bleiben abgelehnt (bräuchten Wandenden mit
 Spitze, N2b).
+
+## Füllstück am schrägen Wandknoten – Rechenkern (PR-F1, 13.11.2026)
+
+Zweite Stufe der Karte „N2a + Füllstück“. Sie rechnet nur; im Programm ist davon noch nichts zu
+sehen. Sichtbar wird das Füllstück mit F2 (Plan, Raumerkennung, 3D, Schnitt), in Mengen und
+IFC mit F3.
+
+**Das Problem:** Eine Wand ist ein Viereck, ihr Ende eine einzige gerade Schnittkante. Am
+schrägen Knoten kann die anstoßende Wand mit einer Kante nicht beide Nachbarn treffen. Zwischen
+zwei Wandflächen bleibt ein kleines Dreieck leer. Beim Y-Knoten aus 30-cm-Wänden unter 120°
+sind das 0,013 m² Grundfläche.
+
+**Die Lösung:** `wallNodeFillers(project)` berechnet dieses Dreieck. Es ist abgeleitet, wird nie
+gespeichert und gehört zu genau einer Wand: der Wand, an die die dritte anstößt.
+
+**Wie gerechnet wird:**
+
+- Knoten sind die Punkte, an denen eine Wand an das **Ende** ihrer Hauptwand stößt.
+- Die verbundenen Wandenden am Knoten werden gegen den Uhrzeigersinn geordnet. Zwischen je zwei
+  Nachbarn stehen sich zwei Wandflächen gegenüber.
+- Enden diese beiden Flächen am Knoten im selben Punkt, ist dort nichts offen.
+- Sonst ist das Füllstück das Dreieck aus den beiden Endpunkten der Flächen und dem Punkt, in
+  dem sich die Flächenlinien schneiden – der Ecke, die der Knoten mit spitzen Wandenden hätte.
+- Ein Füllstück füllt nur Luft: Überdeckt das Dreieck eine Wand, entfällt es. Parallele Flächen
+  ergeben keines. Sehr spitze Winkel (Ecke weiter als vier Wandstärken vom Knoten) auch nicht.
+
+**Nachweis (Tests):** Für jeden Fall wird die Fläche des Knotens mit spitzen Wandenden
+unabhängig berechnet. Wände plus Füllstück ergeben genau diese Fläche (auf 10⁻⁹ m²), und nichts
+überlappt.
+
+| Fall                                  | Füllstück | Fläche    | gehört zu |
+| ------------------------------------- | --------- | --------- | --------- |
+| L + dritte Wand, Kreuz, gerade + quer | keines    | –         | –         |
+| Y 120°                                | 1         | 0,0130 m² | Wand B    |
+| Y 90°/135°/135°                       | 1         | 0,0039 m² | Wand B    |
+| L + 45° nach außen                    | 1         | 0,0225 m² | Wand B    |
+| gerade + 45°, gerade + 30°            | keines    | –         | –         |
+| schräge Ecke 60° + dritte, schräges X | keines    | –         | –         |
+
+**Kein Füllstück, obwohl es nach Lücke aussehen könnte:**
+
+- Dicke Wand an dünner Ecke: Das Ende der dicken Wand steht 15 cm über. Das ist ein Absatz,
+  echte Geometrie, keine Lücke.
+- Schräge Wand, deren Ende ganz auf einer Wandfläche liegt (L + 30° nach außen).
+- Achslage „Außen“ mit vier Wänden: kein erfundenes Füllstück.
+
+**Umsetzung:** `src/domain/elements/wall/node-fillers.ts` (`wallNodeFillers`,
+`WallNodeFiller` mit `wallId`, `node`, `points`), je Modellstand einmal berechnet.
+
+**Prüfung:** `node-fillers.test.ts` (5 Tests). Insgesamt 1903 Tests, Prüfsumme der Geometrie
+unverändert. Keine Abnahme im Browser, weil noch nichts das Füllstück anzeigt.
+
+**Grenzen:**
+
+- Noch ohne Wirkung auf Plan, Raumflächen, 3D, Schnitt, Mengen und IFC (F2, F3).
+- Der Flächennachweis gilt für mittige Achsen. Bei Achslage „Außen“ ist nur geprüft, dass kein
+  falsches Füllstück entsteht.
+- Wand in den Innenwinkel und mehr als vier Wände bleiben abgelehnt.
