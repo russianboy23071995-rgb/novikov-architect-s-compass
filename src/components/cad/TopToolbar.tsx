@@ -51,6 +51,8 @@ type TopToolbarProps = {
   onCanvasDisplay: () => void;
   /** Edit → Tastenkürzel (docs/TASTENKUERZEL.md). */
   onHotkeys: () => void;
+  /** Desktop only (docs/MCP.md): Werkzeuge → KI-Anschluss. */
+  onMcp?: (() => void) | undefined;
   navigatorOpen: boolean;
   onNavigator: () => void;
   onAction: (text: string) => void;
@@ -236,6 +238,9 @@ function applicationMenus(props: TopToolbarProps) {
       label: "Werkzeuge",
       items: (
         <>
+          {props.onMcp && (
+            <DropdownMenuItem onSelect={props.onMcp}>KI-Anschluss (MCP)…</DropdownMenuItem>
+          )}
           <DropdownMenuItem onSelect={props.onPenSets}>Stifteset…</DropdownMenuItem>
           <DropdownMenuItem onSelect={props.onLineCreator}>Linien Creator…</DropdownMenuItem>
           <DropdownMenuItem onSelect={props.onHatchLibrary}>

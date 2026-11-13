@@ -7,6 +7,18 @@ export type DesktopFileResult<T> = { ok: true; value: T } | { ok: false; error: 
 export type DesktopOpenedFile = { path: string; name: string; size: number; text: string };
 export type DesktopRecentFile = { path: string; name: string };
 
+/** MCP connection (docs/MCP.md): what the settings show. */
+export type DesktopMcpStatus = {
+  enabled: boolean;
+  running: boolean;
+  url: string;
+  token: string;
+  error: string | null;
+};
+/** A request of a connected AI; the app answers with the same id. */
+export type DesktopMcpCall =
+  { id: number; kind: "list" } | { id: number; kind: "call"; name: string; args: unknown };
+
 export type DesktopBridge = {
   platform: string;
   versions: { electron: string; chrome: string };
@@ -23,6 +35,14 @@ export type DesktopBridge = {
   setDocument(document: { path: string | null; edited: boolean }): void;
   onSaveRequest(listener: () => void): () => void;
   closeAfterSave(): void;
+  /** Absent in a desktop program older than the MCP connection. */
+  mcp?: {
+    status(): Promise<DesktopFileResult<DesktopMcpStatus>>;
+    setEnabled(enabled: boolean): Promise<DesktopFileResult<DesktopMcpStatus>>;
+    renewToken(): Promise<DesktopFileResult<DesktopMcpStatus>>;
+    onCall(listener: (call: DesktopMcpCall) => void): () => void;
+    answer(id: number, value: unknown): void;
+  };
 };
 
 declare global {

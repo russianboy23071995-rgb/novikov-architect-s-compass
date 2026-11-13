@@ -10,7 +10,25 @@ export const CHANNELS = {
   document: "novikov:document",
   saveRequest: "novikov:save-request",
   closeAfterSave: "novikov:close-after-save",
+  // MCP connection (docs/MCP.md)
+  mcpStatus: "novikov:mcp-status",
+  mcpEnable: "novikov:mcp-enable",
+  mcpRenew: "novikov:mcp-renew",
+  mcpCall: "novikov:mcp-call",
+  mcpAnswer: "novikov:mcp-answer",
 } as const;
 
 export type OpenedFile = { path: string; name: string; size: number; text: string };
 export type FileResult<T> = { ok: true; value: T } | { ok: false; error: string };
+
+/** MCP connection (docs/MCP.md): what the settings show. */
+export type McpStatus = {
+  enabled: boolean;
+  running: boolean;
+  url: string;
+  token: string;
+  error: string | null;
+};
+/** A request of a connected AI, passed to the app; the app answers with the same id. */
+export type McpCall =
+  { id: number; kind: "list" } | { id: number; kind: "call"; name: string; args: unknown };

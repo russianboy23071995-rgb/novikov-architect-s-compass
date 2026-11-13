@@ -3,7 +3,7 @@
 // A sandboxed preload cannot load other files, so the channel names are written out here; a test
 // keeps them equal to CHANNELS in bridge-types.ts.
 import { contextBridge, ipcRenderer } from "electron";
-import type { FileResult, OpenedFile } from "./bridge-types.ts";
+import type { FileResult, McpCall, McpStatus, OpenedFile } from "./bridge-types.ts";
 import type { RecentFile } from "./files.ts";
 
 const invoke = <T>(channel: string, ...args: unknown[]) =>
@@ -41,5 +41,20 @@ contextBridge.exposeInMainWorld(
       };
     },
     closeAfterSave: () => ipcRenderer.send("novikov:close-after-save"),
+    /** MCP connection (docs/MCP.md): the switch, and the requests of a connected AI. */
+    mcp: Object.freeze({
+      status: () => invoke<McpStatus>("novikov:mcp-status"),
+      setEnabled: (enabled: boolean) => invoke<McpStatus>("novikov:mcp-enable", enabled === true),
+      renewToken: () => invoke<McpStatus>("novikov:mcp-renew"),
+      onCall: (listener: (call: McpCall) => void) => {
+        const handler = (_event: unknown, call: McpCall) => listener(call);
+        ipcRenderer.on("novikov:mcp-call", handler);
+        return () => {
+          ipcRenderer.removeListener("novikov:mcp-call", handler);
+        };
+      },
+      answer: (id: number, value: unknown) =>
+        ipcRenderer.send("novikov:mcp-answer", Number(id), value),
+    }),
   }),
 );

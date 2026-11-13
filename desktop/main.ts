@@ -24,6 +24,7 @@ import {
 } from "./protocol.ts";
 import { CHANNELS } from "./bridge-types.ts";
 import { registerFileService } from "./file-service.ts";
+import { registerMcpService } from "./mcp-service.ts";
 import { initialWindow, MIN_HEIGHT, MIN_WIDTH, parseWindowState } from "./window-state.ts";
 
 const devUrl = process.env["NOVIKOV_DEV_URL"] || null;
@@ -206,6 +207,7 @@ else {
     installMenu();
     serveApp();
     registerFileService({ window: () => main, devOrigin });
+    void registerMcpService({ window: () => main, devOrigin });
     ipcMain.on(CHANNELS.closeAfterSave, (event) => {
       if (!main || event.sender !== main.webContents) return;
       closingAfterSave = true;
