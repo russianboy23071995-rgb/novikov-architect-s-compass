@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR742 | `a8b974b` | Automatische Bemaßung PR-D2: Hinweis Bemaßung nicht mehr aktuell; 1884 Tests |
 | 2026-11-13 | PR741 | `31ab122` | Automatische Bemaßung PR-D1: Maßkette anklicken, Wandauswahl gespeichert; 1883 Tests |
 | 2026-11-13 | PR740 | `d0b58c0` | Wandknoten: drei und vier Wände an einem Punkt (PR-N1); 1880 Tests |
 | 2026-11-13 | PR739 | `b1aed04` | Kubatur PR-K2: Wände in der Vorschau an- und abwählen, dezente Animation; 1870 Tests |
