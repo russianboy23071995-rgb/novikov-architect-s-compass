@@ -1147,6 +1147,28 @@ export function CadWorkspace({
       ),
     };
   }, [commandPreview, project]);
+  // Kubatur (docs/AUTO_BEMASSUNG.md, PR-D3): walls are taken in and out of the hull with the
+  // dimension tool. While the preview of the automatic dimensioning is open that tool is
+  // active, however the preview was opened; closing it brings the tool of before back.
+  const kubaturOpen = commandPreview?.command === "dimension.auto";
+  const toolBeforeKubatur = useRef<ToolId | null>(null);
+  const currentTool = useRef(tool);
+  currentTool.current = tool;
+  useEffect(() => {
+    if (kubaturOpen) {
+      if (currentTool.current === "dimension" || (spaceTools && !spaceTools.has("dimension")))
+        return;
+      toolBeforeKubatur.current = currentTool.current;
+      // No element menu over the preview: a click on a wall now means the hull.
+      setSelection(null);
+      setDemandOpen(false);
+      setTool("dimension");
+    } else if (toolBeforeKubatur.current) {
+      const before = toolBeforeKubatur.current;
+      toolBeforeKubatur.current = null;
+      setTool((now) => (now === "dimension" ? before : now));
+    }
+  }, [kubaturOpen, spaceTools, setSelection]);
   // Desktop program: real project files (docs/DESKTOP.md, PR-D2); inactive in the browser.
   const desktopFile = useDesktopProjectFile({
     project: realProject,

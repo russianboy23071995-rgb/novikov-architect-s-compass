@@ -23,7 +23,8 @@ Dazu die **Kubatur** (Nutzerentscheidungen 11./12.11.2026):
 | PR-K1 | Wandflächen an Luft erkennen, Ketten in Rücksprüngen und Höfen, orange Anzeige                                  | PR738     |
 | PR-K2 | Wände in der Vorschau an- und abwählen, mit dezenter Animation (ohne Speichern)                                 | PR739     |
 | PR-D1 | Automatische Maßkette anklicken öffnet die Vorschau wieder; Wandauswahl im Projekt gespeichert (Dateiformat 73) | PR741     |
-| PR-D2 | Hinweis „Bemaßung nicht mehr aktuell“ mit Anzeigen und Aktualisieren; veraltete Ketten blass                    | dieser PR |
+| PR-D2 | Hinweis „Bemaßung nicht mehr aktuell“ mit Anzeigen und Aktualisieren; veraltete Ketten blass                    | PR742     |
+| PR-D3 | Vorschau schaltet auf das Maßkettenwerkzeug, damit Wände immer an- und abwählbar sind                           | dieser PR |
 
 ## Kubatur: jede Wandfläche an Luft wird bemaßt (PR-K1)
 
@@ -309,6 +310,33 @@ verworfen.)
 - In Layouts und im Druck gibt es weder Hinweis noch blasse Ketten; dort steht, was im Modell
   steht – also gegebenenfalls veraltete Maße.
 - Im Browser nicht geprüft: Fenster versetzen, Wand ziehen, 3D-Ansicht, mehrere Geschosse.
+
+## Vorschau schaltet auf das Maßkettenwerkzeug (PR-D3)
+
+**Befund (Nutzer, 13.11.2026):** Nach „Anzeigen“ in der Infoleiste waren die Wände orange, ließen
+sich aber nicht an- oder abwählen. Ursache: Das An- und Abwählen arbeitet im
+Maßkettenwerkzeug; „Anzeigen“ ließ das Auswahlwerkzeug aktiv, ein Klick wählte die Wand als
+Element aus.
+
+**Jetzt:**
+
+- Öffnet sich die Vorschau der automatischen Bemaßung – über die Infoleiste, die Knöpfe, einen
+  Klick auf eine Kette oder einen Textbefehl –, schaltet das Programm auf das
+  Maßkettenwerkzeug. Eine bestehende Elementauswahl wird aufgehoben, das Elementmenü
+  schließt.
+- Nach „Übernehmen“ oder „Abbrechen“ ist wieder das Werkzeug von vorher aktiv. Wer während
+  der Vorschau selbst ein anderes Werkzeug wählt, behält dieses.
+- Der Hinweis in der Vorschau lautet: „Orange: die angenommene Gebäudehülle. Eine Wand
+  anklicken, um sie ab- oder anzuwählen.“
+- Umsetzung: `CadWorkspace.tsx`, `kubaturOpen` mit `toolBeforeKubatur`.
+
+**Prüfung:** Abnahme im Browser (13.11.2026): Auswahlwerkzeug, Wand gelöscht, „Anzeigen“ –
+Maßkettenwerkzeug ist aktiv; Klick auf eine Hauswand wählt sie ab („1 Wand abgewählt“), zweiter
+Klick wieder an; „Abbrechen“ – Auswahlwerkzeug ist wieder aktiv. 1884 Tests unverändert grün.
+Kein eigener automatischer Test: Der Werkzeugwechsel liegt in der Oberfläche.
+
+**Grenze:** Im Layout und im Plankopfplaner, wo es das Maßkettenwerkzeug nicht gibt, wird
+nicht umgeschaltet.
 
 ## Bedienung
 
