@@ -7,6 +7,11 @@ import {
   type DesktopMcpStatus,
 } from "@/interop/desktop/bridge";
 
+/** The entry for claude_desktop_config.json: Claude starts the bridge with Node. */
+function claudeDesktopEntry(bridge: string): string {
+  return JSON.stringify({ mcpServers: { novikov: { command: "node", args: [bridge] } } }, null, 2);
+}
+
 /**
  * MCP connection (docs/MCP.md): the switch for connecting an AI to the running desktop program.
  * Off until the user switches it on here; the text says plainly that model data then goes to
@@ -140,6 +145,31 @@ export function McpSettings({
               <p className="text-xs text-muted-foreground">
                 Ein neuer Schlüssel sperrt jede KI aus, die mit dem alten verbunden war.
               </p>
+            </fieldset>
+            <fieldset className="space-y-2" disabled={!status.bridge}>
+              <legend className="font-medium">Claude Desktop-App</legend>
+              <p className="text-xs text-muted-foreground">
+                Die Claude Desktop-App erreicht den Anschluss nicht über die Adresse. Sie startet
+                dafür ein kleines Zwischenstück. Den Eintrag kopieren, in Claude unter Einstellungen
+                → Entwickler → Konfiguration bearbeiten einfügen und Claude neu starten. Der
+                Zugangsschlüssel steht nicht im Eintrag.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  status.bridge &&
+                  copy("Eintrag für Claude Desktop", claudeDesktopEntry(status.bridge))
+                }
+              >
+                Eintrag für Claude Desktop kopieren
+              </Button>
+              {!status.bridge && (
+                <p className="text-xs text-muted-foreground">
+                  In dieser Fassung des Programms ist das Zwischenstück nicht enthalten.
+                </p>
+              )}
             </fieldset>
             {copied && (
               <p className="text-xs text-muted-foreground" role="status">
