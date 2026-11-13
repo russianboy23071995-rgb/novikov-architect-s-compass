@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR750 | `a7bd1c8` | MCP Teil 3: Zwischenstück für die Claude Desktop-App; 1919 Tests |
 | 2026-11-13 | PR749 | `3bfbb7f` | MCP Teil 2: Die KI schlägt vor, der Nutzer übernimmt; 1914 Tests |
 | 2026-11-13 | PR748 | `c90dac1` | Wandknoten PR-F3: Füllstück im IFC-Export, Prüfdatei für Archicad; 1909 Tests |
 | 2026-11-13 | PR747 | `5900b52` | Wandknoten PR-F2: Füllstück in Plan, Raumerkennung, 3D und Schnitt; 1906 Tests |
