@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-13 | PR746 | `fbefa5a` | Wandknoten PR-F1: Rechenkern des Füllstücks am schrägen Knoten; 1903 Tests |
 | 2026-11-13 | PR745 | `af5a0f0` | Wandknoten PR-N2a: klare Meldungen, Paarbildung nach Wandkörper; 1898 Tests |
 | 2026-11-13 | PR744 | `5c39a6a` | MCP Teil 1: NOVIKOV CAD als Werkzeug für KIs (lesen und Vorschau); 1895 Tests |
 | 2026-11-13 | PR743 | `9d8a4d3` | Automatische Bemaßung PR-D3: Vorschau schaltet auf das Maßkettenwerkzeug; 1884 Tests |
