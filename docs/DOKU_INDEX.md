@@ -36,7 +36,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/ANSICHTEN.md                         | Ansichten                                                              | 4   | 2026-11-01       |
 | docs/AUD14_ABGLEICH.md                    | AUD14-Abgleich (27.10.2026)                                            | 13  | 2026-10-27       |
 | docs/AUSWAHL_ESCAPE.md                    | Escape hebt die Auswahl auf (03.11.2026)                               | 3   | 2026-11-03       |
-| docs/AUTO_BEMASSUNG.md                    | Automatische Bemaßung (PR-M1, 11.11.2026)                              | 26  | 2026-11-13       |
+| docs/AUTO_BEMASSUNG.md                    | Automatische Bemaßung (PR-M1, 11.11.2026)                              | 31  | 2026-11-13       |
 | docs/BAUZUSTAND.md                        | Bauzustand der Wände: Bestand, Neubau, Abbruch (S2, 31.10.2026)        | 4   | 2026-10-31       |
 | docs/BEFEHLSSCHICHT.md                    | Gemeinsame Befehlsschicht (Phase 3, L52)                               | 11  | 2026-11-13       |
 | docs/BILDUNTERLAGE.md                     | Bildunterlage (L23, Teil 1)                                            | 8   | 2026-11-07       |

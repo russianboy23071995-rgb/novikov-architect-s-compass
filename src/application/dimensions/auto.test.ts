@@ -8,6 +8,7 @@ import {
   autoWallAt,
   storeyWallSelection,
   previewAutoDimensions,
+  staleAutoDimensions,
   projectDimensionRule,
   type AutoDimensionRule,
   type AutoStoreyDimensions,
@@ -910,4 +911,61 @@ test("PR-D1: a click finds the automatic chain under it, not a chain made by han
   const own = updateDimension(p, chain.id, { offset: chain.offset + 0.4 });
   assert.equal(storeyOf(own).dimensions!.find((d) => d.id === chain.id)!.auto, undefined);
   assert.equal(autoDimensionAt(storeyOf(own), onLine, 0.3), null);
+});
+
+test("PR-D2: automatic chains know when they no longer fit the model; nothing changes by itself", () => {
+  const newId = ids();
+  let p = house();
+  // No automatic chains: nothing to be out of date.
+  assert.equal(staleAutoDimensions(p, "eg"), null);
+  p = windowIn(p, storeyOf(p).walls[0]!.id, "f1");
+  p = previewAutoDimensions(p, {}, newId).result;
+  assert.equal(staleAutoDimensions(p, "eg"), null);
+  // The file round trip keeps them up to date.
+  assert.equal(staleAutoDimensions(readProjectFile(serializeProject(p)), "eg"), null);
+  const chains = storeyOf(p).dimensions!;
+  const right = storeyOf(p).walls[1]!;
+
+  // A wall gets thicker: chains that measure it are out of date, the model keeps the old ones.
+  const thicker = updateWall(p, right.id, { thickness: 0.5 });
+  const stale = staleAutoDimensions(thicker, "eg")!;
+  assert.ok(stale.ids.length > 0 && stale.ids.length < chains.length);
+  assert.deepEqual(storeyOf(thicker).dimensions, chains);
+  // Dimensioning again brings them up to date; Undo of the change does, too.
+  assert.equal(staleAutoDimensions(previewAutoDimensions(thicker, {}, newId).result, "eg"), null);
+  assert.equal(
+    staleAutoDimensions(undoProject(commitProject(createHistory(p), thicker)).present, "eg"),
+    null,
+  );
+
+  // A window moves: only the chain with the openings of that side is out of date.
+  const moved = updateWindow(p, "f1", { position: 0.3 });
+  const openings = staleAutoDimensions(moved, "eg")!;
+  assert.deepEqual(
+    openings.ids,
+    chains
+      .filter((d) => d.auto!.side === "bottom" && d.auto!.chain === "openings")
+      .map((d) => d.id),
+  );
+  assert.equal(openings.missing, 1);
+
+  // A change that touches no measure gives no hint.
+  assert.equal(staleAutoDimensions(updateWall(p, right.id, { height: 3.2 }), "eg"), null);
+
+  // A new window on a side without openings: its chain is missing, and the chains outside of
+  // it move outwards to make room.
+  const more = windowIn(p, storeyOf(p).walls[2]!.id, "f2");
+  assert.deepEqual(staleAutoDimensions(more, "eg"), {
+    ids: chains.filter((d) => d.auto!.side === "top").map((d) => d.id),
+    missing: 3,
+  });
+
+  // A chain edited by hand is the user's own and never out of date; an unknown storey is not.
+  const own = updateDimension(thicker, stale.ids[0]!, { offset: -9 });
+  assert.ok(!staleAutoDimensions(own, "eg")!.ids.includes(stale.ids[0]!));
+  assert.equal(staleAutoDimensions(p, "nix"), null);
+
+  // The stored correction of the Kubatur is part of what is expected.
+  const corrected = previewAutoDimensions(p, { walls: { excluded: [right.id] } }, newId).result;
+  assert.equal(staleAutoDimensions(corrected, "eg"), null);
 });
