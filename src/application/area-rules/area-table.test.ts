@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AREA_TABLE_WIDTHS, figure, roomAreaTable } from "./area-table.ts";
+import {
+  AREA_TABLE_WIDTHS,
+  areaTableFileName,
+  figure,
+  partLine,
+  roomAreaTable,
+} from "./area-table.ts";
 import { lineValue, readAreaRows } from "./area-table-reader.ts";
 import { columnName, crc32, writeXlsx } from "../../interop/xlsx/writer.ts";
 import { createStandardProject } from "../projects/create.ts";
@@ -245,4 +251,24 @@ test("text in cells survives: quotes, ampersands, umlauts, leading spaces; names
   assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
   // An empty sheet is still a file Excel opens.
   assert.ok(unzip(writeXlsx({ name: "", rows: [] })).has("xl/worksheets/sheet1.xml"));
+});
+
+// R3: the list proposes a file name, and shows the lines as the sheet states them.
+test("the file name is the address of the project, then its name, without forbidden characters", () => {
+  const p = createStandardProject("p", "eg", "og");
+  const named = (projectInfo: Project["projectInfo"]) => areaTableFileName({ ...p, projectInfo });
+  assert.equal(named(undefined), "NOVIKOV-Raumliste.xlsx");
+  assert.equal(named({ name: "Haus Meier" }), "Haus Meier.xlsx");
+  assert.equal(
+    named({ name: "Haus Meier", address: "Musterweg 3d, 22179 Hamburg" }),
+    "Musterweg 3d, 22179 Hamburg.xlsx",
+  );
+  assert.equal(named({ name: 'Bau: "Nord" / Süd?  A*B.' }), "Bau Nord Süd A B.xlsx");
+  assert.equal(named({ name: "x".repeat(200) }), "x".repeat(120) + ".xlsx");
+  assert.equal(named({ name: "..." }), "NOVIKOV-Raumliste.xlsx");
+});
+
+test("a line reads as in the sheet", () => {
+  assert.equal(partLine({ a: 4, b: 5, half: false, area: 20 }), "4,0000 * 5,0000");
+  assert.equal(partLine({ a: 2, b: 1.5, half: true, area: 1.5 }), "2,0000 * 1,5000 / 2");
 });

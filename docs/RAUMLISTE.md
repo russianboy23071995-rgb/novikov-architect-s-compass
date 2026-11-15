@@ -31,8 +31,8 @@ die Tests haben eigene Beispiele.
 | Stufe | Inhalt                                                                        | Stand     |
 | ----- | ----------------------------------------------------------------------------- | --------- |
 | R1    | Rechenweg: Raumumriss als Rechtecke und Dreiecke, Abzüge als „Schraffurabzug“ | PR751     |
-| R2    | Excel-Datei im Archicad-Aufbau, geprüft mit der Leselogik des Nutzers         | dieser PR |
-| R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | offen     |
+| R2    | Excel-Datei im Archicad-Aufbau, geprüft mit der Leselogik des Nutzers         | PR753     |
+| R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | dieser PR |
 
 ## R1 – Rechenweg
 
@@ -185,3 +185,45 @@ Bytes (kein Datum, keine Zufallswerte). Ein Blatt, nur Textzellen, Spaltenbreite
   Schriften und die Fußzeilen (Unterschrift) fehlen. Das WoFlV-Programm liest sie nicht.
 - Ein Blatt für das ganze Projekt; Räume sind keiner Wohnung zugeordnet.
 - Einen Knopf zum Exportieren gibt es erst mit R3.
+
+## R3 – Raumliste zum Prüfen und Export
+
+Das Fenster **Organisation → Raumliste** (`src/components/cad/RoomListPanel.tsx`) führt jeden
+Raum des Projekts. Neu:
+
+- **Rechenweg je Raum.** Der Pfeil vor der Raumnummer klappt den Rechenweg auf: die Zeilen
+  „Fläche“, je Abzug ein Block mit Name, Vorschrift und „Summe (50%)“, die Rundungskorrektur
+  und die Fläche des Raums. Es sind dieselben Zeilen und Zahlen, die in der Excel-Datei stehen
+  (`partLine`, `figure`). „Rechenwege aufklappen“ öffnet alle auf einmal. Ein Klick auf die
+  Zeile wählt wie bisher den Raum im Plan aus.
+- **Spalte „Fläche Excel“.** Die Fläche nach dem Rechenweg mit vier Nachkommastellen; in der
+  Fußzeile die Summe, die als „Summe Wohnfläche [m²]“ in der Datei steht.
+- **Räume, die fehlen würden.** Ein Raum, den das WoFlV-Programm nicht lesen könnte (R2), trägt
+  ein Warnzeichen, seine Fläche ist durchgestrichen, und über der Liste steht ein Hinweis mit
+  Geschoss, Raum und Grund. Ein Klick auf den Eintrag wählt den Raum aus, damit Nummer oder
+  Name gleich geändert werden können. Nichts wird still umbenannt.
+- **Knopf „Excel für WoFlV exportieren“.** Schreibt das Blatt aus R2 als `.xlsx`. Gesperrt,
+  wenn kein Raum in die Datei kann. „Als CSV speichern“ bleibt daneben.
+- **Dateiname** (`areaTableFileName`): die Adresse aus den Projektangaben, sonst der
+  Projektname, sonst „NOVIKOV-Raumliste“. Das WoFlV-Programm nimmt den Dateinamen als
+  Objektadresse, deshalb steht die Adresse an erster Stelle. Zeichen, die Windows in
+  Dateinamen nicht zulässt, werden zu Leerzeichen; höchstens 120 Zeichen.
+
+## Prüfung R3
+
+- `area-table.test.ts` (2 neue Tests): Dateiname aus Adresse, Name und Ersatz, verbotene
+  Zeichen, Länge; eine Zeile liest sich wie im Blatt.
+- Insgesamt 1936 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (15.11.2026):** Beispielgebäude aus R2 mit zwei zusätzlichen Räumen
+  („A1“ und ein Raum ohne Namen), Adresse in den Projektangaben. Die Liste zeigt 10 Räume, den
+  Hinweis mit beiden Räumen und Grund, den Rechenweg für „Schlafen“ (20 − 2 − 2 = 16), „Erker“
+  (Zeile mit „/ 2“) und „A1“. Der Knopf schlägt „Musterweg 3d, 22179 Hamburg.xlsx“ vor; die
+  Datei hat 13 403 Bytes, enthält R-001 bis R-008 und die Summe 71,3293, nicht aber die beiden
+  markierten Räume. Keine Meldung in der Konsole.
+
+## Grenzen R3
+
+- Im Browser legt der Knopf die Datei in den Download-Ordner; der Name ist ein Vorschlag des
+  Programms und wird dort nicht abgefragt.
+- Die Liste ändert nichts am Modell; Nummer und Name werden wie bisher am Raum geändert.
+- Weiter offen wie bei R2: Test mit dem WoFlV-Programm des Nutzers, Zuordnung zu Wohnungen.

@@ -39,14 +39,16 @@ export const READABLE_NUMBER = /^(?:[RE]-\d+|\d{1,4})$/i;
 
 /** 7.1615 → „7,1615“: four decimals with a comma, as text. */
 export const figure = (value: number) => value.toFixed(4).replace(".", ",");
-const line = (part: AreaPart) => `${figure(part.a)} * ${figure(part.b)}${part.half ? " / 2" : ""}`;
+/** A line as the sheet states it: „4,0000 * 5,0000“, „2,0000 * 1,5000 / 2“. */
+export const partLine = (part: AreaPart) =>
+  `${figure(part.a)} * ${figure(part.b)}${part.half ? " / 2" : ""}`;
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
 
 /** Rows of one room: its head, the lines, the sums, the deductions, the rounding correction. */
 function roomRows(room: AreaTableRoom): string[][] {
   const { sheet } = room;
   const lines = (parts: readonly AreaPart[]) =>
-    parts.map((part, i) => [`${i + 1}:`, line(part), "", "", "=", figure(part.area)]);
+    parts.map((part, i) => [`${i + 1}:`, partLine(part), "", "", "=", figure(part.area)]);
   const sum = (label: string, value: number) => [label, "", "", "", "", figure(value)];
   const rows = [
     [room.number, room.name, figure(sheet.area)],
@@ -115,6 +117,22 @@ export function roomAreaTable(project: Project): AreaTable {
     ["Summe Wohnfläche [m²]", "", figure(total)],
   ];
   return { rooms, total, rows };
+}
+
+/**
+ * File name the export proposes (R3). The reader takes the name of the file as the address of
+ * the object, so the address of the project comes first, then its name.
+ */
+export function areaTableFileName(project: Project): string {
+  const info = project.projectInfo;
+  const base = (info?.address ?? info?.name ?? "")
+    // Characters a file name on Windows cannot carry, and control characters.
+    .replace(/[\\/:*?"<>|\p{Cc}]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120)
+    .replace(/[. ]+$/, "");
+  return `${base || "NOVIKOV-Raumliste"}.xlsx`;
 }
 
 /** Column widths of the template, in characters. */
