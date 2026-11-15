@@ -32,7 +32,8 @@ die Tests haben eigene Beispiele.
 | ----- | ----------------------------------------------------------------------------- | --------- |
 | R1    | Rechenweg: Raumumriss als Rechtecke und Dreiecke, Abzüge als „Schraffurabzug“ | PR751     |
 | R2    | Excel-Datei im Archicad-Aufbau, geprüft mit der Leselogik des Nutzers         | PR753     |
-| R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | dieser PR |
+| R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | PR754     |
+| R4    | Ordner „Berechnungen“ im Navigator; die Raumliste öffnet im Layoutbuch-Tab    | dieser PR |
 
 ## R1 – Rechenweg
 
@@ -188,8 +189,8 @@ Bytes (kein Datum, keine Zufallswerte). Ein Blatt, nur Textzellen, Spaltenbreite
 
 ## R3 – Raumliste zum Prüfen und Export
 
-Das Fenster **Organisation → Raumliste** (`src/components/cad/RoomListPanel.tsx`) führt jeden
-Raum des Projekts. Neu:
+Die Raumliste (`src/components/cad/RoomListPanel.tsx`; bis R3 ein schwebendes Fenster, seit R4
+ein Tab) führt jeden Raum des Projekts. Neu:
 
 - **Rechenweg je Raum.** Der Pfeil vor der Raumnummer klappt den Rechenweg auf: die Zeilen
   „Fläche“, je Abzug ein Block mit Name, Vorschrift und „Summe (50%)“, die Rundungskorrektur
@@ -227,3 +228,46 @@ Raum des Projekts. Neu:
   Programms und wird dort nicht abgefragt.
 - Die Liste ändert nichts am Modell; Nummer und Name werden wie bisher am Raum geändert.
 - Weiter offen wie bei R2: Test mit dem WoFlV-Programm des Nutzers, Zuordnung zu Wohnungen.
+
+## R4 – „Berechnungen“ im Navigator, Raumliste als Tab
+
+Nutzerentscheidung 15.11.2026: Die Raumliste gehört in den Navigator und öffnet groß, in dem
+Tab, in dem auch Layouts liegen.
+
+- **Navigator.** Unter „Gebäudestruktur“, „Schnitte“ und „Ansichten“ steht der Ordner
+  **„Berechnungen“** mit dem Eintrag „Raumliste (WoFlV)“. Die Einträge kommen aus
+  `CALCULATIONS` (`src/application/views/canvas-tabs.ts`); eine weitere Berechnung ist dort
+  ein weiterer Eintrag. Der offene Eintrag ist im Navigator hervorgehoben.
+- **Tab.** Eine Berechnung ist die Ansicht `calculation:<id>` und gehört zur Tab-Art
+  „Layoutbuch“: Sie nimmt den Platz eines offenen Layouts oder Plankopfplaners ein, und ein
+  Layout nimmt ihren Platz wieder ein. Es gibt keine fünfte Tab-Art. Der Tab ist wie alle
+  anderen Sitzungszustand; das Projektformat ändert sich nicht.
+- **Inhalt.** Die Liste aus R3 füllt die Fläche zwischen den Paletten. Die Zeichenfläche
+  darunter ist verdeckt und nimmt keine Eingaben an (`inert`); was dort offen war, bleibt, wie
+  es war.
+- **Raum anklicken.** Ein Klick auf eine Zeile wechselt in den Grundriss und wählt den Raum
+  aus. Der Tab der Liste bleibt offen; ein Klick darauf führt zurück.
+- **Schließen.** Über das Kreuz am Tab, über einen anderen Tab oder über ein Geschoss im
+  Navigator.
+- **Menü.** Organisation → Raumliste öffnet denselben Tab. Das schwebende Fenster gibt es nicht
+  mehr (eine Raumliste, ein Ort).
+
+## Prüfung R4
+
+- `canvas-tabs.test.ts` (1 neuer Test): Ansicht, Tab-Art, Titel, Platz im Layoutbuch-Tab in
+  beide Richtungen, Bestand ohne Projektinhalt.
+- Insgesamt 1937 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (15.11.2026)** mit dem Projekt aus R3: Ordner und Eintrag im Navigator;
+  Klick öffnet den Tab „Raumliste (WoFlV)“ mit 10 Räumen und dem Hinweis; Navigator, Werkzeuge
+  und Tab-Leiste bleiben bedienbar. Klick auf „R-003“ zeigt den Grundriss Erdgeschoss mit
+  einem ausgewählten Element, der Tab bleibt; zurück über den Tab; ein Geschoss im Navigator
+  schließt die Liste; Organisation → Raumliste öffnet den Tab, kein Fenster; das Kreuz schließt
+  den Tab.
+
+## Grenzen R4
+
+- Der Layoutbuch-Tab lässt sich nicht im Splitscreen neben den Grundriss legen; das gilt auch
+  für die Raumliste.
+- Tastenkürzel der Werkzeuge wirken weiter, während die Liste offen ist; gezeichnet werden
+  kann erst wieder im Grundriss.
+- Wohnflächenliste und Bauteilliste sind weiter Fenster unter „Organisation“.

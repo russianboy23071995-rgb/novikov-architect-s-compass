@@ -12,7 +12,6 @@ import {
 import type { AreaPart } from "@/application/area-rules/area-sheet";
 import { writeXlsx } from "@/interop/xlsx/writer";
 import { browserBytesDownload, browserTextDownload } from "@/interop/project-file/browser-download";
-import { FloatingPanel } from "./FloatingPanel";
 
 const m2 = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -90,21 +89,17 @@ function AreaSheetDetail({ room }: { room: AreaTableRoom }) {
  * Room list of the whole project (docs/ROOM_ELEMENT.md, R4): grouped by storey with sums, one
  * column per height line that occurs. A row click selects the room (switching to its storey);
  * the list itself never changes the model. Each room opens its Rechenweg, and the list is
- * exported as the Excel sheet of docs/RAUMLISTE.md (R3).
+ * exported as the Excel sheet of docs/RAUMLISTE.md (R3). It fills the layout book's tab (R4).
  */
-export function RoomListPanel({
-  open,
-  onOpenChange,
+export function RoomList({
   project,
   onSelectRoom,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   project: Project;
   onSelectRoom: (roomId: string) => void;
 }) {
-  const schedule = useMemo(() => (open ? roomSchedule(project) : null), [open, project]);
-  const table = useMemo(() => (open ? roomAreaTable(project) : null), [open, project]);
+  const schedule = useMemo(() => roomSchedule(project), [project]);
+  const table = useMemo(() => roomAreaTable(project), [project]);
   const sheets = useMemo(
     () => new Map(table?.rooms.map((room) => [room.roomId, room]) ?? []),
     [table],
@@ -121,14 +116,12 @@ export function RoomListPanel({
     });
   const columns = 8 + (schedule?.columns.length ?? 0);
   return (
-    <FloatingPanel
-      open={open}
-      title="Raumliste"
-      onClose={() => onOpenChange(false)}
-      width={980}
-      height={520}
+    <section
+      aria-label="Raumliste (WoFlV)"
+      className="flex h-full min-h-0 flex-col gap-2 p-4 text-xs"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-3 text-xs">
+      <h2 className="text-sm font-semibold">Raumliste (WoFlV)</h2>
+      <>
         <div className="flex items-center justify-between gap-2">
           <p className="text-muted-foreground">
             Grundflächen ohne WoFlV-Regeln; Höhen aus Decken und Dächern des eigenen Geschosses.
@@ -358,7 +351,7 @@ export function RoomListPanel({
             </table>
           </div>
         )}
-      </div>
-    </FloatingPanel>
+      </>
+    </section>
   );
 }

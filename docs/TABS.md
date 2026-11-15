@@ -14,7 +14,7 @@ Nutzerentscheidung vom 03.11.2026: Die Leiste bleibt, wie sie aussieht. Es gibt 
 - Öffnet man eine Zeichnung einer Art, die schon einen Tab hat, wechselt dessen Inhalt; der Tab behält seinen Platz. Die Beschriftung nennt den Inhalt, zum Beispiel „Grundriss Geschoss 4“, „Schnitt A-A“ oder „Plan 2“.
 - Das Plus-Menü bietet die vier Arten an und öffnet den zuletzt gezeigten Inhalt der Art, sonst den ersten. Eine Art ohne Inhalt ist ausgegraut, etwa ein Projekt ohne Schnitte.
 - Schließen bleibt wie bisher: Der letzte Tab bleibt offen.
-- Ein fünfter Tab für Auswertungen und Bauteilnachweise ist im Code als Art vorgesehen (`CanvasTabKind`), aber noch nicht sichtbar.
+- Berechnungen (Raumliste, docs/RAUMLISTE.md R4) öffnen im Tab „Layoutbuch“ als Ansicht `calculation:<id>`; eine fünfte Tab-Art gibt es nicht (Nutzerentscheidung 15.11.2026).
 - Zwei Tabs verschiedener Art lassen sich nebeneinander oder untereinander zeigen (Rechtsklick auf einen Tab, `docs/SPLITSCREEN.md`).
 
 ## Zoom je Inhalt

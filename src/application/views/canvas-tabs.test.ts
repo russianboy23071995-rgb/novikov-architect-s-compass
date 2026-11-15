@@ -94,3 +94,19 @@ test("one tab per kind: plans, sections and elevations, 3D, layout book; content
     "section:c",
   ]);
 });
+
+test("a calculation opens in the layout book's tab and always exists", async () => {
+  const { CALCULATIONS, calculationTab, tabCalculationId } = await import("./canvas-tabs.ts");
+  const view = calculationTab("rooms");
+  assert.equal(view, "calculation:rooms");
+  assert.equal(canvasTabKind(view), "layout");
+  assert.equal(tabCalculationId(view), "rooms");
+  assert.equal(tabCalculationId("calculation:other"), null);
+  assert.equal(tabCalculationId("layout:rooms"), null);
+  assert.equal(canvasTabLabel(view, "EG"), CALCULATIONS[0].label);
+  // It takes the place of an open layout, and a layout takes its place again.
+  assert.deepEqual(withCanvasTab(["plan", "layout:l1", "3d"], view), ["plan", view, "3d"]);
+  assert.deepEqual(withCanvasTab(["plan", view], "layout:l1"), ["plan", "layout:l1"]);
+  // No project content stands behind it: it survives the check for deleted sections and layouts.
+  assert.deepEqual(existingCanvasTabs(["plan", view], new Set(), new Set()), ["plan", view]);
+});

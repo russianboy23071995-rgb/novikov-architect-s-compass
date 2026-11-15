@@ -9,7 +9,22 @@ export const CANVAS_VIEWS = ["plan", "3d"] as const;
 export type ModelView = (typeof CANVAS_VIEWS)[number];
 /** A layout or master layout opens as `layout:<id>` (docs/LAYOUTS.md, LA4). */
 export type CanvasView =
-  ModelView | `section:${string}` | `layout:${string}` | `titleblock:${string}`;
+  | ModelView
+  | `section:${string}`
+  | `layout:${string}`
+  | `titleblock:${string}`
+  | `calculation:${CalculationId}`;
+
+/**
+ * Berechnungen (docs/RAUMLISTE.md, R4; user decision 15.11.2026): evaluations of the model that
+ * open in the layout book's tab, listed in the navigator under „Berechnungen“.
+ */
+export const CALCULATIONS = [{ id: "rooms", label: "Raumliste (WoFlV)" }] as const;
+export type CalculationId = (typeof CALCULATIONS)[number]["id"];
+export const calculationTab = (id: CalculationId): CanvasView => `calculation:${id}`;
+/** The calculation of a calculation tab, else null (also for one that does not exist). */
+export const tabCalculationId = (view: string): CalculationId | null =>
+  CALCULATIONS.find((c) => view === `calculation:${c.id}`)?.id ?? null;
 
 export const CANVAS_VIEW_LABELS: Record<ModelView, string> = {
   plan: "Grundriss",
@@ -19,8 +34,7 @@ export const CANVAS_VIEW_LABELS: Record<ModelView, string> = {
 export const canvasViewOf = (mode: "2D" | "3D"): ModelView => (mode === "3D" ? "3d" : "plan");
 export const canvasModeOf = (view: ModelView): "2D" | "3D" => (view === "3d" ? "3D" : "2D");
 
-/** The kind whose single tab shows a view. Reserved for later: evaluations (Auswertungen,
- * Bauteilnachweise) as a fifth kind. */
+/** The kind whose single tab shows a view. Calculations share the layout book's tab. */
 export type CanvasTabKind = "plan" | "section" | "3d" | "layout";
 export const CANVAS_TAB_KINDS: readonly CanvasTabKind[] = ["plan", "section", "3d", "layout"];
 export const CANVAS_TAB_KIND_LABELS: Record<CanvasTabKind, string> = {
@@ -55,6 +69,8 @@ export function canvasTabLabel(
   sections: readonly { id: string; name: string }[] = [],
   layouts: readonly { id: string; name: string }[] = [],
 ): string {
+  const calculationId = tabCalculationId(view);
+  if (calculationId !== null) return CALCULATIONS.find((c) => c.id === calculationId)!.label;
   const layoutId = tabLayoutId(view);
   if (layoutId !== null) return layouts.find((l) => l.id === layoutId)?.name ?? "Layout";
   const blockId = tabTitleBlockId(view);
