@@ -16,7 +16,16 @@ export function browserProjectDownload(text: string, filename: string): void {
 
 /** Same download initiation for other text files (e.g. the room list as CSV). */
 export function browserTextDownload(text: string, filename: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  browserBytesDownload(text, filename, type);
+}
+
+/** Same download initiation for a file given as bytes (e.g. the room list as Excel). */
+export function browserBytesDownload(
+  content: string | Uint8Array,
+  filename: string,
+  type: string,
+): void {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));
   let anchor: HTMLAnchorElement | undefined;
   try {
     anchor = document.createElement("a");
