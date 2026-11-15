@@ -102,6 +102,7 @@
   "testFiles": [
     "benchmarks/auto-dimension.test.ts",
     "benchmarks/node-ifc-acceptance.test.ts",
+    "benchmarks/raumliste-beispiel.test.ts",
     "src/application/dimensions/auto.test.ts",
     "src/application/commands/text-routing.test.ts",
     "src/application/commands/run.test.ts",
@@ -172,6 +173,7 @@
     "src/application/views/layouts.test.ts",
     "src/application/area-rules/woflv.test.ts",
     "src/application/area-rules/area-sheet.test.ts",
+    "src/application/area-rules/area-table.test.ts",
     "src/application/walls/multi-storey.test.ts",
     "src/application/input/precision.test.ts",
     "src/interop/reports/woflv-report.test.ts",

@@ -1,0 +1,121 @@
+import type { Project } from "../../domain/project/schema.ts";
+import { storeyAbove } from "../../domain/storeys/access.ts";
+import { storeyCeilingSources } from "../../domain/elements/room/heights.ts";
+import { roomAreaSheet, type AreaPart, type RoomAreaSheet } from "./area-sheet.ts";
+import { storeyAreaBlockers } from "./woflv.ts";
+
+/**
+ * Raumliste mit Rechenweg (docs/RAUMLISTE.md, R2): every room of the project with its area
+ * schedule, and the same as the rows of the Excel sheet other CAD programs export. The reader
+ * the sheet is made for looks at the first three columns:
+ *
+ *   A  key: „Nr.“, room number, „1:“, „Fläche“, „Schraffurabzug“, „Summe …“
+ *   B  room name or the line `a * b`
+ *   C  area of the room
+ *
+ * Columns E and F carry „=“ and the value of a line, as in the template.
+ */
+
+export type AreaTableRoom = {
+  storeyId: string;
+  storeyName: string;
+  roomId: string;
+  number: string;
+  name: string;
+  sheet: RoomAreaSheet;
+  /** Why the reader could not take the room; such a room is left out of the sheet. */
+  problem: string | null;
+};
+
+export type AreaTable = {
+  rooms: AreaTableRoom[];
+  /** Sum of the areas of the rooms in the sheet. */
+  total: number;
+  rows: string[][];
+};
+
+/** A room number the reader takes for one: R-001, E-02, or one to four digits. */
+export const READABLE_NUMBER = /^(?:[RE]-\d+|\d{1,4})$/i;
+
+/** 7.1615 → „7,1615“: four decimals with a comma, as text. */
+export const figure = (value: number) => value.toFixed(4).replace(".", ",");
+const line = (part: AreaPart) => `${figure(part.a)} * ${figure(part.b)}${part.half ? " / 2" : ""}`;
+const round4 = (value: number) => Math.round(value * 10000) / 10000;
+
+/** Rows of one room: its head, the lines, the sums, the deductions, the rounding correction. */
+function roomRows(room: AreaTableRoom): string[][] {
+  const { sheet } = room;
+  const lines = (parts: readonly AreaPart[]) =>
+    parts.map((part, i) => [`${i + 1}:`, line(part), "", "", "=", figure(part.area)]);
+  const sum = (label: string, value: number) => [label, "", "", "", "", figure(value)];
+  const rows = [
+    [room.number, room.name, figure(sheet.area)],
+    ["Fläche"],
+    ...lines(sheet.parts),
+    sum("Summe:", sheet.sum),
+  ];
+  for (const deduction of sheet.deductions)
+    rows.push(
+      ["Schraffurabzug"],
+      ...lines(deduction.parts),
+      sum(`Summe (${deduction.percent.toLocaleString("de-DE")}%)`, deduction.sum),
+    );
+  rows.push(sum("Rundungskorrektur:", sheet.correction));
+  return rows;
+}
+
+/**
+ * Every room of the project, storey by storey and by number, with its schedule; and the sheet.
+ * A room the reader could not take (number in another form, no name) is listed with the reason
+ * and left out of the sheet: its lines would otherwise be read as lines of the room before it.
+ */
+export function roomAreaTable(project: Project): AreaTable {
+  const rooms: AreaTableRoom[] = project.storeys.flatMap((storey) => {
+    if (!storey.rooms?.length) return [];
+    const sources = storeyCeilingSources(storey, storeyAbove(project, storey.id));
+    const blockers = storeyAreaBlockers(storey);
+    return [...storey.rooms]
+      .sort((a, b) => a.number.localeCompare(b.number, "de", { numeric: true }))
+      .map((room): AreaTableRoom => {
+        const number = room.number.trim(),
+          name = room.name.trim();
+        return {
+          storeyId: storey.id,
+          storeyName: storey.name,
+          roomId: room.id,
+          number,
+          name,
+          sheet: roomAreaSheet(room, sources, blockers),
+          problem: !READABLE_NUMBER.test(number)
+            ? "Die Raumnummer hat nicht die Form R-001 oder 1 bis 4 Ziffern."
+            : !name
+              ? "Der Raum hat keinen Namen."
+              : null,
+        };
+      });
+  });
+  const listed = rooms.filter((room) => room.problem === null);
+  const total = round4(listed.reduce((sum, room) => sum + room.sheet.area, 0));
+  const info = project.projectInfo;
+  const rows: string[][] = [
+    ["Berechnung der Wohnfläche"],
+    ['gemäß "Verordnung zur Berechnung der Wohnfläche" vom 01.01.2004 (WoFlV)'],
+    ["1. Bauvorhaben"],
+    [info?.name ?? "", "", "", info?.address ?? ""],
+    ["2. Beauftragung durch"],
+    [info?.client ?? ""],
+    ["3. Planung durch"],
+    [info?.author ?? ""],
+    ["4. Bezeichnung der Wohnung"],
+    [""],
+    ["5. Berechnung (basierend auf einem CAD-Modell)"],
+    ["Nr.", "Raumbeschreibung", "Fläche [m²]"],
+    [""],
+    ...listed.flatMap(roomRows),
+    ["Summe Wohnfläche [m²]", "", figure(total)],
+  ];
+  return { rooms, total, rows };
+}
+
+/** Column widths of the template, in characters. */
+export const AREA_TABLE_WIDTHS = [18, 30.7, 12, 3, 3, 12] as const;

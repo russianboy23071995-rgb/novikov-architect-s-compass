@@ -157,8 +157,9 @@ test("the height rule comes off line by line: under 1 m in full, 1 m to 2 m by h
   assert.deepEqual(
     sheet.deductions.map((d) => [d.label, text(d.parts), d.percent, d.sum]),
     [
-      ["Lichte Höhe unter 1 m", ["1 * 3 = 3"], null, 3],
-      ["Lichte Höhe 1 m bis unter 2 m, zur Hälfte", ["1 * 3 / 2 = 1.5"], null, 1.5],
+      ["Lichte Höhe unter 1 m", ["1 * 3 = 3"], 100, 3],
+      // The line states the whole part, the block takes half of it – as in the template.
+      ["Lichte Höhe 1 m bis unter 2 m", ["1 * 3 = 3"], 50, 1.5],
     ],
   );
   assert.equal(sheet.area, 7.5);

@@ -21,10 +21,10 @@ export type AreaDeduction = {
   rule: string;
   parts: AreaPart[];
   /**
-   * Share of the listed parts that comes off, in percent; null when every line already is
-   * exactly what comes off (height rule: a part under 2 m is written as `a * b / 2`).
+   * Share of the listed parts that comes off, in percent. The lines always state the whole
+   * part, as in the schedules of other CAD programs („Summe (50%)“ under a roof slope).
    */
-  percent: number | null;
+  percent: number;
   /** What comes off, rounded. */
   sum: number;
 };
@@ -51,6 +51,9 @@ const part = (a: number, b: number, half = false): AreaPart => {
   const [x, y] = [round4(a), round4(b)];
   return { a: x, b: y, half, area: round4(x * y * (half ? 0.5 : 1)) };
 };
+
+/** A line of the outline: the smaller measure first, whichever way the building is turned. */
+const lying = (a: number, b: number, half = false) => part(Math.min(a, b), Math.max(a, b), half);
 
 /** The ring counterclockwise, without repeated points and points on a straight run. */
 function clean(points: readonly Point2[]): Point2[] {
@@ -93,7 +96,7 @@ function slices(ring: readonly Point2[]): AreaPart[] {
   // Rectangles that may run on into the next slice: between the same two horizontal edges.
   let open: { low: number; high: number; from: number; to: number }[] = [];
   const close = (rect: { low: number; high: number; from: number; to: number }) =>
-    parts.push(part(rect.to - rect.from, rect.high - rect.low));
+    parts.push(lying(rect.to - rect.from, rect.high - rect.low));
   xs.slice(1).forEach((right, index) => {
     const left = xs[index]!;
     const middle = (left + right) / 2;
@@ -126,8 +129,8 @@ function slices(ring: readonly Point2[]): AreaPart[] {
         continue;
       }
       const smaller = Math.min(hl, hr);
-      if (smaller > TOL) parts.push(part(right - left, smaller));
-      parts.push(part(right - left, Math.abs(hl - hr), true));
+      if (smaller > TOL) parts.push(lying(right - left, smaller));
+      parts.push(lying(right - left, Math.abs(hl - hr), true));
     }
     open.forEach(close);
     open = next;
@@ -233,17 +236,13 @@ function pieceParts(pieces: readonly (readonly Point2[])[]): AreaPart[] {
   return (mergePieces(used) ?? used.map((piece) => [...piece])).flatMap(outlineParts);
 }
 
-/** A line whose value is half of itself: the part of a room between 1 m and 2 m clear height. */
-const halved = (p: AreaPart): AreaPart =>
-  p.half ? part(p.a, p.b / 2, true) : part(p.a, p.b, true);
-
 const sumOf = (parts: readonly AreaPart[]) => round4(parts.reduce((sum, p) => sum + p.area, 0));
 
 /**
  * The area schedule of one room: its lines, the rounding correction and the deductions.
  *
  * - A living room loses what the height rule takes (WoFlV § 4 Nr. 1, 2): parts under 1 m in
- *   full, parts from 1 m to under 2 m by half. Parts without ceiling or roof count in full.
+ *   full (100 %), parts from 1 m to under 2 m by half (50 %). Parts without ceiling or roof count in full.
  * - Balconies, terraces and unheated closed rooms count at their share (§ 4 Nr. 3, 4): the
  *   deduction lists the lines again and takes the rest in percent.
  * - A room that is no living area (cellar, garage) is listed with its plan area, undeducted.
@@ -268,7 +267,7 @@ export function roomAreaSheet(
   const gross = round4(grossExact);
   const sum = sumOf(parts);
   const deductions: AreaDeduction[] = [];
-  const add = (label: string, rule: string, lines: AreaPart[], percent: number | null) => {
+  const add = (label: string, rule: string, lines: AreaPart[], percent: number) => {
     if (!lines.length) return;
     const total = sumOf(lines);
     deductions.push({
@@ -276,7 +275,7 @@ export function roomAreaSheet(
       rule,
       parts: lines,
       percent,
-      sum: percent === null ? total : round4((total * percent) / 100),
+      sum: round4((total * percent) / 100),
     });
   };
   const inside = (blocker: AreaBlocker) => {
@@ -298,13 +297,8 @@ export function roomAreaSheet(
       levels: [1, 2],
     });
     const [low, half, full] = field.zones;
-    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces), null);
-    add(
-      "Lichte Höhe 1 m bis unter 2 m, zur Hälfte",
-      "§ 4 Nr. 2",
-      pieceParts(half!.pieces).map(halved),
-      null,
-    );
+    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces), 100);
+    add("Lichte Höhe 1 m bis unter 2 m", "§ 4 Nr. 2", pieceParts(half!.pieces), 50);
     if (field.openArea > MIN_AREA)
       notes.push("Ein Teil hat keine Decke oder kein Dach darüber und zählt deshalb voll.");
     // What does not count stands on floor that counts in full, by half, or not at all.
@@ -314,14 +308,10 @@ export function roomAreaSheet(
       if (!pieces.length) continue;
       const on = (zone: readonly (readonly Point2[])[]) =>
         pieces.flatMap((piece) => zone.flatMap((other) => overlapPieces(piece, other)));
-      add(
-        blocker.label,
-        blocker.rule,
-        [...pieceParts(on(counted)), ...pieceParts(on(half!.pieces)).map(halved)],
-        null,
-      );
+      add(blocker.label, blocker.rule, pieceParts(on(counted)), 100);
+      add(blocker.label, blocker.rule, pieceParts(on(half!.pieces)), 50);
     }
-    add("Abzug nach Eingabe", "Eingabe", takenLines(), null);
+    add("Abzug nach Eingabe", "Eingabe", takenLines(), 100);
   } else if (use !== "none") {
     const share = use === "unheated" ? 0.5 : (room.livingArea?.outdoorShare ?? OUTDOOR_SHARE);
     const off = Math.round((1 - share) * 10000) / 100;
