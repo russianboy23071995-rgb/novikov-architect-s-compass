@@ -1,0 +1,357 @@
+import { OUTDOOR_SHARE, roomArea, type Room } from "../../domain/elements/room/model.ts";
+import { roomHeightField, type CeilingSource } from "../../domain/elements/room/heights.ts";
+import { overlapPieces, ringArea } from "../../geometry/polygons/overlap.ts";
+import type { Point2 } from "../../geometry/primitives/point.ts";
+import { areaUseOf, type AreaBlocker } from "./woflv.ts";
+
+/**
+ * Rechenweg einer Raumfläche (docs/RAUMLISTE.md, R1): the outline of a room as a sum of
+ * rectangles and triangles, as an area schedule lists it line by line („4,0000 * 5,0000“,
+ * „2,0000 * 1,5000 / 2“), and what comes off as deductions. Figures are rounded to four
+ * decimals like the schedules of other CAD programs; what rounding leaves over is named as
+ * the rounding correction.
+ */
+
+/** One line: `a * b`, or `a * b / 2` when `half`. */
+export type AreaPart = { a: number; b: number; half: boolean; area: number };
+
+/** A block of deductions („Schraffurabzug“). */
+export type AreaDeduction = {
+  label: string;
+  rule: string;
+  parts: AreaPart[];
+  /**
+   * Share of the listed parts that comes off, in percent; null when every line already is
+   * exactly what comes off (height rule: a part under 2 m is written as `a * b / 2`).
+   */
+  percent: number | null;
+  /** What comes off, rounded. */
+  sum: number;
+};
+
+export type RoomAreaSheet = {
+  /** Plan area of the outline plus entered additions, rounded. */
+  gross: number;
+  parts: AreaPart[];
+  /** Sum of the rounded lines. */
+  sum: number;
+  /** gross − sum: what rounding the lines leaves over. */
+  correction: number;
+  deductions: AreaDeduction[];
+  /** gross minus the deductions: the area the schedule states for the room. */
+  area: number;
+  notes: string[];
+};
+
+const round4 = (value: number) => Math.round(value * 10000) / 10000;
+const TOL = 1e-6;
+const MIN_AREA = 1e-7;
+
+const part = (a: number, b: number, half = false): AreaPart => {
+  const [x, y] = [round4(a), round4(b)];
+  return { a: x, b: y, half, area: round4(x * y * (half ? 0.5 : 1)) };
+};
+
+/** The ring counterclockwise, without repeated points and points on a straight run. */
+function clean(points: readonly Point2[]): Point2[] {
+  let ring = points.filter((p, i) => {
+    const q = points[(i + 1) % points.length]!;
+    return Math.hypot(q.x - p.x, q.y - p.y) > TOL;
+  });
+  for (let changed = true; changed && ring.length > 3;) {
+    changed = false;
+    ring = ring.filter((p, i) => {
+      const before = ring[(i + ring.length - 1) % ring.length]!,
+        after = ring[(i + 1) % ring.length]!;
+      const cross = (p.x - before.x) * (after.y - p.y) - (p.y - before.y) * (after.x - p.x);
+      const straight =
+        Math.abs(cross) <=
+        TOL *
+          Math.max(
+            Math.hypot(p.x - before.x, p.y - before.y),
+            Math.hypot(after.x - p.x, after.y - p.y),
+          );
+      if (straight) changed = true;
+      return !straight;
+    });
+  }
+  let signed = 0;
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length]!;
+    signed += p.x * q.y - q.x * p.y;
+  });
+  return signed < 0 ? ring.reverse() : ring;
+}
+
+/** Slices across x: between two neighbouring corner positions every edge runs straight, so
+ * each slice is a stack of trapezoids – a rectangle, a triangle, or both. */
+function slices(ring: readonly Point2[]): AreaPart[] {
+  const xs: number[] = [];
+  for (const p of [...ring].sort((a, b) => a.x - b.x))
+    if (!xs.length || p.x - xs.at(-1)! > TOL) xs.push(p.x);
+  const parts: AreaPart[] = [];
+  // Rectangles that may run on into the next slice: between the same two horizontal edges.
+  let open: { low: number; high: number; from: number; to: number }[] = [];
+  const close = (rect: { low: number; high: number; from: number; to: number }) =>
+    parts.push(part(rect.to - rect.from, rect.high - rect.low));
+  xs.slice(1).forEach((right, index) => {
+    const left = xs[index]!;
+    const middle = (left + right) / 2;
+    const crossing = ring
+      .map((p, i) => [p, ring[(i + 1) % ring.length]!] as const)
+      .filter(([p, q]) => (p.x - middle) * (q.x - middle) < 0)
+      .map(([p, q]) => {
+        const at = (x: number) => p.y + ((q.y - p.y) * (x - p.x)) / (q.x - p.x);
+        return { left: at(left), right: at(right), middle: at(middle) };
+      })
+      .sort((a, b) => a.middle - b.middle);
+    const next: typeof open = [];
+    for (let i = 0; i + 1 < crossing.length; i += 2) {
+      const low = crossing[i]!,
+        high = crossing[i + 1]!;
+      const hl = high.left - low.left,
+        hr = high.right - low.right;
+      const level = (edge: typeof low) => Math.abs(edge.left - edge.right) <= TOL;
+      if (level(low) && level(high)) {
+        const running = open.find(
+          (r) =>
+            Math.abs(r.low - low.left) <= TOL &&
+            Math.abs(r.high - high.left) <= TOL &&
+            Math.abs(r.to - left) <= TOL,
+        );
+        if (running) {
+          open = open.filter((r) => r !== running);
+          next.push({ ...running, to: right });
+        } else next.push({ low: low.left, high: high.left, from: left, to: right });
+        continue;
+      }
+      const smaller = Math.min(hl, hr);
+      if (smaller > TOL) parts.push(part(right - left, smaller));
+      parts.push(part(right - left, Math.abs(hl - hr), true));
+    }
+    open.forEach(close);
+    open = next;
+  });
+  open.forEach(close);
+  return parts.filter((p) => p.area > 0 || p.a * p.b > 0);
+}
+
+/**
+ * The outline as rectangles and triangles. It is laid so that most of its edges run straight,
+ * sliced both ways, and the way with fewer lines is taken. Right-angled rooms give rectangles only. Under a
+ * sloping edge a slice is a rectangle plus a triangle of the same area as the trapezoid.
+ */
+export function outlineParts(points: readonly Point2[]): AreaPart[] {
+  const ring = clean(points);
+  if (ring.length < 3) return [];
+  // The frame in which most of the outline runs straight: the direction of an edge scores with
+  // the length of all edges along or across it; among equals the longer edge wins.
+  const edges = ring.map((p, i) => {
+    const q = ring[(i + 1) % ring.length]!;
+    return {
+      length: Math.hypot(q.x - p.x, q.y - p.y),
+      angle: Math.atan2(q.y - p.y, q.x - p.x),
+    };
+  });
+  const score = (angle: number) =>
+    edges.reduce((sum, edge) => {
+      const off = Math.abs(Math.sin(2 * (edge.angle - angle)));
+      return off < 1e-6 ? sum + edge.length : sum;
+    }, 0);
+  let angle = 0,
+    best = -1,
+    longest = 0;
+  for (const edge of edges) {
+    const value = score(edge.angle);
+    if (value > best + TOL || (Math.abs(value - best) <= TOL && edge.length > longest + TOL)) {
+      best = value;
+      longest = edge.length;
+      angle = edge.angle;
+    }
+  }
+  const turned = (by: number) =>
+    ring.map((p) => ({
+      x: p.x * Math.cos(by) + p.y * Math.sin(by),
+      y: -p.x * Math.sin(by) + p.y * Math.cos(by),
+    }));
+  const along = slices(turned(angle)),
+    across = slices(turned(angle + Math.PI / 2));
+  return across.length < along.length ? across : along;
+}
+
+/**
+ * Convex pieces that lie edge to edge, as the rings around them. Null when they do not close
+ * to plain rings (a ring with a hole, pieces that meet in part of an edge only): the caller
+ * then takes the pieces one by one.
+ */
+export function mergePieces(pieces: readonly (readonly Point2[])[]): Point2[][] | null {
+  const key = (p: Point2) => `${Math.round(p.x * 1e6)},${Math.round(p.y * 1e6)}`;
+  const edges = new Map<string, { from: Point2; to: Point2 }>();
+  for (const piece of pieces) {
+    const ring = clean(piece);
+    if (ring.length < 3) continue;
+    ring.forEach((from, i) => {
+      const to = ring[(i + 1) % ring.length]!;
+      const back = `${key(to)}>${key(from)}`;
+      if (edges.has(back)) edges.delete(back);
+      else edges.set(`${key(from)}>${key(to)}`, { from, to });
+    });
+  }
+  const leaving = new Map<string, { from: Point2; to: Point2 }[]>();
+  for (const edge of edges.values())
+    leaving.set(key(edge.from), [...(leaving.get(key(edge.from)) ?? []), edge]);
+  const rings: Point2[][] = [];
+  while (leaving.size) {
+    const start = leaving.keys().next().value!;
+    const ring: Point2[] = [];
+    let at = start;
+    for (let guard = 0; guard <= edges.size; guard++) {
+      const options = leaving.get(at);
+      if (!options?.length) return null;
+      const edge = options.pop()!;
+      if (!options.length) leaving.delete(at);
+      ring.push(edge.from);
+      at = key(edge.to);
+      if (at === start) break;
+    }
+    if (at !== start) return null;
+    let signed = 0;
+    ring.forEach((p, i) => {
+      const q = ring[(i + 1) % ring.length]!;
+      signed += p.x * q.y - q.x * p.y;
+    });
+    // A clockwise ring is a hole.
+    if (signed < 0) return null;
+    if (signed / 2 > MIN_AREA) rings.push(clean(ring));
+  }
+  return rings;
+}
+
+/** Lines for an area given as convex pieces: merged to rings where they close, else each. */
+function pieceParts(pieces: readonly (readonly Point2[])[]): AreaPart[] {
+  const used = pieces.filter((piece) => ringArea(piece) > MIN_AREA);
+  return (mergePieces(used) ?? used.map((piece) => [...piece])).flatMap(outlineParts);
+}
+
+/** A line whose value is half of itself: the part of a room between 1 m and 2 m clear height. */
+const halved = (p: AreaPart): AreaPart =>
+  p.half ? part(p.a, p.b / 2, true) : part(p.a, p.b, true);
+
+const sumOf = (parts: readonly AreaPart[]) => round4(parts.reduce((sum, p) => sum + p.area, 0));
+
+/**
+ * The area schedule of one room: its lines, the rounding correction and the deductions.
+ *
+ * - A living room loses what the height rule takes (WoFlV § 4 Nr. 1, 2): parts under 1 m in
+ *   full, parts from 1 m to under 2 m by half. Parts without ceiling or roof count in full.
+ * - Balconies, terraces and unheated closed rooms count at their share (§ 4 Nr. 3, 4): the
+ *   deduction lists the lines again and takes the rest in percent.
+ * - A room that is no living area (cellar, garage) is listed with its plan area, undeducted.
+ * - Columns and stairs that do not count (§ 3 Abs. 3) and entered corrections come off, too.
+ */
+export function roomAreaSheet(
+  room: Pick<Room, "points" | "floorBuildUp" | "livingArea">,
+  sources: readonly CeilingSource[],
+  blockers: readonly AreaBlocker[] = [],
+): RoomAreaSheet {
+  const use = areaUseOf(room.livingArea);
+  const notes: string[] = [];
+  const parts = outlineParts(room.points);
+  const corrections = room.livingArea?.corrections ?? [];
+  let grossExact = roomArea(room);
+  // An entered addition has no shape: it is listed as its area times one.
+  for (const correction of corrections.filter((c) => c.area > 0)) {
+    parts.push(part(correction.area, 1));
+    grossExact += correction.area;
+    notes.push(`Zuschlag ohne Maße, als Fläche × 1 geführt: ${correction.note}`);
+  }
+  const gross = round4(grossExact);
+  const sum = sumOf(parts);
+  const deductions: AreaDeduction[] = [];
+  const add = (label: string, rule: string, lines: AreaPart[], percent: number | null) => {
+    if (!lines.length) return;
+    const total = sumOf(lines);
+    deductions.push({
+      label,
+      rule,
+      parts: lines,
+      percent,
+      sum: percent === null ? total : round4((total * percent) / 100),
+    });
+  };
+  const inside = (blocker: AreaBlocker) => {
+    const pieces = overlapPieces(room.points, blocker.points);
+    const area = pieces.reduce((total, piece) => total + ringArea(piece), 0);
+    return blocker.minArea !== undefined && area <= blocker.minArea ? [] : pieces;
+  };
+  const taken = corrections.filter((c) => c.area < 0);
+  const takenLines = () => {
+    for (const correction of taken)
+      notes.push(`Abzug ohne Maße, als Fläche × 1 geführt: ${correction.note}`);
+    return taken.map((c) => part(-c.area, 1));
+  };
+
+  if (use === "living") {
+    const field = roomHeightField(room.points, sources, {
+      floor: room.floorBuildUp ?? 0,
+      upper: "underside",
+      levels: [1, 2],
+    });
+    const [low, half, full] = field.zones;
+    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces), null);
+    add(
+      "Lichte Höhe 1 m bis unter 2 m, zur Hälfte",
+      "§ 4 Nr. 2",
+      pieceParts(half!.pieces).map(halved),
+      null,
+    );
+    if (field.openArea > MIN_AREA)
+      notes.push("Ein Teil hat keine Decke oder kein Dach darüber und zählt deshalb voll.");
+    // What does not count stands on floor that counts in full, by half, or not at all.
+    const counted = [...full!.pieces, ...field.openPieces];
+    for (const blocker of blockers) {
+      const pieces = inside(blocker);
+      if (!pieces.length) continue;
+      const on = (zone: readonly (readonly Point2[])[]) =>
+        pieces.flatMap((piece) => zone.flatMap((other) => overlapPieces(piece, other)));
+      add(
+        blocker.label,
+        blocker.rule,
+        [...pieceParts(on(counted)), ...pieceParts(on(half!.pieces)).map(halved)],
+        null,
+      );
+    }
+    add("Abzug nach Eingabe", "Eingabe", takenLines(), null);
+  } else if (use !== "none") {
+    const share = use === "unheated" ? 0.5 : (room.livingArea?.outdoorShare ?? OUTDOOR_SHARE);
+    const off = Math.round((1 - share) * 10000) / 100;
+    add(
+      use === "unheated"
+        ? "Unbeheizter geschlossener Raum"
+        : "Balkon, Loggia, Dachgarten, Terrasse",
+      use === "unheated" ? "§ 4 Nr. 3" : "§ 4 Nr. 4",
+      parts.map((p) => ({ ...p })),
+      off,
+    );
+    // Columns, stairs and entered deductions take the share the room itself counts with.
+    const counts = Math.round(share * 10000) / 100;
+    for (const blocker of blockers)
+      add(blocker.label, blocker.rule, pieceParts(inside(blocker)), counts);
+    add("Abzug nach Eingabe", "Eingabe", takenLines(), counts);
+  } else if (taken.length || blockers.length)
+    notes.push(
+      "Keine Wohnfläche: Der Raum steht mit seiner Grundfläche in der Liste, ohne Abzüge.",
+    );
+
+  const area = round4(gross - deductions.reduce((total, d) => total + d.sum, 0));
+  if (area < 0) notes.push("Die Abzüge sind größer als der Raum; die Fläche bleibt bei 0.");
+  return {
+    gross,
+    parts,
+    sum,
+    correction: round4(gross - sum),
+    deductions,
+    area: Math.max(0, area),
+    notes,
+  };
+}

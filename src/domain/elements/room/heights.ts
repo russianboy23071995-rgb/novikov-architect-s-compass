@@ -62,7 +62,13 @@ export function storeyCeilingSources(
 }
 
 export type RoomHeightLine = { start: Point2; end: Point2; levels: number[] };
-export type RoomHeightZone = { from: number | null; to: number | null; area: number };
+export type RoomHeightZone = {
+  from: number | null;
+  to: number | null;
+  area: number;
+  /** The convex pieces of the zone, edge to edge (docs/RAUMLISTE.md: the lines of a deduction). */
+  pieces: Point2[][];
+};
 export type RoomHeightField = {
   /** Floor above the storey floor that the heights are measured from. */
   floor: number;
@@ -202,6 +208,7 @@ export function roomHeightField(
     from: i === 0 ? null : levels[i - 1]!,
     to: i === levels.length ? null : levels[i]!,
     area: 0,
+    pieces: [],
   }));
   let openArea = 0,
     min: number | null = null,
@@ -219,6 +226,7 @@ export function roomHeightField(
     }
     const zone = zoneOf(heightAt(c, over));
     zones[zone]!.area += a;
+    zones[zone]!.pieces.push(piece);
     for (const p of piece) {
       const h = heightAt(p, over);
       min = min === null ? h : Math.min(min, h);
