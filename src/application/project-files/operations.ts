@@ -7,6 +7,7 @@ import {
   PROJECT_FILE_SIZE_ERROR,
 } from "../../interop/project-file/size.ts";
 import { ensureDocumentFolder } from "../views/documents.ts";
+import { fixRoomNumbers } from "../rooms/numbering.ts";
 import { projectFileName } from "./save-state.ts";
 
 export type ProjectFileSource = { name: string; size: number; text(): Promise<string> };
@@ -27,9 +28,10 @@ export type FileWritePort = (
 /** Preparation never publishes a model or changes history. Cancellation discards this result. */
 export async function prepareProjectOpen(file: ProjectFileSource) {
   if (file.size > PROJECT_FILE_LIMIT) throw new Error(PROJECT_FILE_SIZE_ERROR);
-  const project = ensureDocumentFolder(readProjectFile(await file.text()));
-  assertValidatedProjectSize(validateProject(project));
-  return { name: file.name, project };
+  // Files from before R5 may carry free room numbers; they get R-numbers (docs/RAUMLISTE.md).
+  const fixed = fixRoomNumbers(ensureDocumentFolder(readProjectFile(await file.text())));
+  assertValidatedProjectSize(validateProject(fixed.project));
+  return { name: file.name, project: fixed.project, renamedRooms: fixed.renamed };
 }
 
 /** A browser download request cannot confirm durable storage or mark a project saved. */

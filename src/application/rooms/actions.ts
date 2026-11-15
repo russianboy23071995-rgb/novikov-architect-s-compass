@@ -3,6 +3,7 @@ import { standardLayerId } from "../../domain/layers/model.ts";
 import { validateLike } from "../../domain/project/owned-snapshot.ts";
 import type { Project } from "../../domain/project/schema.ts";
 import { nextRoomNumber, type Room } from "../../domain/elements/room/model.ts";
+import { ROOM_NUMBER_RULE, fixedRoomNumber } from "./numbering.ts";
 import {
   roomLivingResult,
   storeyAreaBlockers,
@@ -41,8 +42,12 @@ export function nextProjectRoomNumber(project: Project): string {
 }
 
 /** Shared room creation for tool, text and future AI adapters; full validation, own snapshot.
- * Without a number the next free R-### is used; without a name the name stays empty. */
+ * Without a number the next free R-### is used; a given one must be an R-number (R5). Without
+ * a name the name stays empty. */
 export function addRoom(project: Project, room: RoomCreation): Project {
+  const number =
+    room.number === undefined ? nextProjectRoomNumber(project) : fixedRoomNumber(room.number);
+  if (number === null) throw new Error(ROOM_NUMBER_RULE);
   return validateLike(project, {
     ...replaceStorey(project, {
       ...storeyOf(project),
@@ -51,7 +56,7 @@ export function addRoom(project: Project, room: RoomCreation): Project {
         {
           ...room,
           name: room.name ?? "",
-          number: room.number ?? nextProjectRoomNumber(project),
+          number,
           layerId: room.layerId ?? defaultRoomLayerId(project),
         },
       ],
@@ -66,7 +71,11 @@ export function updateRoom(
   changes: Partial<Omit<Room, "id">>,
 ): Project {
   const rooms = storeyOf(project).rooms ?? [];
-  if (!rooms.some((room) => room.id === roomId)) throw new Error(`Unbekannter Raum: ${roomId}`);
+  const current = rooms.find((room) => room.id === roomId);
+  if (!current) throw new Error(`Unbekannter Raum: ${roomId}`);
+  // The number is fixed (R5): only „Räume neu nummerieren“ changes it.
+  if (changes.number !== undefined && changes.number !== current.number)
+    throw new Error(ROOM_NUMBER_RULE);
   return validateLike(project, {
     ...replaceStorey(project, {
       ...storeyOf(project),

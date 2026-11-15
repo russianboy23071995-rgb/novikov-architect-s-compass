@@ -25,6 +25,8 @@ export type AreaTableRoom = {
   sheet: RoomAreaSheet;
   /** Why the reader could not take the room; such a room is left out of the sheet. */
   problem: string | null;
+  /** The description in the sheet: the name, or „Raum“ for a room without one (R5). */
+  sheetName: string;
 };
 
 export type AreaTable = {
@@ -33,6 +35,9 @@ export type AreaTable = {
   total: number;
   rows: string[][];
 };
+
+/** Description of a room without a name in the sheet. */
+export const UNNAMED_ROOM = "Raum";
 
 /** A room number the reader takes for one: R-001, E-02, or one to four digits. */
 export const READABLE_NUMBER = /^(?:[RE]-\d+|\d{1,4})$/i;
@@ -51,7 +56,7 @@ function roomRows(room: AreaTableRoom): string[][] {
     parts.map((part, i) => [`${i + 1}:`, partLine(part), "", "", "=", figure(part.area)]);
   const sum = (label: string, value: number) => [label, "", "", "", "", figure(value)];
   const rows = [
-    [room.number, room.name, figure(sheet.area)],
+    [room.number, room.sheetName, figure(sheet.area)],
     ["Fläche"],
     ...lines(sheet.parts),
     sum("Summe:", sheet.sum),
@@ -68,8 +73,9 @@ function roomRows(room: AreaTableRoom): string[][] {
 
 /**
  * Every room of the project, storey by storey and by number, with its schedule; and the sheet.
- * A room the reader could not take (number in another form, no name) is listed with the reason
- * and left out of the sheet: its lines would otherwise be read as lines of the room before it.
+ * A room the reader could not take (number in another form; only in states from before R5) is
+ * listed with the reason and left out of the sheet: its lines would otherwise be read as lines
+ * of the room before it.
  */
 export function roomAreaTable(project: Project): AreaTable {
   const rooms: AreaTableRoom[] = project.storeys.flatMap((storey) => {
@@ -88,11 +94,11 @@ export function roomAreaTable(project: Project): AreaTable {
           number,
           name,
           sheet: roomAreaSheet(room, sources, blockers),
-          problem: !READABLE_NUMBER.test(number)
-            ? "Die Raumnummer hat nicht die Form R-001 oder 1 bis 4 Ziffern."
-            : !name
-              ? "Der Raum hat keinen Namen."
-              : null,
+          problem: READABLE_NUMBER.test(number)
+            ? null
+            : "Die Raumnummer hat nicht die Form R-001 oder 1 bis 4 Ziffern.",
+          // The reader needs a description: a room without a name is listed as „Raum“.
+          sheetName: name || UNNAMED_ROOM,
         };
       });
   });

@@ -3,6 +3,7 @@ import { enclosedRoomOutline } from "@/application/rooms/enclosure";
 import { nextProjectRoomNumber } from "@/application/rooms/actions";
 import { isDefaultHeightLineList } from "@/domain/elements/room/height-line";
 import { RoomList } from "./RoomListPanel";
+import { renumberRooms, type RenamedRoom } from "@/application/rooms/numbering";
 import { LivingAreaPanel } from "./LivingAreaPanel";
 import { ElementListPanel } from "./ElementListPanel";
 import { FilterWindow, type FilterPlace } from "./FilterWindow";
@@ -949,6 +950,8 @@ export function CadWorkspace({
     source?: "file" | "recovery";
     /** Desktop: the file it came from, so "Speichern" writes back to it. */
     path?: string;
+    /** Rooms that got an R-number on opening (docs/RAUMLISTE.md, R5). */
+    renamedRooms?: readonly RenamedRoom[];
   } | null>(null);
   const [readingFile, setReadingFile] = useState(false);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
@@ -4708,6 +4711,20 @@ export function CadWorkspace({
               das aktuelle Modell. Mit Undo kannst du zum vorherigen Modell zurückkehren. Nicht
               übernommene Formulareingaben werden verworfen.
             </p>
+            {!!pendingFile?.renamedRooms?.length && (
+              <div role="status" className="rounded border px-2 py-1 text-xs">
+                <p className="font-semibold">
+                  Raumnummern vergibt jetzt das Programm (R-001, R-002 …). Umbenannt beim Laden:
+                </p>
+                <ul>
+                  {pendingFile.renamedRooms.map((room) => (
+                    <li key={room.to}>
+                      {room.storeyName}: „{room.from}“{room.name ? ` ${room.name}` : ""} → {room.to}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <RasterBudgetNotice project={pendingFile?.project} />
             {pendingFile && pendingFile.source !== "recovery" && (
               <ExistingRecoveryNotice projectId={pendingFile.project.id} />
@@ -5069,6 +5086,13 @@ export function CadWorkspace({
                   >
                     <RoomList
                       project={realProject}
+                      onRenumber={() => {
+                        const next = renumberRooms(realProject);
+                        if (next === realProject)
+                          return showNotice("Die Räume sind schon lückenlos nummeriert.");
+                        dispatchEditing({ type: "project", project: next });
+                        showNotice("Räume neu nummeriert.");
+                      }}
                       onSelectRoom={(id) => {
                         // The room is shown in its plan; the list stays in its tab.
                         selectCanvasTab("plan");
