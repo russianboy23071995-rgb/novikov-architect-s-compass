@@ -1,5 +1,6 @@
 import { resolveStoreyLevels } from "@/domain/storeys/heights";
 import type { BuildingChange } from "@/application/storeys/actions";
+import { CALCULATIONS, calculationTab } from "@/application/views/canvas-tabs";
 import { storeyOf } from "../../domain/storeys/access.ts";
 import { BuildingSettings } from "./BuildingSettings";
 import { DocumentNavigator, type DocumentNavigation } from "./DocumentNavigator";
@@ -27,6 +28,8 @@ import type { Project } from "@/domain/project/schema";
 export const SECTIONS_FOLDER_ID = "sections";
 /** Navigator folder for the elevations (docs/ANSICHTEN.md, A1). */
 export const ELEVATIONS_FOLDER_ID = "elevations";
+/** „Berechnungen“ (docs/RAUMLISTE.md, R4): its entries open in the layout book's tab. */
+export const CALCULATIONS_FOLDER_ID = "calculations";
 
 const iconFor = (id: string, isGroup: boolean) => {
   if (id.includes("level")) return Layers3;
@@ -272,6 +275,16 @@ function NavigatorContent({
               kind: "item",
               pictogram: "ansicht",
             })),
+        },
+        {
+          id: CALCULATIONS_FOLDER_ID,
+          label: "Berechnungen",
+          kind: "group",
+          children: CALCULATIONS.map((c) => ({
+            id: calculationTab(c.id),
+            label: c.label,
+            kind: "item",
+          })),
         },
       ] satisfies TreeNode[],
     [project.id, project.storeys, project.sections, levels],

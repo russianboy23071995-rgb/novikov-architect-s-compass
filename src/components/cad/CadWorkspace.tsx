@@ -2,7 +2,7 @@ import { RoomSettingsPanel, RoomToolFields } from "./RoomToolFields";
 import { enclosedRoomOutline } from "@/application/rooms/enclosure";
 import { nextProjectRoomNumber } from "@/application/rooms/actions";
 import { isDefaultHeightLineList } from "@/domain/elements/room/height-line";
-import { RoomListPanel } from "./RoomListPanel";
+import { RoomList } from "./RoomListPanel";
 import { LivingAreaPanel } from "./LivingAreaPanel";
 import { ElementListPanel } from "./ElementListPanel";
 import { FilterWindow, type FilterPlace } from "./FilterWindow";
@@ -266,7 +266,12 @@ import { BimInspector } from "./BimInspector";
 import { supportsHorizontalWorkplaneEdit } from "@/application/direct-edit/controller";
 import { createDrawing } from "@/application/drawing/actions";
 import type { EditAction } from "@/application/direct-edit/session";
-import { ELEVATIONS_FOLDER_ID, SECTIONS_FOLDER_ID, ProjectNavigator } from "./ProjectNavigator";
+import {
+  CALCULATIONS_FOLDER_ID,
+  ELEVATIONS_FOLDER_ID,
+  SECTIONS_FOLDER_ID,
+  ProjectNavigator,
+} from "./ProjectNavigator";
 import { StatusBar } from "./StatusBar";
 import { ToolRail } from "./ToolRail";
 import { TracingPanel } from "./TracingPanel";
@@ -334,6 +339,9 @@ import {
   tabLayoutId,
   titleBlockTab,
   tabTitleBlockId,
+  calculationTab,
+  tabCalculationId,
+  type CalculationId,
   withCanvasTab,
   type CanvasTabKind,
   type CanvasView,
@@ -472,7 +480,8 @@ export function CadWorkspace({
   const [lineCreatorOpen, setLineCreatorOpen] = useState(false);
   const [hatchLibraryOpen, setHatchLibraryOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
-  const [roomListOpen, setRoomListOpen] = useState(false);
+  // A calculation open in the layout book's tab (docs/RAUMLISTE.md, R4); session state only.
+  const [activeCalculation, setActiveCalculation] = useState<CalculationId | null>(null);
   const [livingListOpen, setLivingListOpen] = useState(false);
   const [elementListOpen, setElementListOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -3797,13 +3806,15 @@ export function CadWorkspace({
   const layoutIds = new Set(layoutNames.map((l) => l.id));
   const activeLayout = activeLayoutId && layoutIds.has(activeLayoutId) ? activeLayoutId : null;
   if (activeLayoutId && !activeLayout) setActiveLayoutId(null);
-  const activeView = activeBlock
-    ? titleBlockTab(activeBlock.id)
-    : activeLayout
-      ? layoutTab(activeLayout)
-      : activeSection
-        ? sectionTab(activeSection)
-        : canvasViewOf(mode);
+  const activeView = activeCalculation
+    ? calculationTab(activeCalculation)
+    : activeBlock
+      ? titleBlockTab(activeBlock.id)
+      : activeLayout
+        ? layoutTab(activeLayout)
+        : activeSection
+          ? sectionTab(activeSection)
+          : canvasViewOf(mode);
   const shownTabs = existingCanvasTabs(
     withCanvasTab(canvasTabs, activeView),
     sectionIds,
@@ -3868,6 +3879,15 @@ export function CadWorkspace({
       layoutId = tabLayoutId(view),
       blockId = tabTitleBlockId(view);
     setCanvasTabs((tabs) => withCanvasTab(tabs, view));
+    const calculationId = tabCalculationId(view);
+    if (calculationId !== null) {
+      // The list lies over the drawing area; what is open below stays as it is.
+      cancelInteraction();
+      setDemandOpen(false);
+      setModelError("");
+      return setActiveCalculation(calculationId);
+    }
+    setActiveCalculation(null);
     setSectionDocumentId(null);
     if (blockId !== null) {
       // The Plankopfplaner: the plan with the title block's sheet (docs/PLANKOPF.md, PK2).
@@ -4029,6 +4049,7 @@ export function CadWorkspace({
     }
   };
   function changeMode(next: ViewMode) {
+    setActiveCalculation(null);
     setActiveSectionId(null);
     setActiveLayoutId(null);
     if (space) dispatchEditing({ type: "space", space: null });
@@ -4584,12 +4605,6 @@ export function CadWorkspace({
           onClose={() => setContextMenu(null)}
         />
       )}
-      <RoomListPanel
-        open={roomListOpen}
-        onOpenChange={setRoomListOpen}
-        project={realProject}
-        onSelectRoom={(id) => selectElement({ kind: "room", id })}
-      />
       <LivingAreaPanel
         open={livingListOpen}
         onOpenChange={setLivingListOpen}
@@ -4763,8 +4778,7 @@ export function CadWorkspace({
             onRoomList={() => {
               cancelInteraction();
               setDemandOpen(false);
-              setModelError("");
-              setRoomListOpen(true);
+              selectCanvasTab(calculationTab("rooms"));
             }}
             onLivingList={() => {
               cancelInteraction();
@@ -5032,6 +5046,38 @@ export function CadWorkspace({
                   }}
                 />
               </div>
+              {activeCalculation === "rooms" && (
+                // Over the whole stage: the drawing area below is covered and takes no input.
+                <div
+                  className="absolute z-10 bg-workspace"
+                  style={{
+                    left: -insets.left,
+                    top: -insets.top,
+                    right: -insets.right,
+                    bottom: -insets.bottom,
+                  }}
+                  data-canvas-kind="calculation"
+                >
+                  <div
+                    className="glass-panel-strong absolute overflow-hidden rounded-2xl"
+                    style={{
+                      left: insets.left + 12,
+                      top: insets.top + 48,
+                      right: insets.right + 12,
+                      bottom: insets.bottom + 12,
+                    }}
+                  >
+                    <RoomList
+                      project={realProject}
+                      onSelectRoom={(id) => {
+                        // The room is shown in its plan; the list stays in its tab.
+                        selectCanvasTab("plan");
+                        selectElement({ kind: "room", id });
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               {split && (
                 <SplitDivider
                   split={split}
@@ -5196,6 +5242,7 @@ export function CadWorkspace({
                 <>
                   <div
                     className="absolute isolate"
+                    inert={activeCalculation !== null}
                     style={
                       !split
                         ? {
@@ -6393,20 +6440,31 @@ export function CadWorkspace({
                   activeLayoutId={activeLayout}
                   project={realProject}
                   active={
-                    selectedSection
-                      ? [selectedSection.id]
-                      : selections.length
-                        ? selections.map((t) => t.id)
-                        : [storeyOf(project).id]
+                    activeCalculation
+                      ? [calculationTab(activeCalculation)]
+                      : selectedSection
+                        ? [selectedSection.id]
+                        : selections.length
+                          ? selections.map((t) => t.id)
+                          : [storeyOf(project).id]
                   }
                   onClose={() => setNavigatorOpen(false)}
                   onSectionSettings={openSectionWindow}
                   onSelect={(id, _label, toggle) => {
-                    if (id === SECTIONS_FOLDER_ID || id === ELEVATIONS_FOLDER_ID) return;
+                    if (
+                      id === SECTIONS_FOLDER_ID ||
+                      id === ELEVATIONS_FOLDER_ID ||
+                      id === CALCULATIONS_FOLDER_ID
+                    )
+                      return;
+                    const calculationId = tabCalculationId(id);
+                    if (calculationId !== null)
+                      return selectCanvasTab(calculationTab(calculationId));
                     if (sectionIds.has(id)) return selectCanvasTab(sectionTab(id));
                     if (realProject.storeys.some((s) => s.id === id)) {
                       // A storey always shows its plan: layout, section or Plankopf tab close.
                       if (space) dispatchEditing({ type: "space", space: null });
+                      setActiveCalculation(null);
                       setActiveSectionId(null);
                       setActiveLayoutId(null);
                       setSectionDocumentId(null);
