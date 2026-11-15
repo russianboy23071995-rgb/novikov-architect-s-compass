@@ -131,7 +131,12 @@ export function RecoveryPanel({
     try {
       const result = await readRecoveryCheckpoint(browserRecoveryCatalog, projectId, savedAt);
       if (generation.current.value !== current) return;
-      setCandidate({ ...result, fallback: false, name: "Älterer Sicherungsstand" });
+      setCandidate({
+        ...result,
+        fallback: false,
+        name: "Älterer Sicherungsstand",
+        renamedRooms: [],
+      });
       setOlderLabel(`Älterer Stand · ${new Date(savedAt).toLocaleString()}`);
     } catch (e) {
       if (generation.current.value === current)

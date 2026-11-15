@@ -3,6 +3,7 @@ import type { Project } from "@/domain/project/schema";
 import { roomSchedule, roomScheduleCsv } from "@/application/rooms/schedule";
 import {
   AREA_TABLE_WIDTHS,
+  UNNAMED_ROOM,
   areaTableFileName,
   figure,
   partLine,
@@ -94,8 +95,11 @@ function AreaSheetDetail({ room }: { room: AreaTableRoom }) {
 export function RoomList({
   project,
   onSelectRoom,
+  onRenumber,
 }: {
   project: Project;
+  /** Numbers every room anew without gaps (R5). */
+  onRenumber: () => void;
   onSelectRoom: (roomId: string) => void;
 }) {
   const schedule = useMemo(() => roomSchedule(project), [project]);
@@ -106,6 +110,7 @@ export function RoomList({
   );
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const problems = table?.rooms.filter((room) => room.problem !== null) ?? [];
+  const unnamed = table?.rooms.filter((room) => room.problem === null && !room.name) ?? [];
   const listed = (table?.rooms.length ?? 0) - problems.length;
   const allOpen = !!table?.rooms.length && table.rooms.every((room) => expanded.has(room.roomId));
   const toggle = (roomId: string) =>
@@ -136,6 +141,15 @@ export function RoomList({
             className="shrink-0 rounded border px-2 py-1 hover:bg-muted disabled:opacity-50"
           >
             {allOpen ? "Rechenwege zuklappen" : "Rechenwege aufklappen"}
+          </button>
+          <button
+            type="button"
+            disabled={!table?.rooms.length}
+            title="Lückenlos von R-001 an, Geschoss für Geschoss von unten nach oben"
+            onClick={onRenumber}
+            className="shrink-0 rounded border px-2 py-1 hover:bg-muted disabled:opacity-50"
+          >
+            Räume neu nummerieren
           </button>
           <button
             type="button"
@@ -199,6 +213,24 @@ export function RoomList({
               ))}
             </ul>
           </div>
+        )}
+        {unnamed.length > 0 && (
+          <p role="status" className="rounded border px-2 py-1 text-muted-foreground">
+            {unnamed.length === 1 ? "1 Raum hat" : `${unnamed.length} Räume haben`} keinen Namen und{" "}
+            {unnamed.length === 1 ? "steht" : "stehen"} als „{UNNAMED_ROOM}“ in der Excel-Datei:{" "}
+            {unnamed.map((room, i) => (
+              <Fragment key={room.roomId}>
+                {i > 0 && ", "}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => onSelectRoom(room.roomId)}
+                >
+                  {room.number}
+                </button>
+              </Fragment>
+            ))}
+          </p>
         )}
         {schedule && schedule.storeys.length === 0 && (
           <p className="text-muted-foreground">Im Projekt gibt es noch keine Räume.</p>
@@ -271,7 +303,11 @@ export function RoomList({
                               </span>
                             )}
                           </td>
-                          <td className="px-1">{room.name}</td>
+                          <td className="px-1">
+                            {room.name || (
+                              <span className="italic text-muted-foreground">({UNNAMED_ROOM})</span>
+                            )}
+                          </td>
                           <td className="px-1 text-right">{m2(room.area)} m²</td>
                           <td className="px-1 text-right">
                             {sheet ? (

@@ -15,7 +15,7 @@ Ziel des Nutzers: ein „hochintelligentes“ Raumwerkzeug, das Höhenlinien ein
 - Raum per Klick in einen von Wänden umschlossenen Bereich (Wandinnenseiten; Öffnungen sind keine Lücke) – R2.
 - Höhenbezug unten: OK Rohfußboden plus **optionaler** Fußbodenaufbau je Raum. Im Einstellungsfenster des Raumwerkzeugs abwählbar; ohne Aufbau zählt der Rohfußboden.
 - Höhenlinien standardmäßig bei 1,00 m und 2,00 m, je Raum änderbar – R3.
-- Nummern R-001, R-002 … fortlaufend über das ganze Projekt, automatisch vergeben, von Hand änderbar, projektweit eindeutig; die interne ID bleibt getrennt.
+- Nummern R-001, R-002 … fortlaufend über das ganze Projekt, automatisch vergeben, seit 15.11.2026 fest (nicht von Hand änderbar, docs/RAUMLISTE.md R5), projektweit eindeutig; die interne ID bleibt getrennt.
 - Virtuelle Grenzen (Küche/Essen) zunächst nur per Polygon von Hand.
 - Erste Stufe: ein Raum liest nur Dächer und Decken seines eigenen Geschosses (A08).
 - Arbeitsregel ab jetzt: jedes Werkzeug mit Werkzeugeinstellungen in der Leiste und passendem Einstellungsfenster (AGENTS.md).

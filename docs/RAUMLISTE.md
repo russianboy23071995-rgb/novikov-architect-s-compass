@@ -33,7 +33,8 @@ die Tests haben eigene Beispiele.
 | R1    | Rechenweg: Raumumriss als Rechtecke und Dreiecke, Abzüge als „Schraffurabzug“ | PR751     |
 | R2    | Excel-Datei im Archicad-Aufbau, geprüft mit der Leselogik des Nutzers         | PR753     |
 | R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | PR754     |
-| R4    | Ordner „Berechnungen“ im Navigator; die Raumliste öffnet im Layoutbuch-Tab    | dieser PR |
+| R4    | Ordner „Berechnungen“ im Navigator; die Raumliste öffnet im Layoutbuch-Tab    | PR755     |
+| R5    | Feste Raumnummern R-001 …, neu nummerieren, Raum ohne Namen als „Raum“        | dieser PR |
 
 ## R1 – Rechenweg
 
@@ -271,3 +272,47 @@ Tab, in dem auch Layouts liegen.
 - Tastenkürzel der Werkzeuge wirken weiter, während die Liste offen ist; gezeichnet werden
   kann erst wieder im Grundriss.
 - Wohnflächenliste und Bauteilliste sind weiter Fenster unter „Organisation“.
+
+## R5 – feste Raumnummern
+
+Nutzerentscheidung 15.11.2026: Raumnummern haben immer die Form `R-001`, `R-002` … und werden
+vom Programm vergeben. Freie Nummern wie „A1“ gibt es nicht mehr.
+
+- **Vergabe.** Ein neuer Raum bekommt die nächste Nummer nach der höchsten im Projekt (wie
+  bisher). `addRoom` nimmt eine mitgegebene Nummer nur noch in der Form R-Zahl an,
+  `updateRoom` ändert die Nummer nicht mehr; beides meldet sonst „Raumnummern haben die Form
+  R-001 und werden vom Programm vergeben.“ Das gilt auch für KI-Befehle und MCP.
+- **Eigenschaften.** Das Feld „Nummer“ zeigt die Nummer nur noch an. Der Name bleibt frei.
+- **Löschen lässt Lücken.** Wird ein Raum gelöscht, behalten die anderen ihre Nummer. So
+  ändern sich Nummern nie von selbst, auch nicht auf schon ausgegebenen Plänen.
+- **„Räume neu nummerieren“** (Knopf in der Raumliste, `renumberRooms`): lückenlos von R-001
+  an, Geschoss für Geschoss von unten nach oben, innerhalb eines Geschosses in der Reihenfolge
+  der bisherigen Nummern. Ein Undo-Schritt. Ist schon alles lückenlos, passiert nichts.
+- **Ältere Projekte** (`fixRoomNumbers` in `prepareProjectOpen`): Beim Öffnen einer Datei oder
+  eines Wiederherstellungsstands bekommt jeder Raum mit anderer Nummer die nächste freie
+  R-Nummer; Räume mit R-Nummer behalten sie. Das Fenster „Projektdatei laden?“ nennt Geschoss,
+  alte und neue Nummer. Das Projektformat bleibt Schema 73.
+- **Raum ohne Namen.** Er fehlt nicht mehr in der Excel-Datei, sondern steht dort mit der
+  Beschreibung „Raum“ (`sheetName`). Die Raumliste nennt diese Räume in einer Zeile über der
+  Tabelle und zeigt „(Raum)“ in der Namensspalte.
+
+## Prüfung R5
+
+- `rooms/numbering.test.ts` (4 Tests): Vergabe und Ablehnung; älteres Projekt; Öffnen einer
+  Datei mit Meldung; neu nummerieren mit Lücke, vertauschten Geschossen und freier Nummer.
+- `area-table.test.ts` angepasst: freie Nummern nur noch als Altbestand; Raum ohne Namen steht
+  als „Raum“ im Blatt.
+- Insgesamt 1941 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (15.11.2026):** Datei im alten Stand mit „Küche 1“ und „A1“. Das
+  Ladefenster meldet „Küche 1“ → R-011 und „A1“ → R-012. Die Raumliste zeigt keine Warnung
+  mehr, nur den Hinweis zum Raum ohne Namen. „Räume neu nummerieren“ ergibt R-001 bis R-010
+  ohne Lücke; Undo nimmt es zurück. In den Raum-Eigenschaften ist die Nummer nur Anzeige.
+
+## Grenzen R5
+
+- Ein Modell, das beim Programmstart schon offen ist (nicht über Datei oder Wiederherstellung
+  geladen), behält freie Nummern, bis „Räume neu nummerieren“ gedrückt wird. Solche Räume
+  bleiben in der Raumliste als „fehlt in der Excel-Datei“ markiert.
+- Raumstempel in schon platzierten Zeichnungen auf Layouts ändern sich erst, wenn der Plan
+  aktualisiert wird.
+- Die Nummer hat mindestens drei Stellen; ab R-1000 werden es vier.

@@ -188,7 +188,7 @@ export function RoomProperties({
           event.preventDefault();
           const data = new FormData(event.currentTarget);
           const text = (name: string) => String(data.get(name) ?? "");
-          apply({ name: text("name"), number: text("number").trim() });
+          apply({ name: text("name") });
         }}
         className="flex flex-wrap items-end gap-2"
       >
@@ -196,16 +196,16 @@ export function RoomProperties({
           Name
           <Input name="name" maxLength={120} defaultValue={room.name} className="mt-1 h-8 w-36" />
         </label>
-        <label className="block text-xs">
+        {/* The number is given by the program (docs/RAUMLISTE.md, R5). */}
+        <div className="text-xs" title="Die Nummer vergibt das Programm.">
           Nummer
-          <Input
-            name="number"
-            required
-            maxLength={40}
-            defaultValue={room.number}
-            className="mt-1 h-8 w-24"
-          />
-        </label>
+          <output
+            aria-label="Raumnummer"
+            className="mt-1 flex h-8 w-24 items-center rounded-md border bg-muted/50 px-2 text-muted-foreground"
+          >
+            {room.number}
+          </output>
+        </div>
       </PropertyForm>
       <button
         type="button"

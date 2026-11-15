@@ -31,9 +31,9 @@ function building(): Project {
       { use: "none" },
     ],
     ["R-003", "Terrasse", rect(20, 0, 2.53, 4.03), { use: "outdoor" }],
-    ["4", "Wohnen / Essen", rect(30, 0, 3.99, 4.42)],
+    ["R-004", "Wohnen / Essen", rect(30, 0, 3.99, 4.42)],
     ["R-005", "Erker", ring([40, 0], [44, 0], [44, 3], [40, 2])],
-    ["A1", "Flur", rect(50, 0, 2, 2)],
+    ["R-006", "Flur", rect(50, 0, 2, 2)],
     ["R-007", "", rect(60, 0, 2, 2)],
   ];
   for (const [number, name, points, livingArea] of rooms)
@@ -44,7 +44,15 @@ function building(): Project {
       points,
       ...(livingArea ? { livingArea } : {}),
     } as Parameters<typeof addRoom>[1]);
-  return p;
+  // States from before R5 can carry free numbers; the actions no longer write them.
+  const free: Record<string, string> = { "R-004": "4", "R-006": "A1" };
+  return {
+    ...p,
+    storeys: p.storeys.map((storey) => ({
+      ...storey,
+      rooms: storey.rooms?.map((room) => ({ ...room, number: free[room.number] ?? room.number })),
+    })),
+  };
 }
 
 test("the table lists every room; what the reader cannot take is named and left out", () => {
@@ -58,11 +66,13 @@ test("the table lists every room; what the reader cannot take is named and left 
       ["R-002", true],
       ["R-003", true],
       ["R-005", true],
-      ["R-007", false],
+      ["R-007", true],
     ],
   );
   assert.match(table.rooms.find((r) => r.number === "A1")!.problem!, /Raumnummer/);
-  assert.match(table.rooms.find((r) => r.number === "R-007")!.problem!, /Namen/);
+  // A room without a name is listed as „Raum“ (R5): the reader needs a description.
+  assert.equal(table.rooms.find((r) => r.number === "R-007")!.sheetName, "Raum");
+  assert.deepEqual(table.rows.find((row) => row[0] === "R-007")!.slice(0, 2), ["R-007", "Raum"]);
   // The sum is the sum of the rooms in the sheet.
   const listed = table.rooms.filter((r) => r.problem === null);
   assert.equal(
@@ -121,7 +131,7 @@ test("read back with the rules of the WoFlV program: every room, line and area",
   const listed = table.rooms.filter((r) => r.problem === null);
   assert.deepEqual(
     read.map((r) => [r.number, r.name, r.area]),
-    listed.map((r) => [r.number, r.name, r.sheet.area]),
+    listed.map((r) => [r.number, r.sheetName, r.sheet.area]),
   );
   for (const [i, room] of read.entries()) {
     const sheet = listed[i]!.sheet;
