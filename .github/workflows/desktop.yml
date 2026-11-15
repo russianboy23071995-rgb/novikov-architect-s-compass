@@ -1,6 +1,7 @@
 # Desktop PR-D3 (docs/DESKTOP.md): builds the installers on Windows and macOS for every pull
-# request and main, starts the packaged program once (scripts/desktop-smoke.mjs) and keeps the
-# installers as downloadable artifacts for 14 days.
+# request and main and starts the packaged program once (scripts/desktop-smoke.mjs). Only main
+# keeps its installers as downloadable artifacts, for 3 days: a set is about 370 MB, and keeping
+# every pull request for 14 days filled the artifact storage (14.11.2026, 87 sets, 16 GB).
 name: Desktop
 on:
   pull_request:
@@ -40,10 +41,11 @@ jobs:
       - run: node scripts/desktop.mjs dist ${{ matrix.target }}
       - run: node scripts/desktop-smoke.mjs "${{ matrix.program }}"
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
         with:
           name: novikov-cad-${{ runner.os }}
           path: |
             release/*.exe
             release/*.dmg
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3

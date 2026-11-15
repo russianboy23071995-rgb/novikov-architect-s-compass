@@ -53,8 +53,10 @@ Die Hülle ist TypeScript und wird mit `desktop/tsconfig.json` nach `desktop-dis
 - **GitHub** (`.github/workflows/desktop.yml`): Bei jedem PR und auf main bauen ein Windows- und
   ein Mac-Rechner die Installer, starten das gepackte Programm einmal
   (`scripts/desktop-smoke.mjs`: lädt unter `novikov://app/`, Brücke antwortet, kein Node im
-  Fenster, keine Konsolenfehler) und legen die Installer 14 Tage als Artefakt ab (Seite des
-  Laufs → „Artifacts“).
+  Fenster, keine Konsolenfehler). Nur Läufe des Hauptzweigs legen die Installer als Artefakt ab,
+  für 3 Tage (Seite des Laufs → „Artifacts“). Bis 15.11.2026 tat das jeder Pull-Request für
+  14 Tage; damit war der Artefaktspeicher bei GitHub nach vier Tagen voll (87 Pakete, 16 GB) und
+  jeder Lauf schlug beim Ablegen fehl.
 - Programmsymbol: noch das Electron-Standardsymbol (eigenes Symbol offen).
 
 ## Sicherheitsregeln
