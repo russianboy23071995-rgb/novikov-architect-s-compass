@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-15 | PR751 | `17c6f37` | Raumliste R1: Rechenweg der Raumfläche in Rechtecken und Dreiecken; 1927 Tests |
 | 2026-11-15 | PR752 | `17ae72d` | CI: Installer nur noch vom Hauptzweig ablegen, 3 Tage; 1919 Tests |
 | 2026-11-13 | PR750 | `a7bd1c8` | MCP Teil 3: Zwischenstück für die Claude Desktop-App; 1919 Tests |
 | 2026-11-13 | PR749 | `3bfbb7f` | MCP Teil 2: Die KI schlägt vor, der Nutzer übernimmt; 1914 Tests |

@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 15.11.2026 · main nach PR752 · 1919 automatische Tests grün
+**Stand:** 15.11.2026 · main nach PR751 · 1927 automatische Tests grün
 
 ## Gerade aktiv
 
-- Nichts aktiv – erledigt am 13.11.2026: Wandknoten mit drei und vier Wänden (PR740), klare Meldungen und bessere Paarbildung (PR745), Füllstück am schrägen Knoten in Plan, Raumerkennung, 3D, Schnitt und IFC (PR746–PR748); Maßkette anklicken zeigt die Gebäudehülle wieder (PR741, Dateiformat 73); Hinweis „Bemaßung nicht mehr aktuell“ (PR742, PR743); KI-Anschluss über MCP im Desktop-Programm, Teil 1 (PR744, docs/MCP.md). Offen beim Nutzer: Prüfdatei NOVIKOV-Wandknoten-Test.ifc in Archicad ansehen, eine echte KI verbinden.
+- Aktiv: Raumliste mit Rechenweg und Excel-Export (docs/RAUMLISTE.md, Nutzerauftrag 14.11.2026). Das Programm zerlegt jeden Raum in Rechtecke und Dreiecke und führt Abzüge für Dachschrägen, Balkone und Terrassen (R1, PR751). Als Nächstes die Excel-Datei im Aufbau des bisherigen Archicad-Exports (R2) und die Liste zum Prüfen mit Export-Knopf (R3). Erledigt am 13.11.2026: Wandknoten mit Füllstück (PR740, PR745–PR748), Bemaßung anklicken und Hinweis „nicht mehr aktuell“ (PR741–PR743), KI-Anschluss über MCP mit Verbindung zur Claude Desktop-App (PR744, PR749, PR750). Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 
