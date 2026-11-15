@@ -34,7 +34,8 @@ die Tests haben eigene Beispiele.
 | R2    | Excel-Datei im Archicad-Aufbau, geprüft mit der Leselogik des Nutzers         | PR753     |
 | R3    | Raumliste zeigt den Rechenweg, markiert Unlesbares, Knopf „Excel für WoFlV“   | PR754     |
 | R4    | Ordner „Berechnungen“ im Navigator; die Raumliste öffnet im Layoutbuch-Tab    | PR755     |
-| R5    | Feste Raumnummern R-001 …, neu nummerieren, Raum ohne Namen als „Raum“        | dieser PR |
+| R5    | Feste Raumnummern R-001 …, neu nummerieren, Raum ohne Namen als „Raum“        | PR756     |
+| R6    | Vereinfachte Raumliste: Abzüge nur über gekennzeichnete Schraffuren           | dieser PR |
 
 ## R1 – Rechenweg
 
@@ -316,3 +317,64 @@ vom Programm vergeben. Freie Nummern wie „A1“ gibt es nicht mehr.
 - Raumstempel in schon platzierten Zeichnungen auf Layouts ändern sich erst, wenn der Plan
   aktualisiert wird.
 - Die Nummer hat mindestens drei Stellen; ab R-1000 werden es vier.
+
+## R6 – vereinfachte Raumliste mit Abzügen über Schraffuren
+
+Nutzerauftrag 15.11.2026: eine zweite Berechnung, in der nicht Höhenlinien die Abzüge
+erzeugen, sondern Schraffuren, die dafür gekennzeichnet sind.
+
+### Schraffur: „Abziehen von Raumfläche“
+
+- Neue Eigenschaft der Schraffur `areaDeduction: { percent }` (1 bis 100, Vorgabe 100); fehlt
+  sie, zieht die Schraffur nichts ab. **Projektformat Schema 74**; Dateien mit Schema 73 werden
+  unverändert gelesen (`projectV73Schema`).
+- Bedienung (`HatchDeductionFields`): Haken „Abziehen von Raumfläche“ und Feld „Abzugsfaktor %“
+  im Schraffurwerkzeug (gilt für die nächsten Schraffuren) und in den Eigenschaften einer
+  gewählten Schraffur. Die Pipette übernimmt die Einstellung.
+- Auf Layouts und im Plankopfplaner wird die Einstellung nicht angeboten und nicht gesetzt.
+
+### Rechnung (`roomSimpleSheet`)
+
+- Fläche des Raums: sein Umriss als Rechtecke und Dreiecke wie in R1.
+- Je gekennzeichneter Schraffur desselben Geschosses ein Block „Schraffurabzug“ mit dem Teil,
+  der im Raum liegt, und „Summe (50%)“ mit ihrem Faktor. Liegt eine Schraffur über mehreren
+  Räumen, bekommt jeder Raum seinen Teil. Berührt sie einen Raum nur an der Kante, ist die
+  überdeckte Fläche null und es gibt keinen Block.
+- **Überlappen sich gekennzeichnete Schraffuren**, zählt im gemeinsamen Bereich nur der höhere
+  Faktor (Nutzerentscheidung): Die Schraffuren werden nach Faktor absteigend abgearbeitet,
+  jede behält nur, was keine vorige überdeckt (`subtractPieces` in
+  `src/geometry/polygons/overlap.ts`). Keine Stelle verliert mehr als ihre Fläche.
+- Nicht berücksichtigt: lichte Höhen, Raumart (Terrasse, Keller, unbeheizt), Stützen, Treppen,
+  eingegebene Zu- und Abschläge.
+
+### Liste und Export
+
+- Zweiter Eintrag **„Raumliste (vereinfacht)“** unter „Berechnungen“ (`CALCULATIONS`), im
+  Layoutbuch-Tab wie die erste. Spalten: Nr., Name, Grundfläche, Abzug Schraffuren, Fläche
+  Excel; Rechenweg zum Aufklappen; „Räume neu nummerieren“ und „Excel für WoFlV exportieren“.
+- `roomAreaTable(project, "simple")` schreibt dasselbe Blatt wie R2; nur die zweite Kopfzeile
+  nennt die vereinfachte Berechnung. Die Leselogik des WoFlV-Programms liest es gleich.
+- Die „Raumliste (WoFlV)“ bleibt unverändert; gekennzeichnete Schraffuren wirken dort nicht.
+
+## Prüfung R6
+
+- `area-rules/simple-sheet.test.ts` (6 Tests): Flächen-Differenz; Raum ohne Schraffur;
+  Schraffur innen, über den Rand, an der Kante, über dem ganzen Raum, schräg; Überlappung mit
+  höherem Faktor; Tabelle mit zwei Räumen unter einer Schraffur samt Rücklesen; Eigenschaft
+  anlegen, ändern, entfernen, mit der Pipette aufnehmen, speichern, Schema 73 lesen.
+- Insgesamt 1947 Tests, Prüfsumme der Geometrie unverändert.
+- **Abnahme im Browser (15.11.2026):** zwei Räume (20 und 12 m²), eine Schraffur zu 50 % über
+  beiden, eine zu 100 % im ersten, die erste überlappend, eine nicht gekennzeichnete. Liste:
+  14,7500 und 11,0000, Summe 25,7500; die Excel-Datei enthält dieselben Zahlen. Faktor der
+  zweiten Schraffur in den Eigenschaften auf 40 gestellt: 17,4000. Haken entfernt: 19,0000.
+  Mit dem Werkzeug bei gesetztem Haken gezeichnete Schraffur trägt den Abzug 100 %.
+
+## Grenzen R6
+
+- Die Excel-Datei der vereinfachten Liste bekommt denselben vorgeschlagenen Namen wie die der
+  WoFlV-Liste.
+- Schraffuren wirken nur im eigenen Geschoss und nur als Schraffur des Modells, nicht als
+  Schraffur in einem Abbild-Dokument oder auf einem Layout.
+- Im Plan ist einer Schraffur nicht anzusehen, ob sie abzieht; das steht in ihren
+  Eigenschaften.
+- Ein älteres Programm (Schema 73) kann Dateien dieses Stands nicht öffnen.

@@ -19,7 +19,10 @@ export type CanvasView =
  * Berechnungen (docs/RAUMLISTE.md, R4; user decision 15.11.2026): evaluations of the model that
  * open in the layout book's tab, listed in the navigator under „Berechnungen“.
  */
-export const CALCULATIONS = [{ id: "rooms", label: "Raumliste (WoFlV)" }] as const;
+export const CALCULATIONS = [
+  { id: "rooms", label: "Raumliste (WoFlV)" },
+  { id: "rooms-simple", label: "Raumliste (vereinfacht)" },
+] as const;
 export type CalculationId = (typeof CALCULATIONS)[number]["id"];
 export const calculationTab = (id: CalculationId): CanvasView => `calculation:${id}`;
 /** The calculation of a calculation tab, else null (also for one that does not exist). */

@@ -1052,6 +1052,21 @@ export const projectV72Schema = projectV45Schema.extend({
 const storeyV73Schema = storeyV71Schema.extend({
   dimensionWalls: dimensionWallsSchema.optional(),
 });
+/** Schema 73: as the current one; its hatches carry no deduction of room area (schema 74,
+ * docs/RAUMLISTE.md, R6). */
+export const projectV73Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(73),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV73Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+  dimensionRule: autoDimensionRuleSchema.optional(),
+});
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),

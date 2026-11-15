@@ -187,6 +187,7 @@ import { beginWallChain, appendWallChain, finishWallChain } from "@/application/
 import type { WallChain } from "@/application/drawing/wall-chain";
 import { defaultGridSettings, type GridSettings } from "@/application/snapping/grid-settings";
 import {
+  HatchDeductionFields,
   HatchFillFields,
   HatchPaintFields,
   HatchPatternFields,
@@ -2342,6 +2343,16 @@ export function CadWorkspace({
           value={toolDefaults.hatch.contour}
           onChange={(contour) => toolDefaults.setHatch({ ...toolDefaults.hatch, contour })}
         />
+        {/* Only hatches of the model take area off rooms, not those on layouts or title blocks. */}
+        {!space && (
+          <HatchDeductionFields
+            value={toolDefaults.hatch.areaDeduction}
+            onChange={(areaDeduction) => {
+              const { areaDeduction: _previous, ...rest } = toolDefaults.hatch;
+              toolDefaults.setHatch(areaDeduction ? { ...rest, areaDeduction } : rest);
+            }}
+          />
+        )}
         {place === "bar" && (
           <>
             <span className="text-xs">
@@ -2936,7 +2947,12 @@ export function CadWorkspace({
           project,
           id,
           tool === "hatch"
-            ? { kind: "hatch", points, ...toolDefaults.hatch }
+            ? {
+                kind: "hatch",
+                points,
+                ...toolDefaults.hatch,
+                ...(space ? { areaDeduction: undefined } : {}),
+              }
             : tool === "slab"
               ? { kind: "slab", points, ...toolDefaults.slab }
               : tool === "slabOpening"
@@ -5063,7 +5079,7 @@ export function CadWorkspace({
                   }}
                 />
               </div>
-              {activeCalculation === "rooms" && (
+              {activeCalculation && (
                 // Over the whole stage: the drawing area below is covered and takes no input.
                 <div
                   className="absolute z-10 bg-workspace"
@@ -5085,6 +5101,8 @@ export function CadWorkspace({
                     }}
                   >
                     <RoomList
+                      key={activeCalculation}
+                      mode={activeCalculation === "rooms-simple" ? "simple" : "woflv"}
                       project={realProject}
                       onRenumber={() => {
                         const next = renumberRooms(realProject);

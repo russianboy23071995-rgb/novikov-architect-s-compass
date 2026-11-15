@@ -19,6 +19,7 @@ import type { ElementTarget } from "../selection/target.ts";
 import type { LayerVisibilityPolicy } from "../layers/visibility.ts";
 
 export type HatchDefaults = Pick<Hatch, "fill" | "background" | "contour" | "layerId"> & {
+  areaDeduction?: Hatch["areaDeduction"];
   patternRotation?: number | undefined;
   patternSize?: import("../../domain/elements/hatch/model.ts").HatchPatternSize | undefined;
   patternDefinition?:
@@ -245,6 +246,7 @@ export function pickupToolDefaults(
       fill: { ...source.fill },
       background: { ...source.background },
       contour: { ...source.contour },
+      ...(source.areaDeduction ? { areaDeduction: { ...source.areaDeduction } } : {}),
       layerId: source.layerId,
     },
   };

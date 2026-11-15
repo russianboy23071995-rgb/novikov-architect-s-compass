@@ -1,7 +1,13 @@
 import type { Project } from "../../domain/project/schema.ts";
 import { storeyAbove } from "../../domain/storeys/access.ts";
 import { storeyCeilingSources } from "../../domain/elements/room/heights.ts";
-import { roomAreaSheet, type AreaPart, type RoomAreaSheet } from "./area-sheet.ts";
+import {
+  roomAreaSheet,
+  roomSimpleSheet,
+  type AreaPart,
+  type DeductionHatch,
+  type RoomAreaSheet,
+} from "./area-sheet.ts";
 import { storeyAreaBlockers } from "./woflv.ts";
 
 /**
@@ -35,6 +41,12 @@ export type AreaTable = {
   total: number;
   rows: string[][];
 };
+
+/**
+ * „woflv“: heights, kind of room, columns and stairs give the deductions (R1). „simple“: only
+ * hatches marked „Abziehen von Raumfläche“ do (R6).
+ */
+export type AreaTableMode = "woflv" | "simple";
 
 /** Description of a room without a name in the sheet. */
 export const UNNAMED_ROOM = "Raum";
@@ -77,11 +89,14 @@ function roomRows(room: AreaTableRoom): string[][] {
  * listed with the reason and left out of the sheet: its lines would otherwise be read as lines
  * of the room before it.
  */
-export function roomAreaTable(project: Project): AreaTable {
+export function roomAreaTable(project: Project, mode: AreaTableMode = "woflv"): AreaTable {
   const rooms: AreaTableRoom[] = project.storeys.flatMap((storey) => {
     if (!storey.rooms?.length) return [];
     const sources = storeyCeilingSources(storey, storeyAbove(project, storey.id));
     const blockers = storeyAreaBlockers(storey);
+    const hatches: DeductionHatch[] = (storey.hatches ?? []).flatMap((hatch) =>
+      hatch.areaDeduction ? [{ points: hatch.points, percent: hatch.areaDeduction.percent }] : [],
+    );
     return [...storey.rooms]
       .sort((a, b) => a.number.localeCompare(b.number, "de", { numeric: true }))
       .map((room): AreaTableRoom => {
@@ -93,7 +108,10 @@ export function roomAreaTable(project: Project): AreaTable {
           roomId: room.id,
           number,
           name,
-          sheet: roomAreaSheet(room, sources, blockers),
+          sheet:
+            mode === "simple"
+              ? roomSimpleSheet(room, hatches)
+              : roomAreaSheet(room, sources, blockers),
           problem: READABLE_NUMBER.test(number)
             ? null
             : "Die Raumnummer hat nicht die Form R-001 oder 1 bis 4 Ziffern.",
@@ -107,7 +125,11 @@ export function roomAreaTable(project: Project): AreaTable {
   const info = project.projectInfo;
   const rows: string[][] = [
     ["Berechnung der Wohnfläche"],
-    ['gemäß "Verordnung zur Berechnung der Wohnfläche" vom 01.01.2004 (WoFlV)'],
+    [
+      mode === "simple"
+        ? "vereinfacht: Grundflächen der Räume, Abzüge nach gekennzeichneten Schraffuren"
+        : 'gemäß "Verordnung zur Berechnung der Wohnfläche" vom 01.01.2004 (WoFlV)',
+    ],
     ["1. Bauvorhaben"],
     [info?.name ?? "", "", "", info?.address ?? ""],
     ["2. Beauftragung durch"],

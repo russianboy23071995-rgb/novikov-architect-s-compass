@@ -175,6 +175,7 @@
     "src/application/area-rules/area-sheet.test.ts",
     "src/application/area-rules/area-table.test.ts",
     "src/application/rooms/numbering.test.ts",
+    "src/application/area-rules/simple-sheet.test.ts",
     "src/application/walls/multi-storey.test.ts",
     "src/application/input/precision.test.ts",
     "src/interop/reports/woflv-report.test.ts",
