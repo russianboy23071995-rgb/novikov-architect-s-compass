@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** Raumliste R2
-- **Aktiver Einzelauftrag:** Raumliste mit Rechenweg und Excel-Export für das WoFlV-Programm des Nutzers (Nutzerauftrag 14.11.2026, docs/RAUMLISTE.md): R1 Rechenweg (PR751) und R2 Excel-Datei im Archicad-Aufbau (PR753) erledigt; als Nächstes R3 – Raumliste zum Prüfen mit Rechenweg und Export-Knopf. Offen beim Nutzer: Beispieldatei NOVIKOV-Raumliste-Beispiel.xlsx in sein WoFlV-Programm laden.
-- **Nächster Auftrag:** R3 der Raumliste; danach PR-B4 und Phase 4; offen daneben: Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63). Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** Raumliste R3
+- **Aktiver Einzelauftrag:** Raumliste mit Rechenweg und Excel-Export für das WoFlV-Programm des Nutzers (Nutzerauftrag 14.11.2026, docs/RAUMLISTE.md): R1 Rechenweg (PR751), R2 Excel-Datei im Archicad-Aufbau (PR753) und R3 Raumliste zum Prüfen mit Export-Knopf (PR754) erledigt. Offen beim Nutzer: Excel-Datei in sein WoFlV-Programm laden und das Ergebnis melden.
+- **Nächster Auftrag:** Rückmeldung des Nutzers zur Excel-Datei abwarten und bei Bedarf nachbessern; danach PR-B4 und Phase 4; offen daneben: Räume Wohnungen zuordnen, Hinweis am Cursor und Ebenenvorschlag nach Wandstärke, Abnahme der Bemaßung an einem echten Projekt, KI-Übersetzer, Signieren, Programmsymbol (L55–L63). Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 15.11.2026, main nach PR753. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 15.11.2026, main nach PR754. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** R3 – Raumliste zum Prüfen mit Rechenweg und Export-Knopf (docs/RAUMLISTE.md; R1 mit PR751, R2 mit PR753 erledigt). Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** Raumliste – Test der Excel-Datei mit dem WoFlV-Programm des Nutzers (docs/RAUMLISTE.md; R1 mit PR751, R2 mit PR753, R3 mit PR754 erledigt). Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

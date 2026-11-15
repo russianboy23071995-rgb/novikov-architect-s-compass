@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-15 | PR754 | `b1132bd` | Raumliste R3: Rechenweg zum Prüfen und Excel-Export; 1936 Tests |
 | 2026-11-15 | PR753 | `0bb3ebe` | Raumliste R2: Excel-Datei im Aufbau des Archicad-Exports; 1934 Tests |
 | 2026-11-15 | PR751 | `17c6f37` | Raumliste R1: Rechenweg der Raumfläche in Rechtecken und Dreiecken; 1927 Tests |
 | 2026-11-15 | PR752 | `17ae72d` | CI: Installer nur noch vom Hauptzweig ablegen, 3 Tage; 1919 Tests |
