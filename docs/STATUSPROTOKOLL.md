@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-11-15 | PR756 | `017f154` | Raumliste R5: feste Raumnummern; 1941 Tests |
 | 2026-11-15 | PR755 | `42dc1ff` | Raumliste R4: Berechnungen im Navigator, Raumliste als Tab; 1937 Tests |
 | 2026-11-15 | PR754 | `b1132bd` | Raumliste R3: Rechenweg zum Prüfen und Excel-Export; 1936 Tests |
 | 2026-11-15 | PR753 | `0bb3ebe` | Raumliste R2: Excel-Datei im Aufbau des Archicad-Exports; 1934 Tests |
