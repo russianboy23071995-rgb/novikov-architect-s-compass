@@ -8,6 +8,8 @@ import {
   figure,
   partLine,
   roomAreaTable,
+  type AreaTable,
+  type AreaTableMode,
   type AreaTableRoom,
 } from "@/application/area-rules/area-table";
 import type { AreaPart } from "@/application/area-rules/area-sheet";
@@ -86,6 +88,128 @@ function AreaSheetDetail({ room }: { room: AreaTableRoom }) {
   );
 }
 
+/** The simplified list (R6): number, name, plan area, what hatches take off, area. */
+function SimpleRoomTable({
+  table,
+  expanded,
+  onToggle,
+  onSelectRoom,
+}: {
+  table: AreaTable;
+  expanded: ReadonlySet<string>;
+  onToggle: (roomId: string) => void;
+  onSelectRoom: (roomId: string) => void;
+}) {
+  const off = (room: AreaTableRoom) => room.sheet.deductions.reduce((sum, d) => sum + d.sum, 0);
+  const listed = table.rooms.filter((room) => room.problem === null);
+  const storeys = [...new Set(table.rooms.map((room) => room.storeyId))];
+  return (
+    <div className="min-h-0 flex-1 overflow-auto">
+      <table className="w-full border-collapse" aria-label="Raumliste">
+        <thead className="sticky top-0 bg-background text-left text-muted-foreground">
+          <tr>
+            <th className="w-5 px-1 font-normal" aria-label="Rechenweg" />
+            <th className="px-1 font-normal">Nr.</th>
+            <th className="px-1 font-normal">Name</th>
+            <th className="px-1 text-right font-normal">Grundfläche</th>
+            <th className="px-1 text-right font-normal">Abzug Schraffuren</th>
+            <th className="px-1 text-right font-normal">Fläche Excel</th>
+          </tr>
+        </thead>
+        {storeys.map((storeyId) => {
+          const rooms = table.rooms.filter((room) => room.storeyId === storeyId);
+          return (
+            <tbody key={storeyId}>
+              <tr>
+                <th colSpan={6} className="border-b px-1 pt-2 text-left font-semibold">
+                  {rooms[0]!.storeyName}
+                </th>
+              </tr>
+              {rooms.map((room) => {
+                const isOpen = expanded.has(room.roomId);
+                return (
+                  <Fragment key={room.roomId}>
+                    <tr
+                      aria-label={`Raum ${room.number}`}
+                      tabIndex={0}
+                      onClick={() => onSelectRoom(room.roomId)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && e.target === e.currentTarget)
+                          onSelectRoom(room.roomId);
+                      }}
+                      className="cursor-pointer hover:bg-muted focus:bg-muted focus:outline-none"
+                    >
+                      <td className="px-1">
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-label={`Rechenweg Raum ${room.number} ${isOpen ? "zuklappen" : "aufklappen"}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggle(room.roomId);
+                          }}
+                          className="w-4 rounded hover:bg-background"
+                        >
+                          {isOpen ? "▾" : "▸"}
+                        </button>
+                      </td>
+                      <td className="px-1">
+                        {room.number}
+                        {room.problem && (
+                          <span
+                            title={`Fehlt in der Excel-Datei: ${room.problem}`}
+                            aria-label="Fehlt in der Excel-Datei"
+                            className="ml-1 text-amber-600"
+                          >
+                            ⚠
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-1">
+                        {room.name || (
+                          <span className="italic text-muted-foreground">({UNNAMED_ROOM})</span>
+                        )}
+                      </td>
+                      <td className="px-1 text-right">{figure(room.sheet.gross)}</td>
+                      <td className="px-1 text-right">{off(room) ? figure(off(room)) : "–"}</td>
+                      <td className="px-1 text-right">
+                        <span className={room.problem ? "line-through opacity-60" : ""}>
+                          {figure(room.sheet.area)}
+                        </span>
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr className="border-b bg-muted/40">
+                        <td colSpan={6}>
+                          <AreaSheetDetail room={room} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          );
+        })}
+        <tfoot>
+          <tr className="border-t font-semibold">
+            <td className="px-1" colSpan={3}>
+              Summe Projekt
+            </td>
+            <td className="px-1 text-right">
+              {figure(listed.reduce((sum, room) => sum + room.sheet.gross, 0))}
+            </td>
+            <td className="px-1 text-right">
+              {figure(listed.reduce((sum, room) => sum + off(room), 0))}
+            </td>
+            <td className="px-1 text-right">{figure(table.total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
 /**
  * Room list of the whole project (docs/ROOM_ELEMENT.md, R4): grouped by storey with sums, one
  * column per height line that occurs. A row click selects the room (switching to its storey);
@@ -93,17 +217,22 @@ function AreaSheetDetail({ room }: { room: AreaTableRoom }) {
  * exported as the Excel sheet of docs/RAUMLISTE.md (R3). It fills the layout book's tab (R4).
  */
 export function RoomList({
+  mode,
   project,
   onSelectRoom,
   onRenumber,
 }: {
+  /** „simple“: deductions only from hatches marked „Abziehen von Raumfläche“ (R6). */
+  mode: AreaTableMode;
   project: Project;
   /** Numbers every room anew without gaps (R5). */
   onRenumber: () => void;
   onSelectRoom: (roomId: string) => void;
 }) {
   const schedule = useMemo(() => roomSchedule(project), [project]);
-  const table = useMemo(() => roomAreaTable(project), [project]);
+  const table = useMemo(() => roomAreaTable(project, mode), [project, mode]);
+  const simple = mode === "simple";
+  const title = simple ? "Raumliste (vereinfacht)" : "Raumliste (WoFlV)";
   const sheets = useMemo(
     () => new Map(table?.rooms.map((room) => [room.roomId, room]) ?? []),
     [table],
@@ -119,18 +248,16 @@ export function RoomList({
       if (!next.delete(roomId)) next.add(roomId);
       return next;
     });
-  const columns = 8 + (schedule?.columns.length ?? 0);
+  const columns = 8 + schedule.columns.length;
   return (
-    <section
-      aria-label="Raumliste (WoFlV)"
-      className="flex h-full min-h-0 flex-col gap-2 p-4 text-xs"
-    >
-      <h2 className="text-sm font-semibold">Raumliste (WoFlV)</h2>
+    <section aria-label={title} className="flex h-full min-h-0 flex-col gap-2 p-4 text-xs">
+      <h2 className="text-sm font-semibold">{title}</h2>
       <>
         <div className="flex items-center justify-between gap-2">
           <p className="text-muted-foreground">
-            Grundflächen ohne WoFlV-Regeln; Höhen aus Decken und Dächern des eigenen Geschosses.
-            „Fläche Excel“ ist die Fläche nach dem Rechenweg, wie sie in der Excel-Datei steht.
+            {simple
+              ? "Grundflächen der Räume. Abgezogen wird nur, was Schraffuren mit „Abziehen von Raumfläche“ im Raum überdecken, zum eingestellten Faktor. Höhen und Raumart zählen hier nicht."
+              : "Grundflächen ohne WoFlV-Regeln; Höhen aus Decken und Dächern des eigenen Geschosses. „Fläche Excel“ ist die Fläche nach dem Rechenweg, wie sie in der Excel-Datei steht."}
           </p>
           <button
             type="button"
@@ -151,21 +278,23 @@ export function RoomList({
           >
             Räume neu nummerieren
           </button>
-          <button
-            type="button"
-            disabled={!schedule?.storeys.length}
-            onClick={() =>
-              schedule &&
-              browserTextDownload(
-                roomScheduleCsv(schedule),
-                "novikov-raumliste.csv",
-                "text/csv;charset=utf-8",
-              )
-            }
-            className="shrink-0 rounded border px-2 py-1 hover:bg-muted disabled:opacity-50"
-          >
-            Als CSV speichern
-          </button>
+          {!simple && (
+            <button
+              type="button"
+              disabled={!schedule?.storeys.length}
+              onClick={() =>
+                schedule &&
+                browserTextDownload(
+                  roomScheduleCsv(schedule),
+                  "novikov-raumliste.csv",
+                  "text/csv;charset=utf-8",
+                )
+              }
+              className="shrink-0 rounded border px-2 py-1 hover:bg-muted disabled:opacity-50"
+            >
+              Als CSV speichern
+            </button>
+          )}
           <button
             type="button"
             disabled={!listed}
@@ -235,7 +364,15 @@ export function RoomList({
         {schedule && schedule.storeys.length === 0 && (
           <p className="text-muted-foreground">Im Projekt gibt es noch keine Räume.</p>
         )}
-        {schedule && schedule.storeys.length > 0 && (
+        {simple && table.rooms.length > 0 && (
+          <SimpleRoomTable
+            table={table}
+            expanded={expanded}
+            onToggle={toggle}
+            onSelectRoom={onSelectRoom}
+          />
+        )}
+        {!simple && schedule.storeys.length > 0 && (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full border-collapse" aria-label="Raumliste">
               <thead className="sticky top-0 bg-background text-left text-muted-foreground">

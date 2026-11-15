@@ -88,7 +88,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/plans/WALLWISE_REBUILD_CHANGE_MAP.md | Änderungskarte (Entwurf): Wandweiser Neuaufbau nach einer Bearbeitung  | 15  | 2026-10-28       |
 | docs/POLYGON_REGELN.md                    | Polygon-Regeln (Nutzervorgabe 29.10.2026)                              | 8   | 2026-10-29       |
 | docs/ROOF_ELEMENT.md                      | Dach als Bauteil (N61, AUFGABENLISTE L04)                              | 17  | 2026-11-10       |
-| docs/RAUMLISTE.md                         | Raumliste mit Rechenweg und Excel-Export (ab 14.11.2026)               | 20  | 2026-11-15       |
+| docs/RAUMLISTE.md                         | Raumliste mit Rechenweg und Excel-Export (ab 14.11.2026)               | 24  | 2026-11-15       |
 | docs/ROOM_ELEMENT.md                      | Raum als Bauteil (N31–N34, N38, AUFGABENLISTE L08)                     | 18  | 2026-10-30       |
 | docs/SCHNITT.md                           | Werkzeug „Schnitt“                                                     | 19  | 2026-11-03       |
 | docs/SCHNITTDARSTELLUNG.md                | Schnittdarstellung: Farbe geschnittener Bauteile (S1, 31.10.2026)      | 1   | 2026-10-31       |

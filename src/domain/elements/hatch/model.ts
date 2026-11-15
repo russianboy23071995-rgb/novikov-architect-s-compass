@@ -92,10 +92,17 @@ export const hatchPatternApplicationSchema = z.union([
     paperWidthMetres: z.number().finite().positive(),
   }),
 ]);
+/** Share of the covered room area a hatch takes off, in percent (docs/RAUMLISTE.md, R6). */
+export const HATCH_DEDUCTION = { min: 1, max: 100, initial: 100 } as const;
+export const hatchAreaDeductionSchema = z
+  .object({ percent: z.number().finite().min(HATCH_DEDUCTION.min).max(HATCH_DEDUCTION.max) })
+  .strict();
 const currentHatchObject = hatchBaseSchema.extend({
   background: paintSchema,
   contour: paintSchema,
   pattern: hatchPatternApplicationSchema.nullable().optional(),
+  // Schema 74: „Abziehen von Raumfläche“ for the simplified room list; absent = no deduction.
+  areaDeduction: hatchAreaDeductionSchema.optional(),
 });
 export const hatchV18Schema = currentHatchObject.superRefine(validateContour);
 export const hatchV19Schema = currentHatchObject

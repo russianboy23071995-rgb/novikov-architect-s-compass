@@ -317,10 +317,10 @@ test("file format 71: automatic chains round-trip; a 70 file loads and may not c
   const text = serializeProject(auto);
   const loaded = readProjectFile(text);
   assert.deepEqual(storeyOf(loaded).dimensions, storeyOf(auto).dimensions);
-  assert.equal(loaded.schemaVersion, 73);
+  assert.equal(loaded.schemaVersion, 74);
   const plain = JSON.parse(serializeProject(house()));
   // A file of the previous format loads into the current one.
-  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 73);
+  assert.equal(readProjectFile(JSON.stringify({ ...plain, schemaVersion: 70 })).schemaVersion, 74);
   // The marker is not part of format 70.
   const forged = JSON.parse(text);
   forged.schemaVersion = 70;
@@ -469,12 +469,12 @@ test("Bemaßungsvorlage: invalid rules are refused; format 72 round-trips, 71 fi
       JSON.stringify(change),
     );
   const stored = JSON.parse(serializeProject(setDimensionRule(p, AUTO_DIMENSION_RULE)));
-  assert.equal(stored.schemaVersion, 73);
+  assert.equal(stored.schemaVersion, 74);
   // A 71 file has no rule and may not carry one.
   const { dimensionRule, ...plain } = stored;
   assert.ok(dimensionRule);
   const old = readProjectFile(JSON.stringify({ ...plain, schemaVersion: 71 }));
-  assert.equal(old.schemaVersion, 73);
+  assert.equal(old.schemaVersion, 74);
   assert.equal(old.dimensionRule, undefined);
   assert.throws(() => readProjectFile(JSON.stringify({ ...stored, schemaVersion: 71 })));
 });
@@ -861,10 +861,10 @@ test("PR-D1: the correction of the Kubatur is stored per storey, in one Undo ste
   // The file keeps it; a file of format 72 loads without one and may not carry one.
   const text = serializeProject(first.result);
   const loaded = readProjectFile(text);
-  assert.equal(loaded.schemaVersion, 73);
+  assert.equal(loaded.schemaVersion, 74);
   assert.deepEqual(storeyOf(loaded).dimensionWalls, { excluded: [bottomWall] });
   const old = JSON.parse(serializeProject(house()));
-  assert.equal(readProjectFile(JSON.stringify({ ...old, schemaVersion: 72 })).schemaVersion, 73);
+  assert.equal(readProjectFile(JSON.stringify({ ...old, schemaVersion: 72 })).schemaVersion, 74);
   const forged = JSON.parse(text);
   forged.schemaVersion = 72;
   assert.throws(() => readProjectFile(JSON.stringify(forged)));

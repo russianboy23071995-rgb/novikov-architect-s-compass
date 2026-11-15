@@ -34,6 +34,7 @@ export type DrawingRequest =
       fill: Hatch["fill"];
       background?: Hatch["background"];
       contour?: Hatch["contour"];
+      areaDeduction?: Hatch["areaDeduction"];
       patternDefinition?:
         import("../../domain/elements/hatch/pattern.ts").HatchPatternDefinition | null | undefined;
       patternRotation?: number | undefined;
@@ -126,6 +127,7 @@ export function createDrawing(
         fill: request.fill,
         ...(request.background ? { background: request.background } : {}),
         ...(request.contour ? { contour: request.contour } : {}),
+        ...(request.areaDeduction ? { areaDeduction: request.areaDeduction } : {}),
         ...(request.layerId ? { layerId: request.layerId } : {}),
       },
     });

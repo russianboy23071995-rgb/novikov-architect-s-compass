@@ -75,6 +75,7 @@ import {
   projectV70Schema,
   projectV71Schema,
   projectV72Schema,
+  projectV73Schema,
 } from "../../domain/project/schema.ts";
 import { withOpeningMarks } from "../../domain/elements/wall/opening-marks.ts";
 import { withStoreyBindings } from "../../domain/elements/wall/height-binding.ts";
@@ -293,6 +294,14 @@ export function migrateProjectData(value: unknown): Project {
   if (value.schemaVersion === 36)
     return migrateProjectData(
       withColumnLayer(withoutBoundHeights({ ...projectV36Schema.parse(value), schemaVersion: 37 })),
+    );
+  // Schema 73 hatches take nothing off a room area (docs/RAUMLISTE.md, R6).
+  if (value.schemaVersion === 73)
+    return validateProject(
+      withoutBoundHeights({
+        ...projectV73Schema.parse(value),
+        schemaVersion: PROJECT_SCHEMA_VERSION,
+      }),
     );
   // Schema 72 storeys hold no correction of the Kubatur (docs/AUTO_BEMASSUNG.md, PR-D1).
   if (value.schemaVersion === 72)

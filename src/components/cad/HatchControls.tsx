@@ -8,7 +8,7 @@ import { useHatchPatterns } from "./useHatchPatterns";
 import type { HatchPatternDefinition } from "@/domain/elements/hatch/pattern";
 import { useState } from "react";
 import { previewHatch } from "@/application/hatches/actions";
-import type { Hatch } from "@/domain/elements/hatch/model";
+import { HATCH_DEDUCTION, type Hatch } from "@/domain/elements/hatch/model";
 import type { Project } from "@/domain/project/schema";
 import type { Selection } from "./bim-view";
 
@@ -66,6 +66,7 @@ export function HatchInspector({
   const [fill, setFill] = useState(hatch.fill);
   const [background, setBackground] = useState(hatch.background);
   const [contour, setContour] = useState(hatch.contour);
+  const [deduction, setDeduction] = useState(hatch.areaDeduction);
   const [rotation, setRotation] = useState(hatch.pattern?.rotation ?? 0);
   const [size, setSize] = useState(() => patternSize(hatch.pattern));
   const [error, setError] = useState("");
@@ -84,7 +85,7 @@ export function HatchInspector({
               patternRotation: definition ? rotation : undefined,
               patternSize: definition ? size : undefined,
               id: hatch.id,
-              changes: { fill, background, contour },
+              changes: { fill, background, contour, areaDeduction: deduction },
             }),
             { kind: "hatch", id: hatch.id },
           );
@@ -106,6 +107,7 @@ export function HatchInspector({
       <HatchFillFields value={fill} onChange={setFill} />
       <HatchPaintFields label="Hintergrund" value={background} onChange={setBackground} />
       <HatchPaintFields label="Kontur" value={contour} onChange={setContour} />
+      <HatchDeductionFields value={deduction} onChange={setDeduction} />
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {error}
@@ -297,5 +299,48 @@ export function HatchSizeFields({
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * „Abziehen von Raumfläche“ (docs/RAUMLISTE.md, R6): the hatch takes its share off every room it
+ * covers in the simplified room list. Absent = no deduction.
+ */
+export function HatchDeductionFields({
+  value,
+  onChange,
+}: {
+  value: Hatch["areaDeduction"];
+  onChange: (value: Hatch["areaDeduction"]) => void;
+}) {
+  return (
+    <fieldset className="flex items-end gap-2 text-xs">
+      <label className="flex h-8 items-center gap-1">
+        <input
+          type="checkbox"
+          aria-label="Abziehen von Raumfläche"
+          checked={!!value}
+          onChange={(e) =>
+            onChange(e.target.checked ? { percent: HATCH_DEDUCTION.initial } : undefined)
+          }
+        />
+        Abziehen von Raumfläche
+      </label>
+      {value && (
+        <label>
+          Abzugsfaktor %
+          <input
+            aria-label="Abzugsfaktor in Prozent"
+            type="number"
+            min={HATCH_DEDUCTION.min}
+            max={HATCH_DEDUCTION.max}
+            step="1"
+            className="block h-8 w-20 rounded border bg-background px-2"
+            value={Number.isFinite(value.percent) ? value.percent : ""}
+            onChange={(e) => onChange({ percent: e.target.valueAsNumber })}
+          />
+        </label>
+      )}
+    </fieldset>
   );
 }

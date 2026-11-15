@@ -34,7 +34,10 @@ export type HatchRequest = {
       kind: "update";
       id: string;
       changes: Partial<
-        Pick<Hatch, "points" | "fill" | "layerId" | "background" | "contour" | "pattern">
+        Pick<
+          Hatch,
+          "points" | "fill" | "layerId" | "background" | "contour" | "pattern" | "areaDeduction"
+        >
       >;
     }
 );
@@ -121,11 +124,14 @@ export function previewHatch(base: Project, current: Project, request: HatchRequ
                 kind: "hatch",
               },
             ]
-          : hatches.map((h) =>
-              h.id === request.id
-                ? { ...h, ...request.changes, ...assignment, id: h.id, kind: h.kind }
-                : h,
-            ),
+          : hatches.map((h) => {
+              if (h.id !== request.id) return h;
+              const next = { ...h, ...request.changes, ...assignment, id: h.id, kind: h.kind };
+              // Absent means no deduction; an explicit undefined removes it (R6).
+              if ("areaDeduction" in request.changes && !request.changes.areaDeduction)
+                delete next.areaDeduction;
+              return next;
+            }),
     }),
     hatchPatterns:
       definition && !existing ? [...project.hatchPatterns, definition] : project.hatchPatterns,

@@ -50,3 +50,51 @@ export function overlapPieces(a: readonly Point2[], b: readonly Point2[]): Point
     .flatMap((piece) => windows.map((window) => clip(piece, window)))
     .filter((piece) => piece.length >= 3 && ringArea(piece) > MIN_AREA);
 }
+
+/** The part of a convex ring on one side of the line a→b: left of it (inside) or right of it. */
+function halfPlane(ring: readonly Point2[], a: Point2, b: Point2, inside: boolean): Point2[] {
+  const out: Point2[] = [];
+  ring.forEach((p, j) => {
+    const q = ring[(j + 1) % ring.length]!;
+    const dp = cross(a, b, p) * (inside ? 1 : -1),
+      dq = cross(a, b, q) * (inside ? 1 : -1);
+    if (dp >= 0) out.push(p);
+    if (dp > 0 !== dq > 0 && dp !== dq) {
+      const t = dp / (dp - dq);
+      out.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+    }
+  });
+  return out;
+}
+
+/**
+ * What is left of convex pieces outside convex counterclockwise `windows` (as `overlapPieces`
+ * returns them), again as convex pieces; the areas add up exactly.
+ */
+export function subtractPieces(
+  pieces: readonly (readonly Point2[])[],
+  windows: readonly (readonly Point2[])[],
+): Point2[][] {
+  let rest = pieces.map((piece) => [...piece]);
+  for (const ring of windows) {
+    // Clipping leaves repeated points; an edge without length has no side.
+    const window = ring.filter((p, i) => {
+      const q = ring[(i + 1) % ring.length]!;
+      return Math.hypot(p.x - q.x, p.y - q.y) > 1e-12;
+    });
+    if (window.length < 3) continue;
+    rest = rest.flatMap((piece) => {
+      const left: Point2[][] = [];
+      let inner = piece;
+      // Edge by edge: what lies outside this edge is kept, the rest goes on to the next edge.
+      window.forEach((a, i) => {
+        if (inner.length < 3) return;
+        const b = window[(i + 1) % window.length]!;
+        left.push(halfPlane(inner, a, b, false));
+        inner = halfPlane(inner, a, b, true);
+      });
+      return left.filter((part) => part.length >= 3 && ringArea(part) > MIN_AREA);
+    });
+  }
+  return rest;
+}

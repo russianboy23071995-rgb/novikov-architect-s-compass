@@ -1,6 +1,6 @@
 import { OUTDOOR_SHARE, roomArea, type Room } from "../../domain/elements/room/model.ts";
 import { roomHeightField, type CeilingSource } from "../../domain/elements/room/heights.ts";
-import { overlapPieces, ringArea } from "../../geometry/polygons/overlap.ts";
+import { overlapPieces, ringArea, subtractPieces } from "../../geometry/polygons/overlap.ts";
 import type { Point2 } from "../../geometry/primitives/point.ts";
 import { areaUseOf, type AreaBlocker } from "./woflv.ts";
 
@@ -343,5 +343,50 @@ export function roomAreaSheet(
     deductions,
     area: Math.max(0, area),
     notes,
+  };
+}
+
+/** A hatch marked „Abziehen von Raumfläche“ with its share in percent (R6). */
+export type DeductionHatch = { points: readonly Point2[]; percent: number };
+
+/**
+ * The simplified schedule of one room (docs/RAUMLISTE.md, R6): its plan area, and off it what
+ * marked hatches cover, each at its share. No heights, no kind of room, no columns or stairs.
+ * Where marked hatches lie over each other the higher share alone counts, so no spot loses
+ * more than its area.
+ */
+export function roomSimpleSheet(
+  room: Pick<Room, "points">,
+  hatches: readonly DeductionHatch[],
+): RoomAreaSheet {
+  const parts = outlineParts(room.points);
+  const gross = round4(roomArea(room));
+  const sum = sumOf(parts);
+  const deductions: AreaDeduction[] = [];
+  const covered: Point2[][] = [];
+  // The highest share first; a lower one keeps only what no higher one covers.
+  for (const hatch of [...hatches].sort((a, b) => b.percent - a.percent)) {
+    const pieces = overlapPieces(room.points, hatch.points);
+    if (!pieces.length) continue;
+    const lines = pieceParts(subtractPieces(pieces, covered));
+    covered.push(...pieces);
+    if (!lines.length) continue;
+    deductions.push({
+      label: "Schraffur",
+      rule: "gekennzeichnet",
+      parts: lines,
+      percent: hatch.percent,
+      sum: round4((sumOf(lines) * hatch.percent) / 100),
+    });
+  }
+  const area = round4(gross - deductions.reduce((total, d) => total + d.sum, 0));
+  return {
+    gross,
+    parts,
+    sum,
+    correction: round4(gross - sum),
+    deductions,
+    area: Math.max(0, area),
+    notes: [],
   };
 }
