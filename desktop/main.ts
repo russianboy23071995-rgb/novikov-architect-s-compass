@@ -107,7 +107,8 @@ function createWindow() {
     show: false,
     title: "Unbenannt – NOVIKOV CAD",
     backgroundColor: "#ffffff",
-    icon: path.join(rendererRoot, "favicon.png"),
+    // Program icon (docs/INSTALLER.md); copied next to main.js by scripts/desktop.mjs.
+    icon: path.join(__dirname, "icon.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
