@@ -361,7 +361,7 @@ Diese Punkte liegen im WoFlV-Programm und werden dort geplant:
 
 ## 8. Stand der Umsetzung
 
-### WS1 – Teilflächen mit Lage und Form (umgesetzt)
+### WS1 – Teilflächen mit Lage und Form (umgesetzt, PR758)
 
 - `AreaPart` hat jetzt `shape` („rect“ | „triangle“), `polygon` (Ecken im Rechenrahmen, gegen
   den Uhrzeigersinn; `null` bei einer Zeile ohne Form, etwa einem eingetragenen Zuschlag) und
@@ -392,7 +392,7 @@ Insgesamt 1951 Tests. Keine Abnahme im Browser: WS1 ändert nichts an der Oberfl
 - Teile eines Abzugs sind in ihrem eigenen Rahmen geschnitten und dann in den Rahmen des Raums
   gedreht; liegt der Abzug schräg zum Raum, sind seine Rechtecke in der Skizze schräg.
 
-### WS2 – Abzüge mit Buchstaben, Art und Fläche (umgesetzt, mit WS4)
+### WS2 – Abzüge mit Buchstaben, Art und Fläche (umgesetzt, mit WS4; PR759)
 
 - `AreaDeduction` hat jetzt `letter` (A, B, C … je Raum in der Reihenfolge der Blöcke, nach Z
   weiter mit AA, AB …; `deductionLetter`), `kind` (`AREA_DEDUCTION_KINDS`) und `area` (ganze
