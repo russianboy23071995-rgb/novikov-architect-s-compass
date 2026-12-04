@@ -80,6 +80,15 @@ Reihenfolge wie im Masterplan §6; je Phase Änderungskarte vor der Umsetzung.
 | --- | -------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | L15 | Wohnflächenberechnung nach WoFlV mit nachvollziehbarem Bericht |      | erledigt: W1–W5 (PR664–668), docs/WOHNFLAECHE.md; unabhängige Fachprüfung offen                                                    | §6 Abschnitt 4 |
 | L16 | Mengen- und Bauteillisten                                      |      | erledigt: ML1–ML3 (PR572–573), docs/MENGEN.md; Wandmengen über die Achse, Abrechnungsregeln (VOB/DIN 277) und Mengen im IFC später | §6 Abschnitt 4 |
+| L64 | WoFlV-Schnittstelle WS1: Teilflächen mit Lage und Form (Polygon, Rechteck/Dreieck, Rechenrahmen) | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L65 | WoFlV-Schnittstelle WS2: Abzüge mit Polygonen, Buchstaben A, B, C und Teilen C₁, C₂ | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L66 | WoFlV-Schnittstelle WS3: Abzugsart an der Schraffur (Schornstein, Vormauerung, Nische, Treppe, Höhe 1–2 m, unter 1 m, Sonstige), Schema 75 | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L67 | WoFlV-Schnittstelle WS4: Abzugsart aus Höhenlinien, Stützen, Treppen in der Raumliste (WoFlV) | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L68 | WoFlV-Schnittstelle WS5: Exportdatei `.woflv.json` bauen (reine Funktion + Zod-Schema) | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L69 | WoFlV-Schnittstelle WS6: Knopf „Für WoFlV exportieren (.json)“ in beiden Raumlisten, Dateiname | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L70 | WoFlV-Schnittstelle WS7: Projektangaben Aufmaßart (vor Ort/Pläne) und Aufmaßdatum | mittel | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L71 | WoFlV-Schnittstelle WS8: Wohn-/Nutzfläche und Raumfaktor je Raum aus der Raumart | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
+| L72 | WoFlV-Schnittstelle WS9: Beispieldatei Musterberechnung, JSON Schema, Prüfskript | hoch | offen | docs/WOFLV_SCHNITTSTELLE.md |
 
 ## AI (Hauptziel)
 
