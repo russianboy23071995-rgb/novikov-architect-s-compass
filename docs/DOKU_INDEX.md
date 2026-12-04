@@ -49,7 +49,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/DOOR_ELEMENT.md                      | Tür als erstes neues Bauteil, Teil A (24.10.2026)                      | 18  | 2026-10-25       |
 | docs/DXF_IMPORT.md                        | DXF-Import (L23 Teil 3)                                                | 9   | 2026-11-07       |
 | docs/ECKEN.md                             | Ecken anklicken (E1)                                                   | 2   | 2026-11-01       |
-| docs/EIGENSCHAFTENLEISTE.md               | Reihenfolge in der Leiste „Werkzeugeigenschaften“                      | 14  | 2026-11-09       |
+| docs/EIGENSCHAFTENLEISTE.md               | Reihenfolge in der Leiste „Werkzeugeigenschaften“                      | 14  | 2026-12-04       |
 | docs/EINSTELLUNGSFENSTER.md               | Einstellungsfenster für jedes Werkzeug (E1, E2)                        | 4   | 2026-10-31       |
 | docs/ELEMENT_DELETE.md                    | Löschen für alle Bauteile (24.10.2026)                                 | 4   | 2026-10-25       |
 | docs/ERSTELLUNG_PIKTOGRAMME.md            | Erstellungsart als Piktogramm und Vorschau des fertigen Elements (03.1 | 5   | 2026-11-03       |

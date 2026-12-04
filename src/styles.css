@@ -507,6 +507,39 @@ label {
 .props-inline label > .block {
   display: inline-block;
 }
+/*
+ * One line for every tool (docs/EIGENSCHAFTENLEISTE.md, E6): the bar is 44 px high, so nothing in
+ * it may stack. A label stands beside its field also when the field sits deeper in the label, a
+ * column becomes a row, „Erstellung“ stands beside its buttons, and fields are centred instead
+ * of aligned at the bottom (which pushed the tops out of the bar).
+ */
+.props-inline label:has(input, select) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.props-inline .flex-col {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+.props-inline .items-end {
+  align-items: center;
+}
+.props-inline .self-end {
+  align-self: center;
+}
+.props-inline span.block {
+  display: inline-block;
+}
+.props-inline div:has(> [role="radiogroup"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.props-inline [role="radiogroup"] {
+  margin-top: 0;
+}
 .props-inline
   :is(
     input:not([type="checkbox"], [type="radio"], [type="color"], [type="range"], [type="file"]),
