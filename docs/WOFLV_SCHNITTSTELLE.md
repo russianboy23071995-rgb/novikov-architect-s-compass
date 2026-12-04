@@ -1,0 +1,393 @@
+# Schnittstelle NOVIKOV CAD → WoFlV-Programm (`.woflv.json`) – Anforderungen an die CAD
+
+**Nutzerauftrag 04.12.2026:** Das WoFlV-Programm des Nutzers soll die Wohn- und
+Nutzflächenberechnung mit einer Skizze je Raum drucken. Dazu gehören:
+
+- Teilflächen 1, 2 … und Abzüge A, B, C₁ … in Farbe;
+- zwei Tabellen je Raum (Netto-Grundfläche, Abzüge);
+- ein Ergebnisband (Wohnfläche nach WoFlV oder Nutzfläche);
+- Geschosssummen und eine Zusammenfassung mit allen Räumen.
+
+Der Entwurf dafür ist fertig (Design-Canvas „WoFlV Raumkarte Entwurf“, Musterberechnung mit KG,
+EG und DG).
+
+Die Excel-Datei (docs/RAUMLISTE.md, R2) trägt nur Rechenzeilen als Text. Die Form der Räume und
+die Art der Abzüge gehen dabei verloren. Deshalb schreibt die CAD eine zweite Datei: **`.woflv.json`**.
+Die Excel-Datei bleibt unverändert als zweiter Weg (Projekte aus Archicad).
+
+Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen und Drucklayout
+gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
+liefern muss.
+
+Status: **WS1 umgesetzt** (Abschnitt 8); WS2–WS9 geplant. Vor der Umsetzung gilt wie immer die
+Änderungskarte (Masterplan §9).
+
+---
+
+## 0. Entscheidungen
+
+Bis der Nutzer anders entscheidet, gelten die Empfehlungen.
+
+| Nr. | Frage                                                         | Empfehlung (gilt vorläufig)                                                                                                                     |
+| --- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| E1  | Welche Berechnung exportiert die CAD?                         | Beide, wie beim Excel-Knopf: „Raumliste (WoFlV)“ (Höhenlinien) und „Raumliste (vereinfacht)“ (Schraffuren). Die Datei nennt die Berechnung.     |
+| E2  | Wer legt Wohn- oder Nutzfläche fest?                          | Die CAD schlägt sie aus der Raumart vor (§ 3.5). Im WoFlV-Programm bleibt sie änderbar und wird dort bestätigt.                                 |
+| E3  | Rechnet das WoFlV-Programm nach oder übernimmt es die Zahlen? | Es rechnet nach seiner eigenen Rundungsregel nach. Die Zahlen der CAD stehen in der Datei als Gegenprobe; bei Abweichung gibt es einen Hinweis. |
+| E4  | Bleibt der Excel-Export?                                      | Ja, unverändert.                                                                                                                                |
+
+---
+
+## 1. Was die CAD heute schon hat
+
+- `roomAreaSheet` / `roomSimpleSheet` (`src/application/area-rules/area-sheet.ts`):
+  - Sie zerlegen den Umriss in Rechtecke und Dreiecke (`outlineParts`).
+  - Sie bilden Abzugsblöcke mit Faktor (`AreaDeduction`).
+  - Sie liefern Summe, Rundungskorrektur und Fläche.
+- `AreaPart` kennt **nur Maße** (`a`, `b`, `half`, `area`), **keine Lage und keine Form**.
+- `AreaDeduction` kennt Bezeichnung, Regel, Teile und Faktor, aber **keine Art** (Schornstein,
+  Vormauerung …) und **keine Form**.
+- Schraffur: `areaDeduction: { percent }` (Schema 74), **ohne Art**.
+- Raum: `livingArea.use` ∈ `living | unheated | outdoor | none` (Schema 65).
+- Raumnummern `R-001 …` (R5), Geschosse mit Namen und Höhe, Projektangaben (Name, Adresse,
+  Auftraggeber, Verfasser).
+
+---
+
+## 2. Aufgaben (Reihenfolge = Vorschlag für die PRs)
+
+Jede Aufgabe ist ein eigener PR mit Tests. Kennungen **WS1 … WS9** (WoFlV-Schnittstelle).
+
+### WS1 – Teilflächen mit Lage und Form (Rechenkern)
+
+**Ziel:** Jede Teilfläche des Rechenwegs weiß, wo sie liegt.
+
+1. `AreaPart` erhält zusätzlich:
+   - `shape: "rect" | "triangle"`;
+   - `polygon: Point2[]`: die Ecken der Teilfläche, gegen den Uhrzeigersinn, im **Rechenrahmen**
+     (siehe Punkt 2);
+   - `index`: laufende Nummer 1, 2, … im Raum, in der Reihenfolge der Zeilen.
+2. **Rechenrahmen.** `outlineParts` dreht den Umriss so, dass möglichst viel Kantenlänge gerade
+   läuft (R1, Schritt 2). Dieser Winkel wird mit ausgegeben (`frameAngleDeg`). Alle Formen
+   eines Raums (Umriss, Teilflächen, Abzüge) stehen im **selben** gedrehten Rahmen, damit
+   Rechtecke in der Skizze achsparallel sind. Der Ursprung ist die linke untere Ecke der
+   Umrisshülle (kleinstes x, kleinstes y), y zeigt nach oben.
+3. Ein Dreieck `a * b / 2` hat seine rechtwinklige Ecke im Polygon an erster Stelle. Dann kann
+   das WoFlV-Programm die Maße an die Katheten schreiben.
+4. **Unverändert bleiben** Zeilen, Maße, Reihenfolge, Summen und die Excel-Datei. Prüfsumme
+   der Geometrie und alle bisherigen Tests bleiben gleich.
+
+**Abnahme (Tests):**
+
+- Rechteck, L, U, Raum mit schräger Wand, gedrehtes Gebäude, Trapez (Rechteck plus Dreieck).
+- Die Polygone der Teilflächen überdecken den Umriss **lückenlos und ohne Überlappung**:
+  - Summe der Polygonflächen = Umrissfläche (Toleranz 1e-6 m²);
+  - Fläche paarweiser Schnitte = 0.
+- Jede Polygonfläche = `area` der Zeile.
+- Gedrehtes Gebäude: dieselben Polygone wie ungedreht (im Rechenrahmen).
+
+### WS2 – Abzüge mit Lage, Form, Teilen und Buchstaben (Rechenkern)
+
+**Ziel:** Jeder Abzug ist in der Skizze zeichenbar und trägt A, B, C … wie im Entwurf.
+
+1. `AreaDeduction` erhält zusätzlich:
+   - `letter`: A, B, C … je Raum, in der Reihenfolge der Blöcke. Ab dem 27. Abzug AA, AB …;
+   - `kind` (siehe WS3/WS4);
+   - je Teil `polygon` im Rechenrahmen des Raums (WS1) und `index` 1, 2 … Sind es mehrere
+     Teile, heißen sie im Druck C₁, C₂;
+   - `area` (ganze Fläche des Blocks, vor dem Faktor) zusätzlich zur vorhandenen `sum` (was
+     abgeht).
+2. Die Teile eines Abzugs sind die schon heute gebildeten Rechtecke/Dreiecke der verbundenen
+   Teilflächen (`mergePieces` + `outlineParts`), jetzt mit Form.
+3. Überlappende Schraffuren (R6, höherer Faktor gewinnt): Exportiert werden die **bereinigten**
+   Teile (`subtractPieces`), also genau die Flächen, die gerechnet werden.
+4. „Eingetragene Korrekturen“ ohne Maße (R1) haben kein Polygon: `polygon: null`, `kind:
+"correction"`, in der Skizze nicht gezeichnet, in der Tabelle mit Begründung.
+
+**Abnahme (Tests):**
+
+- Raum unter Dachschräge 4 × 5 m (Benchmark aus R2): B (1–2 m, 50 %) und C (unter 1 m,
+  100 %) mit Polygonen; die Flächen stimmen mit den Zeilen überein.
+- Schraffur über zwei Räumen: Jeder Raum bekommt nur sein Stück als Polygon.
+- Zwei überlappende Schraffuren: Die Polygone überlappen sich nicht mehr.
+- Ein Abzug aus zwei getrennten Stücken ergibt C mit den Teilen 1 und 2.
+- Buchstaben A, B, C stabil in Blockreihenfolge.
+
+### WS3 – Abzugsart an der Schraffur (Projektformat Schema 75)
+
+**Ziel:** Eine Schraffur sagt, _was_ sie abzieht. Daraus folgen Farbe, Bezeichnung und
+Vorgabefaktor im WoFlV-Druck.
+
+1. `hatchAreaDeductionSchema` wird zu `{ percent, kind?, label? }`:
+   - `kind` ∈ `chimney` (Schornstein, Pfeiler, Säule) · `lining` (Vormauerung, Verkleidung) ·
+     `niche` (Tür-/Fensternische) · `stair` (Treppe mit mehr als drei Stufen) · `height_1_2`
+     (Raumhöhe 1 bis unter 2 m) · `height_below_1` (Raumhöhe unter 1 m) · `other`;
+   - `label`: freier Text, Pflicht bei `other`, sonst optional (z. B. „Kaminzug Küche“);
+   - fehlt `kind`, gilt `other` mit der Bezeichnung „Schraffurabzug“ (Altdateien).
+2. **Projektformat Schema 75.** Dateien mit Schema 74 werden unverändert gelesen
+   (`projectV74Schema`), Schema 73 wie bisher. Ein Programm mit Schema 74 kann Schema 75 nicht
+   öffnen (wie bei R6 dokumentieren).
+3. **Bedienung** (`HatchDeductionFields`, Werkzeug und Eigenschaften der gewählten Schraffur):
+   - Auswahlfeld „Abzugsart“ unter dem Haken „Abziehen von Raumfläche“, dazu das Feld
+     „Bezeichnung“;
+   - bei Wechsel der Art wird der Faktor auf ihren Vorgabewert gesetzt. Vorgaben: 100 %,
+     `height_1_2` 50 %, `height_below_1` 100 %. Danach bleibt der Faktor frei änderbar;
+   - Einstellungsfenster des Schraffurwerkzeugs (AGENTS: alle Einstellungen im Fenster)
+     enthält dieselben Felder;
+   - die Pipette übernimmt Art und Bezeichnung;
+   - auf Layouts und im Plankopfplaner nicht angeboten (wie R6).
+4. **Im Plan erkennbar** (Grenze aus R6): Eine abziehende Schraffur zeigt in der Auswahl einen
+   kleinen Hinweis mit Art und Faktor (z. B. „Abzug · Schornstein · 100 %“). Die Farbe der
+   Schraffur selbst bleibt die des Nutzers.
+5. Befehlsschicht/MCP: Art und Bezeichnung über dieselbe validierte Aktion wie der Faktor,
+   Undo als ein Schritt.
+
+**Abnahme:**
+
+- Tests: Eigenschaft anlegen, ändern, entfernen, Pipette, speichern/laden; Schema 74 und 73
+  lesen; `other` ohne Bezeichnung wird abgewiesen; Vorgabefaktor beim Wechsel der Art.
+- Browser: Schraffur zeichnen, Art „Schornstein“ wählen, Faktor 100 %; Art auf „Raumhöhe
+  1–2 m“ → Faktor springt auf 50 %; Datei speichern und neu laden.
+
+### WS4 – Abzugsart in der Raumliste (WoFlV) aus Höhen, Stützen und Treppen
+
+**Ziel:** Auch die Berechnung über Höhenlinien liefert Arten.
+
+| Quelle in `roomAreaSheet`                  | `kind`           |
+| ------------------------------------------ | ---------------- |
+| Teil unter 1 m lichter Höhe                | `height_below_1` |
+| Teil von 1 m bis unter 2 m                 | `height_1_2`     |
+| Stütze (§ 3 Abs. 3)                        | `chimney`        |
+| Treppe (§ 3 Abs. 3)                        | `stair`          |
+| Balkon/Terrasse/unbeheizt (Wiederholblock) | `room_share`     |
+| Eingetragene Korrektur                     | `correction`     |
+
+- `room_share` ist kein Abzug im Sinne der Skizze. Das WoFlV-Programm stellt ihn als
+  Raumfaktor dar (Terrasse 25 %, unbeheizt 50 %), nicht als farbige Fläche.
+
+**Abnahme:** bestehende Tests aus R1 erweitert, jede Quelle mit ihrer Art.
+
+### WS5 – Exportdatei bauen (`roomWoflvExport`)
+
+**Ziel:** Eine reine Funktion in `src/application/area-rules/woflv-export.ts` baut das
+Datenobjekt aus Projekt und Berechnungsart (`"woflv" | "simple"`). Kein UI, kein Dateizugriff.
+
+1. Aufbau wie in § 3. Zod-Schema `woflvExportSchema` im selben Ordner. Die Funktion prüft ihr
+   eigenes Ergebnis dagegen (Fehler = Programmfehler, Test schlägt an).
+2. **Reihenfolge:** Geschosse von unten nach oben; Räume je Geschoss nach Raumnummer (wie
+   Excel).
+3. **Zahlen:** Längen in Metern, auf 4 Nachkommastellen gerundet (0,0001 m). Halbe Zentimeter
+   (4,385) bleiben dadurch sichtbar. Flächen in m² auf 4 Stellen. Keine Texte mit Komma: JSON
+   hat Dezimalpunkt; die Darstellung macht das WoFlV-Programm.
+4. **Unlesbare Räume** (R2: ohne R-Nummer) stehen mit `problem` in der Datei, aber mit
+   `included: false`. Sie zählen nicht in die Summen. So sieht das WoFlV-Programm, was fehlt.
+5. **Gleiche Eingabe → gleiche Bytes:** keine Zeitstempel im Inhalt außer `exportedAt`, der als
+   Parameter hereinkommt (Tests setzen ihn fest). Schlüsselreihenfolge fest, 2 Leerzeichen
+   Einrückung, UTF-8 ohne BOM, Zeilenende `\n`.
+6. Die Zahlen der Datei sind dieselben wie in Raumliste und Excel (Gegenprobe im Test: Fläche
+   je Raum = Fläche Excel).
+
+### WS6 – Knopf „Für WoFlV exportieren (.json)“
+
+1. In beiden Raumlisten (WoFlV und vereinfacht) neben „Excel für WoFlV exportieren“.
+2. Gesperrt unter denselben Bedingungen wie der Excel-Knopf. Der Hinweis zu unlesbaren Räumen
+   gilt auch hier.
+3. **Dateiname** wie `areaTableFileName`, Endung `.woflv.json`
+   (z. B. „Musterweg 3d, 22179 Hamburg.woflv.json“). Bei der vereinfachten Liste wird
+   „ (vereinfacht)“ vor der Endung angehängt; das behebt die Grenze aus R6 auch für Excel.
+4. Desktop: Speichern-Dialog über den vorhandenen Datei-Port. Browser: Download.
+5. Kein Eintrag im Undo-Verlauf, keine Modelländerung.
+
+**Abnahme (Browser):** Beispielgebäude aus R2/R3. Export aus beiden Listen. Die Datei öffnet sich
+in einem Texteditor; sie wird gegen das Schema geprüft (Testskript, § 5).
+
+### WS7 – Projekt- und Objektangaben in der Datei
+
+1. `project`:
+   - aus den Projektangaben: `name`, `address`, `client`, `author`;
+   - Ergänzung der Projektangaben um zwei optionale Felder: **`surveyKind`** („vor Ort
+     aufgemessen“ | „nach Plänen“) und **`surveyDate`** (Datum). Damit wählt das WoFlV-Programm
+     die passenden Vorbemerkungen (Deckblatt Abschnitt 3 „Aufmaß erfolgt am“);
+   - leere Felder werden weggelassen, nicht als `""` geschrieben.
+2. Die zwei neuen Felder liegen in den Projektangaben. Sind sie Teil des Projektformats, geht
+   das mit in **Schema 75** (WS3), nicht in ein eigenes Schema.
+
+### WS8 – Flächenart je Raum (Vorschlag für Wohn-/Nutzfläche)
+
+| `livingArea.use` | `areaKind` in der Datei | `roomFactor`                  |
+| ---------------- | ----------------------- | ----------------------------- |
+| `living`         | `living`                | 1                             |
+| `unheated`       | `living`                | 0,5                           |
+| `outdoor`        | `living`                | `outdoorShare` (Vorgabe 0,25) |
+| `none`           | `usable`                | 1                             |
+| fehlt            | `living`                | 1                             |
+
+- Ein Raum mit `areaKind: "usable"` hat in der vereinfachten Liste trotzdem Schraffurabzüge.
+  Im Druck heißt das Ergebnis dann „Nutzfläche“ (Entwurf: Abstellraum DG).
+- Ein drittes `areaKind: "none"` (weder noch, z. B. Schacht) ist im Format vorgesehen, die CAD
+  erzeugt es noch nicht.
+
+### WS9 – Dokumentation, Beispieldatei, Prüfschema
+
+1. Dieses Dokument wird bei jedem PR fortgeschrieben (Stand je WS, Prüfung, Grenzen) wie
+   docs/RAUMLISTE.md.
+2. `docs/fixtures/woflv/musterberechnung.woflv.json`: die Musterberechnung aus dem Entwurf
+   (Zahlen in § 4). Sie wird von einem Test aus einem Testprojekt erzeugt und Byte für Byte
+   verglichen. So bleibt die Beispieldatei immer richtig.
+3. `docs/fixtures/woflv/woflv-export.schema.json`: JSON Schema (Draft 2020-12), aus dem
+   Zod-Schema erzeugt oder von Hand gepflegt und im Test gegen das Zod-Schema geprüft. Das
+   WoFlV-Programm bekommt genau diese beiden Dateien.
+4. Nach jedem Merge die üblichen Stellen: Masterplan-Kopf, `docs/STATUSPROTOKOLL.md`,
+   `docs/STATUS_ANFORDERUNGEN.md`, `ZWISCHENSTAND.md`, `AUFGABENLISTE.md` (L64–L72).
+
+---
+
+## 3. Dateiformat `.woflv.json`, Version 1
+
+```jsonc
+{
+  "format": "novikov.woflv",            // fest
+  "version": 1,                         // ganze Zahl; neue Pflichtfelder = neue Version
+  "generator": { "app": "NOVIKOV CAD", "appVersion": "…", "projectSchema": 75 },
+  "exportedAt": "2026-12-04T10:00:00Z",
+  "calculation": "woflv",               // "woflv" (Höhenlinien) | "simple" (Schraffuren)
+  "project": {
+    "name": "…", "address": "…", "client": "…", "author": "…",
+    "surveyKind": "onSite",             // "onSite" | "fromPlans", optional
+    "surveyDate": "2026-12-01"          // optional
+  },
+  "floors": [
+    { "id": "…", "name": "Kellergeschoss", "order": 0, "elevation": -2.6 }
+  ],
+  "rooms": [
+    {
+      "id": "…",                        // stabile Element-ID der CAD (für späteren Abgleich)
+      "number": "R-004",
+      "name": "Wohnen / Essen",
+      "floorId": "…",
+      "included": true,
+      "problem": null,                  // Text, wenn included = false
+      "areaKind": "living",             // "living" | "usable" | "none"
+      "roomFactor": 1,
+      "frameAngleDeg": 0,
+      "outline": [[0, 0], [4.385, 0], …],   // Meter, Rechenrahmen
+      "parts": [
+        { "index": 1, "shape": "rect", "a": 4.385, "b": 3.4, "area": 14.909,
+          "polygon": [[0, 1.9], [4.385, 1.9], [4.385, 5.3], [0, 5.3]] }
+      ],
+      "netArea": 18.899,                // Summe der Teilflächen (gerundete Zeilen)
+      "roundingCorrection": 0.0,
+      "deductions": [
+        { "letter": "A", "kind": "chimney", "label": "Schornstein",
+          "percent": 100, "area": 0.225, "deducted": 0.225,
+          "pieces": [ { "index": 1, "shape": "rect", "a": 0.5, "b": 0.45, "area": 0.225,
+                        "polygon": [[…]] } ] },
+        { "letter": "C", "kind": "height_below_1", "label": "Höhe unter 1 m",
+          "percent": 100, "area": 1.7483, "deducted": 1.7483,
+          "pieces": [ { "index": 1, … }, { "index": 2, … } ] }
+      ],
+      "deductionSum": 3.7273,
+      "result": 15.1718,                // Gegenprobe; das WoFlV-Programm rechnet selbst
+      "notes": [ "…" ]                  // Hinweise der CAD zum Raum (z. B. Teil ohne Decke)
+    }
+  ],
+  "totals": { "living": 38.95, "usable": 43.5 }   // Gegenprobe
+}
+```
+
+Regeln:
+
+- `kind` der Abzüge: `chimney | lining | niche | stair | height_1_2 | height_below_1 | other |
+room_share | correction`. Unbekannte Werte liest das WoFlV-Programm als `other`.
+- `label` ist immer gesetzt (Anzeige in der Tabelle). Vorgaben: Schornstein, Vormauerung,
+  Nische, Treppe, Höhe 1–2 m, Höhe unter 1 m, Schraffurabzug, Raumanteil, Korrektur.
+- Polygone: Liste von `[x, y]`, gegen den Uhrzeigersinn, nicht geschlossen (letzter Punkt ≠
+  erster), mindestens 3 Punkte.
+- Zusätzliche Felder in späteren Versionen dürfen von älteren Lesern ignoriert werden.
+
+---
+
+## 4. Musterberechnung (Abnahmewerte aus dem Entwurf)
+
+Das Testprojekt der Beispieldatei (WS9) muss genau diese Zahlen ergeben (vereinfachte Liste,
+Abzüge über Schraffuren mit Art):
+
+| Geschoss | Raum                     | Teilflächen                          | Abzüge                                                                                                               | Ergebnis |
+| -------- | ------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | -------- |
+| KG       | R-001 Keller (Nutz)      | 4,60 × 3,88; 1,49 × 2,05 → 20,90     | A Schornstein 0,50 × 0,40 = 0,20 (100 %)                                                                             | 20,70    |
+| EG       | R-002 Wohnen (Wohn)      | 5,20 × 4,10; 1,20 × 4,10 / 2 → 23,78 | keine                                                                                                                | 23,78    |
+| EG       | R-003 Garage (Nutz)      | 3,00 × 6,00 → 18,00                  | keine                                                                                                                | 18,00    |
+| DG       | R-004 Wohnen / Essen     | 4,385 × 3,40; 2,10 × 1,90 → 18,90    | A Schornstein 0,50 × 0,45 (100 %); B 1–2 m 4,385 × 0,80 (50 %); C unter 1 m C₁ 1,20 × 0,45 + C₂ 2,685 × 0,45 (100 %) | 15,17    |
+| DG       | R-005 Abstellraum (Nutz) | 2,40 × 2,10 → 5,04                   | A Vormauerung 1,20 × 0,20 = 0,24 (100 %)                                                                             | 4,80     |
+
+Summen: Wohnfläche 38,95 m² (KG 0,00 · EG 23,78 · DG 15,17), Nutzfläche 43,50 m² (KG 20,70 · EG
+18,00 · DG 4,80).
+
+---
+
+## 5. Prüfung je PR (Mindestumfang)
+
+- Unit-Tests wie bei WS1–WS8 genannt, neue Testdateien in `package.json` → `testFiles`.
+- Volle Suite (`timeout 400 npm test`), Typprüfung (`tsc --noEmit -p .` und
+  `-p benchmarks/tsconfig.json`), Prettier, Prüfsumme der Geometrie unverändert.
+- Ab WS5: Testskript `scripts/check-woflv-export.mjs <Datei>` prüft eine Datei gegen das
+  Schema und meldet Summenabweichungen (Teilflächen ↔ `netArea`, Abzüge ↔ `deductionSum`,
+  Räume ↔ `totals`).
+- Ab WS6: Abnahme im Browser mit dem Testprojekt aus § 4 und einem echten Projekt des
+  Nutzers; Ergebnis in diesem Dokument festhalten.
+
+## 6. Nicht Teil der CAD-Aufgaben
+
+Diese Punkte liegen im WoFlV-Programm und werden dort geplant:
+
+- Import der `.woflv.json` neben dem Excel-Import, Abgleich mit vorhandenen Räumen;
+- eigene Nachrechnung und Hinweis bei Abweichung;
+- Anrechnungsfaktor je Teilfläche (Spalte „Anrechnung“ in der Tabelle Netto-Grundfläche,
+  Entwurf 04.12.2026): wird im WoFlV-Programm gewählt; die CAD liefert dafür keinen Wert;
+- Skizzen zeichnen (Bemaßung, Schraffurfarben je `kind`, Buchstaben, Teilnummern);
+- Drucklayout nach Entwurf, Seitenumbruch (ein Raum wird nie geteilt, Geschossband mit
+  „Fortsetzung“), Zusammenfassung mit Räumen;
+- Einstellungen: Liste der Abzugsarten mit Vorgabefaktor, Vorbemerkungen Aufmaß/Pläne.
+
+## 7. Grenzen und offene Punkte
+
+- Räume sind weiter keiner Wohnung zugeordnet. Die Datei gilt für das ganze Projekt. Eine
+  spätere Version kann `units` (Wohnungen) ergänzen.
+- Trapez mit zwei schrägen Kanten (Grenze R1): Die Teilflächen stimmen in der Fläche, ihre Maße
+  sind aber keine Wandmaße. Die Skizze zeigt das ehrlich als Rechteck plus Dreieck.
+- Höhenzone mit Loch (Gaube) ergibt mehrere Teile: In der Datei sind das mehrere `pieces`, im
+  Druck C₁, C₂, C₃ …
+- `frameAngleDeg`: Die Skizze ist im Rechenrahmen gezeichnet, nicht genordet (Nutzerentscheidung
+  im Entwurf: Hinweis „genordet“ entfernt).
+
+## 8. Stand der Umsetzung
+
+### WS1 – Teilflächen mit Lage und Form (umgesetzt)
+
+- `AreaPart` hat jetzt `shape` („rect“ | „triangle“), `polygon` (Ecken im Rechenrahmen, gegen
+  den Uhrzeigersinn; `null` bei einer Zeile ohne Form, etwa einem eingetragenen Zuschlag) und
+  `index` (1, 2 … je Block). Ein Dreieck beginnt mit seiner rechtwinkligen Ecke; seine Katheten
+  sind die Maße der Zeile.
+- `RoomAreaSheet` hat `frame: { angleDeg, origin }` und `outline` (Umriss im Rahmen).
+  `roomFrame(points)` und `toFrame(frame, p)` in `area-rules/area-sheet.ts`.
+- **Winkel des Rahmens:** `outlineParts` schneidet entlang oder quer, je nachdem, was weniger
+  Zeilen gibt. Beide Schnitte liegen in einem Rahmen achsparallel, der um Vielfache von 90° davon
+  abweicht. Ausgegeben wird deshalb der Winkel **zwischen −45° und 45°**: Die Skizze steht so nah
+  wie möglich wie im Plan.
+- **Abzüge** tragen ihre Teile schon jetzt mit Polygon im Rahmen des Raums (Grundlage für WS2;
+  Buchstaben, Art und Teilnummern folgen dort).
+- Zeilen, Maße, Reihenfolge, Summen, Excel-Datei und Prüfsumme der Geometrie sind unverändert.
+
+**Prüfung:** `area-rules/area-parts.test.ts` (4 Tests): Rechteck, L, U, schräge Wand, zwei
+schräge Wände, Dreieck, Keller mit Erker, gedrehtes Gebäude. Die Polygone liegen im Umriss,
+überdecken ihn ohne Lücke und Überlappung (Toleranz 1e-6 m²), jedes so groß wie seine Zeile,
+gegen den Uhrzeigersinn. Rechtecke liegen achsparallel, Dreiecke beginnen am rechten Winkel.
+Gedreht um 30° und −20° gibt es dieselben Polygone wie ungedreht; 90° und 135° den Winkel 0°
+bzw. −45°. Abzug einer Schraffur im gedrehten Raum liegt im Rahmen an der richtigen Stelle.
+Insgesamt 1951 Tests. Keine Abnahme im Browser: WS1 ändert nichts an der Oberfläche.
+
+**Grenzen WS1:**
+
+- Bei einem Abschnitt mit zwei schrägen Kanten ist das „Rechteck“ als Polygon ein
+  Parallelogramm gleicher Fläche (Grenze aus R1: Die Maße sind dort keine Wandmaße).
+- Teile eines Abzugs sind in ihrem eigenen Rahmen geschnitten und dann in den Rahmen des Raums
+  gedreht; liegt der Abzug schräg zum Raum, sind seine Rechtecke in der Skizze schräg.

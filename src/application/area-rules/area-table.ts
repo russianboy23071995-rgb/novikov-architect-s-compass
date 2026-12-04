@@ -57,7 +57,7 @@ export const READABLE_NUMBER = /^(?:[RE]-\d+|\d{1,4})$/i;
 /** 7.1615 → „7,1615“: four decimals with a comma, as text. */
 export const figure = (value: number) => value.toFixed(4).replace(".", ",");
 /** A line as the sheet states it: „4,0000 * 5,0000“, „2,0000 * 1,5000 / 2“. */
-export const partLine = (part: AreaPart) =>
+export const partLine = (part: Pick<AreaPart, "a" | "b" | "half" | "area">) =>
   `${figure(part.a)} * ${figure(part.b)}${part.half ? " / 2" : ""}`;
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
 
