@@ -100,7 +100,7 @@ import {
 import { validateSimplePolygon } from "@/geometry/polygons/simple-polygon";
 import { closedContour } from "@/application/direct-edit/contour";
 import { pointsCompatible } from "@/geometry/tolerances/model";
-import type { Hatch } from "@/domain/elements/hatch/model";
+import { hatchDeductionHint, type Hatch } from "@/domain/elements/hatch/model";
 import { assemblyLibraryOf } from "@/rendering/viewport/wall-layers";
 import { isLayerVisible } from "@/application/layers/visibility";
 import { lockedReferenceAt } from "@/rendering/viewport/image-reference";
@@ -1004,6 +1004,16 @@ export function BimPlan({
     [project, visibility],
   );
   const handles: { point: Point; index: number; label: string; axis?: boolean }[] = [];
+  // A hatch that takes area off rooms says so while it is selected, above its upper left corner
+  // (docs/WOFLV_SCHNITTSTELLE.md, WS3).
+  const deductionHatch =
+    selection?.kind === "hatch"
+      ? storeyOf(project).hatches.find((h) => h.id === selection.id && h.areaDeduction)
+      : undefined;
+  const deductionCorner = deductionHatch?.points.reduce(
+    (corner, p) => ({ x: Math.min(corner.x, p.x), y: Math.max(corner.y, p.y) }),
+    { x: Infinity, y: -Infinity },
+  );
   if (selection?.kind === "wall") {
     const wall = storeyOf(project).walls.find((item) => item.id === selection.id);
     if (wall)
@@ -2768,6 +2778,19 @@ export function BimPlan({
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
           />
+        )}
+        {deductionHatch?.areaDeduction && deductionCorner && (
+          <text
+            role="note"
+            aria-label="Hinweis Abzug"
+            x={deductionCorner.x}
+            y={-deductionCorner.y - 8 / camera.pixelsPerMetre}
+            fontSize={12 / camera.pixelsPerMetre}
+            fill="#b45309"
+            pointerEvents="none"
+          >
+            {hatchDeductionHint(deductionHatch.areaDeduction)}
+          </text>
         )}
         {overlapHint && !editError && hintPoint && (
           <text

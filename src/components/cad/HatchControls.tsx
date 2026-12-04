@@ -8,7 +8,13 @@ import { useHatchPatterns } from "./useHatchPatterns";
 import type { HatchPatternDefinition } from "@/domain/elements/hatch/pattern";
 import { useState } from "react";
 import { previewHatch } from "@/application/hatches/actions";
-import { HATCH_DEDUCTION, type Hatch } from "@/domain/elements/hatch/model";
+import {
+  HATCH_DEDUCTION,
+  HATCH_DEDUCTION_KINDS,
+  HATCH_DEDUCTION_LABEL,
+  type Hatch,
+  type HatchDeductionKind,
+} from "@/domain/elements/hatch/model";
 import type { Project } from "@/domain/project/schema";
 import type { Selection } from "./bim-view";
 
@@ -91,7 +97,11 @@ export function HatchInspector({
           );
           setError("");
         } catch (error) {
-          setError((error as Error).message);
+          // A refused value names what is wrong, not the whole report of the check.
+          const issues = (error as { issues?: { message: string }[] }).issues;
+          setError(
+            issues?.length ? issues.map((i) => i.message).join(" ") : (error as Error).message,
+          );
         }
       }}
     >
@@ -304,7 +314,9 @@ export function HatchSizeFields({
 
 /**
  * „Abziehen von Raumfläche“ (docs/RAUMLISTE.md, R6): the hatch takes its share off every room it
- * covers in the simplified room list. Absent = no deduction.
+ * covers in the simplified room list. Absent = no deduction. With its kind and label
+ * (docs/WOFLV_SCHNITTSTELLE.md, WS3): choosing a kind sets the share to the one of the kind,
+ * which stays free to change.
  */
 export function HatchDeductionFields({
   value,
@@ -328,6 +340,49 @@ export function HatchDeductionFields({
       </label>
       {value && (
         <label>
+          Abzugsart
+          <select
+            aria-label="Abzugsart"
+            className="block h-8 rounded border bg-background px-1"
+            value={value.kind ?? ""}
+            onChange={(e) => {
+              const kind = (e.target.value || undefined) as HatchDeductionKind | undefined;
+              const { kind: _kind, ...rest } = value;
+              const preset = HATCH_DEDUCTION_KINDS.find((k) => k.id === kind);
+              onChange({
+                ...rest,
+                ...(kind ? { kind } : {}),
+                percent: preset?.percent ?? rest.percent,
+              });
+            }}
+          >
+            <option value="">{HATCH_DEDUCTION_LABEL}</option>
+            {HATCH_DEDUCTION_KINDS.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {value && (
+        <label>
+          Bezeichnung
+          <input
+            aria-label="Bezeichnung des Abzugs"
+            className="block h-8 w-36 rounded border bg-background px-2"
+            placeholder={value.kind === "other" ? "nötig" : "frei"}
+            aria-invalid={value.kind === "other" && !value.label}
+            value={value.label ?? ""}
+            onChange={(e) => {
+              const { label: _label, ...rest } = value;
+              onChange(e.target.value.trim() ? { ...rest, label: e.target.value } : rest);
+            }}
+          />
+        </label>
+      )}
+      {value && (
+        <label>
           Abzugsfaktor %
           <input
             aria-label="Abzugsfaktor in Prozent"
@@ -337,7 +392,7 @@ export function HatchDeductionFields({
             step="1"
             className="block h-8 w-20 rounded border bg-background px-2"
             value={Number.isFinite(value.percent) ? value.percent : ""}
-            onChange={(e) => onChange({ percent: e.target.valueAsNumber })}
+            onChange={(e) => onChange({ ...value, percent: e.target.valueAsNumber })}
           />
         </label>
       )}

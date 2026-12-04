@@ -94,14 +94,66 @@ export const hatchPatternApplicationSchema = z.union([
 ]);
 /** Share of the covered room area a hatch takes off, in percent (docs/RAUMLISTE.md, R6). */
 export const HATCH_DEDUCTION = { min: 1, max: 100, initial: 100 } as const;
+/**
+ * What a hatch takes off (docs/WOFLV_SCHNITTSTELLE.md, WS3, schema 75): its name in the list, its
+ * short name in a schedule and the share it starts with. Absent kind = „Schraffurabzug“.
+ */
+export const HATCH_DEDUCTION_KINDS = [
+  { id: "chimney", name: "Schornstein, Pfeiler, Säule", short: "Schornstein", percent: 100 },
+  { id: "lining", name: "Vormauerung, Verkleidung", short: "Vormauerung", percent: 100 },
+  { id: "niche", name: "Tür- oder Fensternische", short: "Nische", percent: 100 },
+  { id: "stair", name: "Treppe (mehr als drei Steigungen)", short: "Treppe", percent: 100 },
+  { id: "height_1_2", name: "Raumhöhe 1 m bis unter 2 m", short: "Höhe 1–2 m", percent: 50 },
+  { id: "height_below_1", name: "Raumhöhe unter 1 m", short: "Höhe unter 1 m", percent: 100 },
+  { id: "other", name: "Sonstige (mit Bezeichnung)", short: "Sonstiger Abzug", percent: 100 },
+] as const;
+export type HatchDeductionKind = (typeof HATCH_DEDUCTION_KINDS)[number]["id"];
+/** The name of a deduction without a kind of its own (files before schema 75). */
+export const HATCH_DEDUCTION_LABEL = "Schraffurabzug";
+const HATCH_DEDUCTION_KIND_IDS = HATCH_DEDUCTION_KINDS.map((k) => k.id) as [
+  HatchDeductionKind,
+  ...HatchDeductionKind[],
+];
 export const hatchAreaDeductionSchema = z
-  .object({ percent: z.number().finite().min(HATCH_DEDUCTION.min).max(HATCH_DEDUCTION.max) })
-  .strict();
+  .object({
+    percent: z.number().finite().min(HATCH_DEDUCTION.min).max(HATCH_DEDUCTION.max),
+    kind: z.enum(HATCH_DEDUCTION_KIND_IDS).optional(),
+    label: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.kind === "other" && !value.label)
+      context.addIssue({
+        code: "custom",
+        path: ["label"],
+        message: "Ein sonstiger Abzug braucht eine Bezeichnung.",
+      });
+  });
+/** The note on a selected deducting hatch: „Abzug · Schornstein · 100 %“. */
+export function hatchDeductionHint(value: {
+  percent: number;
+  kind?: HatchDeductionKind | undefined;
+  label?: string | undefined;
+}): string {
+  return `Abzug · ${hatchDeductionLabel(value)} · ${value.percent.toLocaleString("de-DE")} %`;
+}
+/** How a deduction is named in the room list: its own label, else the short name of its kind. */
+export function hatchDeductionLabel(value: {
+  kind?: HatchDeductionKind | undefined;
+  label?: string | undefined;
+}): string {
+  return (
+    value.label ??
+    HATCH_DEDUCTION_KINDS.find((k) => k.id === value.kind)?.short ??
+    HATCH_DEDUCTION_LABEL
+  );
+}
 const currentHatchObject = hatchBaseSchema.extend({
   background: paintSchema,
   contour: paintSchema,
   pattern: hatchPatternApplicationSchema.nullable().optional(),
   // Schema 74: „Abziehen von Raumfläche“ for the simplified room list; absent = no deduction.
+  // Schema 75: with its kind and label (docs/WOFLV_SCHNITTSTELLE.md, WS3).
   areaDeduction: hatchAreaDeductionSchema.optional(),
 });
 export const hatchV18Schema = currentHatchObject.superRefine(validateContour);

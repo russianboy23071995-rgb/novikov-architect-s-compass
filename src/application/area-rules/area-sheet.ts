@@ -2,6 +2,7 @@ import { OUTDOOR_SHARE, roomArea, type Room } from "../../domain/elements/room/m
 import { roomHeightField, type CeilingSource } from "../../domain/elements/room/heights.ts";
 import { overlapPieces, ringArea, subtractPieces } from "../../geometry/polygons/overlap.ts";
 import type { Point2 } from "../../geometry/primitives/point.ts";
+import { hatchDeductionLabel, type HatchDeductionKind } from "../../domain/elements/hatch/model.ts";
 import { areaUseOf, type AreaBlocker } from "./woflv.ts";
 
 /**
@@ -541,7 +542,13 @@ export function roomAreaSheet(
 }
 
 /** A hatch marked „Abziehen von Raumfläche“ with its share in percent (R6). */
-export type DeductionHatch = { points: readonly Point2[]; percent: number };
+export type DeductionHatch = {
+  points: readonly Point2[];
+  percent: number;
+  /** What it takes off (WS3); absent = „other“ named „Schraffurabzug“. */
+  kind?: HatchDeductionKind | undefined;
+  label?: string | undefined;
+};
 
 /**
  * The simplified schedule of one room (docs/RAUMLISTE.md, R6): its plan area, and off it what
@@ -568,10 +575,9 @@ export function roomSimpleSheet(
     const total = sumOf(lines);
     deductions.push({
       letter: deductionLetter(deductions.length),
-      // The kind of a hatch follows with WS3.
-      kind: "other",
+      kind: hatch.kind ?? "other",
       area: total,
-      label: "Schraffur",
+      label: hatchDeductionLabel(hatch),
       rule: "gekennzeichnet",
       parts: lines,
       percent: hatch.percent,

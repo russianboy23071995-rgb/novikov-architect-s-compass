@@ -76,6 +76,7 @@ import {
   projectV71Schema,
   projectV72Schema,
   projectV73Schema,
+  projectV74Schema,
 } from "../../domain/project/schema.ts";
 import { withOpeningMarks } from "../../domain/elements/wall/opening-marks.ts";
 import { withStoreyBindings } from "../../domain/elements/wall/height-binding.ts";
@@ -294,6 +295,14 @@ export function migrateProjectData(value: unknown): Project {
   if (value.schemaVersion === 36)
     return migrateProjectData(
       withColumnLayer(withoutBoundHeights({ ...projectV36Schema.parse(value), schemaVersion: 37 })),
+    );
+  // Schema 74 hatch deductions have no kind (docs/WOFLV_SCHNITTSTELLE.md, WS3).
+  if (value.schemaVersion === 74)
+    return validateProject(
+      withoutBoundHeights({
+        ...projectV74Schema.parse(value),
+        schemaVersion: PROJECT_SCHEMA_VERSION,
+      }),
     );
   // Schema 73 hatches take nothing off a room area (docs/RAUMLISTE.md, R6).
   if (value.schemaVersion === 73)

@@ -19,7 +19,7 @@ Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen un
 gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
 liefern muss.
 
-Status: **WS1, WS2 und WS4 umgesetzt** (Abschnitt 8); WS3, WS5–WS9 geplant. Vor der Umsetzung gilt wie immer die
+Status: **WS1 bis WS4 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS5–WS9 geplant. Vor der Umsetzung gilt wie immer die
 Änderungskarte (Masterplan §9).
 
 ---
@@ -415,3 +415,46 @@ keine Überlappung; Schraffur über zwei Räumen, jeder Raum sein Stück in sein
 überlappende Schraffuren ohne Überlappung der Polygone; U-Raum mit einem Abzug aus zwei Teilen;
 Art je Quelle (Treppe, sonstige Sperrfläche, Eingabe, Terrasse). Insgesamt 1956 Tests. Keine
 Abnahme im Browser: keine Änderung an der Oberfläche.
+
+### WS3 – Abzugsart an der Schraffur, Schema 75 (umgesetzt, PR760)
+
+- `areaDeduction` der Schraffur: `{ percent, kind?, label? }`. Arten in
+  `HATCH_DEDUCTION_KINDS` (Domäne) mit Name, Kurzname und Vorgabefaktor: Schornstein (100 %),
+  Vormauerung (100 %), Nische (100 %), Treppe (100 %), Höhe 1–2 m (50 %), Höhe unter 1 m
+  (100 %), Sonstige (100 %, **Bezeichnung nötig**). Ohne Art heißt der Abzug „Schraffurabzug“
+  (Dateien vor Schema 75).
+- **Projektformat Schema 75.** Schema 74 wird unverändert gelesen (`projectV74Schema`).
+  Ein Programm mit Schema 74 kann Dateien dieses Stands nicht öffnen.
+- **WS7 im selben Schema:** Die Projektangaben kennen `surveyKind` („onSite“ | „fromPlans“) und
+  `surveyDate` (JJJJ-MM-TT). Bedienfelder dafür folgen mit WS7.
+- Bedienung (`HatchDeductionFields`, im Werkzeug und in den Eigenschaften): Auswahl „Abzugsart“,
+  Feld „Bezeichnung“ (ersetzt in der Liste den Kurznamen der Art), Faktor. Wechsel der Art setzt
+  den Faktor auf ihren Vorgabewert, danach frei änderbar. Fehlt bei „Sonstige“ die Bezeichnung,
+  ist das Feld markiert und die Eigenschaften melden „Ein sonstiger Abzug braucht eine
+  Bezeichnung.“ (vorher kam die Meldung der Prüfung als rohes JSON).
+- **Im Plan:** Eine gewählte abziehende Schraffur zeigt über ihrer linken oberen Ecke den Hinweis
+  „Abzug · Schornstein · 100 %“.
+- Raumliste (vereinfacht): Kopf je Block „Abzug A: Schornstein (gekennzeichnet)“; Art im
+  Rechenkern (`kind`). Die Excel-Datei bleibt wie gehabt bei „Schraffurabzug“ je Block.
+- Befehlsschicht: Art und Bezeichnung laufen über dieselbe geprüfte Aktion wie der Faktor
+  (`previewHatch` „update“), ein Rückgängig-Schritt. Einen MCP-Befehl für Schraffuren gibt es
+  nicht; daran ändert WS3 nichts.
+
+**Prüfung:** `area-rules/hatch-kind.test.ts` (4 Tests): Arten und Vorgaben, Namen und Hinweis;
+Liste mit A Schornstein, B ohne Art, C mit eigener Bezeichnung, Fläche 16,3; setzen, ändern,
+„Sonstige“ ohne Bezeichnung / unbekannte Art / leere Bezeichnung abgewiesen, Pipette, entfernen;
+Schema 75 speichern und lesen, Schema 74 lesen, Aufmaßdatum in anderer Form abgewiesen.
+Insgesamt 1960 Tests.
+
+**Abnahme im Browser (04.12.2026):** Testprojekt mit zwei Räumen, Schornstein 0,5 × 0,4 m und
+einem Streifen 1 × 5 m ohne Art. Streifen gewählt: Felder Abzugsart, Bezeichnung, Faktor
+sichtbar. Art „Raumhöhe 1–2 m“ → Faktor 50, Hinweis im Plan „Abzug · Höhe 1–2 m · 50 %“.
+„Nische“ → 100. „Sonstige“ ohne Bezeichnung → Feld markiert, Meldung lesbar. Bezeichnung
+„Kaminzug Küche“, Faktor 80 → Hinweis „Abzug · Kaminzug Küche · 80 %“. Raumliste (vereinfacht):
+„Abzug A: Schornstein“ 0,2000, „Abzug B: Kaminzug Küche“ 5,0000 zu 80 % = 4,0000, Raum
+15,8000 m². Keine Fehler in der Konsole. Speichern und Laden nur im Test geprüft, nicht im
+Browser.
+
+**Grenzen WS3:** Der Hinweis im Plan steht nur bei gewählter Schraffur; die Schraffur selbst
+behält die Farbe des Nutzers. Das Feld „Bezeichnung“ übernimmt erst beim Verlassen oder mit
+Enter, wie die anderen Textfelder der Eigenschaften.
