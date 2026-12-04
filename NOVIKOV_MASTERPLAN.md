@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** WoFlV-Schnittstelle WS1 (PR758): Teilflächen mit Form und Ecken im Rahmen des Raums
-- **Aktiver Einzelauftrag:** WoFlV-Schnittstelle: die CAD schreibt eine Datei .woflv.json mit Form der Räume und Art der Abzüge für die Raumkarten des WoFlV-Programms (Nutzerauftrag 04.12.2026, docs/WOFLV_SCHNITTSTELLE.md, WS1–WS9). WS1 Teilflächen mit Lage und Form (PR758) erledigt. Vorher erledigt: Raumliste R1–R6 (PR751–757, docs/RAUMLISTE.md).
-- **Nächster Auftrag:** WS2 Abzüge mit Polygonen, Buchstaben A, B, C und Teilen C₁, C₂; danach WS3 Abzugsart an der Schraffur (Schema 75) bis WS9. Offen daneben: PR-B4 und Phase 4, Räume Wohnungen zuordnen, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** WoFlV-Schnittstelle WS1 (PR758) und WS2 mit WS4 (PR759): Teilflächen und Abzüge mit Form, Ecken, Buchstaben und Art
+- **Aktiver Einzelauftrag:** WoFlV-Schnittstelle: die CAD schreibt eine Datei .woflv.json mit Form der Räume und Art der Abzüge für die Raumkarten des WoFlV-Programms (Nutzerauftrag 04.12.2026, docs/WOFLV_SCHNITTSTELLE.md, WS1–WS9). WS1 Teilflächen mit Lage und Form (PR758) und WS2 mit WS4 Abzüge mit Buchstaben, Art und Fläche (PR759) erledigt. Vorher erledigt: Raumliste R1–R6 (PR751–757, docs/RAUMLISTE.md).
+- **Nächster Auftrag:** WS3 Abzugsart an der Schraffur (Schema 75) bis WS9. Offen daneben: PR-B4 und Phase 4, Räume Wohnungen zuordnen, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 04.12.2026, main nach PR758. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 04.12.2026, main nach PR759. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** WoFlV-Schnittstelle .woflv.json (docs/WOFLV_SCHNITTSTELLE.md; WS1 mit PR758 erledigt, WS2–WS9 offen). Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** WoFlV-Schnittstelle .woflv.json (docs/WOFLV_SCHNITTSTELLE.md; WS1 mit PR758, WS2 und WS4 mit PR759 erledigt, WS3 und WS5–WS9 offen). Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

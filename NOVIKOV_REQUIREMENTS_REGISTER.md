@@ -1,6 +1,6 @@
 # NOVIKOV CAD – zentrales Anforderungsregister
 
-Geprüfte Code-Basis: 04.12.2026, main nach PR758. **Gültiger Ist-Stand jeder Kennung: `docs/STATUS_ANFORDERUNGEN.md`.** Die „Stand“-Zeilen unten sind älter und oft zu niedrig; bei Widerspruch gilt die Statustabelle. Frühere Prüfstände, Quelleninventar (§7) und erledigte Detailverträge: `docs/archiv/REGISTER_ARCHIV.md`.
+Geprüfte Code-Basis: 04.12.2026, main nach PR759. **Gültiger Ist-Stand jeder Kennung: `docs/STATUS_ANFORDERUNGEN.md`.** Die „Stand“-Zeilen unten sind älter und oft zu niedrig; bei Widerspruch gilt die Statustabelle. Frühere Prüfstände, Quelleninventar (§7) und erledigte Detailverträge: `docs/archiv/REGISTER_ARCHIV.md`.
 
 Dieses Register gehört zum NOVIKOV_MASTERPLAN.md. Es erhält alte Kennungen und detaillierte Inhalte. Aktuelle Statuszeilen oben und der Masterplan sind maßgeblich. Die gekennzeichneten Quellenkapseln weiter unten bewahren Detailanforderungen und historische Nachweise; dort genannte alte „nächste Aufgaben“, Schemaversionen und offene Entscheidungen sind niemals allein ein neuer Auftrag. Der aktuelle Code-/PR-Abgleich im Masterplan hat Vorrang. Unbekannt ist nicht implementiert.
 
