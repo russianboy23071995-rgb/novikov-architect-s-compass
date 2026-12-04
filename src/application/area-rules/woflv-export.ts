@@ -18,6 +18,8 @@ import { areaUseOf } from "./woflv.ts";
 
 export const WOFLV_FORMAT = "novikov.woflv";
 export const WOFLV_FORMAT_VERSION = 1;
+/** The program has no version number yet (package.json carries none); the file says so. */
+export const NOVIKOV_APP_VERSION = "0.0.0";
 
 /** Four decimals as a number; never „-0“. */
 const round4 = (value: number) => Math.round(value * 10000) / 10000 + 0;

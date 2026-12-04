@@ -149,9 +149,14 @@ export function roomAreaTable(project: Project, mode: AreaTableMode = "woflv"): 
 
 /**
  * File name the export proposes (R3). The reader takes the name of the file as the address of
- * the object, so the address of the project comes first, then its name.
+ * the object, so the address of the project comes first, then its name. The simplified list adds
+ * „ (vereinfacht)“, the file for the WoFlV program ends in „.woflv.json“
+ * (docs/WOFLV_SCHNITTSTELLE.md, WS6).
  */
-export function areaTableFileName(project: Project): string {
+export function areaTableFileName(
+  project: Project,
+  options: { mode?: AreaTableMode; extension?: ".xlsx" | ".woflv.json" } = {},
+): string {
   const info = project.projectInfo;
   const base = (info?.address ?? info?.name ?? "")
     // Characters a file name on Windows cannot carry, and control characters.
@@ -160,7 +165,8 @@ export function areaTableFileName(project: Project): string {
     .trim()
     .slice(0, 120)
     .replace(/[. ]+$/, "");
-  return `${base || "NOVIKOV-Raumliste"}.xlsx`;
+  const simple = options.mode === "simple" ? " (vereinfacht)" : "";
+  return `${base || "NOVIKOV-Raumliste"}${simple}${options.extension ?? ".xlsx"}`;
 }
 
 /** Column widths of the template, in characters. */

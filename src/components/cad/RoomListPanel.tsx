@@ -15,6 +15,11 @@ import {
 import type { AreaPart } from "@/application/area-rules/area-sheet";
 import { writeXlsx } from "@/interop/xlsx/writer";
 import { browserBytesDownload, browserTextDownload } from "@/interop/project-file/browser-download";
+import {
+  NOVIKOV_APP_VERSION,
+  roomWoflvExport,
+  serializeWoflvExport,
+} from "@/application/area-rules/woflv-export";
 
 const m2 = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -253,7 +258,7 @@ export function RoomList({
     <section aria-label={title} className="flex h-full min-h-0 flex-col gap-2 p-4 text-xs">
       <h2 className="text-sm font-semibold">{title}</h2>
       <>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-muted-foreground">
             {simple
               ? "Grundflächen der Räume. Abgezogen wird nur, was Schraffuren mit „Abziehen von Raumfläche“ im Raum überdecken, zum eingestellten Faktor. Höhen und Raumart zählen hier nicht."
@@ -300,20 +305,45 @@ export function RoomList({
             disabled={!listed}
             title={
               listed
-                ? `Speichert „${areaTableFileName(project)}“`
+                ? `Speichert „${areaTableFileName(project, { mode })}“`
                 : "Es gibt keinen Raum, der in die Excel-Datei kann."
             }
             onClick={() =>
               table &&
               browserBytesDownload(
                 writeXlsx({ name: "WoFlV", rows: table.rows, widths: AREA_TABLE_WIDTHS }),
-                areaTableFileName(project),
+                areaTableFileName(project, { mode }),
                 XLSX_TYPE,
               )
             }
             className="shrink-0 rounded border border-primary px-2 py-1 font-semibold hover:bg-muted disabled:opacity-50"
           >
             Excel für WoFlV exportieren
+          </button>
+          {/* The rooms with their shapes for the sketches of the WoFlV program (WS6). */}
+          <button
+            type="button"
+            disabled={!listed}
+            title={
+              listed
+                ? `Speichert „${areaTableFileName(project, { mode, extension: ".woflv.json" })}“`
+                : "Es gibt keinen Raum, der in die Datei kann."
+            }
+            onClick={() =>
+              browserTextDownload(
+                serializeWoflvExport(
+                  roomWoflvExport(project, mode, {
+                    exportedAt: new Date().toISOString(),
+                    appVersion: NOVIKOV_APP_VERSION,
+                  }),
+                ),
+                areaTableFileName(project, { mode, extension: ".woflv.json" }),
+                "application/json;charset=utf-8",
+              )
+            }
+            className="shrink-0 rounded border border-primary px-2 py-1 font-semibold hover:bg-muted disabled:opacity-50"
+          >
+            Für WoFlV exportieren (.json)
           </button>
         </div>
         {problems.length > 0 && (
@@ -323,8 +353,8 @@ export function RoomList({
           >
             <p className="font-semibold">
               {problems.length === 1
-                ? "1 Raum fehlt in der Excel-Datei, weil das WoFlV-Programm ihn nicht lesen könnte:"
-                : `${problems.length} Räume fehlen in der Excel-Datei, weil das WoFlV-Programm sie nicht lesen könnte:`}
+                ? "1 Raum fehlt in der Excel-Datei und zählt in der .json-Datei nicht mit, weil das WoFlV-Programm ihn nicht lesen könnte:"
+                : `${problems.length} Räume fehlen in der Excel-Datei und zählen in der .json-Datei nicht mit, weil das WoFlV-Programm sie nicht lesen könnte:`}
             </p>
             <ul>
               {problems.map((room) => (
