@@ -496,8 +496,8 @@ Browser: noch kein Knopf (WS6).
   „NOVIKOV-Raumliste“; die vereinfachte Liste hängt „ (vereinfacht)“ an, **auch bei der
   Excel-Datei** (behebt die Grenze aus R6). Beispiel: „Musterweg 3d, 22179 Hamburg
   (vereinfacht).woflv.json“.
-- Speichern wie beim Excel-Export über den Download des Browsers; in der Desktop-App fragt
-  Electron dabei nach dem Ort. Der Datei-Port der App (`saveAs`) ist für Projektdateien
+- Speichern wie beim Excel-Export über den Download des Browsers; in der Desktop-App gilt das
+  Download-Verhalten von Electron wie beim Excel-Export (in der App nicht geprüft). Der Datei-Port der App (`saveAs`) ist für Projektdateien
   gebaut (Titel, Liste der zuletzt geöffneten Dateien) und wird hier nicht benutzt.
 - Kein Undo-Schritt, keine Modelländerung. `exportedAt` ist die Zeit des Klicks.
 - **appVersion „0.0.0“:** Das Programm hat noch keine Versionsnummer (package.json hat kein Feld
