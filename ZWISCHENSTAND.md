@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR764 · 1972 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR765 · 1974 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Werkzeugeigenschaften in einer Zeile (PR764, docs/EIGENSCHAFTENLEISTE.md E6): bei Decke, Durchbruch, Dach, Raum und Schraffur stand vieles in einer abgeschnittenen zweiten Reihe; jetzt passt bei allen 19 Werkzeugen alles in die Leiste. Davor: PDF als 2D-Linien (PR763). Als Nächstes nach Go: Easter Egg, dann Installationsfenster. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Easter Egg (PR765, docs/EASTER_EGG.md): Stern rechts unten in der Statusleiste; eine zufällige Rasterkachel im Sichtfeld fällt mit Schatten, dahinter ein kleines Universum, nach etwa 4 s schließt sie sich; bei „Bewegung reduzieren“ nur Aus- und Einblenden. Davor: Werkzeugeigenschaften in einer Zeile (PR764). Als Nächstes nach Go: Installationsfenster. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 

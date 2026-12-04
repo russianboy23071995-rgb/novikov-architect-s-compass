@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** Werkzeugeigenschaften in einer Zeile
-- **Aktiver Einzelauftrag:** Werkzeugeigenschaften in einer Zeile: bei allen Werkzeugen steht alles in der 44-px-Leiste, nichts mehr in einer abgeschnittenen zweiten Reihe (Nutzerauftrag 04.12.2026, docs/EIGENSCHAFTENLEISTE.md E6, PR764, erledigt). Davor erledigt: PDF als 2D-Linien PV1–PV4 (PR763).
-- **Nächster Auftrag:** Easter Egg (Stern in der Statusleiste, fallende Rasterkachel mit Universum dahinter), danach Installationsfenster (eigenes Programmsymbol, Deutsch, Begrüßungsbild) — beide warten auf das Go des Nutzers. Offen daneben: WS9 und WS7 der WoFlV-Schnittstelle, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** Easter Egg
+- **Aktiver Einzelauftrag:** Easter Egg: Stern rechts unten in der Statusleiste, eine Rasterkachel fällt mit Schatten aus dem Grundriss, dahinter ein kleines Universum, nach etwa 4 s schließt sich die Lücke (Nutzerauftrag 04.12.2026, docs/EASTER_EGG.md EE1, PR765, erledigt). Davor erledigt: Werkzeugeigenschaften in einer Zeile (PR764).
+- **Nächster Auftrag:** Installationsfenster (eigenes Programmsymbol, Deutsch, Begrüßungs- und Kopfbild, neuer Build, Starttest, Screenshots) — wartet auf das Go des Nutzers. Offen daneben: WS9 und WS7 der WoFlV-Schnittstelle, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 04.12.2026, main nach PR764. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 04.12.2026, main nach PR765. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Werkzeugeigenschaften in einer Zeile (docs/EIGENSCHAFTENLEISTE.md E6, PR764 erledigt); als Nächstes Easter Egg und Installationsfenster nach Go. Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** Easter Egg (docs/EASTER_EGG.md EE1, PR765 erledigt); als Nächstes das Installationsfenster nach Go. Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
