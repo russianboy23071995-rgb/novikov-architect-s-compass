@@ -1,4 +1,5 @@
 import { segmentKey } from "../snapping/reference-selection.ts";
+import { roundSnapLength } from "../snapping/length-rounding.ts";
 import { isSheetSnapId } from "../snapping/sheet-frames.ts";
 import { completeLocalQuery } from "../snapping/local-sources.ts";
 import { DENSE_SEGMENT_LIMIT } from "../snapping/density.ts";
@@ -139,7 +140,13 @@ export function resolveToolSnap(
   policy: ToolSnapPolicy | null,
   cursor: Point2,
   context: Omit<SnapContext, "orthoOrigin" | "angleOrigin">,
-  options: { ortho: boolean; shift: boolean; featureSnap: boolean },
+  options: {
+    ortho: boolean;
+    shift: boolean;
+    featureSnap: boolean;
+    /** Rounding of the drawn length in metres (docs/ZAHLEN_RUNDUNG.md, ZR1); 0 or none: off. */
+    lengthStep?: number | null;
+  },
 ) {
   const active = context.activeReferences?.at(-1) ?? context.activeReference;
   const origin = policy?.origin?.point ?? null;
@@ -155,7 +162,11 @@ export function resolveToolSnap(
         ? (context.angleLockOrigin ?? origin ?? active?.point ?? null)
         : null,
   };
-  return (policy?.resolve ?? querySnap)(cursor, request);
+  return roundSnapLength(
+    (policy?.resolve ?? querySnap)(cursor, request),
+    origin,
+    options.lengthStep,
+  );
 }
 export type AnchoredSnapPolicy = ToolSnapPolicy & { origin: SnapReference };
 export function drawingSnapPolicy(origin: Point2, path?: readonly Point2[]): AnchoredSnapPolicy {

@@ -2,6 +2,18 @@ import { ColorField } from "./PenColors";
 import { FloatingPanel } from "./FloatingPanel";
 import { CUT_FILL_MODES, cutPaint, type CutFill } from "./cut-fill";
 import { Pictogram } from "./Pictogram";
+import { useNumberSettings } from "./useNumberSettings";
+import {
+  LENGTH_STEPS,
+  LENGTH_STEP_LABELS,
+  type LengthStep,
+} from "@/application/snapping/length-rounding";
+import {
+  LENGTH_DISPLAYS,
+  LENGTH_DISPLAY_LABELS,
+  formatLengthWithUnit,
+  type LengthDisplay,
+} from "@/application/measurement/length-format";
 import { PICTOGRAM_DUOTONE, PICTOGRAM_SCALE, type PictogramSettings } from "./pictogram-settings";
 
 export function CanvasDisplaySettings({
@@ -31,6 +43,7 @@ export function CanvasDisplaySettings({
   onShowRenovation: (show: boolean) => void;
 }) {
   const sample = cutPaint(cutFill);
+  const { numbers, setNumbers } = useNumberSettings();
   return (
     <FloatingPanel
       open={open}
@@ -40,6 +53,50 @@ export function CanvasDisplaySettings({
       height={640}
     >
       <div className="min-h-0 flex-1 overflow-auto space-y-4 p-4">
+        {/* docs/ZAHLEN_RUNDUNG.md: a setting of this computer, never of the project. */}
+        <fieldset className="space-y-3">
+          <legend className="font-medium">Zahlen und Rundung</legend>
+          <label className="flex items-center justify-between gap-4 text-sm">
+            Längen beim Zeichnen runden
+            <select
+              aria-label="Längen beim Zeichnen runden"
+              className="rounded border bg-background p-2"
+              value={String(numbers.lengthStep)}
+              onChange={(e) =>
+                setNumbers({ ...numbers, lengthStep: Number(e.target.value) as LengthStep })
+              }
+            >
+              {LENGTH_STEPS.map((step) => (
+                <option key={step} value={String(step)}>
+                  {LENGTH_STEP_LABELS[step]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-4 text-sm">
+            Längen anzeigen als
+            <select
+              aria-label="Längen anzeigen als"
+              className="rounded border bg-background p-2"
+              value={numbers.lengthDisplay}
+              onChange={(e) =>
+                setNumbers({ ...numbers, lengthDisplay: e.target.value as LengthDisplay })
+              }
+            >
+              {LENGTH_DISPLAYS.map((display) => (
+                <option key={display} value={display}>
+                  {LENGTH_DISPLAY_LABELS[display]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Gerundet wird die Länge vom letzten gesetzten Punkt aus, z. B.{" "}
+            {formatLengthWithUnit(3.885, numbers.lengthDisplay)} statt 3,8837 m. Eine gefangene
+            Ecke, ein End-, Mittel- oder Schnittpunkt bleibt exakt, getippte Längen bleiben, wie sie
+            sind.
+          </p>
+        </fieldset>
         <p className="text-xs text-muted-foreground">Bildschirmdarstellung des Grundrisses</p>
         <fieldset className="space-y-3">
           <legend className="font-medium">Konturlinien (Wand, Decke)</legend>
