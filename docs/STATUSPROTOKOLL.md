@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR762 | `dfda09c` | WoFlV-Schnittstelle WS6: Knopf „Für WoFlV exportieren (.json)“; 1965 Tests |
 | 2026-12-04 | PR761 | `b9f97dd` | WoFlV-Schnittstelle WS5 (mit WS8): Exportdatei .woflv.json bauen; 1964 Tests |
 | 2026-12-04 | PR760 | `c39bd0c` | WoFlV-Schnittstelle WS3: Abzugsart an der Schraffur, Schema 75; 1960 Tests |
 | 2026-12-04 | PR759 | `9207799` | WoFlV-Schnittstelle WS2 (mit WS4): Abzüge mit Buchstaben, Art und Fläche; 1956 Tests |

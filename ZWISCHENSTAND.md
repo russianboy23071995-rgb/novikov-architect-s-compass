@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR761 · 1964 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR762 · 1965 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: WoFlV-Schnittstelle (docs/WOFLV_SCHNITTSTELLE.md, Nutzerauftrag 04.12.2026). Die CAD soll neben der Excel-Datei eine Datei .woflv.json schreiben, aus der das WoFlV-Programm Raumkarten mit Skizze druckt. WS1 (PR758): Jede Teilfläche des Rechenwegs kennt ihre Form und ihre Ecken im Rahmen des Raums. WS2 mit WS4 (PR759): Jeder Abzug hat Buchstaben A, B, C, eine Art (Höhe, Stütze, Treppe, Raumanteil, Eingabe) und seine Teile mit Ecken. WS3 (PR760, Schema 75): Schraffuren tragen eine Abzugsart mit Bezeichnung und Vorgabefaktor, der Plan zeigt sie bei gewählter Schraffur. WS5 (PR761): Die Datei .woflv.json wird als reine Funktion gebaut, mit Wohn-/Nutzfläche je Raum (WS8); der Knopf folgt. Davor erledigt: Raumliste mit Rechenweg, Excel-Export, vereinfachter Liste über Schraffuren (R1–R6, PR751–757). Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: WoFlV-Schnittstelle (docs/WOFLV_SCHNITTSTELLE.md, Nutzerauftrag 04.12.2026). Die CAD soll neben der Excel-Datei eine Datei .woflv.json schreiben, aus der das WoFlV-Programm Raumkarten mit Skizze druckt. WS1 (PR758): Jede Teilfläche des Rechenwegs kennt ihre Form und ihre Ecken im Rahmen des Raums. WS2 mit WS4 (PR759): Jeder Abzug hat Buchstaben A, B, C, eine Art (Höhe, Stütze, Treppe, Raumanteil, Eingabe) und seine Teile mit Ecken. WS3 (PR760, Schema 75): Schraffuren tragen eine Abzugsart mit Bezeichnung und Vorgabefaktor, der Plan zeigt sie bei gewählter Schraffur. WS5 (PR761): Die Datei .woflv.json wird als reine Funktion gebaut, mit Wohn-/Nutzfläche je Raum (WS8); WS6 (PR762): Knopf „Für WoFlV exportieren (.json)“ in beiden Raumlisten. Davor erledigt: Raumliste mit Rechenweg, Excel-Export, vereinfachter Liste über Schraffuren (R1–R6, PR751–757). Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 
