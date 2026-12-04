@@ -19,7 +19,7 @@ Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen un
 gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
 liefern muss.
 
-Status: **WS1 umgesetzt** (Abschnitt 8); WS2–WS9 geplant. Vor der Umsetzung gilt wie immer die
+Status: **WS1, WS2 und WS4 umgesetzt** (Abschnitt 8); WS3, WS5–WS9 geplant. Vor der Umsetzung gilt wie immer die
 Änderungskarte (Masterplan §9).
 
 ---
@@ -361,7 +361,7 @@ Diese Punkte liegen im WoFlV-Programm und werden dort geplant:
 
 ## 8. Stand der Umsetzung
 
-### WS1 – Teilflächen mit Lage und Form (umgesetzt)
+### WS1 – Teilflächen mit Lage und Form (umgesetzt, PR758)
 
 - `AreaPart` hat jetzt `shape` („rect“ | „triangle“), `polygon` (Ecken im Rechenrahmen, gegen
   den Uhrzeigersinn; `null` bei einer Zeile ohne Form, etwa einem eingetragenen Zuschlag) und
@@ -391,3 +391,27 @@ Insgesamt 1951 Tests. Keine Abnahme im Browser: WS1 ändert nichts an der Oberfl
   Parallelogramm gleicher Fläche (Grenze aus R1: Die Maße sind dort keine Wandmaße).
 - Teile eines Abzugs sind in ihrem eigenen Rahmen geschnitten und dann in den Rahmen des Raums
   gedreht; liegt der Abzug schräg zum Raum, sind seine Rechtecke in der Skizze schräg.
+
+### WS2 – Abzüge mit Buchstaben, Art und Fläche (umgesetzt, mit WS4; PR759)
+
+- `AreaDeduction` hat jetzt `letter` (A, B, C … je Raum in der Reihenfolge der Blöcke, nach Z
+  weiter mit AA, AB …; `deductionLetter`), `kind` (`AREA_DEDUCTION_KINDS`) und `area` (ganze
+  Fläche des Blocks vor dem Faktor) neben `sum` (was abgeht).
+- Die Teile eines Abzugs tragen Polygon im Rahmen des Raums und Nummer 1, 2 … (aus WS1); ein
+  Abzug aus getrennten Stücken ist **ein** Buchstabe mit mehreren Teilen (Druck: C₁, C₂).
+- Überlappende Schraffuren: Es stehen die bereinigten Teile in der Datei, die Polygone
+  überlappen sich nicht.
+- Eingetragene Abzüge ohne Maße: `kind: "correction"`, `polygon: null`.
+- **WS4 gleich mit erledigt**, weil die Rechnung die Quelle jedes Blocks ohnehin kennt:
+  Höhe unter 1 m → `height_below_1`, 1 m bis unter 2 m → `height_1_2`, Stütze → `chimney`,
+  Treppe → `stair` (neues Feld `kind` an `AreaBlocker`), Balkon/Terrasse/unbeheizt →
+  `room_share`, Eingabe → `correction`. Schraffuren der vereinfachten Liste sind bis WS3
+  `other`.
+- Zeilen, Summen, Excel-Datei und Prüfsumme unverändert.
+
+**Prüfung:** `area-rules/area-deductions.test.ts` (5 Tests): Buchstaben bis AAA; Raum 4 × 5 m
+unter der Dachschräge mit A (unter 1 m, x 0–1) und B (1–2 m, x 1–2), Polygonfläche = `area`,
+keine Überlappung; Schraffur über zwei Räumen, jeder Raum sein Stück in seinem Rahmen; zwei
+überlappende Schraffuren ohne Überlappung der Polygone; U-Raum mit einem Abzug aus zwei Teilen;
+Art je Quelle (Treppe, sonstige Sperrfläche, Eingabe, Terrasse). Insgesamt 1956 Tests. Keine
+Abnahme im Browser: keine Änderung an der Oberfläche.

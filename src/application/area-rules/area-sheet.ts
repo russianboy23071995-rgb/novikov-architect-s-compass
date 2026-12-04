@@ -36,11 +36,43 @@ export type AreaPart = {
  */
 export type AreaFrame = { angleDeg: number; origin: Point2 };
 
+/**
+ * What a deduction is (docs/WOFLV_SCHNITTSTELLE.md, WS2): chimney, pillar or column · lining ·
+ * door or window niche · stair · clear height 1 m to under 2 m · under 1 m · other · the share a
+ * balcony or unheated room does not count with · an entered deduction without measures.
+ */
+export const AREA_DEDUCTION_KINDS = [
+  "chimney",
+  "lining",
+  "niche",
+  "stair",
+  "height_1_2",
+  "height_below_1",
+  "other",
+  "room_share",
+  "correction",
+] as const;
+export type AreaDeductionKind = (typeof AREA_DEDUCTION_KINDS)[number];
+
+/** A, B, … Z, AA, AB …: the letter of the deduction at `index` (from 0) in its room. */
+export function deductionLetter(index: number): string {
+  let letter = "";
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26))
+    letter = String.fromCharCode(65 + ((n - 1) % 26)) + letter;
+  return letter;
+}
+
 /** A block of deductions („Schraffurabzug“). */
 export type AreaDeduction = {
+  /** A, B, C … in the order of the blocks of the room. */
+  letter: string;
+  kind: AreaDeductionKind;
   label: string;
   rule: string;
+  /** Its pieces, each with its corners in the frame of the room and its number 1, 2 … */
   parts: AreaPart[];
+  /** The whole of the parts before the share, rounded. */
+  area: number;
   /**
    * Share of the listed parts that comes off, in percent. The lines always state the whole
    * part, as in the schedules of other CAD programs („Summe (50%)“ under a roof slope).
@@ -404,10 +436,19 @@ export function roomAreaSheet(
   const gross = round4(grossExact);
   const sum = sumOf(parts);
   const deductions: AreaDeduction[] = [];
-  const add = (label: string, rule: string, lines: AreaPart[], percent: number) => {
+  const add = (
+    kind: AreaDeductionKind,
+    label: string,
+    rule: string,
+    lines: AreaPart[],
+    percent: number,
+  ) => {
     if (!lines.length) return;
     const total = sumOf(lines);
     deductions.push({
+      letter: deductionLetter(deductions.length),
+      kind,
+      area: total,
       label,
       rule,
       parts: numbered(lines),
@@ -434,8 +475,14 @@ export function roomAreaSheet(
       levels: [1, 2],
     });
     const [low, half, full] = field.zones;
-    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces, frame), 100);
-    add("Lichte Höhe 1 m bis unter 2 m", "§ 4 Nr. 2", pieceParts(half!.pieces, frame), 50);
+    add("height_below_1", "Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces, frame), 100);
+    add(
+      "height_1_2",
+      "Lichte Höhe 1 m bis unter 2 m",
+      "§ 4 Nr. 2",
+      pieceParts(half!.pieces, frame),
+      50,
+    );
     if (field.openArea > MIN_AREA)
       notes.push("Ein Teil hat keine Decke oder kein Dach darüber und zählt deshalb voll.");
     // What does not count stands on floor that counts in full, by half, or not at all.
@@ -445,14 +492,16 @@ export function roomAreaSheet(
       if (!pieces.length) continue;
       const on = (zone: readonly (readonly Point2[])[]) =>
         pieces.flatMap((piece) => zone.flatMap((other) => overlapPieces(piece, other)));
-      add(blocker.label, blocker.rule, pieceParts(on(counted), frame), 100);
-      add(blocker.label, blocker.rule, pieceParts(on(half!.pieces), frame), 50);
+      const kind = blocker.kind ?? "other";
+      add(kind, blocker.label, blocker.rule, pieceParts(on(counted), frame), 100);
+      add(kind, blocker.label, blocker.rule, pieceParts(on(half!.pieces), frame), 50);
     }
-    add("Abzug nach Eingabe", "Eingabe", takenLines(), 100);
+    add("correction", "Abzug nach Eingabe", "Eingabe", takenLines(), 100);
   } else if (use !== "none") {
     const share = use === "unheated" ? 0.5 : (room.livingArea?.outdoorShare ?? OUTDOOR_SHARE);
     const off = Math.round((1 - share) * 10000) / 100;
     add(
+      "room_share",
       use === "unheated"
         ? "Unbeheizter geschlossener Raum"
         : "Balkon, Loggia, Dachgarten, Terrasse",
@@ -463,8 +512,14 @@ export function roomAreaSheet(
     // Columns, stairs and entered deductions take the share the room itself counts with.
     const counts = Math.round(share * 10000) / 100;
     for (const blocker of blockers)
-      add(blocker.label, blocker.rule, pieceParts(inside(blocker), frame), counts);
-    add("Abzug nach Eingabe", "Eingabe", takenLines(), counts);
+      add(
+        blocker.kind ?? "other",
+        blocker.label,
+        blocker.rule,
+        pieceParts(inside(blocker), frame),
+        counts,
+      );
+    add("correction", "Abzug nach Eingabe", "Eingabe", takenLines(), counts);
   } else if (taken.length || blockers.length)
     notes.push(
       "Keine Wohnfläche: Der Raum steht mit seiner Grundfläche in der Liste, ohne Abzüge.",
@@ -510,12 +565,17 @@ export function roomSimpleSheet(
     const lines = pieceParts(subtractPieces(pieces, covered), frame);
     covered.push(...pieces);
     if (!lines.length) continue;
+    const total = sumOf(lines);
     deductions.push({
+      letter: deductionLetter(deductions.length),
+      // The kind of a hatch follows with WS3.
+      kind: "other",
+      area: total,
       label: "Schraffur",
       rule: "gekennzeichnet",
       parts: lines,
       percent: hatch.percent,
-      sum: round4((sumOf(lines) * hatch.percent) / 100),
+      sum: round4((total * hatch.percent) / 100),
     });
   }
   const area = round4(gross - deductions.reduce((total, d) => total + d.sum, 0));
