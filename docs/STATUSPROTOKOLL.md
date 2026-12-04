@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR766 | `4080c67` | Installer auf Deutsch mit Begrüßungsbild, eigenes Programmsymbol (IN1); 1974 Tests |
 | 2026-12-04 | PR765 | `4814c01` | Easter Egg: fallende Kachel und kleines Universum (EE1); 1974 Tests |
 | 2026-12-04 | PR764 | `830c393` | Werkzeugeigenschaften: alles in einer Zeile (E6); 1972 Tests |
 | 2026-12-04 | PR763 | `7fd6a31` | PDF als 2D-Linien: Datei → Importieren → PDF (PV1–PV4); 1972 Tests |

@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR765 · 1974 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR766 · 1974 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Easter Egg (PR765, docs/EASTER_EGG.md): Stern rechts unten in der Statusleiste; eine zufällige Rasterkachel im Sichtfeld fällt mit Schatten, dahinter ein kleines Universum, nach etwa 4 s schließt sie sich; bei „Bewegung reduzieren“ nur Aus- und Einblenden. Davor: Werkzeugeigenschaften in einer Zeile (PR764). Als Nächstes nach Go: Installationsfenster. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Installer und Programmsymbol (PR766, docs/INSTALLER.md): eigenes Symbol, Installer auf Deutsch mit Willkommensseite, Begrüßungs- und Kopfbild; Bilder per scripts/installer-art.cjs. Davor: Easter Egg (PR765), Werkzeugeigenschaften in einer Zeile (PR764). Als Nächstes: Probelauf des Nutzers, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 
