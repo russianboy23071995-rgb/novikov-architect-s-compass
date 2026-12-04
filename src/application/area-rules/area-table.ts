@@ -95,7 +95,7 @@ export function roomAreaTable(project: Project, mode: AreaTableMode = "woflv"): 
     const sources = storeyCeilingSources(storey, storeyAbove(project, storey.id));
     const blockers = storeyAreaBlockers(storey);
     const hatches: DeductionHatch[] = (storey.hatches ?? []).flatMap((hatch) =>
-      hatch.areaDeduction ? [{ points: hatch.points, percent: hatch.areaDeduction.percent }] : [],
+      hatch.areaDeduction ? [{ points: hatch.points, ...hatch.areaDeduction }] : [],
     );
     return [...storey.rooms]
       .sort((a, b) => a.number.localeCompare(b.number, "de", { numeric: true }))

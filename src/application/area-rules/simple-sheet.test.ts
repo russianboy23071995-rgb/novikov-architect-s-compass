@@ -219,7 +219,7 @@ test("the hatch carries the deduction: created, changed, removed, picked up, sto
   assert.throws(() => update({ percent: 0 }));
   assert.throws(() => update({ percent: 101 }));
   // Stored and read back; a file of schema 73 is read as the current one.
-  assert.equal(PROJECT_SCHEMA_VERSION, 74);
+  assert.equal(PROJECT_SCHEMA_VERSION, 75);
   const stored = JSON.parse(serializeProject(p));
   assert.deepEqual(
     storeyOf(loadProjectData(stored)).hatches.find((h) => h.id === "h1")!.areaDeduction,
@@ -229,5 +229,5 @@ test("the hatch carries the deduction: created, changed, removed, picked up, sto
   assert.equal("areaDeduction" in marked(), false);
   assert.equal(roomAreaTable(p, "simple").rooms[0]!.sheet.area, 20);
   const old = { ...JSON.parse(serializeProject(p)), schemaVersion: 73 };
-  assert.equal(loadProjectData(old).schemaVersion, 74);
+  assert.equal(loadProjectData(old).schemaVersion, 75);
 });

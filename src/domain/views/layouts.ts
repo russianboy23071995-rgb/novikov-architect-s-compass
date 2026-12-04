@@ -107,6 +107,12 @@ export const projectInfoSchema = z
     client: z.string().trim().min(1).max(200).optional(),
     address: z.string().trim().min(1).max(300).optional(),
     author: z.string().trim().min(1).max(200).optional(),
+    // Schema 75 (docs/WOFLV_SCHNITTSTELLE.md, WS7): how and when the building was surveyed.
+    surveyKind: z.enum(["onSite", "fromPlans"]).optional(),
+    surveyDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
   })
   .strict();
 export type ProjectInfo = z.infer<typeof projectInfoSchema>;

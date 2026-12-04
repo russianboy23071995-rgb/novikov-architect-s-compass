@@ -1067,6 +1067,21 @@ export const projectV73Schema = projectV45Schema.extend({
   hotkeys: hotkeysSchema.optional(),
   dimensionRule: autoDimensionRuleSchema.optional(),
 });
+/** Schema 74: as the current one; its hatch deductions have no kind and its project details
+ * no survey (schema 75, docs/WOFLV_SCHNITTSTELLE.md, WS3 and WS7). */
+export const projectV74Schema = projectV45Schema.extend({
+  schemaVersion: z.literal(74),
+  ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),
+  drawingDocuments: z.array(drawingDocumentV68Schema).optional(),
+  storeys: z.array(storeyV73Schema).min(1),
+  modelViews: z.array(anyModelViewSchema).optional(),
+  layoutDrawings: z.array(layoutDrawingV70Schema).max(5000).optional(),
+  masterLayouts: z.array(masterLayoutV48Schema).max(500).optional(),
+  layouts: z.array(layoutV49Schema).max(5000).optional(),
+  projectInfo: projectInfoSchema.optional(),
+  hotkeys: hotkeysSchema.optional(),
+  dimensionRule: autoDimensionRuleSchema.optional(),
+});
 const projectSchema = projectV45Schema.extend({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
   ifcReferences: z.array(ifcReferenceSchema).max(100).optional(),

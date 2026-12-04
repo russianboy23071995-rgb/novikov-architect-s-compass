@@ -70,7 +70,7 @@ function AreaSheetDetail({ room }: { room: AreaTableRoom }) {
           {sum("Summe:", sheet.sum)}
           {sheet.deductions.map((deduction, i) => (
             <Fragment key={i}>
-              {head(`Abzug: ${deduction.label} (${deduction.rule})`)}
+              {head(`Abzug ${deduction.letter}: ${deduction.label} (${deduction.rule})`)}
               <PartLines parts={deduction.parts} />
               {sum(`Summe (${deduction.percent.toLocaleString("de-DE")}%)`, deduction.sum)}
             </Fragment>
