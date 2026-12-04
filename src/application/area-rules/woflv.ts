@@ -64,6 +64,8 @@ const STAIR_RISERS = 3;
 export type AreaBlocker = {
   label: string;
   rule: string;
+  /** What it is, for the deduction it gives (docs/WOFLV_SCHNITTSTELLE.md, WS2); else „other“. */
+  kind?: "chimney" | "stair";
   points: Point2[];
   /** Left out only when its part inside the room is larger than this (§ 3 Abs. 3 Nr. 1). */
   minArea?: number;
@@ -85,13 +87,15 @@ export function storeyAreaBlockers(storey: {
     const points = columnOutline(column);
     if (levels && levels.top - levels.bottom <= BLOCKER_HEIGHT) return [];
     // The area counts inside the room: a column half in the wall shows only its other half.
-    return [{ label: "Stütze", rule: "§ 3 Abs. 3 Nr. 1", points, minArea: BLOCKER_AREA }];
+    return [
+      { label: "Stütze", rule: "§ 3 Abs. 3 Nr. 1", kind: "chimney", points, minArea: BLOCKER_AREA },
+    ];
   });
   const stairs = (storey.stairs ?? []).flatMap((stair): AreaBlocker[] => {
     const geometry = stairGeometry(stair, height);
     if (!geometry || geometry.riserCount <= STAIR_RISERS) return [];
     const { footprint } = stairLayout(stair, geometry);
-    return [{ label: "Treppe", rule: "§ 3 Abs. 3 Nr. 2", points: footprint }];
+    return [{ label: "Treppe", rule: "§ 3 Abs. 3 Nr. 2", kind: "stair", points: footprint }];
   });
   return [...columns, ...stairs];
 }
