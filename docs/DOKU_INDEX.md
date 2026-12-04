@@ -29,89 +29,90 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 
 ## Feature-Dokumente (Vertrag, Stand, Nachweis je Funktion) (77 Dateien, 715 KB)
 
-| Datei                                     | Titel                                                                  | KB  | zuletzt geändert |
-| ----------------------------------------- | ---------------------------------------------------------------------- | --- | ---------------- |
-| docs/ABBILDER.md                          | Abbilder für Schnitte und Ansichten, Pflichtangaben aller Abbilder     | 5   | 2026-11-02       |
-| docs/ANPASSUNGSLISTE.md                   | Anpassungsliste (ab 05.11.2026)                                        | 20  | 2026-11-07       |
-| docs/ANSICHTEN.md                         | Ansichten                                                              | 4   | 2026-11-01       |
-| docs/AUD14_ABGLEICH.md                    | AUD14-Abgleich (27.10.2026)                                            | 13  | 2026-10-27       |
-| docs/AUSWAHL_ESCAPE.md                    | Escape hebt die Auswahl auf (03.11.2026)                               | 3   | 2026-11-03       |
-| docs/AUTO_BEMASSUNG.md                    | Automatische Bemaßung (PR-M1, 11.11.2026)                              | 33  | 2026-11-13       |
-| docs/BAUZUSTAND.md                        | Bauzustand der Wände: Bestand, Neubau, Abbruch (S2, 31.10.2026)        | 4   | 2026-10-31       |
-| docs/BEFEHLSSCHICHT.md                    | Gemeinsame Befehlsschicht (Phase 3, L52)                               | 11  | 2026-11-13       |
-| docs/BILDUNTERLAGE.md                     | Bildunterlage (L23, Teil 1)                                            | 8   | 2026-11-07       |
-| docs/CORNER_IFC_ACCEPTANCE.md             | IFC-Abnahme: rechtwinkliges Wandpaar                                   | 4   | 2026-10-05       |
-| docs/DACHFLAECHENFENSTER.md               | Dachflächenfenster (L41, ab 04.11.2026)                                | 13  | 2026-11-04       |
-| docs/DARSTELLUNG_3D.md                    | 3D-Darstellung: weiß mit Kontur (10.11.2026)                           | 5   | 2026-11-10       |
-| docs/DARSTELLUNGSREIHENFOLGE.md           | Darstellungsreihenfolge (K2)                                           | 4   | 2026-11-05       |
-| docs/DECKENDURCHBRUCH.md                  | Deckendurchbruch (L40, 03.11.2026)                                     | 13  | 2026-11-03       |
-| docs/DESKTOP.md                           | Desktop-Programm (Electron, Windows und macOS)                         | 14  | 2026-11-10       |
-| docs/DOOR_ELEMENT.md                      | Tür als erstes neues Bauteil, Teil A (24.10.2026)                      | 18  | 2026-10-25       |
-| docs/DXF_IMPORT.md                        | DXF-Import (L23 Teil 3)                                                | 9   | 2026-11-07       |
-| docs/ECKEN.md                             | Ecken anklicken (E1)                                                   | 2   | 2026-11-01       |
-| docs/EIGENSCHAFTENLEISTE.md               | Reihenfolge in der Leiste „Werkzeugeigenschaften“                      | 14  | 2026-12-04       |
-| docs/EINSTELLUNGSFENSTER.md               | Einstellungsfenster für jedes Werkzeug (E1, E2)                        | 4   | 2026-10-31       |
-| docs/ELEMENT_DELETE.md                    | Löschen für alle Bauteile (24.10.2026)                                 | 4   | 2026-10-25       |
-| docs/ERSTELLUNG_PIKTOGRAMME.md            | Erstellungsart als Piktogramm und Vorschau des fertigen Elements (03.1 | 5   | 2026-11-03       |
-| docs/FARBEN.md                            | Farben: eigenes Farbfenster und Standardpalette                        | 5   | 2026-11-07       |
-| docs/FENSTER_TUEREN.md                    | Fenster- und Türelemente in den Öffnungen                              | 28  | 2026-11-01       |
-| docs/FILTER.md                            | Filter (L45, 03.11.2026)                                               | 4   | 2026-11-03       |
-| docs/FREIES_BAUTEIL.md                    | Freies Bauteil (L22 K4)                                                | 3   | 2026-11-08       |
-| docs/GELAENDE.md                          | Gelände (L43, ab 05.11.2026)                                           | 5   | 2026-11-05       |
-| docs/GELAENDER.md                         | Geländer (L42, ab 04.11.2026)                                          | 10  | 2026-11-04       |
-| docs/GLAS_PALETTEN.md                     | Glas-Paletten über einer durchgehenden Zeichenfläche (G1–G4, 31.10.202 | 6   | 2026-11-02       |
-| docs/GROSSE_MODELLE.md                    | Große Modelle (Robustheit, ab 08.11.2026)                              | 20  | 2026-11-09       |
-| docs/HILFSFENSTER.md                      | Hilfsfenster: On-Demand-Menü und Eingabe Winkel/Länge (31.10.2026)     | 2   | 2026-10-31       |
-| docs/IFC_IMPORT.md                        | IFC-Import als eigene Bauteile (L22 Teil 2)                            | 11  | 2026-11-08       |
-| docs/IFC_REFERENZ.md                      | IFC als Referenz (L22)                                                 | 11  | 2026-11-08       |
-| docs/KONTEXTMENUE.md                      | Rechtsklickmenü, Modify-Menü und Zwischenablage (K1)                   | 4   | 2026-10-30       |
-| docs/LAYOUTBUCH.md                        | Layoutbuch: Abbilder nur lesend, Aktualisierung auf Abruf (03.11.2026) | 9   | 2026-11-03       |
-| docs/LAYOUTS.md                           | Planlayouts (L13)                                                      | 21  | 2026-11-02       |
-| docs/LINIEN.md                            | Linien                                                                 | 2   | 2026-11-01       |
-| docs/LINT_WARNUNGEN.md                    | Lint-Warnungen (L38)                                                   | 2   | 2026-11-01       |
-| docs/MASSKETTE.md                         | Maßkette als 2D-Werkzeug (L12, 31.10.2026)                             | 7   | 2026-10-31       |
-| docs/MCP.md                               | KI-Anschluss über MCP (Teil 1 bis 3, 13.11.2026)                       | 19  | 2026-11-13       |
-| docs/MEHRGESCHOSS.md                      | Mehrgeschossige Wände und Gast-Anzeige (L01, L02)                      | 7   | 2026-11-07       |
-| docs/MENGEN.md                            | Mengen- und Bauteillisten (L16)                                        | 7   | 2026-11-01       |
-| docs/MODELLAENDERUNGEN.md                 | Modelländerungen per Text und Sprache (L18)                            | 9   | 2026-11-08       |
-| docs/MODELLFRAGEN.md                      | Modellfragen per Text und Sprache (L17)                                | 7   | 2026-11-08       |
-| docs/OBERFLAECHE_MILCHGLAS.md             | Oberfläche Milchglas                                                   | 27  | 2026-11-10       |
-| docs/OBERFLAECHE.md                       | Oberfläche entschlackt (U1)                                            | 3   | 2026-11-01       |
-| docs/OBJEKTBIBLIOTHEK.md                  | Objektbibliothek (L44, ab 05.11.2026)                                  | 20  | 2026-11-05       |
-| docs/OBLIQUE_T_JUNCTIONS.md               | Schräge T-Anschlüsse (26.10.2026)                                      | 8   | 2026-10-26       |
-| docs/OPENING_HIT_TOLERANCE.md             | Treffertoleranz beim Setzen von Türen und Fenstern (26.10.2026)        | 2   | 2026-10-26       |
-| docs/OPENING_MARKS.md                     | Positionsnummern für Fenster und Türen (25.10.2026)                    | 5   | 2026-10-25       |
-| docs/OPENING_OVERLAP.md                   | Hinweis bei überlappenden Öffnungen (24.10.2026)                       | 3   | 2026-10-24       |
-| docs/PDF_EXPORT.md                        | PDF-Export von Layouts und Planköpfen                                  | 8   | 2026-11-06       |
-| docs/PDF_UNTERLAGE.md                     | PDF als Unterlage (L23 Teil 2)                                         | 6   | 2026-11-07       |
-| docs/PDF_VEKTORIMPORT.md                  | PDF als 2D-Linien: Datei → Importieren → PDF (PV1–PV4)                 | 5   | 2026-12-04       |
-| docs/PLANKOPF.md                          | Plankopfplaner (L13, Teil 2)                                           | 16  | 2026-11-02       |
-| docs/plans/WALLWISE_REBUILD_CHANGE_MAP.md | Änderungskarte (Entwurf): Wandweiser Neuaufbau nach einer Bearbeitung  | 15  | 2026-10-28       |
-| docs/POLYGON_REGELN.md                    | Polygon-Regeln (Nutzervorgabe 29.10.2026)                              | 8   | 2026-10-29       |
-| docs/ROOF_ELEMENT.md                      | Dach als Bauteil (N61, AUFGABENLISTE L04)                              | 17  | 2026-11-10       |
-| docs/RAUMLISTE.md                         | Raumliste mit Rechenweg und Excel-Export (ab 14.11.2026)               | 24  | 2026-11-15       |
-| docs/ROOM_ELEMENT.md                      | Raum als Bauteil (N31–N34, N38, AUFGABENLISTE L08)                     | 18  | 2026-10-30       |
-| docs/SCHNITT.md                           | Werkzeug „Schnitt“                                                     | 19  | 2026-11-03       |
-| docs/SCHNITTDARSTELLUNG.md                | Schnittdarstellung: Farbe geschnittener Bauteile (S1, 31.10.2026)      | 1   | 2026-10-31       |
-| docs/SICHERUNGSHINWEIS.md                 | Sicherungshinweis unten links (Nutzervorgabe 29.10.2026)               | 2   | 2026-10-29       |
-| docs/SLAB_ELEMENT.md                      | Decke als Bauteil, Teil A (28.10.2026)                                 | 21  | 2026-11-03       |
-| docs/SPLITSCREEN.md                       | Geteilter Bildschirm, Stufe 1 (04.11.2026)                             | 5   | 2026-11-04       |
-| docs/STUETZEN.md                          | Stützen (L05, ab 31.10.2026)                                           | 6   | 2026-10-31       |
-| docs/T_IFC_ACCEPTANCE.md                  | Isolierter T-Anschluss: IFC-Abnahme                                    | 13  | 2026-10-29       |
-| docs/TAB_AUSWAHL.md                       | Tab-Auswahl bei übereinanderliegenden Elementen                        | 4   | 2026-10-30       |
-| docs/TABS.md                              | Tabs über der Zeichenfläche (03.11.2026)                               | 16  | 2026-11-04       |
-| docs/TASTENKUERZEL.md                     | Tastenkürzel und Bewegungssteuerung (ab 04.11.2026)                    | 17  | 2026-11-05       |
-| docs/TEXT.md                              | Text als 2D-Werkzeug (L12, ab 31.10.2026)                              | 6   | 2026-10-31       |
-| docs/TRANSPARENZPAUSE.md                  | Transparenzpause                                                       | 4   | 2026-11-01       |
-| docs/TREPPE.md                            | Treppen (L06, ab 31.10.2026)                                           | 11  | 2026-11-01       |
-| docs/TRIMMEN_L04B.md                      | L04b – Wände an Dachflächen trimmen                                    | 8   | 2026-10-31       |
-| docs/WALL_ACTIONS_OUT_OF_LIB.md           | Wandbearbeitung und Wandbefehle aus lib/bim gelöst (25.10.2026)        | 3   | 2026-10-25       |
-| docs/WALL_JUNCTIONS.md                    | Wandanschlüsse (26.10.2026)                                            | 29  | 2026-11-13       |
-| docs/WANDAUFBAU.md                        | Wandaufbau (L07)                                                       | 9   | 2026-11-02       |
-| docs/WERKZEUGLEISTE.md                    | Werkzeugleiste                                                         | 13  | 2026-11-09       |
-| docs/WOHNFLAECHE.md                       | Wohnflächenberechnung nach WoFlV                                       | 12  | 2026-11-07       |
-| docs/WOFLV_SCHNITTSTELLE.md               | Schnittstelle zum WoFlV-Programm (`.woflv.json`), Aufgaben WS1–WS9     | 0   | 2026-12-04       |
-| docs/ZEICHNUNG.md                         | 2D-Werkzeug „Zeichnung“: Abbilder auf Layouts platzieren               | 13  | 2026-11-02       |
+| Datei                                     | Titel                                                                   | KB  | zuletzt geändert |
+| ----------------------------------------- | ----------------------------------------------------------------------- | --- | ---------------- |
+| docs/ABBILDER.md                          | Abbilder für Schnitte und Ansichten, Pflichtangaben aller Abbilder      | 5   | 2026-11-02       |
+| docs/ANPASSUNGSLISTE.md                   | Anpassungsliste (ab 05.11.2026)                                         | 20  | 2026-11-07       |
+| docs/ANSICHTEN.md                         | Ansichten                                                               | 4   | 2026-11-01       |
+| docs/AUD14_ABGLEICH.md                    | AUD14-Abgleich (27.10.2026)                                             | 13  | 2026-10-27       |
+| docs/AUSWAHL_ESCAPE.md                    | Escape hebt die Auswahl auf (03.11.2026)                                | 3   | 2026-11-03       |
+| docs/AUTO_BEMASSUNG.md                    | Automatische Bemaßung (PR-M1, 11.11.2026)                               | 33  | 2026-11-13       |
+| docs/BAUZUSTAND.md                        | Bauzustand der Wände: Bestand, Neubau, Abbruch (S2, 31.10.2026)         | 4   | 2026-10-31       |
+| docs/BEFEHLSSCHICHT.md                    | Gemeinsame Befehlsschicht (Phase 3, L52)                                | 11  | 2026-11-13       |
+| docs/BILDUNTERLAGE.md                     | Bildunterlage (L23, Teil 1)                                             | 8   | 2026-11-07       |
+| docs/CORNER_IFC_ACCEPTANCE.md             | IFC-Abnahme: rechtwinkliges Wandpaar                                    | 4   | 2026-10-05       |
+| docs/DACHFLAECHENFENSTER.md               | Dachflächenfenster (L41, ab 04.11.2026)                                 | 13  | 2026-11-04       |
+| docs/DARSTELLUNG_3D.md                    | 3D-Darstellung: weiß mit Kontur (10.11.2026)                            | 5   | 2026-11-10       |
+| docs/DARSTELLUNGSREIHENFOLGE.md           | Darstellungsreihenfolge (K2)                                            | 4   | 2026-11-05       |
+| docs/DECKENDURCHBRUCH.md                  | Deckendurchbruch (L40, 03.11.2026)                                      | 13  | 2026-11-03       |
+| docs/DESKTOP.md                           | Desktop-Programm (Electron, Windows und macOS)                          | 14  | 2026-11-10       |
+| docs/DOOR_ELEMENT.md                      | Tür als erstes neues Bauteil, Teil A (24.10.2026)                       | 18  | 2026-10-25       |
+| docs/DXF_IMPORT.md                        | DXF-Import (L23 Teil 3)                                                 | 9   | 2026-11-07       |
+| docs/EASTER_EGG.md                        | Easter Egg: Stern in der Statusleiste, fallende Kachel, Universum (EE1) | 4   | 2026-12-04       |
+| docs/ECKEN.md                             | Ecken anklicken (E1)                                                    | 2   | 2026-11-01       |
+| docs/EIGENSCHAFTENLEISTE.md               | Reihenfolge in der Leiste „Werkzeugeigenschaften“                       | 14  | 2026-12-04       |
+| docs/EINSTELLUNGSFENSTER.md               | Einstellungsfenster für jedes Werkzeug (E1, E2)                         | 4   | 2026-10-31       |
+| docs/ELEMENT_DELETE.md                    | Löschen für alle Bauteile (24.10.2026)                                  | 4   | 2026-10-25       |
+| docs/ERSTELLUNG_PIKTOGRAMME.md            | Erstellungsart als Piktogramm und Vorschau des fertigen Elements (03.1  | 5   | 2026-11-03       |
+| docs/FARBEN.md                            | Farben: eigenes Farbfenster und Standardpalette                         | 5   | 2026-11-07       |
+| docs/FENSTER_TUEREN.md                    | Fenster- und Türelemente in den Öffnungen                               | 28  | 2026-11-01       |
+| docs/FILTER.md                            | Filter (L45, 03.11.2026)                                                | 4   | 2026-11-03       |
+| docs/FREIES_BAUTEIL.md                    | Freies Bauteil (L22 K4)                                                 | 3   | 2026-11-08       |
+| docs/GELAENDE.md                          | Gelände (L43, ab 05.11.2026)                                            | 5   | 2026-11-05       |
+| docs/GELAENDER.md                         | Geländer (L42, ab 04.11.2026)                                           | 10  | 2026-11-04       |
+| docs/GLAS_PALETTEN.md                     | Glas-Paletten über einer durchgehenden Zeichenfläche (G1–G4, 31.10.202  | 6   | 2026-11-02       |
+| docs/GROSSE_MODELLE.md                    | Große Modelle (Robustheit, ab 08.11.2026)                               | 20  | 2026-11-09       |
+| docs/HILFSFENSTER.md                      | Hilfsfenster: On-Demand-Menü und Eingabe Winkel/Länge (31.10.2026)      | 2   | 2026-10-31       |
+| docs/IFC_IMPORT.md                        | IFC-Import als eigene Bauteile (L22 Teil 2)                             | 11  | 2026-11-08       |
+| docs/IFC_REFERENZ.md                      | IFC als Referenz (L22)                                                  | 11  | 2026-11-08       |
+| docs/KONTEXTMENUE.md                      | Rechtsklickmenü, Modify-Menü und Zwischenablage (K1)                    | 4   | 2026-10-30       |
+| docs/LAYOUTBUCH.md                        | Layoutbuch: Abbilder nur lesend, Aktualisierung auf Abruf (03.11.2026)  | 9   | 2026-11-03       |
+| docs/LAYOUTS.md                           | Planlayouts (L13)                                                       | 21  | 2026-11-02       |
+| docs/LINIEN.md                            | Linien                                                                  | 2   | 2026-11-01       |
+| docs/LINT_WARNUNGEN.md                    | Lint-Warnungen (L38)                                                    | 2   | 2026-11-01       |
+| docs/MASSKETTE.md                         | Maßkette als 2D-Werkzeug (L12, 31.10.2026)                              | 7   | 2026-10-31       |
+| docs/MCP.md                               | KI-Anschluss über MCP (Teil 1 bis 3, 13.11.2026)                        | 19  | 2026-11-13       |
+| docs/MEHRGESCHOSS.md                      | Mehrgeschossige Wände und Gast-Anzeige (L01, L02)                       | 7   | 2026-11-07       |
+| docs/MENGEN.md                            | Mengen- und Bauteillisten (L16)                                         | 7   | 2026-11-01       |
+| docs/MODELLAENDERUNGEN.md                 | Modelländerungen per Text und Sprache (L18)                             | 9   | 2026-11-08       |
+| docs/MODELLFRAGEN.md                      | Modellfragen per Text und Sprache (L17)                                 | 7   | 2026-11-08       |
+| docs/OBERFLAECHE_MILCHGLAS.md             | Oberfläche Milchglas                                                    | 27  | 2026-11-10       |
+| docs/OBERFLAECHE.md                       | Oberfläche entschlackt (U1)                                             | 3   | 2026-11-01       |
+| docs/OBJEKTBIBLIOTHEK.md                  | Objektbibliothek (L44, ab 05.11.2026)                                   | 20  | 2026-11-05       |
+| docs/OBLIQUE_T_JUNCTIONS.md               | Schräge T-Anschlüsse (26.10.2026)                                       | 8   | 2026-10-26       |
+| docs/OPENING_HIT_TOLERANCE.md             | Treffertoleranz beim Setzen von Türen und Fenstern (26.10.2026)         | 2   | 2026-10-26       |
+| docs/OPENING_MARKS.md                     | Positionsnummern für Fenster und Türen (25.10.2026)                     | 5   | 2026-10-25       |
+| docs/OPENING_OVERLAP.md                   | Hinweis bei überlappenden Öffnungen (24.10.2026)                        | 3   | 2026-10-24       |
+| docs/PDF_EXPORT.md                        | PDF-Export von Layouts und Planköpfen                                   | 8   | 2026-11-06       |
+| docs/PDF_UNTERLAGE.md                     | PDF als Unterlage (L23 Teil 2)                                          | 6   | 2026-11-07       |
+| docs/PDF_VEKTORIMPORT.md                  | PDF als 2D-Linien: Datei → Importieren → PDF (PV1–PV4)                  | 5   | 2026-12-04       |
+| docs/PLANKOPF.md                          | Plankopfplaner (L13, Teil 2)                                            | 16  | 2026-11-02       |
+| docs/plans/WALLWISE_REBUILD_CHANGE_MAP.md | Änderungskarte (Entwurf): Wandweiser Neuaufbau nach einer Bearbeitung   | 15  | 2026-10-28       |
+| docs/POLYGON_REGELN.md                    | Polygon-Regeln (Nutzervorgabe 29.10.2026)                               | 8   | 2026-10-29       |
+| docs/ROOF_ELEMENT.md                      | Dach als Bauteil (N61, AUFGABENLISTE L04)                               | 17  | 2026-11-10       |
+| docs/RAUMLISTE.md                         | Raumliste mit Rechenweg und Excel-Export (ab 14.11.2026)                | 24  | 2026-11-15       |
+| docs/ROOM_ELEMENT.md                      | Raum als Bauteil (N31–N34, N38, AUFGABENLISTE L08)                      | 18  | 2026-10-30       |
+| docs/SCHNITT.md                           | Werkzeug „Schnitt“                                                      | 19  | 2026-11-03       |
+| docs/SCHNITTDARSTELLUNG.md                | Schnittdarstellung: Farbe geschnittener Bauteile (S1, 31.10.2026)       | 1   | 2026-10-31       |
+| docs/SICHERUNGSHINWEIS.md                 | Sicherungshinweis unten links (Nutzervorgabe 29.10.2026)                | 2   | 2026-10-29       |
+| docs/SLAB_ELEMENT.md                      | Decke als Bauteil, Teil A (28.10.2026)                                  | 21  | 2026-11-03       |
+| docs/SPLITSCREEN.md                       | Geteilter Bildschirm, Stufe 1 (04.11.2026)                              | 5   | 2026-11-04       |
+| docs/STUETZEN.md                          | Stützen (L05, ab 31.10.2026)                                            | 6   | 2026-10-31       |
+| docs/T_IFC_ACCEPTANCE.md                  | Isolierter T-Anschluss: IFC-Abnahme                                     | 13  | 2026-10-29       |
+| docs/TAB_AUSWAHL.md                       | Tab-Auswahl bei übereinanderliegenden Elementen                         | 4   | 2026-10-30       |
+| docs/TABS.md                              | Tabs über der Zeichenfläche (03.11.2026)                                | 16  | 2026-11-04       |
+| docs/TASTENKUERZEL.md                     | Tastenkürzel und Bewegungssteuerung (ab 04.11.2026)                     | 17  | 2026-11-05       |
+| docs/TEXT.md                              | Text als 2D-Werkzeug (L12, ab 31.10.2026)                               | 6   | 2026-10-31       |
+| docs/TRANSPARENZPAUSE.md                  | Transparenzpause                                                        | 4   | 2026-11-01       |
+| docs/TREPPE.md                            | Treppen (L06, ab 31.10.2026)                                            | 11  | 2026-11-01       |
+| docs/TRIMMEN_L04B.md                      | L04b – Wände an Dachflächen trimmen                                     | 8   | 2026-10-31       |
+| docs/WALL_ACTIONS_OUT_OF_LIB.md           | Wandbearbeitung und Wandbefehle aus lib/bim gelöst (25.10.2026)         | 3   | 2026-10-25       |
+| docs/WALL_JUNCTIONS.md                    | Wandanschlüsse (26.10.2026)                                             | 29  | 2026-11-13       |
+| docs/WANDAUFBAU.md                        | Wandaufbau (L07)                                                        | 9   | 2026-11-02       |
+| docs/WERKZEUGLEISTE.md                    | Werkzeugleiste                                                          | 13  | 2026-11-09       |
+| docs/WOHNFLAECHE.md                       | Wohnflächenberechnung nach WoFlV                                        | 12  | 2026-11-07       |
+| docs/WOFLV_SCHNITTSTELLE.md               | Schnittstelle zum WoFlV-Programm (`.woflv.json`), Aufgaben WS1–WS9      | 0   | 2026-12-04       |
+| docs/ZEICHNUNG.md                         | 2D-Werkzeug „Zeichnung“: Abbilder auf Layouts platzieren                | 13  | 2026-11-02       |
 
 ## Messnachweise (vom Code zitiert) (24 Dateien, 147 KB)
 

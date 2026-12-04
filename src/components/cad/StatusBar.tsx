@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GridControls } from "./GridControls";
 import type { GridSettings } from "@/application/snapping/grid-settings";
-import { ChevronUp, CircleDot, Grid3X3, Magnet, MoveHorizontal, MousePointer2 } from "lucide-react";
+import {
+  ChevronUp,
+  CircleDot,
+  Grid3X3,
+  Magnet,
+  MoveHorizontal,
+  MousePointer2,
+  Star,
+} from "lucide-react";
+import { UNIVERSE_EVENT } from "./UniverseEgg";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ACTIVE_CONTROL } from "./active-control";
@@ -85,7 +94,7 @@ export function StatusBar({
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-0 flex items-center gap-3 whitespace-nowrap px-3 text-[10.5px] text-muted-foreground/70 transition-opacity duration-200",
+            "pointer-events-none absolute inset-0 flex items-center gap-3 whitespace-nowrap pl-3 pr-7 text-[10.5px] text-muted-foreground/70 transition-opacity duration-200",
             open ? "opacity-0" : "opacity-100",
           )}
         >
@@ -107,7 +116,7 @@ export function StatusBar({
         </div>
         <div
           className={cn(
-            "flex h-[30px] items-center gap-1 px-2 transition-opacity duration-200",
+            "flex h-[30px] items-center gap-1 pl-2 pr-7 transition-opacity duration-200",
             open ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
@@ -147,6 +156,16 @@ export function StatusBar({
             <CircleDot className="size-3 text-status-ok" />
           </div>
         </div>
+        {/* Easter egg (docs/EASTER_EGG.md): a grid tile falls, a small universe shows behind it. */}
+        <button
+          type="button"
+          aria-label="Kleines Universum"
+          title="✦"
+          className="absolute right-1.5 bottom-0 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground/50 transition-colors hover:text-amber-400 focus-visible:text-amber-400 focus-visible:outline-none"
+          onClick={() => window.dispatchEvent(new Event(UNIVERSE_EVENT))}
+        >
+          <Star className="size-2.5" />
+        </button>
       </footer>
     </div>
   );
