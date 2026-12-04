@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { fitPlanInset, zoomPlan, type ScreenInsets } from "@/rendering/viewport/plan-camera";
 import type { PlanCamera } from "@/rendering/viewport/plan-camera";
 import { recallCamera, rememberCamera } from "./view-cameras";
+import { UniverseEgg } from "./UniverseEgg";
 import { planBounds } from "./bim-view";
 import { BimSolidView } from "./BimSolidView";
 import { initialCamera } from "@/lib/bim/geometry";
@@ -378,6 +379,9 @@ export function CadViewport({
             grid={grid}
           />
         ) : null}
+        {!is3D && !paper && planCamera && active && (
+          <UniverseEgg camera={plan} viewSize={size} grid={grid} />
+        )}
       </div>
       <div
         className="pointer-events-none absolute [&>*:not(.pointer-events-none)]:pointer-events-auto"
