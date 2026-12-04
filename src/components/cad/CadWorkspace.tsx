@@ -184,6 +184,8 @@ import type { SnapCandidate } from "@/constraints/snapping/engine";
 import { CanvasDisplaySettings } from "./CanvasDisplaySettings";
 import { useCanvasDisplaySettings } from "./useCanvasDisplaySettings";
 import { usePictogramSettings } from "./usePictogramSettings";
+import { useNumberSettings } from "./useNumberSettings";
+import { dimensionUnitsFor } from "@/application/measurement/length-format";
 import { beginWallChain, appendWallChain, finishWallChain } from "@/application/drawing/wall-chain";
 import type { WallChain } from "@/application/drawing/wall-chain";
 import { defaultGridSettings, type GridSettings } from "@/application/snapping/grid-settings";
@@ -532,6 +534,7 @@ export function CadWorkspace({
   const { wallWidth, setWallWidth, cutFill, setCutFill, showRenovation, setShowRenovation } =
     useCanvasDisplaySettings();
   const { pictograms, setPictograms, resetPictograms } = usePictogramSettings();
+  const { numbers } = useNumberSettings();
   // Rasterfang starts off: the Rasterengine snaps to points and lines, the grid only on demand.
   const [planGridSettings, setPlanGridSettings] = useState<GridSettings>({
     ...defaultGridSettings,
@@ -3164,7 +3167,8 @@ export function CadWorkspace({
           points,
           layerId,
           ...(terminator ? { terminator } : {}),
-          ...(units ? { units } : {}),
+          // Without a unit of its own a new chain follows „Längen anzeigen als“ (ZR2).
+          units: units ?? dimensionUnitsFor(numbers.lengthDisplay),
           ...(textSize ? { textSize } : {}),
           ...(extension ? { extension } : {}),
         }),
@@ -5894,7 +5898,12 @@ export function CadWorkspace({
                                     ? (storeyOf(project).dimensions?.find(
                                         (d) => d.id === dimensionDraft.edit!.id,
                                       ) ?? {})
-                                    : toolDefaults.dimension,
+                                    : {
+                                        ...toolDefaults.dimension,
+                                        units:
+                                          toolDefaults.dimension.units ??
+                                          dimensionUnitsFor(numbers.lengthDisplay),
+                                      },
                                 }
                               : undefined
                           }

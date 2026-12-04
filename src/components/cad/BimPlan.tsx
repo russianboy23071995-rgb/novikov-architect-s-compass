@@ -89,6 +89,7 @@ import type { ToolInteraction } from "@/application/tools/interaction";
 import { drawingWallVisibility } from "@/rendering/viewport/layer-display";
 import type { SnapCandidate } from "@/constraints/snapping/engine";
 import { useShiftSnapLock } from "./useShiftSnapLock";
+import { useNumberSettings } from "./useNumberSettings";
 import { WALL_AXIS_COLOR, wallAxisAnchor, wallPlanHandles } from "@/rendering/viewport/wall-axis";
 import type { CornerPreview } from "@/application/walls/corner-preview";
 import { anchorDragTarget, type AnchorDrag } from "@/rendering/viewport/anchor-drag";
@@ -752,6 +753,8 @@ export function BimPlan({
   } = useHoverReference(hover, trackingContext, hoverDwellMs);
   const activeReference = activeReferences.at(-1) ?? null;
   const resolveLockedSnap = useShiftSnapLock(visibilitySession, referenceReset);
+  // Drawn lengths rounded from the last point (docs/ZAHLEN_RUNDUNG.md, ZR1).
+  const { lengthStep } = useNumberSettings().numbers;
   // A point caught on the transparency trace (S4) is a plain point: it belongs to another
   // storey, so it must never become a join or host target of the working storey.
   const resolvePointer = (point: Point, shift = shiftHeld) => {
@@ -773,7 +776,7 @@ export function BimPlan({
         guideDirections,
         ...(traceSnap ? { acceptCandidate: acceptsTraceCandidate(traceSnap.ids) } : {}),
       },
-      { ortho, shift, featureSnap: endpointSnap },
+      { ortho, shift, featureSnap: endpointSnap, lengthStep },
     );
     // Keep the snapped point and its marker, drop only what ties it to the other storey.
     return result.candidate?.sourceEntityId && traceSnap?.ids.has(result.candidate.sourceEntityId)

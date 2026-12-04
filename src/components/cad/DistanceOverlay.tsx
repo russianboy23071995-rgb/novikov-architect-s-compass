@@ -2,6 +2,8 @@ import { CAD_TURQUOISE } from "@/rendering/viewport/highlight";
 import { distanceMetres } from "@/application/measurement/distance";
 import type { DistanceMeasurement } from "@/application/measurement/distance";
 import type { Point2 } from "@/geometry/primitives/point";
+import { formatLengthWithUnit } from "@/application/measurement/length-format";
+import { useNumberSettings } from "./useNumberSettings";
 export function DistanceOverlay({
   measurement,
   aim,
@@ -11,10 +13,11 @@ export function DistanceOverlay({
   aim: Point2 | null;
   pixelsPerMetre: number;
 }) {
+  const { lengthDisplay } = useNumberSettings().numbers;
   const start = measurement.start,
     end = measurement.end ?? aim;
   if (!start || !end) return null;
-  const label = `${distanceMetres(start, end).toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} m`;
+  const label = formatLengthWithUnit(distanceMetres(start, end), lengthDisplay);
   return (
     <g pointerEvents="none" aria-label={`Messstrecke ${label}`}>
       <line
