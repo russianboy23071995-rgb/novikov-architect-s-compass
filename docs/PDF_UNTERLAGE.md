@@ -48,4 +48,4 @@ Die Speicherung als PNG/JPEG (`storeRaster`) braucht den Browser-Canvas und ist 
 - Vorschauen gibt es für die ersten 24 Seiten; spätere Seiten wählt man über die Seitenzahl.
 - Farbprofile (ICC) rechnet pdf.js ohne das qcms-Modul nicht um; Farben können leicht abweichen. Für eine Nachzeichen-Unterlage unerheblich.
 - Die JPEG-2000- und JBIG2-Decoder sind eingebunden, aber mangels Beispieldatei nicht mit einem echten Scan geprüft.
-- Vektoren der PDF werden nicht zu Linien im Modell, die Seite bleibt ein Bild. DXF/DWG ist ein eigener offener Punkt.
+- Als Unterlage bleibt die Seite ein Bild. Linien im Modell macht „Datei → Importieren → PDF…“ (docs/PDF_VEKTORIMPORT.md).

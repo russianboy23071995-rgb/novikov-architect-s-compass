@@ -68,6 +68,8 @@ type TopToolbarProps = {
   onRecovery: () => void;
   /** File → Importieren (docs/IFC_IMPORT.md, F0): the imported content becomes own model. */
   onImportDxf: () => void;
+  /** Datei → Importieren → PDF: the page as lines (docs/PDF_VEKTORIMPORT.md, PV2). */
+  onImportPdf: () => void;
   onImportIfc: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -188,6 +190,7 @@ function applicationMenus(props: TopToolbarProps) {
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>Importieren</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
+              <DropdownMenuItem onSelect={props.onImportPdf}>PDF…</DropdownMenuItem>
               <DropdownMenuItem onSelect={props.onImportDxf}>DXF…</DropdownMenuItem>
               <DropdownMenuItem onSelect={props.onImportIfc}>IFC…</DropdownMenuItem>
             </DropdownMenuSubContent>

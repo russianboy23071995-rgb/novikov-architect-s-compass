@@ -100,7 +100,8 @@ export function importDxfContent(
   ids: { layerId: string; layerName: string; prefix: string },
 ): Project {
   const lineCount = dxfLineCount(content);
-  if (!lineCount && !content.texts.length) throw new Error("Die DXF enthält nichts Übernehmbares.");
+  if (!lineCount && !content.texts.length)
+    throw new Error("Die Zeichnung enthält nichts Übernehmbares.");
   if (lineCount > DXF_MAX_LINES)
     throw new Error(`Zu viele Linien: ${lineCount} (höchstens ${DXF_MAX_LINES}).`);
   if (content.texts.length > DXF_MAX_TEXTS)

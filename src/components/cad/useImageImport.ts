@@ -129,6 +129,11 @@ export function useImageImport(
       if (token === epoch.current) setBusy(false);
     }
   };
+  /** Datei → Importieren → PDF: the page as lines and texts (docs/PDF_VEKTORIMPORT.md, PV2). */
+  const beginVectors = async (file: File) => {
+    cancel();
+    await dxf.beginPdf(file);
+  };
   // Previews one after another, so the first page shows quickly (P2).
   const loadThumbnails = async (token: number) => {
     const session = pdfSession.current;
@@ -248,7 +253,16 @@ export function useImageImport(
     error: error || dxf.error,
     busy: busy || dxf.busy,
     active: !!active || dxf.active,
-    dxf: { summary: dxf.summary, options: dxf.options, setOptions: dxf.setOptions },
+    dxf: {
+      summary: dxf.summary,
+      options: dxf.options,
+      setOptions: dxf.setOptions,
+      choosePdfPage: dxf.choosePdfPage,
+      unitMetres: dxf.unitMetres,
+      /** A PDF page without lines: the file, to place it as an underlay instead. */
+      scanFile: dxf.scanFile,
+    },
+    beginVectors,
     fileDpi: active?.fileDpi ?? null,
     pixels: active
       ? {

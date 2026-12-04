@@ -84,6 +84,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/OPENING_OVERLAP.md                   | Hinweis bei überlappenden Öffnungen (24.10.2026)                       | 3   | 2026-10-24       |
 | docs/PDF_EXPORT.md                        | PDF-Export von Layouts und Planköpfen                                  | 8   | 2026-11-06       |
 | docs/PDF_UNTERLAGE.md                     | PDF als Unterlage (L23 Teil 2)                                         | 6   | 2026-11-07       |
+| docs/PDF_VEKTORIMPORT.md                  | PDF als 2D-Linien: Datei → Importieren → PDF (PV1–PV4)                 | 5   | 2026-12-04       |
 | docs/PLANKOPF.md                          | Plankopfplaner (L13, Teil 2)                                           | 16  | 2026-11-02       |
 | docs/plans/WALLWISE_REBUILD_CHANGE_MAP.md | Änderungskarte (Entwurf): Wandweiser Neuaufbau nach einer Bearbeitung  | 15  | 2026-10-28       |
 | docs/POLYGON_REGELN.md                    | Polygon-Regeln (Nutzervorgabe 29.10.2026)                              | 8   | 2026-10-29       |
