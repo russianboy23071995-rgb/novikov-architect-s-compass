@@ -19,7 +19,7 @@ Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen un
 gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
 liefern muss.
 
-Status: **WS1 bis WS4 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS5–WS9 geplant. Vor der Umsetzung gilt wie immer die
+Status: **WS1 bis WS5 und WS8 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS6, WS7 (Bedienung) und WS9 geplant. Vor der Umsetzung gilt wie immer die
 Änderungskarte (Masterplan §9).
 
 ---
@@ -458,3 +458,31 @@ Browser.
 **Grenzen WS3:** Der Hinweis im Plan steht nur bei gewählter Schraffur; die Schraffur selbst
 behält die Farbe des Nutzers. Das Feld „Bezeichnung“ übernimmt erst beim Verlassen oder mit
 Enter, wie die anderen Textfelder der Eigenschaften.
+
+### WS5 – Exportdatei bauen (umgesetzt, mit WS8; PR761)
+
+- `roomWoflvExport(project, calculation, { exportedAt, appVersion })` und
+  `serializeWoflvExport` in `src/application/area-rules/woflv-export.ts`, Zod-Schema
+  `woflvExportSchema` daneben. Aufbau wie § 3; die Funktion prüft ihr Ergebnis gegen das
+  Schema.
+- Grundlage ist `roomAreaTable`: dieselben Räume, dieselbe Reihenfolge (Geschosse von unten,
+  Räume nach Nummer), dieselben Zahlen wie Raumliste und Excel-Datei.
+- Zahlen auf 4 Stellen, Ecken als `[x, y]` auf 4 Stellen, nie „-0“. `elevation` des Geschosses
+  ist `null`, wenn eine Geschosshöhe fehlt. Leere Projektangaben fehlen in der Datei.
+- Räume ohne lesbare Nummer: `included: false` mit `problem`, nicht in `totals`.
+- **WS8 gleich mit:** `areaKind` „usable“ für Räume „keine Wohnfläche“ (Keller, Garage), sonst
+  „living“. `roomFactor` ist der Anteil, mit dem **diese Berechnung** den Raum zählt: in der
+  WoFlV-Liste 0,5 (unbeheizt) bzw. der Balkonanteil (Vorgabe 0,25), in der vereinfachten Liste
+  immer 1, weil sie keine Raumart kennt. Abweichung von der Tabelle in WS8: dort stand der Anteil
+  für beide Listen.
+- **Kein doppelter Ansatz:** In der WoFlV-Liste steht der Anteil zusätzlich als Abzug
+  `room_share` (z. B. Terrasse: Abzug 75 %). `result` enthält ihn schon. Das WoFlV-Programm
+  zeigt `roomFactor` an, rechnet aber entweder über ihn oder über den Abzug, nicht über beide.
+
+**Prüfung:** `area-rules/woflv-export.test.ts` (4 Tests): Kopf, Projektangaben ohne leere
+Felder, Geschosse mit Höhe, Räume mit Art und Faktor, Teilfläche 4,385 × 3,40 mit Polygon,
+Schornstein A, Dachschräge 50 %, Summen; je Raum dasselbe Ergebnis wie die Excel-Datei (beide
+Berechnungen), Teilflächen = `netArea`, Abzüge = `deductionSum`; Terrasse mit Faktor 0,25 und
+Abzug 75 %; Raum mit alter Nummer außerhalb der Summen; gleiche Eingabe = gleiche Bytes, kein
+BOM, kein „-0“, Schema weist fremde Felder und Arten ab. Insgesamt 1964 Tests. Keine Abnahme im
+Browser: noch kein Knopf (WS6).
