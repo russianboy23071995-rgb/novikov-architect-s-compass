@@ -49,6 +49,11 @@ function compileShell() {
   );
 }
 
+/** The program icon for the window and taskbar (docs/INSTALLER.md). */
+function copyIcon() {
+  fs.copyFileSync(path.join(root, "desktop/build/icon.png"), path.join(out, "icon.png"));
+}
+
 function buildRenderer() {
   run(path.join(root, "node_modules/vite/bin/vite.js"), ["build"], { NOVIKOV_DESKTOP: "1" });
   const publicDir = path.join(root, ".output/public");
@@ -69,6 +74,7 @@ function launch(env = {}) {
 
 if (command === "build" || command === "start" || command === "dist") {
   compileShell();
+  copyIcon();
   buildRenderer();
   if (command === "start") launch();
   if (command === "dist")

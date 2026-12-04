@@ -7,6 +7,8 @@ electronVersion: 44.9.3
 # its own, and from the repository root electron-builder would pack the app's node_modules.
 directories:
   output: ../release
+  # Program icon and installer pictures (docs/INSTALLER.md), made by scripts/installer-art.cjs.
+  buildResources: ../desktop/build
 asar: true
 # Hardening of the program itself: it cannot be started as plain Node, takes no Node options or
 # debugger flags, and loads its code only from the checked app archive.
@@ -23,17 +25,30 @@ win:
     - target: nsis
       arch: [x64]
   artifactName: NOVIKOV-CAD-Setup-${version}.${ext}
+  icon: icon.ico
 nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   shortcutName: NOVIKOV CAD
+  # German installer with the NOVIKOV pictures (docs/INSTALLER.md).
+  language: "1031"
+  # Only German. (With multiLanguageInstaller: false electron-builder falls back to English.)
+  installerLanguages: [de_DE]
+  include: installer.nsh
+  installerIcon: icon.ico
+  uninstallerIcon: icon.ico
+  installerSidebar: installerSidebar.bmp
+  uninstallerSidebar: installerSidebar.bmp
+  installerHeader: installerHeader.bmp
+  uninstallDisplayName: NOVIKOV CAD
 mac:
   target:
     - target: dmg
       arch: [arm64, x64]
   category: public.app-category.graphics-design
+  icon: icon.png
   # No Apple certificate yet: ad-hoc signature only (Apple chips need one to start); not
   # notarised, so the first start needs right click → „Öffnen“.
   identity: "-"
