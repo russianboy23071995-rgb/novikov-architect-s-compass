@@ -7,24 +7,53 @@ import {
   parseCalibrationField,
   previewAlignment,
   previewCalibration,
+  alignmentTurn,
 } from "@/application/references/calibration";
+import {
+  importLayerOf,
+  previewLayerAlignment,
+  previewLayerCalibration,
+} from "@/application/references/import-layer";
+import type { ElementTarget } from "@/application/selection/target";
 import type { ToolInteraction } from "@/application/tools/interaction";
 import { drawingSnapPolicy } from "@/application/tools/snapping";
 import { querySnap } from "@/constraints/snapping/engine";
 
 /** Kalibrieren (two points, a length) or An Linie ausrichten (two points), docs/BILDUNTERLAGE.md. */
 export type CalibrationMode = "scale" | "align";
+/** What a calibration did, for the notice: the factor of the scale, or the turn in degrees. */
+export type CalibrationResult = { factor: number; turnDegrees: number };
+
+/**
+ * What is calibrated: a selected underlay, or the whole layer of a PDF or DXF import when one of
+ * its lines or texts is selected (docs/PDF_VEKTORIMPORT.md, PV3).
+ */
+function calibrationTarget(project: Project, targets: SelectionSet) {
+  if (targets.length !== 1) return null;
+  const target = targets[0]!;
+  if (target.kind === "reference") return { target, layerId: null };
+  const layer = importLayerOf(project, target);
+  return layer ? { target, layerId: layer.id } : null;
+}
 
 export function useReferenceCalibration(
   project: Project,
   targets: SelectionSet,
   visibility: LayerVisibilityPolicy,
-  commit: (p: Project, id: string, mode: CalibrationMode) => void,
+  commit: (
+    p: Project,
+    target: ElementTarget,
+    mode: CalibrationMode,
+    result: CalibrationResult,
+  ) => void,
 ) {
   const [session, setSession] = useState<{
     base: Project;
     visibility: LayerVisibilityPolicy;
     id: string;
+    target: ElementTarget;
+    /** The import layer calibrated as a whole; null for an underlay. */
+    layerId: string | null;
     mode: CalibrationMode;
     points: Point[];
   } | null>(null);
@@ -34,13 +63,13 @@ export function useReferenceCalibration(
     session?.base === project &&
     session.visibility === visibility &&
     targets.length === 1 &&
-    targets[0]?.kind === "reference" &&
+    targets[0]?.kind === session.target.kind &&
     targets[0].id === session.id
       ? session
       : null;
   const commandContext = useMemo(
     () =>
-      active?.mode === "scale" && active.points.length === 2
+      active?.mode === "scale" && active.points.length === 2 && !active.layerId
         ? createCalibrationContext(
             active.base,
             active.visibility,
@@ -58,8 +87,17 @@ export function useReferenceCalibration(
     setError("");
   };
   const begin = (mode: CalibrationMode = "scale") => {
-    if (targets.length === 1 && targets[0]?.kind === "reference") {
-      setSession({ base: project, visibility, id: targets[0].id, mode, points: [] });
+    const found = calibrationTarget(project, targets);
+    if (found) {
+      setSession({
+        base: project,
+        visibility,
+        id: found.target.id,
+        target: found.target,
+        layerId: found.layerId,
+        mode,
+        points: [],
+      });
       setLength("");
       setError("");
     }
@@ -68,6 +106,13 @@ export function useReferenceCalibration(
     const now = latest.current;
     const s = now.active;
     if (!s || s.points.length !== 2) throw new Error("Zuerst zwei Messpunkte wählen.");
+    if (s.layerId)
+      return previewLayerCalibration(s.base, now.project, {
+        layerId: s.layerId,
+        first: s.points[0]!,
+        second: s.points[1]!,
+        metres: parseCalibrationField(now.length),
+      });
     return previewCalibration(
       s.base,
       now.project,
@@ -85,7 +130,12 @@ export function useReferenceCalibration(
   const confirm = () => {
     try {
       const next = preview();
-      latest.current.commit(next, latest.current.active!.id, "scale");
+      const s = latest.current.active!;
+      const measured = Math.hypot(s.points[1]!.x - s.points[0]!.x, s.points[1]!.y - s.points[0]!.y);
+      latest.current.commit(next, s.target, "scale", {
+        factor: parseCalibrationField(latest.current.length) / measured,
+        turnDegrees: 0,
+      });
       cancel();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Kalibrierung fehlgeschlagen.");
@@ -98,6 +148,12 @@ export function useReferenceCalibration(
     };
     const align = (s: NonNullable<typeof active>, second: Point) => {
       const now = latest.current;
+      if (s.layerId)
+        return previewLayerAlignment(s.base, now.project, {
+          layerId: s.layerId,
+          first: s.points[0]!,
+          second,
+        });
       return previewAlignment(
         s.base,
         now.project,
@@ -141,7 +197,10 @@ export function useReferenceCalibration(
       commit: (p) => {
         current();
         if (active.mode === "align" && active.points.length === 1) {
-          latest.current.commit(align(active, p), active.id, "align");
+          latest.current.commit(align(active, p), active.target, "align", {
+            factor: 1,
+            turnDegrees: (alignmentTurn(active.points[0]!, p) * 180) / Math.PI,
+          });
           cancel();
         } else if (active.points.length < 2)
           setSession({ ...active, points: [...active.points, { ...p }] });
@@ -157,6 +216,8 @@ export function useReferenceCalibration(
     confirm,
     adapter,
     active: !!active,
+    /** True while the layer of an import is calibrated, not an underlay. */
+    layer: !!active?.layerId,
     mode: active?.mode ?? null,
     points: points.length,
     /** The measuring line in the plan (B4): the set points, the second follows the cursor. */

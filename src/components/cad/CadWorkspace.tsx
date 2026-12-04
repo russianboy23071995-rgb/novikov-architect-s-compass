@@ -1,6 +1,7 @@
 import { RoomSettingsPanel, RoomToolFields } from "./RoomToolFields";
 import { enclosedRoomOutline } from "@/application/rooms/enclosure";
 import { nextProjectRoomNumber } from "@/application/rooms/actions";
+import { importLayerOf } from "@/application/references/import-layer";
 import { isDefaultHeightLineList } from "@/domain/elements/room/height-line";
 import { RoomList } from "./RoomListPanel";
 import { renumberRooms, type RenamedRoom } from "@/application/rooms/numbering";
@@ -936,6 +937,9 @@ export function CadWorkspace({
   const dxfInput = useRef<HTMLInputElement>(null);
   const ifcInput = useRef<HTMLInputElement>(null);
   const pendingDxf = useRef(false);
+  // Datei → Importieren → PDF (docs/PDF_VEKTORIMPORT.md, PV2): the page as lines and texts.
+  const pdfVectorInput = useRef<HTMLInputElement>(null);
+  const pendingPdf = useRef(false);
   const [ifcImport, setIfcImport] = useState<{ name: string; content: IfcContent } | null>(null);
   const [readingIfc, setReadingIfc] = useState(false);
   const cancelMeasurement = useRef<() => void>(() => {});
@@ -1585,8 +1589,10 @@ export function CadWorkspace({
       setMode("2D");
       if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
       else if (pendingDxf.current) dxfInput.current?.click();
+      else if (pendingPdf.current) pdfVectorInput.current?.click();
       else imageInput.current?.click();
       pendingDxf.current = false;
+      pendingPdf.current = false;
     }
     if (next === "library") setDemandOpen(false);
     if (
@@ -2153,6 +2159,7 @@ export function CadWorkspace({
             summary={imageTool.dxf.summary}
             value={imageTool.dxf.options}
             onChange={imageTool.dxf.setOptions}
+            onPdfPage={(page) => void imageTool.dxf.choosePdfPage(page)}
           />
         ) : (
           <UnderlayToolFields
@@ -2175,11 +2182,25 @@ export function CadWorkspace({
                 : "Datei wird gelesen…"
               : imageTool.error ||
                 (imageTool.active
-                  ? imageTool.dxf.options.keepCoordinates && imageTool.dxf.summary
-                    ? "Klicken übernimmt die DXF an ihren Koordinaten · Esc: Abbruch"
-                    : "Obere linke Ecke anklicken · Esc: Abbruch"
+                  ? imageTool.dxf.summary?.pdf
+                    ? "Obere linke Ecke des Blatts anklicken · Esc: Abbruch"
+                    : imageTool.dxf.options.keepCoordinates && imageTool.dxf.summary
+                      ? "Klicken übernimmt die DXF an ihren Koordinaten · Esc: Abbruch"
+                      : "Obere linke Ecke anklicken · Esc: Abbruch"
                   : "Bild oder PDF wählen · Esc: Ende")}
           </span>
+        )}
+        {place === "bar" && imageTool.dxf.scanFile && !imageTool.busy && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const file = imageTool.dxf.scanFile;
+              if (file) void imageTool.begin(file);
+            }}
+          >
+            Als Bildunterlage einfügen
+          </Button>
         )}
       </div>
     ) : owner === "terrain" ? (
@@ -3659,24 +3680,40 @@ export function CadWorkspace({
     setTool("select");
   });
   cancelImage.current = imageTool.cancel;
-  const calibration = useReferenceCalibration(project, selections, visibility, (next, id, mode) => {
-    changeProject(next, { kind: "reference", id });
-    // Say what changed (docs/BILDUNTERLAGE.md, B3/B4): the width before and after, or the turn.
-    const before = storeyOf(project).references.find((r) => r.id === id);
-    const after = storeyOf(next).references.find((r) => r.id === id);
-    const asset = after && next.assets.find((a) => a.id === after.assetId);
-    if (before && after && asset) {
-      const m = (v: number) =>
-        v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const degrees = (r: number) =>
-        ((r * 180) / Math.PI).toLocaleString("de-DE", { maximumFractionDigits: 2 });
-      showNotice(
-        mode === "align"
-          ? `Bildunterlage ausgerichtet: Drehung ${degrees(before.rotation)}° → ${degrees(after.rotation)}°`
-          : `Bildunterlage kalibriert: Breite ${m(asset.pixelWidth * before.metresPerPixel)} m → ${m(asset.pixelWidth * after.metresPerPixel)} m`,
-      );
-    }
-  });
+  const calibration = useReferenceCalibration(
+    project,
+    selections,
+    visibility,
+    (next, target, mode, result) => {
+      changeProject(next, target);
+      const id = target.id;
+      // An import layer (docs/PDF_VEKTORIMPORT.md, PV3): the factor or the turn.
+      if (target.kind !== "reference") {
+        const layer = importLayerOf(project, target)?.name ?? "";
+        showNotice(
+          mode === "align"
+            ? `„${layer}“ ausgerichtet: gedreht um ${result.turnDegrees.toLocaleString("de-DE", { maximumFractionDigits: 2 })}°`
+            : `„${layer}“ kalibriert: Faktor ${result.factor.toLocaleString("de-DE", { maximumFractionDigits: 5 })}`,
+        );
+        return;
+      }
+      // Say what changed (docs/BILDUNTERLAGE.md, B3/B4): the width before and after, or the turn.
+      const before = storeyOf(project).references.find((r) => r.id === id);
+      const after = storeyOf(next).references.find((r) => r.id === id);
+      const asset = after && next.assets.find((a) => a.id === after.assetId);
+      if (before && after && asset) {
+        const m = (v: number) =>
+          v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const degrees = (r: number) =>
+          ((r * 180) / Math.PI).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+        showNotice(
+          mode === "align"
+            ? `Bildunterlage ausgerichtet: Drehung ${degrees(before.rotation)}° → ${degrees(after.rotation)}°`
+            : `Bildunterlage kalibriert: Breite ${m(asset.pixelWidth * before.metresPerPixel)} m → ${m(asset.pixelWidth * after.metresPerPixel)} m`,
+        );
+      }
+    },
+  );
   cancelCalibration.current = calibration.cancel;
   const recoveryBusy =
     !!pendingSession ||
@@ -4865,6 +4902,10 @@ export function CadWorkspace({
               pendingDxf.current = true;
               selectTool("underlay");
             }}
+            onImportPdf={() => {
+              pendingPdf.current = true;
+              selectTool("underlay");
+            }}
             onImportIfc={() => {
               if (activeDocumentId) showNotice("Zum Importieren Arbeitsmodell öffnen.");
               else if (!readingIfc) ifcInput.current?.click();
@@ -4891,6 +4932,18 @@ export function CadWorkspace({
             const file = e.target.files?.[0];
             e.target.value = "";
             if (file) void imageTool.begin(file);
+          }}
+        />
+        <input
+          ref={pdfVectorInput}
+          type="file"
+          accept="application/pdf,.pdf"
+          aria-label="PDF-Datei zum Zerlegen auswählen"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void imageTool.beginVectors(file);
           }}
         />
         <input
@@ -4948,10 +5001,16 @@ export function CadWorkspace({
           (mode === "2D" || (tool === "select" && selections.length > 0 && !editSession)) && (
             <DemandMenu
               calibrationControls={
-                selection?.kind === "reference" && selections.length === 1 ? (
+                selections.length === 1 &&
+                (selection?.kind === "reference" || importLayerOf(project, selection)) ? (
                   <ReferenceCalibrationControls
                     calibration={calibration}
                     beforeBegin={cancelInteraction}
+                    importLayer={
+                      selection?.kind === "reference"
+                        ? undefined
+                        : importLayerOf(project, selection)?.name
+                    }
                   />
                 ) : undefined
               }

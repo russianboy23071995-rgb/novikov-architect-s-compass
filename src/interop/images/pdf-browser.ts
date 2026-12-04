@@ -7,6 +7,7 @@ import {
   thumbnailScale,
   type PdfDocumentLike,
 } from "./pdf.ts";
+import { readPdfPageVectors, type PdfPageVectors } from "../pdf-vectors/extract.ts";
 
 /**
  * The browser side of the PDF underlay (docs/PDF_UNTERLAGE.md). pdf.js, its worker, the
@@ -55,6 +56,8 @@ export type PdfSession = {
   pages: number;
   render(page: number, dpi: number, id: string): Promise<ImportedPdfPage>;
   thumbnail(page: number): Promise<string>;
+  /** Lines and texts of a page (docs/PDF_VEKTORIMPORT.md, PV1). */
+  vectors(page: number): Promise<PdfPageVectors>;
   close(): Promise<void>;
 };
 
@@ -115,6 +118,7 @@ export async function openPdfFile(file: File): Promise<PdfSession> {
         c.width = c.height = 0;
       }
     },
+    vectors: (page) => readPdfPageVectors(document_, page, pdfjs.OPS),
     close: () => task.destroy(),
   };
 }

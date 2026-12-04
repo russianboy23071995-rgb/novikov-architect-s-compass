@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { updateImageReference } from "@/application/references/actions";
 import { MIN_REFERENCE_OPACITY } from "@/domain/elements/reference/model";
 import type { Project } from "@/domain/project/schema";
@@ -8,6 +9,7 @@ import {
   type UnderlayDefaults,
 } from "@/application/references/underlay-size";
 import { paperName, PDF_DPI_CHOICES, PDF_THUMBNAIL_PAGES } from "@/interop/images/pdf";
+import { pdfPointMetres } from "@/interop/pdf-vectors/extract";
 import type { PdfChoice } from "./useImageImport";
 import { DXF_UNITS, type DxfOptions, type DxfSummary } from "./useDxfImport";
 import { removeIfcReference, updateIfcReference } from "@/application/references/ifc-import";
@@ -285,11 +287,23 @@ export function DxfToolFields({
   summary,
   value,
   onChange,
+  onPdfPage,
 }: {
   summary: DxfSummary;
   value: DxfOptions;
   onChange: (value: DxfOptions) => void;
+  /** Another page of a PDF (docs/PDF_VEKTORIMPORT.md, PV2). */
+  onPdfPage?: (page: number) => void;
 }) {
+  if (summary.pdf)
+    return (
+      <PdfVectorFields
+        summary={summary}
+        value={value}
+        onChange={onChange}
+        onPdfPage={onPdfPage ?? (() => {})}
+      />
+    );
   const unit = DXF_UNITS.find((u) => u.metres === summary.fileUnitMetres);
   const skipped = Object.entries(summary.skipped)
     .map(([type, n]) => `${type} ${n}`)
@@ -341,6 +355,107 @@ export function DxfToolFields({
 }
 
 const count = (n: number) => n.toLocaleString("de-DE");
+
+/** Scales a plan is usually drawn at; any other is typed. */
+const PDF_SCALES = [50, 100, 200, 500] as const;
+
+/**
+ * A PDF page taken apart into lines (docs/PDF_VEKTORIMPORT.md, PV2): page, scale of the plan and
+ * whether the page also goes in as an underlay. The click sets the upper left corner of the page.
+ */
+function PdfVectorFields({
+  summary,
+  value,
+  onChange,
+  onPdfPage,
+}: {
+  summary: DxfSummary;
+  value: DxfOptions;
+  onChange: (value: DxfOptions) => void;
+  onPdfPage: (page: number) => void;
+}) {
+  const pdf = summary.pdf!;
+  const [scale, setScale] = useState(String(value.pdfScale));
+  useEffect(() => setScale(String(value.pdfScale)), [value.pdfScale]);
+  const commitScale = () => {
+    const n = Number(scale.replace(",", "."));
+    if (Number.isFinite(n) && n > 0 && n <= 100000) onChange({ ...value, pdfScale: n });
+    else setScale(String(value.pdfScale));
+  };
+  const m = pdfPointMetres(value.pdfScale);
+  const size = summary.size
+    ? `${metres(summary.size.width * m)} × ${metres(summary.size.height * m)} m`
+    : "";
+  const skipped = Object.entries(summary.skipped)
+    .map(([type, n]) => `${type} ${count(n)}`)
+    .join(", ");
+  return (
+    <section aria-label="PDF-Import" className="flex flex-wrap items-end gap-3 text-xs">
+      {pdf.pages > 1 && (
+        <label className="flex flex-col">
+          Seite
+          <select
+            aria-label="Seite der PDF"
+            value={pdf.page}
+            onChange={(e) => onPdfPage(Number(e.target.value))}
+            className="rounded border bg-background p-1"
+          >
+            {Array.from({ length: pdf.pages }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                {i + 1} von {pdf.pages}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="flex flex-col">
+        Maßstab des Plans
+        <span className="flex items-center gap-1">
+          1 :
+          <input
+            aria-label="Maßstab des Plans"
+            list="pdf-scales"
+            inputMode="decimal"
+            value={scale}
+            onChange={(e) => setScale(e.target.value)}
+            onBlur={commitScale}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commitScale();
+              if (e.key === "Escape") setScale(String(value.pdfScale));
+            }}
+            className="w-16 rounded border bg-background p-1"
+          />
+          <datalist id="pdf-scales">
+            {PDF_SCALES.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+        </span>
+      </label>
+      <label className="flex items-center gap-1">
+        <input
+          type="checkbox"
+          aria-label="Seite zusätzlich als Bildunterlage"
+          checked={value.withUnderlay}
+          onChange={(e) => onChange({ ...value, withUnderlay: e.target.checked })}
+        />
+        zusätzlich als Bildunterlage
+      </label>
+      <span className="text-muted-foreground">
+        {summary.name} · Seite {pdf.page} · Papier {pdf.paper}
+        {size ? ` · ${size}` : ""} · {count(summary.lines)} Linien
+        {pdf.filledOutlines ? ` (davon ${count(pdf.filledOutlines)} Flächenumrisse)` : ""} ·{" "}
+        {count(summary.texts)} Texte
+        {skipped ? ` · übergangen: ${skipped}` : ""}
+      </span>
+      {summary.warning && (
+        <span role="alert" className="text-amber-700 dark:text-amber-400">
+          {summary.warning}
+        </span>
+      )}
+    </section>
+  );
+}
 
 /** Opacity steps of a reference in the list. */
 const IFC_OPACITIES = [0.25, 0.5, 0.75, 1] as const;
