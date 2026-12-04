@@ -172,6 +172,7 @@
     "src/application/views/documents.test.ts",
     "src/application/views/layouts.test.ts",
     "src/application/area-rules/woflv.test.ts",
+    "src/application/area-rules/area-parts.test.ts",
     "src/application/area-rules/area-sheet.test.ts",
     "src/application/area-rules/area-table.test.ts",
     "src/application/rooms/numbering.test.ts",

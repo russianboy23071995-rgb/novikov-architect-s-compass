@@ -12,8 +12,29 @@ import { areaUseOf, type AreaBlocker } from "./woflv.ts";
  * the rounding correction.
  */
 
-/** One line: `a * b`, or `a * b / 2` when `half`. */
-export type AreaPart = { a: number; b: number; half: boolean; area: number };
+/** One line: `a * b`, or `a * b / 2` when `half`; and where it lies (docs/WOFLV_SCHNITTSTELLE.md, WS1). */
+export type AreaPart = {
+  a: number;
+  b: number;
+  half: boolean;
+  area: number;
+  /** A rectangle, or a triangle (`half`). */
+  shape: "rect" | "triangle";
+  /**
+   * Its corners counterclockwise in the frame of the room (`RoomAreaSheet.frame`); a triangle
+   * starts at its right angle. Null for a line without shape (an entered addition or deduction).
+   */
+  polygon: Point2[] | null;
+  /** 1, 2, … in the order of the lines of its block. */
+  index: number;
+};
+
+/**
+ * The frame the parts of a room are stated in: turned by `angleDeg` (counterclockwise, between
+ * −45° and 45°) so that the rectangles lie square, and moved so that the lower left corner of
+ * the box around the outline is the origin. y points up, lengths in metres.
+ */
+export type AreaFrame = { angleDeg: number; origin: Point2 };
 
 /** A block of deductions („Schraffurabzug“). */
 export type AreaDeduction = {
@@ -41,19 +62,61 @@ export type RoomAreaSheet = {
   /** gross minus the deductions: the area the schedule states for the room. */
   area: number;
   notes: string[];
+  frame: AreaFrame;
+  /** The outline in the frame, counterclockwise. */
+  outline: Point2[];
 };
 
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
 const TOL = 1e-6;
 const MIN_AREA = 1e-7;
 
-const part = (a: number, b: number, half = false): AreaPart => {
+const part = (a: number, b: number, half = false, polygon: Point2[] | null = null): AreaPart => {
   const [x, y] = [round4(a), round4(b)];
-  return { a: x, b: y, half, area: round4(x * y * (half ? 0.5 : 1)) };
+  return {
+    a: x,
+    b: y,
+    half,
+    area: round4(x * y * (half ? 0.5 : 1)),
+    shape: half ? "triangle" : "rect",
+    polygon,
+    index: 0,
+  };
 };
 
 /** A line of the outline: the smaller measure first, whichever way the building is turned. */
-const lying = (a: number, b: number, half = false) => part(Math.min(a, b), Math.max(a, b), half);
+const lying = (a: number, b: number, half = false, polygon: Point2[] | null = null) =>
+  part(Math.min(a, b), Math.max(a, b), half, polygon);
+
+const numbered = (parts: readonly AreaPart[]) => parts.map((p, i) => ({ ...p, index: i + 1 }));
+
+/** Turned counterclockwise about the origin by `by` (radians). */
+const rotate = (p: Point2, by: number): Point2 => ({
+  x: p.x * Math.cos(by) - p.y * Math.sin(by),
+  y: p.x * Math.sin(by) + p.y * Math.cos(by),
+});
+
+/**
+ * Three corners of a triangle, counterclockwise, the right angle first; among corners of a slice
+ * with two sloping edges the one nearest to a right angle.
+ */
+function triangle(points: readonly Point2[]): Point2[] {
+  const ring = points.filter((p, i) => {
+    const q = points[(i + 1) % points.length]!;
+    return Math.hypot(q.x - p.x, q.y - p.y) > TOL;
+  });
+  if (ring.length !== 3) return ring;
+  const skew = (i: number) => {
+    const p = ring[i]!,
+      before = ring[(i + 2) % 3]!,
+      after = ring[(i + 1) % 3]!;
+    const u = { x: before.x - p.x, y: before.y - p.y },
+      v = { x: after.x - p.x, y: after.y - p.y };
+    return Math.abs(u.x * v.x + u.y * v.y) / (Math.hypot(u.x, u.y) * Math.hypot(v.x, v.y));
+  };
+  const first = [0, 1, 2].reduce((best, i) => (skew(i) < skew(best) - 1e-9 ? i : best), 0);
+  return [...ring.slice(first), ...ring.slice(0, first)];
+}
 
 /** The ring counterclockwise, without repeated points and points on a straight run. */
 function clean(points: readonly Point2[]): Point2[] {
@@ -96,7 +159,14 @@ function slices(ring: readonly Point2[]): AreaPart[] {
   // Rectangles that may run on into the next slice: between the same two horizontal edges.
   let open: { low: number; high: number; from: number; to: number }[] = [];
   const close = (rect: { low: number; high: number; from: number; to: number }) =>
-    parts.push(lying(rect.to - rect.from, rect.high - rect.low));
+    parts.push(
+      lying(rect.to - rect.from, rect.high - rect.low, false, [
+        { x: rect.from, y: rect.low },
+        { x: rect.to, y: rect.low },
+        { x: rect.to, y: rect.high },
+        { x: rect.from, y: rect.high },
+      ]),
+    );
   xs.slice(1).forEach((right, index) => {
     const left = xs[index]!;
     const middle = (left + right) / 2;
@@ -129,8 +199,23 @@ function slices(ring: readonly Point2[]): AreaPart[] {
         continue;
       }
       const smaller = Math.min(hl, hr);
-      if (smaller > TOL) parts.push(lying(right - left, smaller));
-      parts.push(lying(right - left, Math.abs(hl - hr), true));
+      // The rectangle stands on the level edge (hangs from it when only the upper one is
+      // level), the triangle takes the rest. With two sloping edges the „rectangle“ is a
+      // parallelogram of the same area (docs/WOFLV_SCHNITTSTELLE.md, Grenzen).
+      const at = (x: number, y: number): Point2 => ({ x, y });
+      const hanging = level(high) && !level(low);
+      const s = Math.max(0, smaller);
+      const inner = hanging
+        ? [at(left, high.left - s), at(right, high.right - s)]
+        : [at(left, low.left + s), at(right, low.right + s)];
+      const rect = hanging
+        ? [inner[0]!, inner[1]!, at(right, high.right), at(left, high.left)]
+        : [at(left, low.left), at(right, low.right), inner[1]!, inner[0]!];
+      const rest = hanging
+        ? [at(left, low.left), at(right, low.right), inner[1]!, inner[0]!]
+        : [inner[0]!, inner[1]!, at(right, high.right), at(left, high.left)];
+      if (smaller > TOL) parts.push(lying(right - left, smaller, false, rect));
+      parts.push(lying(right - left, Math.abs(hl - hr), true, triangle(rest)));
     }
     open.forEach(close);
     open = next;
@@ -147,6 +232,20 @@ function slices(ring: readonly Point2[]): AreaPart[] {
 export function outlineParts(points: readonly Point2[]): AreaPart[] {
   const ring = clean(points);
   if (ring.length < 3) return [];
+  const angle = frameAngle(ring);
+  const turned = (by: number) => ring.map((p) => rotate(p, -by));
+  const lay = (by: number) =>
+    slices(turned(by)).map((p) => ({
+      ...p,
+      polygon: p.polygon && p.polygon.map((q) => rotate(q, by)),
+    }));
+  const along = lay(angle),
+    across = lay(angle + Math.PI / 2);
+  return numbered(across.length < along.length ? across : along);
+}
+
+/** The direction in which most of the outline runs straight (radians). */
+function frameAngle(ring: readonly Point2[]): number {
   // The frame in which most of the outline runs straight: the direction of an edge scores with
   // the length of all edges along or across it; among equals the longer edge wins.
   const edges = ring.map((p, i) => {
@@ -172,15 +271,38 @@ export function outlineParts(points: readonly Point2[]): AreaPart[] {
       angle = edge.angle;
     }
   }
-  const turned = (by: number) =>
-    ring.map((p) => ({
-      x: p.x * Math.cos(by) + p.y * Math.sin(by),
-      y: -p.x * Math.sin(by) + p.y * Math.cos(by),
-    }));
-  const along = slices(turned(angle)),
-    across = slices(turned(angle + Math.PI / 2));
-  return across.length < along.length ? across : along;
+  return angle;
 }
+
+/**
+ * The frame of a room (WS1): the direction of its outline turned by quarter turns to lie between
+ * −45° and 45°, so that the sketch stands as near as may be as in the plan, and the lower left
+ * corner of the box around it. Rectangles of either way of slicing lie square in it.
+ */
+export function roomFrame(points: readonly Point2[]): AreaFrame {
+  const ring = clean(points);
+  if (ring.length < 3) return { angleDeg: 0, origin: { x: 0, y: 0 } };
+  let angle = frameAngle(ring);
+  const quarter = Math.PI / 2;
+  angle -= Math.round(angle / quarter) * quarter;
+  const turned = ring.map((p) => rotate(p, -angle));
+  return {
+    angleDeg: (angle * 180) / Math.PI + 0,
+    origin: {
+      x: turned.reduce((least, p) => Math.min(least, p.x), Infinity),
+      y: turned.reduce((least, p) => Math.min(least, p.y), Infinity),
+    },
+  };
+}
+
+/** A point of the plan in the frame. */
+export function toFrame(frame: AreaFrame, p: Point2): Point2 {
+  const q = rotate(p, (-frame.angleDeg * Math.PI) / 180);
+  return { x: q.x - frame.origin.x, y: q.y - frame.origin.y };
+}
+
+const framed = (frame: AreaFrame, parts: readonly AreaPart[]) =>
+  parts.map((p) => ({ ...p, polygon: p.polygon && p.polygon.map((q) => toFrame(frame, q)) }));
 
 /**
  * Convex pieces that lie edge to edge, as the rings around them. Null when they do not close
@@ -230,10 +352,25 @@ export function mergePieces(pieces: readonly (readonly Point2[])[]): Point2[][] 
   return rings;
 }
 
-/** Lines for an area given as convex pieces: merged to rings where they close, else each. */
-function pieceParts(pieces: readonly (readonly Point2[])[]): AreaPart[] {
+/**
+ * Lines for an area given as convex pieces: merged to rings where they close, else each; their
+ * corners in the frame of the room.
+ */
+function pieceParts(pieces: readonly (readonly Point2[])[], frame: AreaFrame): AreaPart[] {
   const used = pieces.filter((piece) => ringArea(piece) > MIN_AREA);
-  return (mergePieces(used) ?? used.map((piece) => [...piece])).flatMap(outlineParts);
+  const lines = (mergePieces(used) ?? used.map((piece) => [...piece])).flatMap(outlineParts);
+  return numbered(framed(frame, lines));
+}
+
+/** The frame of a room and its outline and lines in it. */
+function laid(points: readonly Point2[]) {
+  const frame = roomFrame(points);
+  const outline = clean(points).map((p) => toFrame(frame, p));
+  return {
+    frame,
+    outline: outline.length < 3 ? [] : outline,
+    parts: framed(frame, outlineParts(points)),
+  };
 }
 
 const sumOf = (parts: readonly AreaPart[]) => round4(parts.reduce((sum, p) => sum + p.area, 0));
@@ -255,7 +392,7 @@ export function roomAreaSheet(
 ): RoomAreaSheet {
   const use = areaUseOf(room.livingArea);
   const notes: string[] = [];
-  const parts = outlineParts(room.points);
+  const { frame, outline, parts } = laid(room.points);
   const corrections = room.livingArea?.corrections ?? [];
   let grossExact = roomArea(room);
   // An entered addition has no shape: it is listed as its area times one.
@@ -273,7 +410,7 @@ export function roomAreaSheet(
     deductions.push({
       label,
       rule,
-      parts: lines,
+      parts: numbered(lines),
       percent,
       sum: round4((total * percent) / 100),
     });
@@ -297,8 +434,8 @@ export function roomAreaSheet(
       levels: [1, 2],
     });
     const [low, half, full] = field.zones;
-    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces), 100);
-    add("Lichte Höhe 1 m bis unter 2 m", "§ 4 Nr. 2", pieceParts(half!.pieces), 50);
+    add("Lichte Höhe unter 1 m", "§ 4", pieceParts(low!.pieces, frame), 100);
+    add("Lichte Höhe 1 m bis unter 2 m", "§ 4 Nr. 2", pieceParts(half!.pieces, frame), 50);
     if (field.openArea > MIN_AREA)
       notes.push("Ein Teil hat keine Decke oder kein Dach darüber und zählt deshalb voll.");
     // What does not count stands on floor that counts in full, by half, or not at all.
@@ -308,8 +445,8 @@ export function roomAreaSheet(
       if (!pieces.length) continue;
       const on = (zone: readonly (readonly Point2[])[]) =>
         pieces.flatMap((piece) => zone.flatMap((other) => overlapPieces(piece, other)));
-      add(blocker.label, blocker.rule, pieceParts(on(counted)), 100);
-      add(blocker.label, blocker.rule, pieceParts(on(half!.pieces)), 50);
+      add(blocker.label, blocker.rule, pieceParts(on(counted), frame), 100);
+      add(blocker.label, blocker.rule, pieceParts(on(half!.pieces), frame), 50);
     }
     add("Abzug nach Eingabe", "Eingabe", takenLines(), 100);
   } else if (use !== "none") {
@@ -326,7 +463,7 @@ export function roomAreaSheet(
     // Columns, stairs and entered deductions take the share the room itself counts with.
     const counts = Math.round(share * 10000) / 100;
     for (const blocker of blockers)
-      add(blocker.label, blocker.rule, pieceParts(inside(blocker)), counts);
+      add(blocker.label, blocker.rule, pieceParts(inside(blocker), frame), counts);
     add("Abzug nach Eingabe", "Eingabe", takenLines(), counts);
   } else if (taken.length || blockers.length)
     notes.push(
@@ -337,12 +474,14 @@ export function roomAreaSheet(
   if (area < 0) notes.push("Die Abzüge sind größer als der Raum; die Fläche bleibt bei 0.");
   return {
     gross,
-    parts,
+    parts: numbered(parts),
     sum,
     correction: round4(gross - sum),
     deductions,
     area: Math.max(0, area),
     notes,
+    frame,
+    outline,
   };
 }
 
@@ -359,7 +498,7 @@ export function roomSimpleSheet(
   room: Pick<Room, "points">,
   hatches: readonly DeductionHatch[],
 ): RoomAreaSheet {
-  const parts = outlineParts(room.points);
+  const { frame, outline, parts } = laid(room.points);
   const gross = round4(roomArea(room));
   const sum = sumOf(parts);
   const deductions: AreaDeduction[] = [];
@@ -368,7 +507,7 @@ export function roomSimpleSheet(
   for (const hatch of [...hatches].sort((a, b) => b.percent - a.percent)) {
     const pieces = overlapPieces(room.points, hatch.points);
     if (!pieces.length) continue;
-    const lines = pieceParts(subtractPieces(pieces, covered));
+    const lines = pieceParts(subtractPieces(pieces, covered), frame);
     covered.push(...pieces);
     if (!lines.length) continue;
     deductions.push({
@@ -388,5 +527,7 @@ export function roomSimpleSheet(
     deductions,
     area: Math.max(0, area),
     notes: [],
+    frame,
+    outline,
   };
 }
