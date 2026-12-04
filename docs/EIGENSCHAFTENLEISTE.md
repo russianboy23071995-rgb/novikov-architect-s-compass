@@ -81,6 +81,19 @@ Ein Prüflauf hat für jedes Werkzeug die Felder der Leiste in ihrer Reihenfolge
 
 Nicht im Browser geprüft: die übrigen Bauteile (Decke, Dach, Raum, Stütze, Treppe …), weil der Import keine davon im Erdgeschoss liefert, sowie die Werkzeuge Zeichnung (ohne Abbild nicht wählbar) und Messen. Ihre Reihenfolge ist im Quelltext geändert und mit der Typprüfung und den Tests abgesichert.
 
+## E6 – Alles in einer Zeile (04.12.2026)
+
+Die Leiste ist 44 px hoch. Bei Decke, Deckendurchbruch, Dach, Raum und Schraffur standen Teile in einer zweiten Reihe und waren abgeschnitten: Beschriftungen über ihrem Feld, Spalten, „Erstellung“ über ihren Knöpfen, unten ausgerichtete Felder. Jetzt gilt in der Leiste (`.props-inline` in `src/styles.css`):
+
+- Die Beschriftung steht neben ihrem Feld, auch wenn das Feld tiefer im Label liegt.
+- Eine Spalte wird eine Reihe.
+- „Erstellung“ steht neben seinen Knöpfen.
+- Felder sind mittig ausgerichtet, nicht unten.
+
+Ist die Leiste schmaler als ihr Inhalt, lässt sie sich wie bisher waagerecht verschieben.
+
+**Abnahme im Browser:** Ein Prüflauf hat für jeden Text und jedes Feld der Leiste nachgesehen, ob es ganz innerhalb der 44 px liegt. Alle 19 Werkzeuge bestehen, ebenso die ausgewählte Wand, das Fenster, eine Linie und eine Schraffur. Beim Raum liegen die Knöpfe der Erstellung bei 2 bis 42 px. Vorher fielen Decke, Deckendurchbruch, Dach, Raum und Schraffur durch.
+
 ## Nicht enthalten
 
 - **Neue Felder:** zum Beispiel eine Ebene für die Werkzeuge Schnitt, Ansicht, Decke und Durchbruch, oder ein Höhenmodus für das Wand-Werkzeug.
