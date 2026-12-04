@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 15.11.2026 · main nach PR757 · 1947 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR758 · 1951 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Raumliste mit Rechenweg und Excel-Export (docs/RAUMLISTE.md, Nutzerauftrag 14.11.2026). Das Programm zerlegt jeden Raum in Rechtecke und Dreiecke und führt Abzüge für Dachschrägen, Balkone und Terrassen (R1, PR751). Es schreibt daraus eine Excel-Datei im Aufbau des bisherigen Archicad-Exports, ohne Zusatzpaket (R2, PR753). Die Raumliste zeigt je Raum den Rechenweg, markiert Räume, die das WoFlV-Programm nicht lesen könnte, und exportiert die Datei über den Knopf „Excel für WoFlV exportieren“ (R3, PR754). Sie liegt im Navigator unter „Berechnungen“ und öffnet im Tab des Layoutbuchs (R4, PR755). Raumnummern vergibt nur noch das Programm (R5, PR756). Eine zweite, vereinfachte Raumliste zieht nur ab, was Schraffuren mit „Abziehen von Raumfläche“ überdecken (R6, PR757, Schema 74). Offen: Test mit dem WoFlV-Programm des Nutzers. Erledigt am 13.11.2026: Wandknoten mit Füllstück, Bemaßung anklicken und Hinweis „nicht mehr aktuell“, KI-Anschluss über MCP mit Verbindung zur Claude Desktop-App. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: WoFlV-Schnittstelle (docs/WOFLV_SCHNITTSTELLE.md, Nutzerauftrag 04.12.2026). Die CAD soll neben der Excel-Datei eine Datei .woflv.json schreiben, aus der das WoFlV-Programm Raumkarten mit Skizze druckt. WS1 (PR758): Jede Teilfläche des Rechenwegs kennt ihre Form und ihre Ecken im Rahmen des Raums. Davor erledigt: Raumliste mit Rechenweg, Excel-Export, vereinfachter Liste über Schraffuren (R1–R6, PR751–757). Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 

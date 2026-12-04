@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR758 | `1a40e0a` | WoFlV-Schnittstelle WS1: Teilflächen mit Lage und Form; 1951 Tests |
 | 2026-11-15 | PR757 | `c3e141c` | Raumliste R6: vereinfachte Berechnung mit Abzügen über Schraffuren; 1947 Tests |
 | 2026-11-15 | PR756 | `017f154` | Raumliste R5: feste Raumnummern; 1941 Tests |
 | 2026-11-15 | PR755 | `42dc1ff` | Raumliste R4: Berechnungen im Navigator, Raumliste als Tab; 1937 Tests |
