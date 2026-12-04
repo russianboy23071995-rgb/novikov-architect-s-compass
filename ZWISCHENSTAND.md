@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR763 · 1972 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR764 · 1972 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Probelauf mit einem echten Projekt. Neu (PR763, docs/PDF_VEKTORIMPORT.md): Datei → Importieren → PDF… zerlegt eine PDF-Seite in 2D-Linien, Umrisse gefüllter Wände und Texte auf eine eigene Ebene, mit Seitenwahl, Maßstab 1:… und wahlweise der Seite als Bildunterlage darunter; der Fang trifft die Innenecken exakt. Import kalibrieren und an Linie ausrichten wirken auf die ganze PDF- oder DXF-Ebene. Davor: WoFlV-Schnittstelle WS1–WS6 (PR758–762), Raumliste R1–R6 (PR751–757). Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Werkzeugeigenschaften in einer Zeile (PR764, docs/EIGENSCHAFTENLEISTE.md E6): bei Decke, Durchbruch, Dach, Raum und Schraffur stand vieles in einer abgeschnittenen zweiten Reihe; jetzt passt bei allen 19 Werkzeugen alles in die Leiste. Davor: PDF als 2D-Linien (PR763). Als Nächstes nach Go: Easter Egg, dann Installationsfenster. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 

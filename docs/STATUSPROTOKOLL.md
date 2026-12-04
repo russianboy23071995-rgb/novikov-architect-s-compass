@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR764 | `830c393` | Werkzeugeigenschaften: alles in einer Zeile (E6); 1972 Tests |
 | 2026-12-04 | PR763 | `7fd6a31` | PDF als 2D-Linien: Datei → Importieren → PDF (PV1–PV4); 1972 Tests |
 | 2026-12-04 | PR762 | `dfda09c` | WoFlV-Schnittstelle WS6: Knopf „Für WoFlV exportieren (.json)“; 1965 Tests |
 | 2026-12-04 | PR761 | `b9f97dd` | WoFlV-Schnittstelle WS5 (mit WS8): Exportdatei .woflv.json bauen; 1964 Tests |
