@@ -6,7 +6,7 @@ import {
   woflvExportSchema,
   type WoflvExport,
 } from "./woflv-export.ts";
-import { roomAreaTable } from "./area-table.ts";
+import { areaTableFileName, roomAreaTable } from "./area-table.ts";
 import { readAreaRows } from "./area-table-reader.ts";
 import { createStandardProject } from "../projects/create.ts";
 import { addRoom } from "../rooms/actions.ts";
@@ -208,4 +208,26 @@ test("the same project gives the same bytes; the file checks against its schema"
   const wrongKind = structuredClone(parsed);
   wrongKind.rooms[0]!.deductions[0]!.kind = "roof" as never;
   assert.throws(() => woflvExportSchema.parse(wrongKind));
+});
+
+test("file names (WS6): address first, „ (vereinfacht)“ for the simplified list, .woflv.json", () => {
+  const p = building();
+  assert.deepEqual(
+    [
+      areaTableFileName(p),
+      areaTableFileName(p, { mode: "woflv" }),
+      areaTableFileName(p, { mode: "simple" }),
+      areaTableFileName(p, { mode: "woflv", extension: ".woflv.json" }),
+      areaTableFileName(p, { mode: "simple", extension: ".woflv.json" }),
+      areaTableFileName({ ...p, projectInfo: {} }, { mode: "simple", extension: ".woflv.json" }),
+    ],
+    [
+      "Musterweg 1.xlsx",
+      "Musterweg 1.xlsx",
+      "Musterweg 1 (vereinfacht).xlsx",
+      "Musterweg 1.woflv.json",
+      "Musterweg 1 (vereinfacht).woflv.json",
+      "NOVIKOV-Raumliste (vereinfacht).woflv.json",
+    ],
+  );
 });

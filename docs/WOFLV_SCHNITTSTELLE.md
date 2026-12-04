@@ -19,7 +19,7 @@ Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen un
 gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
 liefern muss.
 
-Status: **WS1 bis WS5 und WS8 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS6, WS7 (Bedienung) und WS9 geplant. Vor der Umsetzung gilt wie immer die
+Status: **WS1 bis WS6 und WS8 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS7 (Bedienung) und WS9 geplant. Vor der Umsetzung gilt wie immer die
 Änderungskarte (Masterplan §9).
 
 ---
@@ -486,3 +486,30 @@ Berechnungen), Teilflächen = `netArea`, Abzüge = `deductionSum`; Terrasse mit 
 Abzug 75 %; Raum mit alter Nummer außerhalb der Summen; gleiche Eingabe = gleiche Bytes, kein
 BOM, kein „-0“, Schema weist fremde Felder und Arten ab. Insgesamt 1964 Tests. Keine Abnahme im
 Browser: noch kein Knopf (WS6).
+
+### WS6 – Knopf „Für WoFlV exportieren (.json)“ (umgesetzt, PR762)
+
+- In beiden Raumlisten neben „Excel für WoFlV exportieren“, gesperrt wie dieser, wenn kein Raum
+  in die Datei kann. Der Hinweis zu unlesbaren Räumen nennt jetzt auch die .json-Datei („zählt
+  in der .json-Datei nicht mit“).
+- **Dateiname** `areaTableFileName(project, { mode, extension })`: Adresse, sonst Name, sonst
+  „NOVIKOV-Raumliste“; die vereinfachte Liste hängt „ (vereinfacht)“ an, **auch bei der
+  Excel-Datei** (behebt die Grenze aus R6). Beispiel: „Musterweg 3d, 22179 Hamburg
+  (vereinfacht).woflv.json“.
+- Speichern wie beim Excel-Export über den Download des Browsers; in der Desktop-App fragt
+  Electron dabei nach dem Ort. Der Datei-Port der App (`saveAs`) ist für Projektdateien
+  gebaut (Titel, Liste der zuletzt geöffneten Dateien) und wird hier nicht benutzt.
+- Kein Undo-Schritt, keine Modelländerung. `exportedAt` ist die Zeit des Klicks.
+- **appVersion „0.0.0“:** Das Programm hat noch keine Versionsnummer (package.json hat kein Feld
+  `version`); `NOVIKOV_APP_VERSION` in `woflv-export.ts`.
+- Die Knopfzeile bricht bei schmalem Fenster um.
+
+**Prüfung:** Test für die Dateinamen in `woflv-export.test.ts`. Insgesamt 1965 Tests.
+
+**Abnahme im Browser (04.12.2026):** Testprojekt aus WS3 (zwei Räume, Schornstein,
+Schraffurabzug), Adresse „Musterweg 3d, 22179 Hamburg“. Aus beiden Listen exportiert, der
+Download abgefangen und im Browser gegen `woflvExportSchema` geprüft: „Musterweg 3d, 22179
+Hamburg.woflv.json“ (WoFlV, 32,00 m²) und „… (vereinfacht).woflv.json“ (R-001 14,80 m² mit A
+Schornstein 0,20 und B Schraffurabzug 5,00, Summe 26,80 m²). Excel-Knopf schlägt „… (vereinfacht).xlsx“
+vor. Knopfzeile bei 1000 px Breite umgebrochen, nichts abgeschnitten. Nicht geprüft: Speichern
+in der Desktop-App.
