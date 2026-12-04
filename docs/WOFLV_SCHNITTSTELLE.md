@@ -341,6 +341,8 @@ Diese Punkte liegen im WoFlV-Programm und werden dort geplant:
 
 - Import der `.woflv.json` neben dem Excel-Import, Abgleich mit vorhandenen Räumen;
 - eigene Nachrechnung und Hinweis bei Abweichung;
+- Anrechnungsfaktor je Teilfläche (Spalte „Anrechnung“ in der Tabelle Netto-Grundfläche,
+  Entwurf 04.12.2026): wird im WoFlV-Programm gewählt; die CAD liefert dafür keinen Wert;
 - Skizzen zeichnen (Bemaßung, Schraffurfarben je `kind`, Buchstaben, Teilnummern);
 - Drucklayout nach Entwurf, Seitenumbruch (ein Raum wird nie geteilt, Geschossband mit
   „Fortsetzung“), Zusammenfassung mit Räumen;
