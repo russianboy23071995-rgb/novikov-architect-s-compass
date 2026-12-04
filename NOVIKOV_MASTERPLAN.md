@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** Installer und Programmsymbol
-- **Aktiver Einzelauftrag:** Installationsfenster und Programmsymbol: eigenes Symbol (N mit Konstruktionslinien und goldenem Stern), NSIS-Installer auf Deutsch mit Willkommensseite, Begrüßungs- und Kopfbild (Nutzerauftrag 04.12.2026, docs/INSTALLER.md IN1, PR766, erledigt). Davor erledigt: Easter Egg (PR765), Werkzeugeigenschaften in einer Zeile (PR764).
-- **Nächster Auftrag:** Probelauf des Nutzers mit dem neuen Installer und einem echten Projekt; danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: Code-Signing des Installers, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** Zahlen und Rundung
+- **Aktiver Einzelauftrag:** Zahlen und Rundung: Längen beim Zeichnen auf 1 mm, 5 mm (Architektur) oder 1 cm runden, gefangene Ecken bleiben exakt; Längen anzeigen als 3,885 / 3,88⁵ / 388,5 (Nutzerauftrag 04.12.2026, docs/ZAHLEN_RUNDUNG.md ZR1–ZR3, PR767, erledigt). Davor erledigt: Installer und Programmsymbol (PR766), Easter Egg (PR765).
+- **Nächster Auftrag:** Probelauf des Nutzers mit neuem Installer und einem echten Projekt; danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: Winkel runden, Rundung beim Ziehen von Griffpunkten, Code-Signing, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 04.12.2026, main nach PR766. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 04.12.2026, main nach PR767. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Installationsfenster und Programmsymbol (docs/INSTALLER.md IN1, PR766 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** Zahlen und Rundung (docs/ZAHLEN_RUNDUNG.md ZR1–ZR3, PR767 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).
