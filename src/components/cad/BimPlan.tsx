@@ -843,6 +843,7 @@ export function BimPlan({
     angle: `${resolvedHover?.candidate?.angleDegrees ?? 45}°`,
     intersection: "Schnittpunkt",
     "axis-intersection": "Achsenschnittpunkt",
+    flush: "Bündig",
   };
   const [editPointer, setEditPointer] = useState<{ session: EditSession; point: Point } | null>(
     null,
@@ -1413,7 +1414,7 @@ export function BimPlan({
             event.currentTarget.releasePointerCapture(event.pointerId);
           if (result?.moved && editSession) {
             try {
-              const snapped = resolveEditPointer(result.point, event.shiftKey);
+              const snapped = resolveEditPointer(result.point, event.shiftKey || shiftHeld);
               onEditCommit?.(editSession, snapped.point, snapped.candidate);
             } catch {
               /* Keep the shared edit session available for correction. */
@@ -1592,7 +1593,7 @@ export function BimPlan({
           const point = drawingPoint;
           if (point) {
             setEditPointer({ session: editSession, point });
-            onEditAim?.(editSession, resolveEditPointer(point, event.shiftKey).point);
+            onEditAim?.(editSession, resolveEditPointer(point, event.shiftKey || shiftHeld).point);
           }
         }
       }}
@@ -1611,7 +1612,7 @@ export function BimPlan({
           if (point) {
             setEditPointer({ session: editSession, point });
             try {
-              const snapped = resolveEditPointer(point, event.shiftKey);
+              const snapped = resolveEditPointer(point, event.shiftKey || shiftHeld);
               const target = snapped.point;
               if (onEditDirection) onEditDirection(editSession, target, snapped.candidate);
               else onEditCommit?.(editSession, target, snapped.candidate);

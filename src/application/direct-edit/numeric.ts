@@ -25,7 +25,7 @@ export function numericMoveAxis(session: EditSession) {
     session.action === "offset"
       ? "+ nach außen · − nach innen"
       : session.action === "edge"
-        ? "Versatz senkrecht zur Seite"
+        ? "Versatz senkrecht zur Seite · Shift: bündig an Ecke oder Linie"
         : session.action === "stretch"
           ? "+ verlängert · − verkürzt"
           : session.action === "x"

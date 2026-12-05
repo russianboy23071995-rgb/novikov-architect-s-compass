@@ -21,6 +21,7 @@ const kindOrder: Record<SnapCandidate["kind"], number> = {
   vertical: 5,
   angle: 6,
   grid: 7,
+  flush: 1.75,
 };
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

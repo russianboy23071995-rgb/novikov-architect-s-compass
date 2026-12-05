@@ -1,4 +1,5 @@
 import type { Point2 } from "../../geometry/primitives/point.ts";
+import type { SnapSegment } from "./segment-references.ts";
 import { projectDirection, angle45Direction } from "../../geometry/projections/direction.ts";
 import { collectSnapCandidates, gridSnap } from "./candidates.ts";
 import { compareSnapCandidates } from "./ranking.ts";
@@ -29,7 +30,9 @@ export type SnapCandidate = {
     | "perpendicular"
     | "angle"
     | "intersection"
-    | "axis-intersection";
+    | "axis-intersection"
+    /** An edge carried flush to a point or parallel line (Shift at an edge arrow). */
+    | "flush";
   sourceReferences?: readonly SnapReference[];
   /** Directions of the edges meeting at a corner: what a Shift press there runs parallel to. */
   sourceDirections?: readonly Point2[];
@@ -42,7 +45,7 @@ export type SnapCandidate = {
   sourceFeature: string;
   priority: number;
 };
-export type SnapSourceQuery = (
+export type SnapSourceQuery = ((
   cursor: Point2,
   pixelsPerMetre: number,
   radiusPx: number,
@@ -50,7 +53,14 @@ export type SnapSourceQuery = (
   intersectionsPaused?: boolean,
   selectedSegments?: ReadonlySet<string> | null,
   metric?: ScreenMetric,
-) => readonly SnapReference[];
+) => readonly SnapReference[]) & {
+  /** Points and segments near the cursor, for adapters that need whole lines. */
+  nearPrimitives?: (
+    cursor: Point2,
+    scale: number,
+    radiusPx: number,
+  ) => { references: readonly SnapReference[]; segments: readonly SnapSegment[] };
+};
 export type SnapContext = {
   /** Viewport capability for additional application-supplied targets with commit intent. */
   includeInteractionTargets?: boolean;
