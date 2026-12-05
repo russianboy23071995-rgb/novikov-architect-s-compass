@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="167.5 147 340 340">
+  <!-- NOVIKOV logo (docs/INSTALLER.md): the black N with the scale bar on its left, redrawn from
+       the user's picture (N 274–482 × 186–449, bar at x 221 with five ticks). -->
+  <g id="bar" stroke="#999999" stroke-width="1.5" fill="none">
+    <line x1="221" y1="186" x2="221" y2="449"/>
+    <line x1="193" y1="186" x2="258" y2="186"/>
+    <line x1="209.5" y1="251.75" x2="232.5" y2="251.75"/>
+    <line x1="202" y1="317.5" x2="240" y2="317.5"/>
+    <line x1="209.5" y1="383.25" x2="232.5" y2="383.25"/>
+    <line x1="193" y1="449" x2="258" y2="449"/>
+  </g>
+  <path id="n" fill="#000000" d="M274 186 H316.7 L448 397.7 V186 H482 V449 H443 L308 237.3 V449 H274 Z"/>
+</svg>

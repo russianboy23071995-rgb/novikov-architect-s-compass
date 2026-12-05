@@ -112,6 +112,7 @@
     "src/application/mcp/tools.test.ts",
     "src/application/mcp/proposals.test.ts",
     "desktop/protocol.test.ts",
+    "desktop/splash-page.test.ts",
     "src/interop/project-file/desktop-file.test.ts",
     "desktop/window-state.test.ts",
     "src/rendering/viewport/solid-edges.test.ts",

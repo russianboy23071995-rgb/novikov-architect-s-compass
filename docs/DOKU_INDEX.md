@@ -65,7 +65,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/HILFSFENSTER.md                      | Hilfsfenster: On-Demand-Menü und Eingabe Winkel/Länge (31.10.2026)       | 2   | 2026-10-31       |
 | docs/IFC_IMPORT.md                        | IFC-Import als eigene Bauteile (L22 Teil 2)                              | 11  | 2026-11-08       |
 | docs/IFC_REFERENZ.md                      | IFC als Referenz (L22)                                                   | 11  | 2026-11-08       |
-| docs/INSTALLER.md                         | Installationsfenster (Deutsch, Bilder) und Programmsymbol (IN1)          | 3   | 2026-12-04       |
+| docs/INSTALLER.md                         | Logo, Installer (Milchglas) und Startbildschirm (IN1, LG1–LG4)           | 4   | 2026-12-05       |
 | docs/KANTE_SHIFT_FANG.md                  | Seite strecken mit Shift: bündig an Ecke oder Linie (KS1)                | 1   | 2026-12-05       |
 | docs/KONTEXTMENUE.md                      | Rechtsklickmenü, Modify-Menü und Zwischenablage (K1)                     | 4   | 2026-10-30       |
 | docs/LAYOUTBUCH.md                        | Layoutbuch: Abbilder nur lesend, Aktualisierung auf Abruf (03.11.2026)   | 9   | 2026-11-03       |
