@@ -1,9 +1,10 @@
-# Logo, Installer und Startbildschirm (IN1, LG1–LG4)
+# Logo, Installer, Startbildschirm und Programmoberfläche (IN1, LG1–LG4, LO1–LO3)
 
 Stand: 05.12.2026.
 
 - IN1, 04.12.2026: Programmsymbol, deutscher Installer, Begrüßungsbild.
 - LG1–LG4, Nutzerauftrag vom 05.12.2026: „Installer eigentlich nur ein Milchglaspanel, und sobald die Installation läuft, soll ein Architekturbild dargestellt werden und mein Logo N neben dem Ladebalken sichtbar“. Das Logo ist „mein schwarzes N auf weißem Hintergrund“. Dazu kommt ein Startbildschirm des Programms.
+- LO1–LO3, Nutzerauftrag vom 05.12.2026: das N auch in der Programmoberfläche und im Favicon.
 
 ## LG1 – Logo und Programmsymbol
 
@@ -49,6 +50,13 @@ Code:
 - `desktop/main.ts` (`createSplash`, `createWindow` mit `reveal`)
 - `scripts/desktop.mjs` kopiert `logo.svg` neben `main.js`.
 
+## LO1–LO3 – Favicon und Programmleiste
+
+- **Favicon:** Es ist dieselbe weiße Kachel mit dem N wie das kleine Programmsymbol. `public/favicon.svg` bleibt in jeder Größe scharf. `public/favicon.png` (32 px) ist der Ersatz für Browser ohne SVG-Favicon. Beide zeichnet `scripts/installer-art.cjs`, eingebunden sind sie in `src/routes/__root.tsx`.
+- **Programmleiste:** Vor dem Wort „NOVIKOV“ oben links steht das schwarze N, 14 px hoch. Die Maßleiste fehlt dort, weil sie bei dieser Größe nicht lesbar ist. Code: `src/components/cad/BrandMark.tsx`, die Form steht in `src/components/cad/brand-mark.ts`.
+- **Absicherung:** `brand-mark.test.ts` prüft, dass das N der Leiste und des Favicons genau das N aus `desktop/build/logo.svg` ist.
+- **Abnahme (05.12.2026):** im Browser geprüft. Das N steht 14 × 14 px vor „NOVIKOV“, `/favicon.svg` wird als `image/svg+xml` geliefert. Fotos: `6-Programmleiste-mit-N.png` und `7-Favicon.png` im Abnahmeordner.
+
 ## Dateien
 
 | Datei                                         | Inhalt                                                    |
@@ -61,6 +69,7 @@ Code:
 | `desktop/build/installerArchitecture*.bmp`    | Architekturzeichnung der Fortschrittsseite, 1×, 1,5×, 2×  |
 | `desktop/build/installerLogo*.bmp`            | das N neben dem Ladebalken, 1×, 1,5×, 2×                  |
 | `desktop/build/*.png` (Sidebar, Header, Arch) | dieselben Bilder als PNG zum Ansehen                      |
+| `public/favicon.svg`, `public/favicon.png`    | Favicon (Kachel mit N), aus `installer-art.cjs`           |
 | `desktop/build/installer.nsh`                 | Seitenfarbe, Willkommensseite, Fortschrittsseite          |
 | `scripts/installer-art.cjs`                   | zeichnet alle Bilder neu                                  |
 
