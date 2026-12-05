@@ -52,6 +52,8 @@ function compileShell() {
 /** The program icon for the window and taskbar (docs/INSTALLER.md). */
 function copyIcon() {
   fs.copyFileSync(path.join(root, "desktop/build/icon.png"), path.join(out, "icon.png"));
+  // Logo for the start screen (desktop/splash-page.ts).
+  fs.copyFileSync(path.join(root, "desktop/build/logo.svg"), path.join(out, "logo.svg"));
 }
 
 function buildRenderer() {
