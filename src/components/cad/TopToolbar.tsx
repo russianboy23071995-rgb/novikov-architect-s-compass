@@ -29,6 +29,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ACTIVE_CONTROL } from "./active-control";
+import { BrandMark } from "./BrandMark";
 
 type TopToolbarProps = {
   storeyName: string;
@@ -263,7 +264,8 @@ export const TopToolbar = withStableHandlers(function TopToolbar(props: TopToolb
       <div className="flex h-[36px] min-w-0 items-center gap-3 overflow-x-auto border-b border-[rgb(14_40_60/7%)] pl-3.5 pr-2">
         {/* Word mark and project, as in Variante 2 (V2). */}
         <div className="flex shrink-0 items-baseline gap-3 pr-1">
-          <span className="text-[12px] font-semibold tracking-[0.05em] text-foreground">
+          <span className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.05em] text-foreground">
+            <BrandMark />
             NOVIKOV
           </span>
           <span className="truncate text-[11px] text-muted-foreground/75">

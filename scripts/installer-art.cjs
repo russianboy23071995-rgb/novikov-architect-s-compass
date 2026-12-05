@@ -1,5 +1,5 @@
 /*
- * Program icon, installer pictures and the start screen logo (docs/INSTALLER.md): drawn as SVG,
+ * Program icon, favicon, installer pictures and the start screen logo (docs/INSTALLER.md): drawn as SVG,
  * rasterised by Electron (hidden window, no new dependency) and written as PNG, ICO and 24-bit
  * BMP into desktop/build/.
  *
@@ -387,6 +387,10 @@ app.whenReady().then(async () => {
       pngs.push({ size, png: (await render(icon(size), size, size)).toPNG() });
     fs.writeFileSync(path.join(out, "icon.ico"), ico(pngs));
     fs.writeFileSync(path.join(out, "icon.png"), (await render(icon(512), 512, 512)).toPNG());
+    // Favicon of the program surface (docs/INSTALLER.md, LO1): the same tile as the icon.
+    const pub = path.join(__dirname, "..", "public");
+    fs.writeFileSync(path.join(pub, "favicon.svg"), icon(32).replace(/>\s+</g, "><").trim() + "\n");
+    fs.writeFileSync(path.join(pub, "favicon.png"), (await render(icon(32), 32, 32)).toPNG());
     const side = await render(sidebar(), 164, 314);
     fs.writeFileSync(path.join(out, "installerSidebar.bmp"), bmp(side));
     fs.writeFileSync(path.join(out, "installerSidebar.png"), side.toPNG());
