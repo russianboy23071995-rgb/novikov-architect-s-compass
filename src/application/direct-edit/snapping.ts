@@ -1,4 +1,5 @@
 import { storeyOf } from "../../domain/storeys/access.ts";
+import { flushEdgeSnap } from "./flush-snap.ts";
 import { tAxisReference, queryTAxisSnap } from "../walls/t-axis-snap.ts";
 import { offsetDirection } from "./offset.ts";
 import { closedContour, boundedEdgeTarget } from "./contour.ts";
@@ -88,11 +89,47 @@ export function editOriginReference(session: EditSession): SnapReference {
   };
 }
 
+function flushEdgeCandidate(
+  session: EditSession,
+  normal: Point2,
+  cursor: Point2,
+  context: SnapContext,
+) {
+  const local = context.sourceQuery?.nearPrimitives?.(
+    cursor,
+    context.pixelsPerMetre,
+    context.endpointRadiusPx,
+  );
+  const points = editSnapReferences(
+    session,
+    local ? [...local.references, ...context.references] : context.references,
+  );
+  const segments = (local?.segments ?? []).filter(
+    (s) => editSnapReferences(session, [s.source]).length > 0,
+  );
+  return flushEdgeSnap(
+    session.anchor,
+    normal,
+    cursor,
+    points,
+    segments,
+    context.endpointRadiusPx / context.pixelsPerMetre,
+  );
+}
+
 /** Shared resolver for preview and commit. Explicit edit axes win over Shift/Ortho.
  * Do not label a projected off-axis source as an exact endpoint or intersection.
  */
 export function resolveEditSnap(session: EditSession, cursor: Point2, context: SnapContext) {
   const direction = editDirection(session);
+  // Shift at an edge arrow: flush to a corner or a parallel line nearby (docs/KANTE_SHIFT_FANG.md).
+  if (session.action === "edge" && direction && context.angleOrigin && context.enabled) {
+    const flush = flushEdgeCandidate(session, direction, cursor, context);
+    if (flush) {
+      const point = boundedEdgeTarget(session, flush.worldPoint);
+      if (pointsCompatible(point, flush.worldPoint)) return { point, candidate: flush };
+    }
+  }
   const project = (p: Point2) => (direction ? projectDirection(p, session.anchor, direction)! : p);
   const references = editSnapReferences(session, context.references);
   const tReference = tAxisReference(session, cursor, context);

@@ -115,6 +115,8 @@ export function createToolSourceQuery(
   };
   return Object.assign(query, {
     inspect,
+    nearPrimitives: (cursor: Point2, scale: number, radius: number) =>
+      inspect(cursor, scale, radius),
     accepts: (r: SnapReference) =>
       allowed(r) && (r.dependencies?.length ? r.dependencies : [r]).every((d) => !!leaf(d)),
   });
