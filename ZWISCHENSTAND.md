@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR767 · 1977 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR768 · 1980 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Zahlen und Rundung (PR767, docs/ZAHLEN_RUNDUNG.md): Einstellungen → Zahlen und Rundung; Längen beim Zeichnen gerundet (5 mm Architektur u. a.), gefangene Ecken exakt; Anzeige 3,885 / 3,88⁵ / 388,5. Davor: Installer und Programmsymbol (PR766), Easter Egg (PR765). Als Nächstes: Probelauf des Nutzers, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Seite strecken mit Shift (PR768, docs/KANTE_SHIFT_FANG.md): Pfeil an einer Schraffurseite rastet mit Shift bündig an Ecken, Endpunkten und parallelen Linien ein. Davor: Zahlen und Rundung (PR767), Installer (PR766), Easter Egg (PR765). Als Nächstes: neuer Installer und Probelauf, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 

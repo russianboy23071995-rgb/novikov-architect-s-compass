@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR768 | `f7c4bf3` | Seite strecken: Shift-Fang bündig an Ecke oder Linie (KS1); 1980 Tests |
 | 2026-12-04 | PR767 | `6a8db9c` | Zahlen und Rundung: Längen beim Zeichnen runden, Anzeigeformat (ZR1–ZR3); 1977 Tests |
 | 2026-12-04 | PR766 | `4080c67` | Installer auf Deutsch mit Begrüßungsbild, eigenes Programmsymbol (IN1); 1974 Tests |
 | 2026-12-04 | PR765 | `4814c01` | Easter Egg: fallende Kachel und kleines Universum (EE1); 1974 Tests |
