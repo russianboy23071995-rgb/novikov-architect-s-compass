@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** WoFlV W1–W3
-- **Aktiver Einzelauftrag:** Fast rechte Winkel: Fang beim Zeichnen, Prüfung und Bereinigung beim WoFlV-Export (Auftrag aus der WoFlV-App 06.12.2026, docs/WOFLV_SCHNITTSTELLE.md W1–W3 und docs/ZAHLEN_RUNDUNG.md ZR4, PR772, erledigt). Davor erledigt: Client als Startfenster (PR771), Logo N in Leiste und Favicon (PR770).
-- **Nächster Auftrag:** Probelauf des Nutzers mit dem Installer und der WoFlV-App (Import ohne „Abweichung zur CAD“); danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: fast rechte Winkel beim Ziehen von Griffpunkten, „Projekt schließen“ zurück in den Client, Konto und Einstellungen im Client, Mac-Signatur, Code-Signing, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** RK1–RK3/TP1–TP3
+- **Aktiver Einzelauftrag:** Räume knicken an Kante und Ecke, Touchpad-Navigation (Nutzerauftrag 06.12.2026, docs/RAUMKNICK_TOUCHPAD.md RK1–RK3 und TP1–TP3, PR773, erledigt). Davor erledigt: fast rechte Winkel W1–W3 (PR772), Client als Startfenster (PR771).
+- **Nächster Auftrag:** Probelauf des Nutzers auf dem MacBook (Touchpad) und mit dem Installer und der WoFlV-App; danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: fast rechte Winkel beim Ziehen von Griffpunkten, „Projekt schließen“ zurück in den Client, Konto und Einstellungen im Client, Mac-Signatur, Code-Signing, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 06.12.2026, main nach PR772. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 06.12.2026, main nach PR773. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Fast rechte Winkel W1–W3 (PR772 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** Räume knicken und Touchpad RK1–RK3/TP1–TP3 (PR773 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

@@ -11,7 +11,7 @@ So benutzt du sie:
 
 Verbindlich für die Umsetzung bleiben Masterplan und Register. Ein Wunsch aus dieser Liste wird beim Auftrag dort eingetragen.
 
-**Stand:** 06.12.2026 · main nach PR772
+**Stand:** 06.12.2026 · main nach PR773
 
 ## Gesamtkarte aus der Architekturanalyse (10.11.2026)
 

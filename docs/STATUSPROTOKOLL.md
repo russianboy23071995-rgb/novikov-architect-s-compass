@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | PR773 | `91c9f39` | Räume knicken an Kante und Ecke, Touchpad-Navigation (RK1–RK3, TP1–TP3); 2006 Tests |
 | 2026-12-06 | PR772 | `06b434f` | Fast rechte Winkel: Fang, Prüfung und Bereinigung beim WoFlV-Export (W1–W3); 2002 Tests |
 | 2026-12-06 | PR771 | `6fceaaa` | Client: Startfenster mit Projekten nach dem Logo (CL1–CL5); 1991 Tests |
 | 2026-12-05 | PR770 | `fab8b34` | Logo N in Programmleiste und Favicon (LO1–LO3); 1985 Tests |
