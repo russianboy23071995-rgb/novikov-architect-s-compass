@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR771 · 1991 automatische Tests grün
+**Stand:** 06.12.2026 · main nach PR772 · 2002 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Client als Startfenster nach dem Logo (PR771, docs/CLIENT.md). Davor: Logo N in Leiste und Favicon (PR770), Installer und Startbildschirm (PR769). Als Nächstes: Probelauf mit neuem Installer, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Fast rechte Winkel abfangen: Fang beim Zeichnen, Prüfliste und Bereinigung beim WoFlV-Export (PR772, W1–W3). Davor: Client als Startfenster (PR771), Logo N und Favicon (PR770). Als Nächstes: Probelauf mit Installer und WoFlV-App, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 
