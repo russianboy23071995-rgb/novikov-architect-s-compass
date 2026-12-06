@@ -1,5 +1,6 @@
 import { segmentKey } from "../snapping/reference-selection.ts";
 import { roundSnapLength } from "../snapping/length-rounding.ts";
+import { catchSnapRightAngle } from "../snapping/right-angle.ts";
 import { isSheetSnapId } from "../snapping/sheet-frames.ts";
 import { completeLocalQuery } from "../snapping/local-sources.ts";
 import { DENSE_SEGMENT_LIMIT } from "../snapping/density.ts";
@@ -148,6 +149,8 @@ export function resolveToolSnap(
     featureSnap: boolean;
     /** Rounding of the drawn length in metres (docs/ZAHLEN_RUNDUNG.md, ZR1); 0 or none: off. */
     lengthStep?: number | null;
+    /** Catch of almost right angles in degrees (docs/ZAHLEN_RUNDUNG.md, ZR4); 0 or none: off. */
+    rightAngleTolerance?: number | null;
   },
 ) {
   const active = context.activeReferences?.at(-1) ?? context.activeReference;
@@ -164,8 +167,14 @@ export function resolveToolSnap(
         ? (context.angleLockOrigin ?? origin ?? active?.point ?? null)
         : null,
   };
+  const references = toolPinnedReferences(policy).flatMap((r) => r.directions ?? []);
   return roundSnapLength(
-    (policy?.resolve ?? querySnap)(cursor, request),
+    catchSnapRightAngle(
+      (policy?.resolve ?? querySnap)(cursor, request),
+      origin,
+      references,
+      options.rightAngleTolerance,
+    ),
     origin,
     options.lengthStep,
   );

@@ -9,6 +9,11 @@ import {
   type LengthStep,
 } from "@/application/snapping/length-rounding";
 import {
+  RIGHT_ANGLE_TOLERANCES,
+  RIGHT_ANGLE_TOLERANCE_LABELS,
+  type RightAngleTolerance,
+} from "@/application/snapping/right-angle";
+import {
   LENGTH_DISPLAYS,
   LENGTH_DISPLAY_LABELS,
   formatLengthWithUnit,
@@ -90,11 +95,32 @@ export function CanvasDisplaySettings({
               ))}
             </select>
           </label>
+          <label className="flex items-center justify-between gap-4 text-sm">
+            Fast rechte Winkel fangen
+            <select
+              aria-label="Fast rechte Winkel fangen"
+              className="rounded border bg-background p-2"
+              value={String(numbers.rightAngle)}
+              onChange={(e) =>
+                setNumbers({
+                  ...numbers,
+                  rightAngle: Number(e.target.value) as RightAngleTolerance,
+                })
+              }
+            >
+              {RIGHT_ANGLE_TOLERANCES.map((tolerance) => (
+                <option key={tolerance} value={String(tolerance)}>
+                  {RIGHT_ANGLE_TOLERANCE_LABELS[tolerance]}
+                </option>
+              ))}
+            </select>
+          </label>
           <p className="text-xs text-muted-foreground">
             Gerundet wird die Länge vom letzten gesetzten Punkt aus, z. B.{" "}
             {formatLengthWithUnit(3.885, numbers.lengthDisplay)} statt 3,8837 m. Eine gefangene
             Ecke, ein End-, Mittel- oder Schnittpunkt bleibt exakt, getippte Längen bleiben, wie sie
-            sind.
+            sind. Eine Wand fast im rechten Winkel zur vorigen Wand oder zu den Achsen (89,99°)
+            rastet exakt auf 90° ein; bewusst schräge Wände bleiben.
           </p>
         </fieldset>
         <p className="text-xs text-muted-foreground">Bildschirmdarstellung des Grundrisses</p>

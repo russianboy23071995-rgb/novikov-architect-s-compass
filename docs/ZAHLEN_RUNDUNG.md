@@ -1,4 +1,4 @@
-# Zahlen und Rundung (ZR1–ZR3)
+# Zahlen und Rundung (ZR1–ZR4)
 
 Stand: 04.12.2026, Nutzerauftrag vom selben Tag.
 
@@ -34,8 +34,23 @@ Code: `src/application/measurement/length-format.ts` (`formatLength`, `formatLen
 - Messen: „Messstrecke 1,78⁵ m“.
 - Beide Testwände rückgängig gemacht, Einstellung zurückgesetzt.
 
+## ZR4 – Fast rechte Winkel fangen (06.12.2026, WoFlV-Aufgabe W1)
+
+Auftrag aus der WoFlV-App: Wände werden manchmal mit 89,99° statt 90° gezeichnet. Daraus entstehen Splitter-Teilflächen und Versätze von Millimetern (docs/WOFLV_SCHNITTSTELLE.md, W1–W3).
+
+- **Einstellung:** „Fast rechte Winkel fangen“ mit **Aus**, **± 0,05°**, **± 0,1°** (Vorgabe) und **± 0,5°**. Sie steht in derselben Gruppe und im selben Speicher (`rightAngle`).
+- **Wirkung:** Liegt ein frei gesetzter Punkt innerhalb der Toleranz bei 0°, 90°, 180° oder 270°, dreht er sich um den letzten Punkt auf den exakten Winkel. Die Länge bleibt, ZR1 rundet sie danach wie bisher.
+  - Bezug sind die vorige Wand oder Linie des Zuges, die erste des Zuges und die Achsen des Plans.
+  - Ein gefangener Punkt (Ecke, End-, Mittel-, Schnittpunkt, Hilfslinie) bleibt exakt und hat Vorrang.
+  - Eine bewusst schräge Wand (87°) liegt außerhalb jeder Toleranz und bleibt.
+- Code: `src/application/snapping/right-angle.ts` mit Tests; angewendet in `resolveToolSnap`.
+- **Abnahme im Browser (06.12.2026):** Fang aus, Raum per Polygon 1 Pixel schräg gezeichnet (etwa 0,11°).
+  - Mit ± 0,5° ergab das ein Rechteck („1,1704 * 4,6712“).
+  - Mit „Aus“ entstand ein Dreieck „0,0103 * 4,6712 / 2“ als eigene Teilfläche.
+  - Fotos in `Claude_Ablage_Code/NOVIKOV-Winkel-Abnahme-2026-12-06`. Danach rückgängig gemacht, Einstellung auf ± 0,1° zurück.
+
 ## Nicht enthalten
 
-- Winkel runden (z. B. auf 0,5°).
+- Winkel auf Stufen runden (z. B. auf 0,5° oder 15°); ZR4 fängt nur fast rechte Winkel.
 - Schon gezeichnete Elemente nachträglich runden.
 - Rundung beim Ziehen von Griffpunkten (Direktbearbeitung) und im 3D-Fenster: Beide haben einen eigenen Fang.

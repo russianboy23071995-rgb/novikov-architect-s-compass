@@ -754,7 +754,8 @@ export function BimPlan({
   const activeReference = activeReferences.at(-1) ?? null;
   const resolveLockedSnap = useShiftSnapLock(visibilitySession, referenceReset);
   // Drawn lengths rounded from the last point (docs/ZAHLEN_RUNDUNG.md, ZR1).
-  const { lengthStep } = useNumberSettings().numbers;
+  // Almost right angles caught onto the exact angle (ZR4).
+  const { lengthStep, rightAngle } = useNumberSettings().numbers;
   // A point caught on the transparency trace (S4) is a plain point: it belongs to another
   // storey, so it must never become a join or host target of the working storey.
   const resolvePointer = (point: Point, shift = shiftHeld) => {
@@ -776,7 +777,7 @@ export function BimPlan({
         guideDirections,
         ...(traceSnap ? { acceptCandidate: acceptsTraceCandidate(traceSnap.ids) } : {}),
       },
-      { ortho, shift, featureSnap: endpointSnap, lengthStep },
+      { ortho, shift, featureSnap: endpointSnap, lengthStep, rightAngleTolerance: rightAngle },
     );
     // Keep the snapped point and its marker, drop only what ties it to the other storey.
     return result.candidate?.sourceEntityId && traceSnap?.ids.has(result.candidate.sourceEntityId)
