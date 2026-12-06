@@ -10,21 +10,29 @@ import { updateSlab } from "../slabs/actions.ts";
 import { updateSlabOpening } from "../slabs/openings.ts";
 import { updateRoof } from "../roofs/actions.ts";
 import { updateRoom } from "../rooms/actions.ts";
-import { editContourEdge, prepareContourEdgeEdit } from "../../geometry/polygons/edit-edge.ts";
+import {
+  editContourEdge,
+  kinkContourCorner,
+  prepareContourEdgeEdit,
+} from "../../geometry/polygons/edit-edge.ts";
 export function previewContourEdge(
   session: EditSession,
   pointer: { x: number; y: number },
 ): Project {
   const ring = closedContour(session.base, session.target);
-  if (!ring || session.index === null || !["insert", "edge"].includes(session.action))
+  if (!ring || session.index === null || !["insert", "edge", "corner"].includes(session.action))
     throw new Error("Zuerst eine geschlossene Konturkante auswählen.");
-  const points = editContourEdge(
-    ring,
-    session.index,
-    session.action as "insert" | "edge",
-    session.anchor,
-    boundedEdgeTarget(session, pointer),
-  );
+  // RK2: a corner becomes a step towards the pointer.
+  const points =
+    session.action === "corner"
+      ? kinkContourCorner(ring, session.index, pointer)
+      : editContourEdge(
+          ring,
+          session.index,
+          session.action as "insert" | "edge",
+          session.anchor,
+          boundedEdgeTarget(session, pointer),
+        );
   if (session.target.kind === "hatch")
     return previewHatch(session.base, session.base, {
       projectId: session.base.id,

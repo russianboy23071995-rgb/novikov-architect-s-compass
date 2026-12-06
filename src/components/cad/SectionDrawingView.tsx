@@ -1,4 +1,5 @@
 import { maxOf, minOf } from "@/geometry/primitives/extent";
+import { wheelGesture, wheelInput } from "@/rendering/viewport/wheel-gesture";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Project } from "@/domain/project/schema";
 import type { Section, SectionHeightMarks } from "@/domain/views/sections";
@@ -256,7 +257,16 @@ export function SectionDrawingView({
             onWheel={(event) => {
               const at = toModel(event.clientX, event.clientY);
               if (!at) return;
-              const f = event.deltaY > 0 ? 1.15 : 1 / 1.15;
+              // TP3: a touchpad swipe moves the drawing, a pinch zooms smoothly.
+              const bounds = event.currentTarget.getBoundingClientRect();
+              const gesture = wheelGesture(wheelInput(event.nativeEvent), bounds.height);
+              if (gesture.kind === "pan") {
+                const v = viewRef.current;
+                const k = Math.max(v.w / bounds.width, v.h / bounds.height);
+                setBox({ ...v, x: v.x - gesture.x * k, y: v.y - gesture.y * k });
+                return;
+              }
+              const f = 1 / gesture.factor;
               if (wheel.current) {
                 wheel.current.f *= f;
                 wheel.current.at = at;

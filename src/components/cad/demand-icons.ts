@@ -13,6 +13,8 @@ export const DEMAND_ICONS = {
     "M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 3v4M12 17v4M3 12h4M17 12h4M12 3l-2 2M12 3l2 2M21 12l-2-2M21 12l-2 2",
   stretch: "M4 20l6-6M14 10l6-6M16 4h4v4M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
   kink: "M3 18l8-7 10 4M11 11a1.6 1.6 0 1 0 0 .01M17 3v6M14 6h6",
+  /** RK2: a corner turned into a step. */
+  corner: "M4 20V4h16M4 20h8v-8h8V4M12 12a1.6 1.6 0 1 0 0 .01",
   edge: "M3 6h11v12H3zM14 6v12M17 12h4M19 10l2 2-2 2",
   offset: "M7 7h10v10H7zM3 3h18v18H3z",
   references: "M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",

@@ -138,6 +138,7 @@ import { useHoverReference } from "./useHoverReference";
 import { getLocalSnapSources } from "@/application/snapping/local-sources";
 import { combineSourceIndexes } from "@/constraints/snapping/local-source-index";
 import { panPlan, planScaleBar, planViewBox, zoomPlan } from "@/rendering/viewport/plan-camera";
+import { wheelGesture, wheelInput } from "@/rendering/viewport/wheel-gesture";
 import type { PlanCamera, ViewSize } from "@/rendering/viewport/plan-camera";
 import { previewEdit } from "@/application/direct-edit/controller";
 import { previewOverlapHint } from "@/application/openings/overlap-hint";
@@ -643,13 +644,15 @@ export function BimPlan({
       event.preventDefault();
       if (navigation.current) return;
       const bounds = element.getBoundingClientRect();
-      const delta =
-        event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewSize.height : 1);
+      // TP1/TP2: a touchpad swipe moves the plan, a pinch zooms smoothly, a mouse wheel zooms.
+      const gesture = wheelGesture(wheelInput(event), viewSize.height);
       onCamera(
-        zoomPlan(camera, viewSize, Math.exp(-Math.max(-300, Math.min(300, delta)) * 0.002), {
-          x: event.clientX - bounds.x,
-          y: event.clientY - bounds.y,
-        }),
+        gesture.kind === "pan"
+          ? panPlan(camera, gesture)
+          : zoomPlan(camera, viewSize, gesture.factor, {
+              x: event.clientX - bounds.x,
+              y: event.clientY - bounds.y,
+            }),
       );
     };
     element.addEventListener("wheel", wheel, { passive: false });
@@ -2101,6 +2104,42 @@ export function BimPlan({
                 </g>
               );
             })}
+        {/* RK1: the sides of a selected contour lie above the walls, so a room drawn between walls
+            can be picked at its side for „Knicken“ and „Seite strecken“. */}
+        {!drawing &&
+          !editSession &&
+          selection &&
+          selectedRing?.map((a, edgeIndex, ring) => {
+            const b = ring[(edgeIndex + 1) % ring.length]!;
+            return (
+              <line
+                key={`side-${edgeIndex}`}
+                role="button"
+                aria-label={`Konturseite ${edgeIndex + 1} wählen`}
+                x1={a.x}
+                y1={-a.y}
+                x2={b.x}
+                y2={-b.y}
+                stroke="transparent"
+                strokeWidth={12}
+                vectorEffect="non-scaling-stroke"
+                className="cursor-pointer outline-none"
+                onClick={(event) => {
+                  if (drawing || editSession || !interactive) return;
+                  event.stopPropagation();
+                  const raw = rawPoint(event);
+                  const edge = raw ? pickContourEdge(ring, raw, camera.pixelsPerMetre, 12) : null;
+                  onSelect(
+                    selection,
+                    { x: event.clientX, y: event.clientY },
+                    undefined,
+                    edge?.point ?? raw ?? undefined,
+                    edge?.index ?? edgeIndex,
+                  );
+                }}
+              />
+            );
+          })}
         {!drawing &&
           !editSession &&
           selection &&

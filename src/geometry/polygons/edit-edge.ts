@@ -215,3 +215,46 @@ export function prepareContourEdgeEdit(input: readonly Point2[], index: number, 
     },
   });
 }
+
+/**
+ * „Ecke knicken“ (docs/RAUMKNICK_TOUCHPAD.md, RK2): corner `index` becomes a step. The two new points
+ * lie on the sides of the corner (or their extension past it), where the target projects onto
+ * them, and the target is the new corner between them: inside the contour a notch, outside a
+ * bump. A target on one of the sides leaves a plain kink on the other.
+ */
+export function kinkContourCorner(
+  points: readonly Point2[],
+  index: number,
+  target: Point2,
+): Point2[] {
+  const n = points.length;
+  if (!Number.isInteger(index) || index < 0 || index >= n || n < 3)
+    throw new Error("Ungültige Konturecke.");
+  const corner = points[index]!,
+    prev = points[(index + n - 1) % n]!,
+    next = points[(index + 1) % n]!;
+  const along = (to: Point2) => {
+    const dx = to.x - corner.x,
+      dy = to.y - corner.y;
+    const length = Math.hypot(dx, dy);
+    if (!length) throw new Error("Ungültige Konturecke.");
+    const t = ((target.x - corner.x) * dx + (target.y - corner.y) * dy) / length;
+    if (t >= length) return null;
+    return { x: corner.x + (dx / length) * t, y: corner.y + (dy / length) * t };
+  };
+  const onPrev = along(prev),
+    onNext = along(next);
+  if (!onPrev || !onNext) throw new Error("Den Knick innerhalb der beiden Seiten der Ecke setzen.");
+  const near = (a: Point2, b: Point2) => Math.hypot(a.x - b.x, a.y - b.y) < 1e-9;
+  const step = [onPrev, { ...target }, onNext].filter(
+    (p, i, list) => i === 0 || !near(p, list[i - 1]!),
+  );
+  const result = [...points.slice(0, index), ...step, ...points.slice(index + 1)].map((p) => ({
+    ...p,
+  }));
+  const before = validateSimplePolygon(points),
+    after = validateSimplePolygon(result);
+  if (!before.valid || !after.valid || before.signedArea * after.signedArea <= 0)
+    throw new Error("Die Änderung erzeugt eine ungültige Kontur.");
+  return result;
+}

@@ -60,7 +60,7 @@ export function editInteraction(
 ): AnchoredToolInteraction {
   const axis = numericMoveAxis(session);
   const polar =
-    ["move", "point", "insert"].includes(session.action) &&
+    ["move", "point", "insert", "corner"].includes(session.action) &&
     session.target.kind !== "window" &&
     session.target.kind !== "door";
   return {

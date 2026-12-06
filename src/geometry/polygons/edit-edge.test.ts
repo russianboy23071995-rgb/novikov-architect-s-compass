@@ -156,3 +156,38 @@ test("broad phase retains near contacts at origin and large offsets", () => {
     assert.equal(validateSimplePolygon(points).valid, valid);
   }
 });
+
+// RK2: „Ecke knicken“ turns a corner into a step towards the pointer.
+test("corner kink: inside a notch, outside a bump, on a side a plain kink", async () => {
+  const { kinkContourCorner } = await import("./edit-edge.ts");
+  const square = [
+    { x: 0, y: 0 },
+    { x: 4, y: 0 },
+    { x: 4, y: 3 },
+    { x: 0, y: 3 },
+  ];
+  assert.deepEqual(kinkContourCorner(square, 2, { x: 3, y: 2 }), [
+    { x: 0, y: 0 },
+    { x: 4, y: 0 },
+    { x: 4, y: 2 },
+    { x: 3, y: 2 },
+    { x: 3, y: 3 },
+    { x: 0, y: 3 },
+  ]);
+  // Corner 0 between the last and the first side.
+  assert.deepEqual(kinkContourCorner(square, 0, { x: 1, y: 0.5 }), [
+    { x: 0, y: 0.5 },
+    { x: 1, y: 0.5 },
+    { x: 1, y: 0 },
+    { x: 4, y: 0 },
+    { x: 4, y: 3 },
+    { x: 0, y: 3 },
+  ]);
+  // Outside the corner the step points outwards.
+  const bump = kinkContourCorner(square, 1, { x: 5, y: 1 });
+  assert.equal(bump.length, 6);
+  // On a side: only a kink on the other side.
+  assert.equal(kinkContourCorner(square, 2, { x: 4, y: 2 }).length, 5);
+  assert.throws(() => kinkContourCorner(square, 2, { x: 5, y: 4 }), /ungültige Kontur/);
+  assert.throws(() => kinkContourCorner(square, 2, { x: -3, y: 2 }), /innerhalb/);
+});

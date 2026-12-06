@@ -22,7 +22,7 @@ import {
   openingCentre,
 } from "./transforms.ts";
 export type EditAction =
-  "point" | "stretch" | "move" | "axis" | "x" | "y" | "insert" | "edge" | "offset";
+  "point" | "stretch" | "move" | "axis" | "x" | "y" | "insert" | "edge" | "offset" | "corner";
 export type EditTarget = {
   kind: "wall" | "line" | "window" | "door" | "hatch" | "slab" | "slabOpening" | "roof" | "room";
   id: string;
@@ -71,7 +71,7 @@ function evaluatePointer(
   if (current !== session.base)
     throw new Error("Das Modell wurde geändert. Bearbeitung erneut starten.");
   if (session.action === "offset") return previewContourOffset(session, pointer);
-  if (session.action === "insert" || session.action === "edge")
+  if (session.action === "insert" || session.action === "edge" || session.action === "corner")
     return previewContourEdge(session, pointer);
   const { base, target, index, action, anchor } = session;
   const delta = { x: pointer.x - anchor.x, y: pointer.y - anchor.y };

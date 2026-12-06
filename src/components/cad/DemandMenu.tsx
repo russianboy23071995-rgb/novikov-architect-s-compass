@@ -260,12 +260,21 @@ export function DemandMenu({
         icon: DEMAND_ICONS.point,
         onClick: () => onAction("point"),
       });
-      modify.push({
-        command: "stretch",
-        label: "Punkt in Flucht strecken",
-        icon: DEMAND_ICONS.stretch,
-        onClick: () => onAction("stretch"),
-      });
+      modify.push(
+        {
+          command: "stretch",
+          label: "Punkt in Flucht strecken",
+          icon: DEMAND_ICONS.stretch,
+          onClick: () => onAction("stretch"),
+        },
+        // RK2: the corner becomes a step (notch or bump) towards the pointer.
+        {
+          command: "corner",
+          label: "Ecke knicken",
+          icon: DEMAND_ICONS.corner,
+          onClick: () => onAction("corner"),
+        },
+      );
     }
     if (outline && edgeIndex != null)
       modify.push(

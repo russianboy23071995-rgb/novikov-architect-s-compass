@@ -68,7 +68,12 @@ export function previewMovementInput(
   lengthText: string,
   aim: Point | null,
 ) {
-  if (session.action !== "move" && session.action !== "point" && session.action !== "insert") {
+  if (
+    session.action !== "move" &&
+    session.action !== "point" &&
+    session.action !== "insert" &&
+    session.action !== "corner"
+  ) {
     const axis = numericMoveAxis(session);
     if (!axis) throw new Error("Keine numerische Bewegungsachse verfügbar.");
     const result = previewNumericMove(session, project, selection, lengthText);
