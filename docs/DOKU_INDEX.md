@@ -69,6 +69,7 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/INSTALLER.md                         | Logo, Installer, Startbildschirm, Favicon (IN1, LG1–LG4, LO1–LO3)        | 4   | 2026-12-05       |
 | docs/KANTE_SHIFT_FANG.md                  | Seite strecken mit Shift: bündig an Ecke oder Linie (KS1)                | 1   | 2026-12-05       |
 | docs/KONTEXTMENUE.md                      | Rechtsklickmenü, Modify-Menü und Zwischenablage (K1)                     | 4   | 2026-10-30       |
+| docs/RAUMKNICK_TOUCHPAD.md                | Räume knicken (RK1–RK3), Touchpad im Grundriss (TP1–TP3)                 | 1   | 2026-12-06       |
 | docs/LAYOUTBUCH.md                        | Layoutbuch: Abbilder nur lesend, Aktualisierung auf Abruf (03.11.2026)   | 9   | 2026-11-03       |
 | docs/LAYOUTS.md                           | Planlayouts (L13)                                                        | 21  | 2026-11-02       |
 | docs/LINIEN.md                            | Linien                                                                   | 2   | 2026-11-01       |
