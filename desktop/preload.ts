@@ -3,8 +3,15 @@
 // A sandboxed preload cannot load other files, so the channel names are written out here; a test
 // keeps them equal to CHANNELS in bridge-types.ts.
 import { contextBridge, ipcRenderer } from "electron";
-import type { FileResult, McpCall, McpStatus, OpenedFile } from "./bridge-types.ts";
-import type { RecentFile } from "./files.ts";
+import type {
+  FileResult,
+  McpCall,
+  McpStatus,
+  OpenedFile,
+  StartChoice,
+  StartTaken,
+} from "./bridge-types.ts";
+import type { RecentEntry } from "./files.ts";
 
 const invoke = <T>(channel: string, ...args: unknown[]) =>
   ipcRenderer.invoke(channel, ...args) as Promise<FileResult<T>>;
@@ -24,7 +31,22 @@ contextBridge.exposeInMainWorld(
         invoke<{ path: string }>("novikov:save", String(text), String(file)),
       saveAs: (text: string, suggestedName: string) =>
         invoke<{ path: string } | null>("novikov:save-as", String(text), String(suggestedName)),
-      recent: () => invoke<RecentFile[]>("novikov:recent"),
+      recent: () => invoke<RecentEntry[]>("novikov:recent"),
+    }),
+    /** Client (docs/CLIENT.md): only the start window may use these. */
+    client: Object.freeze({
+      pick: () => invoke<string | null>("novikov:client-pick"),
+      choose: (choice: StartChoice) =>
+        invoke<true>("novikov:client-choose", {
+          kind: String(choice?.kind),
+          ...(choice?.kind === "file" ? { path: String(choice.path) } : {}),
+        }),
+      forget: (file: string) => invoke<true>("novikov:client-forget", String(file)),
+      showFile: (file: string) => invoke<true>("novikov:client-show-file", String(file)),
+    }),
+    /** The program window takes the client's choice once. */
+    start: Object.freeze({
+      take: () => invoke<StartTaken | null>("novikov:start-take"),
     }),
     /** Window title and (macOS) the edited dot follow the open project file. */
     setDocument: (document: { path: string | null; edited: boolean }) =>

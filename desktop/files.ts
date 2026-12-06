@@ -9,7 +9,10 @@ export const PROJECT_FILE_LIMIT = 128 * 1024 * 1024;
 export const RECENT_LIMIT = 10;
 export const BACKUP_SUFFIX = ".bak";
 
-export type RecentFile = { path: string; name: string };
+/** `openedAt`: last opened or saved (ISO time); absent in lists written before the client (CL3). */
+export type RecentFile = { path: string; name: string; openedAt?: string };
+/** What the client shows (docs/CLIENT.md): the entry and whether the file is still there. */
+export type RecentEntry = RecentFile & { exists: boolean };
 
 export function backupPath(target: string) {
   return target + BACKUP_SUFFIX;
@@ -50,9 +53,13 @@ export async function readProjectText(file: string): Promise<{ size: number; tex
 }
 
 /** Newest first, no duplicates (case-insensitive on Windows and macOS), at most RECENT_LIMIT. */
-export function addRecent(list: readonly RecentFile[], file: string): RecentFile[] {
+export function addRecent(
+  list: readonly RecentFile[],
+  file: string,
+  openedAt = new Date().toISOString(),
+): RecentFile[] {
   const key = (p: string) => (process.platform === "linux" ? p : p.toLowerCase());
-  const entry = { path: file, name: path.basename(file) };
+  const entry = { path: file, name: path.basename(file), openedAt };
   return [entry, ...list.filter((r) => key(r.path) !== key(file))].slice(0, RECENT_LIMIT);
 }
 
@@ -69,7 +76,12 @@ export function parseRecent(text: string | null): RecentFile[] {
           typeof (r as RecentFile).path === "string" &&
           path.isAbsolute((r as RecentFile).path),
       )
-      .map((r) => ({ path: r.path, name: path.basename(r.path) }))
+      .map((r) => {
+        const at = r.openedAt;
+        return typeof at === "string" && !Number.isNaN(Date.parse(at))
+          ? { path: r.path, name: path.basename(r.path), openedAt: at }
+          : { path: r.path, name: path.basename(r.path) };
+      })
       .slice(0, RECENT_LIMIT);
   } catch {
     return [];

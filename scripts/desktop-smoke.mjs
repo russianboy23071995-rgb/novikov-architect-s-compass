@@ -1,6 +1,7 @@
 // Desktop PR-D3 (docs/DESKTOP.md): start test of the packaged program.
 //   node scripts/desktop-smoke.mjs <program executable>
-// Starts it with a fresh profile, drives it over the built-in DevTools port and checks: the app
+// Starts it with a fresh profile, drives it over the built-in DevTools port and checks: the client
+// (docs/CLIENT.md) loads under novikov://app/start and starts a new project; then the program
 // loads under novikov://app/, the bridge is there and answers, no Node in the window, no errors.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -24,23 +25,28 @@ const stop = () => {
   else child.kill("SIGKILL");
 };
 
-async function page() {
+const isClient = (url) => url.startsWith("novikov://app/start");
+async function page(client) {
   for (let i = 0; i < 120; i++) {
     try {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-      const found = targets.find((t) => t.type === "page" && t.url.startsWith("novikov://app/"));
+      const found = targets.find(
+        (t) =>
+          t.type === "page" && t.url.startsWith("novikov://app/") && isClient(t.url) === client,
+      );
       if (found) return found;
     } catch {
       // not listening yet
     }
     await wait(500);
   }
-  throw new Error("Das Programmfenster mit novikov://app/ erschien nicht innerhalb von 60 s.");
+  throw new Error(
+    `${client ? "Der Client" : "Das Programmfenster"} mit novikov://app/ erschien nicht innerhalb von 60 s.`,
+  );
 }
 
-const report = { executable, platform: process.platform, problems: [] };
-try {
-  const target = await page();
+/** DevTools connection to one page; errors of the page are collected. */
+async function connect(target) {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, j) => {
     ws.addEventListener("open", r, { once: true });
@@ -86,6 +92,40 @@ try {
   // Reload with the listeners attached, so errors during start are seen.
   await send("Page.reload", {});
   await wait(1000);
+  return { ws, evaluate, errors };
+}
+
+const report = { executable, platform: process.platform, problems: [] };
+try {
+  // 1. Client: loaded, bridge for the client there, list answers; then „Neues Projekt“.
+  const client = await connect(await page(true));
+  report.client = await client.evaluate(`new Promise((resolve) => {
+    const started = performance.now();
+    const check = async () => {
+      const tile = [...document.querySelectorAll("button")].find((b) =>
+        b.textContent.startsWith("Neues Projekt"),
+      );
+      if (tile || performance.now() - started > 60000) {
+        const bridge = window.novikovDesktop;
+        const recent = bridge ? await bridge.files.recent() : null;
+        resolve({
+          url: location.href,
+          loaded: !!tile,
+          client: !!bridge?.client,
+          recentAnswer: recent?.ok === true,
+          node: typeof require !== "undefined" || typeof process !== "undefined",
+        });
+        tile?.click();
+      } else setTimeout(check, 250);
+    };
+    check();
+  })`);
+  client.ws.close();
+  const clientErrors = client.errors;
+
+  // 2. Program window, opened by the client's choice.
+  const { ws, evaluate, errors } = await connect(await page(false));
+  errors.unshift(...clientErrors);
   report.loaded = await evaluate(`new Promise((resolve) => {
     const started = performance.now();
     const check = () => {
@@ -113,6 +153,10 @@ try {
   })()`);
   report.errors = errors;
   ws.close();
+  if (!report.client?.loaded) report.problems.push("Client nicht geladen");
+  if (!report.client?.client) report.problems.push("Client-Brücke fehlt");
+  if (!report.client?.recentAnswer) report.problems.push("Client: Zuletzt-Liste antwortet nicht");
+  if (report.client?.node) report.problems.push("Node im Client sichtbar");
   if (!report.loaded) report.problems.push("App nicht vollständig geladen");
   if (!report.page?.bridge) report.problems.push("Brücke fehlt");
   if (!report.page?.recentAnswer) report.problems.push("Brücke antwortet nicht (Zuletzt geöffnet)");

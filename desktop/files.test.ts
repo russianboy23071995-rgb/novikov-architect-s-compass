@@ -81,6 +81,18 @@ test("recent list: newest first, no duplicates, limited, broken entries dropped"
     assert.deepEqual(parseRecent(text), [], String(text));
 });
 
+test("recent list: the client date is kept, a broken one dropped (CL3)", () => {
+  const abs = (name: string) => path.resolve(os.tmpdir(), `${name}.json`);
+  const list = addRecent([], abs("a"), "2026-12-06T08:42:00.000Z");
+  assert.equal(list[0]!.openedAt, "2026-12-06T08:42:00.000Z");
+  assert.deepEqual(parseRecent(JSON.stringify(list)), list);
+  const old = parseRecent(JSON.stringify([{ path: abs("b") }, { path: abs("c"), openedAt: "x" }]));
+  assert.deepEqual(old, [
+    { path: abs("b"), name: "b.json" },
+    { path: abs("c"), name: "c.json" },
+  ]);
+});
+
 test("file names and messages", () => {
   assert.equal(withJsonExtension("C:/x/Plan"), "C:/x/Plan.json");
   assert.equal(withJsonExtension("C:/x/Plan.JSON"), "C:/x/Plan.JSON");

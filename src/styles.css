@@ -147,6 +147,16 @@ input {
   background: none;
 }
 /* One glass level (Variante B): cool white frost, white rim, hairline ring, soft drop. */
+/* Client (docs/CLIENT.md): the start window lies on the system's frosted glass. */
+html.client-window,
+html.client-window body {
+  background: transparent;
+}
+.client-backdrop {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 55%), transparent 60%),
+    linear-gradient(160deg, rgb(246 248 250 / 66%), rgb(232 238 243 / 52%));
+}
 .glass-panel {
   background: rgb(248 251 253 / 72%);
   border: 1px solid oklch(1 0 0 / 90%);

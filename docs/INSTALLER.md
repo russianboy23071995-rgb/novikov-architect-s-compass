@@ -37,7 +37,7 @@ Technik: `desktop/build/installer.nsh`. Das Makro `customPageAfterChangeDir` hä
 Beim Programmstart erscheint sofort ein kleines rahmenloses Fenster (340 × 260). Es zeigt das Logo, „NOVIKOV · CAD · BIM“ und einen schmalen laufenden Balken.
 
 - Unter **Windows 11** (ab 22H2) ist es echtes Milchglas: Windows-Acrylic, darüber ein heller Schleier. Unter Windows 10 und auf dem Mac ist es weiß.
-- Das Hauptfenster erscheint erst, wenn die Oberfläche gezeichnet und fertig geladen ist. Dann schließt sich der Startbildschirm. Er bleibt mindestens 0,9 s stehen, damit er nicht nur aufblitzt. Spätestens nach 20 s erscheint das Hauptfenster in jedem Fall.
+- Seit CL1 (06.12.2026, docs/CLIENT.md) bleibt der Startbildschirm mindestens 3 s stehen. Danach folgt der Client, das Programmfenster erst nach der Projektwahl. Fenster erscheinen erst, wenn sie gezeichnet und fertig geladen sind, spätestens nach 20 s.
 - Die Seite des Startbildschirms ist in sich geschlossen:
   - Sie hat kein Skript (`javascript: false`) und lädt nichts nach (CSP `default-src 'none'`).
   - Das Logo ist eingebettet.
