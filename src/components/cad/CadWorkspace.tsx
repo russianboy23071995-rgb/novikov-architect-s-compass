@@ -52,6 +52,7 @@ import {
   type Proposal,
 } from "@/application/mcp/proposals";
 import { desktopBridge, type DesktopMcpStatus } from "@/interop/desktop/bridge";
+import { rasterBudgetWarning } from "@/domain/project/raster-budget";
 import { copyTransformed } from "@/application/selection/copy-transform";
 import { CopyCursorBadge } from "./CopyCursorBadge";
 import { useSelectionRotate } from "./useSelectionRotate";
@@ -2856,7 +2857,11 @@ export function CadWorkspace({
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  /** Desktop: open through the system dialog or the recent list; then the same preparation. */
+  /**
+   * Desktop: open through the system dialog or the recent list; then the same preparation.
+   * `direct` (a project chosen in the client, docs/CLIENT.md CL4) loads at once unless the file
+   * needs a word first (renamed rooms, large pictures); then the usual question appears.
+   */
   const openDesktopProject = async (
     request: () => Promise<{
       path: string;
@@ -2864,6 +2869,7 @@ export function CadWorkspace({
       size: number;
       text: string;
     } | null>,
+    direct = false,
   ) => {
     if (readingFile) return;
     setReadingFile(true);
@@ -2878,6 +2884,12 @@ export function CadWorkspace({
         size: opened.size,
         text: async () => opened.text,
       });
+      if (direct && !prepared.renamedRooms?.length && !rasterBudgetWarning(prepared.project)) {
+        setLoadSource("file");
+        desktopFile.setPath(opened.path);
+        dispatchEditing({ type: "load-project", project: prepared.project });
+        return;
+      }
       setPendingFile({ ...prepared, path: opened.path });
     } catch (error) {
       setModelError(
@@ -2887,6 +2899,32 @@ export function CadWorkspace({
       setReadingFile(false);
     }
   };
+
+  // Client (docs/CLIENT.md, CL4): the program window starts with what was chosen there, once.
+  const [ifcStartOpen, setIfcStartOpen] = useState(false);
+  const openFromClient = useRef(openDesktopProject);
+  useEffect(() => {
+    openFromClient.current = openDesktopProject;
+  });
+  useEffect(() => {
+    const start = desktopBridge()?.start;
+    if (!start) return;
+    let active = true;
+    void start.take().then((result) => {
+      if (!active) return;
+      if (!result.ok) {
+        setModelError(`Projekt aus dem Startfenster nicht geöffnet: ${result.error}`);
+        return;
+      }
+      const taken = result.value;
+      if (taken?.kind === "file") void openFromClient.current(async () => taken.file, true);
+      else if (taken?.kind === "recovery") setRecoveryOpen(true);
+      else if (taken?.kind === "ifc") setIfcStartOpen(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openProjectFile = async (file: File) => {
     if (readingFile) return;
@@ -4805,6 +4843,33 @@ export function CadWorkspace({
                 }}
               >
                 Projekt laden
+              </Button>
+            </div>
+          </div>
+        </FloatingPanel>
+        {/* IFC chosen in the client: the file dialog needs a click in this window (CL4). */}
+        <FloatingPanel
+          open={ifcStartOpen}
+          title="IFC importieren"
+          width={380}
+          height={170}
+          onClose={() => setIfcStartOpen(false)}
+        >
+          <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+            <p className="text-xs text-muted-foreground">
+              Wähle die IFC-Datei, deren Modell übernommen werden soll.
+            </p>
+            <div className="mt-auto flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setIfcStartOpen(false)}>
+                Abbrechen
+              </Button>
+              <Button
+                onClick={() => {
+                  setIfcStartOpen(false);
+                  if (!readingIfc) ifcInput.current?.click();
+                }}
+              >
+                IFC-Datei wählen …
               </Button>
             </div>
           </div>

@@ -5,7 +5,16 @@
  */
 export type DesktopFileResult<T> = { ok: true; value: T } | { ok: false; error: string };
 export type DesktopOpenedFile = { path: string; name: string; size: number; text: string };
-export type DesktopRecentFile = { path: string; name: string };
+/** `openedAt` and `exists` are absent in a desktop program older than the client (CL3). */
+export type DesktopRecentFile = { path: string; name: string; openedAt?: string; exists?: boolean };
+/** Client (docs/CLIENT.md): what the start window hands to the program window. */
+export type DesktopStartChoice =
+  { kind: "new" } | { kind: "ifc" } | { kind: "recovery" } | { kind: "file"; path: string };
+export type DesktopStartTaken =
+  | { kind: "new" }
+  | { kind: "ifc" }
+  | { kind: "recovery" }
+  | { kind: "file"; file: DesktopOpenedFile };
 
 /** MCP connection (docs/MCP.md): what the settings show. */
 export type DesktopMcpStatus = {
@@ -35,6 +44,14 @@ export type DesktopBridge = {
     ): Promise<DesktopFileResult<{ path: string } | null>>;
     recent(): Promise<DesktopFileResult<DesktopRecentFile[]>>;
   };
+  /** Absent in a desktop program older than the client (docs/CLIENT.md). */
+  client?: {
+    pick(): Promise<DesktopFileResult<string | null>>;
+    choose(choice: DesktopStartChoice): Promise<DesktopFileResult<true>>;
+    forget(path: string): Promise<DesktopFileResult<true>>;
+    showFile(path: string): Promise<DesktopFileResult<true>>;
+  };
+  start?: { take(): Promise<DesktopFileResult<DesktopStartTaken | null>> };
   setDocument(document: { path: string | null; edited: boolean }): void;
   onSaveRequest(listener: () => void): () => void;
   closeAfterSave(): void;

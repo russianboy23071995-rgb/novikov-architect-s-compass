@@ -10,6 +10,12 @@ export const CHANNELS = {
   document: "novikov:document",
   saveRequest: "novikov:save-request",
   closeAfterSave: "novikov:close-after-save",
+  // Client (docs/CLIENT.md): the start window chooses, the program window takes the choice.
+  clientPick: "novikov:client-pick",
+  clientChoose: "novikov:client-choose",
+  clientForget: "novikov:client-forget",
+  clientShowFile: "novikov:client-show-file",
+  startTake: "novikov:start-take",
   // MCP connection (docs/MCP.md)
   mcpStatus: "novikov:mcp-status",
   mcpEnable: "novikov:mcp-enable",
@@ -19,6 +25,12 @@ export const CHANNELS = {
 } as const;
 
 export type OpenedFile = { path: string; name: string; size: number; text: string };
+/** What the client hands to the program window (docs/CLIENT.md). */
+export type StartChoice =
+  { kind: "new" } | { kind: "ifc" } | { kind: "recovery" } | { kind: "file"; path: string };
+/** The choice as the program window receives it: a file arrives already read. */
+export type StartTaken =
+  { kind: "new" } | { kind: "ifc" } | { kind: "recovery" } | { kind: "file"; file: OpenedFile };
 export type FileResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** MCP connection (docs/MCP.md): what the settings show. */
