@@ -5,11 +5,11 @@ Auftrag nachgezogen. Verbindlich bleiben der Masterplan (Kopf und §9) und
 `docs/STATUS_ANFORDERUNGEN.md`. Den Verlauf jedes PRs findest du in `docs/STATUSPROTOKOLL.md`,
 die frühere lange Fassung dieser Datei in `docs/archiv/ZWISCHENSTAND_BIS_PR720.md`.
 
-**Stand:** 04.12.2026 · main nach PR770 · 1985 automatische Tests grün
+**Stand:** 04.12.2026 · main nach PR771 · 1991 automatische Tests grün
 
 ## Gerade aktiv
 
-- Aktiv: Logo N in Programmleiste und Favicon (PR770, docs/INSTALLER.md LO1–LO3). Davor: Logo, Installer und Startbildschirm (PR769), Seite strecken mit Shift (PR768). Als Nächstes: Probelauf mit neuem Installer, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
+- Aktiv: Client als Startfenster nach dem Logo (PR771, docs/CLIENT.md). Davor: Logo N in Leiste und Favicon (PR770), Installer und Startbildschirm (PR769). Als Nächstes: Probelauf mit neuem Installer, dann WS9 und WS7. Archicad-Abnahmen sind aufgeschoben.
 
 ## Was das Programm heute kann (Kurzfassung)
 

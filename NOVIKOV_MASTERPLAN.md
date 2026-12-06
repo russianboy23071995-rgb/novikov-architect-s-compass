@@ -6,14 +6,14 @@ Diese Kopfzeilen werden nach jedem Auftrag **ersetzt, nicht verlängert**. Der V
 einzeilig in `docs/STATUSPROTOKOLL.md`, ältere Stände in `docs/archiv/MASTERPLAN_VERLAUF.md`.
 
 - **Phase:** Fachbefehle auf der Befehlsschicht (Nutzerentscheidung 11.11.2026). Automatische Bemaßung mit Kubatur, gespeicherter Wandauswahl und Hinweis auf veraltete Ketten (PR734–PR743), Wandknoten mit Füllstück (PR740, PR745–PR748) erledigt. MCP Teil 1 und 2 erledigt (PR744, PR749, docs/MCP.md): Eine KI liest Befehle und Modell, zeigt Vorschauen und schlägt Befehle zum Übernehmen vor; ausgeführt wird nur nach dem Klick des Nutzers. Der Anschluss ist standardmäßig aus.
-- **Letzter Meilenstein:** LO1–LO3
-- **Aktiver Einzelauftrag:** Logo N auch in der Programmleiste und im Favicon (Nutzerauftrag 05.12.2026, docs/INSTALLER.md LO1–LO3, PR770, erledigt). Davor erledigt: Logo, Installer im Milchglas-Design und Startbildschirm (PR769), Seite strecken mit Shift (PR768).
-- **Nächster Auftrag:** Probelauf des Nutzers mit dem neuen Installer (PR764–769) und einem echten Projekt; danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: Winkel runden, Rundung beim Ziehen von Griffpunkten, Code-Signing, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
+- **Letzter Meilenstein:** CL1–CL5
+- **Aktiver Einzelauftrag:** Client: nach dem Logofenster (3 s) ein Startfenster mit Projekten, das Programm startet erst nach der Wahl (Nutzerauftrag 06.12.2026, docs/CLIENT.md CL1–CL5, PR771, erledigt). Davor erledigt: Logo N in Leiste und Favicon (PR770), Installer und Startbildschirm (PR769).
+- **Nächster Auftrag:** Probelauf des Nutzers mit dem neuen Installer (bis PR771) und einem echten Projekt; danach WS9 und WS7 der WoFlV-Schnittstelle. Offen daneben: „Projekt schließen“ zurück in den Client, Konto und Einstellungen im Client, Winkel runden, Rundung beim Ziehen von Griffpunkten, Code-Signing, PR-B4 und Phase 4, L55–L63. Archicad-Abnahmen sind aufgeschoben (Nutzer 14.11.2026: derzeit nicht möglich).
 - **Blocker 1:** Release-Gates ohne Testumgebung: echte Quota, echte Mehr-Tab-Fälle, Lauf ≥ 2 h, Native-/GPU-/Prozessspeicher (AUD14-03/06/07).
 - **Blocker 2 (zurückgestellt):** IFC-Fenster/-Türen ohne Maße in Archicad; Nutzerentscheidung: Maße mit echten Fenster-/Türbauteilen (docs/T_IFC_ACCEPTANCE.md).
 - **Blocker 3:** Speicher-/Lade-Brücke aus `lib/bim/model.ts`; mit der Desktop-Entscheidung (10.11.2026) in Phase 1 als Datei-Port neu zu schneiden.
 
-Geprüfte Code-Basis: 04.12.2026, main nach PR770. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
+Geprüfte Code-Basis: 04.12.2026, main nach PR771. Gültiger Stand je Anforderung: `docs/STATUS_ANFORDERUNGEN.md`.
 
 ## 1. So wird dieser Plan benutzt
 
@@ -278,7 +278,7 @@ Gilt **ab jetzt für jede Funktion, Aufgabe, Korrektur und Erweiterung**, auch f
 
 ### Aktiver Auftrag (10.11.2026)
 
-**Genau ein aktiver Einzelauftrag:** Logo in Oberfläche und Favicon (docs/INSTALLER.md LO1–LO3, PR770 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
+**Genau ein aktiver Einzelauftrag:** Client als Startfenster (docs/CLIENT.md CL1–CL5, PR771 erledigt); WoFlV-Schnittstelle WS7 und WS9 offen. Archicad-Abnahmen sind aufgeschoben.
 
 **Pflege nach jedem Auftrag (ersetzt die frühere Kettenpflege):**
 1. Kopf „Status auf einen Blick“ **ersetzen** (Meilenstein = letzte drei PRs, aktiver und nächster Auftrag).

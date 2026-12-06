@@ -7,6 +7,7 @@ Masterplan-Kopf (Doku-Aufräumen, 10.11.2026). Ausführliche Einträge bis PR719
 
 | Datum      | PR    | Merge     | Inhalt                                                                                                   |
 | ---------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-04 | PR771 | `6fceaaa` | Client: Startfenster mit Projekten nach dem Logo (CL1–CL5); 1991 Tests |
 | 2026-12-04 | PR770 | `fab8b34` | Logo N in Programmleiste und Favicon (LO1–LO3); 1985 Tests |
 | 2026-12-04 | PR769 | `c6b0b00` | Logo N, Installer im Milchglas-Design, Startbildschirm (LG1–LG4); 1983 Tests |
 | 2026-12-04 | PR768 | `f7c4bf3` | Seite strecken: Shift-Fang bündig an Ecke oder Linie (KS1); 1980 Tests |
