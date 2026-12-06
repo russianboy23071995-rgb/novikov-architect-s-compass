@@ -5239,6 +5239,11 @@ export function CadWorkspace({
                         dispatchEditing({ type: "project", project: next });
                         showNotice("Räume neu nummeriert.");
                       }}
+                      onStraighten={(next, message) => {
+                        if (next === realProject) return;
+                        dispatchEditing({ type: "project", project: next });
+                        showNotice(message);
+                      }}
                       onSelectRoom={(id) => {
                         // The room is shown in its plan; the list stays in its tab.
                         selectCanvasTab("plan");

@@ -19,7 +19,7 @@ Dieses Dokument ist die **Aufgabenliste für die CAD-Seite**. Import, Skizzen un
 gehören zum WoFlV-Programm (eigenes Repository) und stehen hier nur, soweit die CAD dafür Daten
 liefern muss.
 
-Status: **WS1 bis WS6 und WS8 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8); WS7 (Bedienung) und WS9 geplant. Vor der Umsetzung gilt wie immer die
+Status: **WS1 bis WS6 und WS8 umgesetzt**, dazu die Felder von WS7 im Projektformat (Abschnitt 8), und **W1–W3 (fast rechte Winkel)**; WS7 (Bedienung) und WS9 geplant. Vor der Umsetzung gilt wie immer die
 Änderungskarte (Masterplan §9).
 
 ---
@@ -513,3 +513,41 @@ Hamburg.woflv.json“ (WoFlV, 32,00 m²) und „… (vereinfacht).woflv.json“ 
 Schornstein 0,20 und B Schraffurabzug 5,00, Summe 26,80 m²). Excel-Knopf schlägt „… (vereinfacht).xlsx“
 vor. Knopfzeile bei 1000 px Breite umgebrochen, nichts abgeschnitten. Nicht geprüft: Speichern
 in der Desktop-App.
+
+### W1–W3 – Fast rechte Winkel (umgesetzt, 06.12.2026)
+
+Auftrag aus der WoFlV-App vom 06.12.2026: Wände mit 89,99° statt 90° ergeben schmale Splitter-Teilflächen, Versätze von Millimetern („0,00⁶“) und Teilflächen, die kein exaktes Rechteck a × b sind.
+
+- **W1 – Fang beim Zeichnen:** siehe docs/ZAHLEN_RUNDUNG.md, ZR4 (Vorgabe ± 0,1°, einstellbar, aus = 0).
+- **W2 – Prüfung vor dem Export:** `nearRightFindings` in `src/application/area-rules/right-angles.ts`.
+  - Erfasst wird jede Wand eines Raums, die im Rechenrahmen über 0 (ab 0,0001°) und bis 0,5° von der Achse abweicht.
+  - „Für WoFlV exportieren (.json)“ zeigt dann das Fenster „Fast rechte Winkel“, z. B. „R-002: Wand oben 89,87° (Versatz 10 mm)“. Der Winkel ist der zur geraderen Nachbarwand, an deren gemeinsamer Ecke.
+  - **Begradigen** schiebt den Endpunkt der Wand entlang der folgenden Wand, so dass diese ihre Richtung behält. Läuft die folgende Wand in dieselbe Achse, wird stattdessen der Anfangspunkt entlang der vorigen Wand verschoben.
+  - **Alle begradigen** wiederholt das für alle Räume. Beides ist ein Rückgängig-Schritt und ändert den Raumumriss, nicht die Wände.
+  - **Ohne Begradigen exportieren:** Im Raum steht unter `notes` „fast rechter Winkel: 89,87°“.
+  - Ohne Befund speichert der Knopf wie bisher sofort.
+- **W3 – Bereinigen beim Export:** `squaredOutline` und `squaredProject`; die Datei rechnet mit dem bereinigten Umriss.
+  - Eine Wand wird exakt in die Achse gelegt, wenn sie höchstens 0,1° abweicht oder ihr Splitter (Länge² · tan(Abweichung) / 2) unter 0,05 m² bleibt.
+  - Die Punkte an solchen Wänden teilen sich den Mittelwert ihrer Koordinate, auf halbe Zentimeter gerundet. Ein Viereck mit fast rechten Ecken wird so ein exaktes Rechteck, seine Seiten sind die gemittelten Gegenseiten. Splitter gehen in der Nachbarfläche auf.
+  - `outline`, `parts`, `netArea`, `roundingCorrection`, Abzüge und `result` kommen aus dem bereinigten Umriss, die App rechnet also ohne Abweichung nach.
+  - Hinweise in `notes`: „Fast rechte Winkel sind in dieser Datei begradigt.“ und, wo die Fläche abweicht, „Fläche in der Raumliste der CAD (ohne Begradigen): 5,0114 m²“.
+
+**Prüfung:**
+
+- Tests in `right-angles.test.ts` (6) und `src/application/snapping/right-angle.test.ts` (5).
+- Abnahme-Wert: 89,99° ergibt dieselben Teile, denselben Umriss, dieselbe `netArea` und dasselbe `result` wie 90°.
+- Insgesamt 2002 Tests.
+
+**Abnahme im Browser (06.12.2026):** zwei Räume, 1 Pixel schräg gezeichnet, R-001 mit Fang, R-002 ohne.
+
+- Das Prüffenster nannte nur R-002 („Wand oben 89,87° (Versatz 10 mm)“).
+- Ohne Begradigen hatte die Datei für R-002 ein Rechteck 1,075 × 4,6712 statt Rechteck plus Dreieck, dazu die drei Hinweise.
+- Nach „Begradigen“ war R-002 in der Raumliste ein Rechteck 1,0780 × 4,6712 und das Fenster meldete „Alle Winkel sind jetzt exakt.“; die Datei hatte keinen Winkel-Hinweis mehr. Rückgängig stellte das Dreieck wieder her.
+- Fotos in `Claude_Ablage_Code/NOVIKOV-Winkel-Abnahme-2026-12-06`.
+
+**Grenzen W1–W3:**
+
+- Begradigen ändert den Raumumriss, nicht die Wände; ein neu erkannter Raum hat den schiefen Winkel wieder.
+- W1 gilt beim Zeichnen; Ziehen an Griffpunkten fängt fast rechte Winkel noch nicht.
+- W3 bereinigt nur die Datei: Raumliste und Excel zeigen weiter die exakte Geometrie. Die Rundung auf halbe Zentimeter kann die Fläche der Datei um einige cm² von der Raumliste abweichen lassen; das steht dann in `notes`.
+- Abzugsflächen (Schraffuren, Stützen) werden nicht eigens begradigt, nur am bereinigten Raum beschnitten.

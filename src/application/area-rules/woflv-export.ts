@@ -7,6 +7,7 @@ import type { Point2 } from "../../geometry/primitives/point.ts";
 import { AREA_DEDUCTION_KINDS, type AreaPart } from "./area-sheet.ts";
 import { roomAreaTable, type AreaTableMode } from "./area-table.ts";
 import { areaUseOf } from "./woflv.ts";
+import { angleText, nearRightEdges, squaredOutline } from "./right-angles.ts";
 
 /**
  * The file `.woflv.json` for the WoFlV program of the user (docs/WOFLV_SCHNITTSTELLE.md, WS5,
@@ -137,6 +138,31 @@ function areaKindOf(
 }
 
 /**
+ * The project as the file states it (W3): every room outline with its almost right angles
+ * squared, so that a wall at 89,99° gives the same parts and area as one at 90°. The model
+ * itself stays as drawn; the room list shows the exact figures.
+ */
+export function squaredProject(project: Project): { project: Project; squared: Set<string> } {
+  const squared = new Set<string>();
+  const storeys = project.storeys.map((storey) => {
+    if (!storey.rooms?.length) return storey;
+    let changed = false;
+    const rooms = storey.rooms.map((room) => {
+      const result = squaredOutline(room.points);
+      if (!result.changed) return room;
+      changed = true;
+      squared.add(room.id);
+      return { ...room, points: result.points };
+    });
+    return changed ? { ...storey, rooms } : storey;
+  });
+  return { project: squared.size ? { ...project, storeys } : project, squared };
+}
+
+const areaText = (value: number) =>
+  `${value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} m²`;
+
+/**
  * The content of the file. `exportedAt` (ISO time) and `appVersion` come from the caller, so that
  * the same project gives the same bytes (tests set them fixed). Floors from the bottom up, rooms
  * on each floor by number, as in the Excel sheet.
@@ -146,7 +172,10 @@ export function roomWoflvExport(
   calculation: AreaTableMode,
   options: { exportedAt: string; appVersion: string },
 ): WoflvExport {
-  const table = roomAreaTable(project, calculation);
+  const exact = roomAreaTable(project, calculation);
+  const { project: square, squared } = squaredProject(project);
+  const table = squared.size ? roomAreaTable(square, calculation) : exact;
+  const exactArea = new Map(exact.rooms.map((entry) => [entry.roomId, entry.sheet.area]));
   const levels = new Map(
     resolveStoreyLevels(project.storeys, project.groundStoreyId, project.groundDatum).map(
       (level) => [level.storeyId, level.elevation],
@@ -186,7 +215,10 @@ export function roomWoflvExport(
       deductions,
       deductionSum: round4(deductions.reduce((sum, d) => sum + d.deducted, 0)),
       result: sheet.area,
-      notes: [...sheet.notes],
+      notes: [
+        ...sheet.notes,
+        ...rightAngleNotes(room, squared.has(room.id), sheet.area, exactArea.get(room.id)),
+      ],
     };
   });
   const total = (kind: "living" | "usable") =>
@@ -213,6 +245,25 @@ export function roomWoflvExport(
     rooms,
     totals: { living: total("living"), usable: total("usable") },
   });
+}
+
+/**
+ * W2/W3: an almost right angle left in the model is named, with whether the file squared it and
+ * what the room list says where the area differs.
+ */
+function rightAngleNotes(
+  room: Room,
+  squared: boolean,
+  area: number,
+  exactArea: number | undefined,
+): string[] {
+  const notes = nearRightEdges(room.points).map(
+    (edge) => `fast rechter Winkel: ${angleText(edge.angleDeg)}`,
+  );
+  if (squared) notes.push("Fast rechte Winkel sind in dieser Datei begradigt.");
+  if (squared && exactArea !== undefined && Math.abs(exactArea - area) >= 0.00005)
+    notes.push(`Fläche in der Raumliste der CAD (ohne Begradigen): ${areaText(exactArea)}`);
+  return notes;
 }
 
 /** The text of the file: two spaces, UTF-8 without BOM, `\n` at the end. */

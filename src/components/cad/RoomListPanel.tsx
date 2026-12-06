@@ -20,6 +20,20 @@ import {
   roomWoflvExport,
   serializeWoflvExport,
 } from "@/application/area-rules/woflv-export";
+import {
+  nearRightFindings,
+  straightenProject,
+  straightenRoom,
+} from "@/application/area-rules/right-angles";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const m2 = (value: number) =>
   value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -226,6 +240,7 @@ export function RoomList({
   project,
   onSelectRoom,
   onRenumber,
+  onStraighten,
 }: {
   /** „simple“: deductions only from hatches marked „Abziehen von Raumfläche“ (R6). */
   mode: AreaTableMode;
@@ -233,6 +248,8 @@ export function RoomList({
   /** Numbers every room anew without gaps (R5). */
   onRenumber: () => void;
   onSelectRoom: (roomId: string) => void;
+  /** W2: the project with almost right angles straightened, as one undoable step. */
+  onStraighten: (next: Project, message: string) => void;
 }) {
   const schedule = useMemo(() => roomSchedule(project), [project]);
   const table = useMemo(() => roomAreaTable(project, mode), [project, mode]);
@@ -254,6 +271,20 @@ export function RoomList({
       return next;
     });
   const columns = 8 + schedule.columns.length;
+  // W2: almost right angles are listed before the WoFlV file is saved.
+  const [angleCheck, setAngleCheck] = useState(false);
+  const findings = useMemo(() => nearRightFindings(project), [project]);
+  const saveWoflv = () =>
+    browserTextDownload(
+      serializeWoflvExport(
+        roomWoflvExport(project, mode, {
+          exportedAt: new Date().toISOString(),
+          appVersion: NOVIKOV_APP_VERSION,
+        }),
+      ),
+      areaTableFileName(project, { mode, extension: ".woflv.json" }),
+      "application/json;charset=utf-8",
+    );
   return (
     <section aria-label={title} className="flex h-full min-h-0 flex-col gap-2 p-4 text-xs">
       <h2 className="text-sm font-semibold">{title}</h2>
@@ -329,23 +360,85 @@ export function RoomList({
                 ? `Speichert „${areaTableFileName(project, { mode, extension: ".woflv.json" })}“`
                 : "Es gibt keinen Raum, der in die Datei kann."
             }
-            onClick={() =>
-              browserTextDownload(
-                serializeWoflvExport(
-                  roomWoflvExport(project, mode, {
-                    exportedAt: new Date().toISOString(),
-                    appVersion: NOVIKOV_APP_VERSION,
-                  }),
-                ),
-                areaTableFileName(project, { mode, extension: ".woflv.json" }),
-                "application/json;charset=utf-8",
-              )
-            }
+            onClick={() => (findings.length ? setAngleCheck(true) : saveWoflv())}
             className="shrink-0 rounded border border-primary px-2 py-1 font-semibold hover:bg-muted disabled:opacity-50"
           >
             Für WoFlV exportieren (.json)
           </button>
         </div>
+        <Dialog open={angleCheck} onOpenChange={setAngleCheck}>
+          <DialogContent className="max-w-lg" aria-label="Fast rechte Winkel">
+            <DialogHeader>
+              <DialogTitle>Fast rechte Winkel</DialogTitle>
+              <DialogDescription>
+                {findings.length
+                  ? "Diese Wände weichen höchstens 0,5° vom rechten Winkel ab. Begradigen verschiebt einen Punkt des Raums, die anschließende Wand behält ihre Richtung. Ohne Begradigen steht der Winkel in der Datei als Hinweis; kleine Abweichungen begradigt die Datei selbst."
+                  : "Alle Winkel sind jetzt exakt."}
+              </DialogDescription>
+            </DialogHeader>
+            {findings.length > 0 && (
+              <ul
+                className="max-h-72 space-y-1 overflow-auto text-sm"
+                aria-label="Fast rechte Winkel"
+              >
+                {findings.map((finding) => (
+                  <li
+                    key={`${finding.roomId}:${finding.edge.edge}`}
+                    className="flex items-center justify-between gap-3 rounded border px-2 py-1"
+                  >
+                    <span>
+                      <span className="font-semibold">{finding.room}:</span> {finding.text}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        onStraighten(
+                          straightenRoom(project, finding.roomId, finding.edge.edge),
+                          `${finding.room}: Winkel begradigt.`,
+                        )
+                      }
+                    >
+                      Begradigen
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <DialogFooter className="flex-wrap gap-2 sm:justify-between">
+              {findings.length > 0 ? (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    onStraighten(
+                      straightenProject(project),
+                      findings.length === 1
+                        ? "1 Winkel begradigt."
+                        : `${findings.length} Winkel begradigt.`,
+                    )
+                  }
+                >
+                  Alle begradigen
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <Button variant="ghost" onClick={() => setAngleCheck(false)}>
+                  Abbrechen
+                </Button>
+                <Button
+                  onClick={() => {
+                    setAngleCheck(false);
+                    saveWoflv();
+                  }}
+                >
+                  {findings.length ? "Ohne Begradigen exportieren" : "Exportieren"}
+                </Button>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         {problems.length > 0 && (
           <div
             role="alert"

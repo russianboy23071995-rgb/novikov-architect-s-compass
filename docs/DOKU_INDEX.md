@@ -114,8 +114,8 @@ Archiv und Messnachweise nur lesen, wenn ein Auftrag ausdrücklich darauf aufbau
 | docs/WANDAUFBAU.md                        | Wandaufbau (L07)                                                         | 9   | 2026-11-02       |
 | docs/WERKZEUGLEISTE.md                    | Werkzeugleiste                                                           | 13  | 2026-11-09       |
 | docs/WOHNFLAECHE.md                       | Wohnflächenberechnung nach WoFlV                                         | 12  | 2026-11-07       |
-| docs/WOFLV_SCHNITTSTELLE.md               | Schnittstelle zum WoFlV-Programm (`.woflv.json`), Aufgaben WS1–WS9       | 0   | 2026-12-04       |
-| docs/ZAHLEN_RUNDUNG.md                    | Zahlen und Rundung: Längen beim Zeichnen runden, Anzeigeformat (ZR1–ZR3) | 1   | 2026-12-04       |
+| docs/WOFLV_SCHNITTSTELLE.md               | Schnittstelle zum WoFlV-Programm (`.woflv.json`), Aufgaben WS1–WS9/W1–W3 | 0   | 2026-12-06       |
+| docs/ZAHLEN_RUNDUNG.md                    | Zahlen und Rundung: Längen beim Zeichnen runden, Anzeigeformat (ZR1–ZR4) | 1   | 2026-12-06       |
 | docs/ZEICHNUNG.md                         | 2D-Werkzeug „Zeichnung“: Abbilder auf Layouts platzieren                 | 13  | 2026-11-02       |
 
 ## Messnachweise (vom Code zitiert) (24 Dateien, 147 KB)
